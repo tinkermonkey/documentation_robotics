@@ -20496,10 +20496,39 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.consumed-api-groups
+  target: data-model.objectschema.consumed-api-finding
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.consumed-api-groups
+  target: data-model.objectschema.grouped-consumed-api
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.consumed-api-groups
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.consumed-apis-call
+  target: data-model.objectschema.codebase-verify-args
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
 - source: application.applicationfunction.consumed-apis-call
   target: application.applicationservice.create-codebase-verify-handler
   predicate: realizes
   layer: application
+  category: structural
+- source: application.applicationfunction.consumed-apis-section
+  target: data-model.objectschema.codebase-verify-args
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
   category: structural
 - source: application.applicationfunction.consumed-apis-section
   target: data-model.objectschema.consumed-api-check
@@ -20514,6 +20543,11 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.consumed-apis-section
+  target: application.applicationfunction.consumed-api-groups
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.consumed-apis-section
   target: application.applicationfunction.consumed-apis-call
   predicate: depends-on
   layer: application
@@ -20524,7 +20558,12 @@
   layer: application
   category: structural
 - source: application.applicationfunction.consumed-apis-section
-  target: application.applicationfunction.group-consumed-apis
+  target: application.applicationfunction.scope-verify-list
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.consumed-apis-section
+  target: application.applicationfunction.verify-scope-in-files
   predicate: depends-on
   layer: application
   category: structural
@@ -28692,6 +28731,11 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.group-consumed-apis
+  target: application.applicationfunction.consumed-api-groups
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.group-content-changes
   target: data-model.objectschema.content-change-group
   predicate: accesses
@@ -29919,6 +29963,11 @@
   category: structural
 - source: application.applicationfunction.inferred-tests-links
   target: application.applicationfunction.plan-relationships
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.inferred-tests-links
+  target: application.applicationfunction.relationship-rule-for
   predicate: depends-on
   layer: application
   category: structural
@@ -60388,6 +60437,17 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.verify-scope-in-files
+  target: data-model.objectschema.verify-scope
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.verify-scope-in-files
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.verify-sections
   target: application.dataobject.element
   predicate: accesses
@@ -72027,6 +72087,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.a-codebase-verify-answer-spends-its-size-budget-on-the-entries-counts-the-suggestion-groups-rather-4ee7facd
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.a-codebase-verify-answer-spends-its-size-budget-on-the-entries-describes-the-links-a-follow-up-asks-ddb60416
   target: application.applicationfunction.codebase-verify-interpret
   predicate: tests
@@ -76257,6 +76323,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.a-subsets-counts-1346-layers-narrows-the-changed-file-leads-too-and-says-the-files-with-no-element-13a84086
+  target: application.applicationfunction.narrow-verify-report
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.a-subsets-counts-1346-the-whole-plan-has-two-elements-missing-and-no-verdict-1579
   target: application.applicationfunction.narrow-verify-report
   predicate: tests
@@ -76655,6 +76727,60 @@
   category: structural
 - source: testing.testcasesketch.a-tests-call-into-code-no-element-stands-for-still-counts-as-a-test-of-the-element-that-owns-the-d9b45d72
   target: application.applicationfunction.plan-relationships
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-tests-link-a-kept-rule-or-a-recorded-rejection-covers-2821-lists-a-recorded-rejections-link-there-8f66b5d0
+  target: application.applicationfunction.compile-rules
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-tests-link-a-kept-rule-or-a-recorded-rejection-covers-2821-lists-a-recorded-rejections-link-there-8f66b5d0
+  target: application.applicationfunction.inferred-tests-links
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-tests-link-a-kept-rule-or-a-recorded-rejection-covers-2821-lists-a-recorded-rejections-link-there-8f66b5d0
+  target: application.applicationfunction.rejections-applied
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-tests-link-a-kept-rule-or-a-recorded-rejection-covers-2821-lists-a-recorded-rejections-link-there-8f66b5d0
+  target: application.applicationfunction.verify-layers
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-tests-link-a-kept-rule-or-a-recorded-rejection-covers-2821-lists-it-under-relationships-ignored-ff264cdf
+  target: application.applicationfunction.compile-rules
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-tests-link-a-kept-rule-or-a-recorded-rejection-covers-2821-lists-it-under-relationships-ignored-ff264cdf
+  target: application.applicationfunction.inferred-tests-links
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-tests-link-a-kept-rule-or-a-recorded-rejection-covers-2821-lists-it-under-relationships-ignored-ff264cdf
+  target: application.applicationfunction.layer-status
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-tests-link-a-kept-rule-or-a-recorded-rejection-covers-2821-lists-it-under-relationships-ignored-ff264cdf
+  target: application.applicationfunction.rules-applied
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-tests-link-a-kept-rule-or-a-recorded-rejection-covers-2821-lists-it-under-relationships-ignored-ff264cdf
+  target: application.applicationfunction.verify-layers
   predicate: tests
   layer: testing
   targetLayer: application
@@ -88983,6 +89109,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.check-consumed-apis-gives-an-element-sourced-to-the-generated-folder-every-file-in-it-a-trailing-ea55fb7e
+  target: application.applicationfunction.check-consumed-apis
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.check-consumed-apis-is-satisfied-once-the-client-is-linked-to-an-operation-in-either-direction
   target: application.applicationfunction.check-consumed-apis
   predicate: tests
@@ -95590,6 +95722,12 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.codebase-extract-shared-helpers-and-relationship-rules-reports-the-functions-many-services-share-8e0739c2
+  target: application.applicationfunction.interpret-block
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-shared-helpers-and-relationship-rules-reports-the-functions-many-services-share-8e0739c2
   target: application.applicationfunction.model-load
   predicate: tests
   layer: testing
@@ -98537,6 +98675,84 @@
   category: structural
 - source: testing.testcasesketch.codebase-verify-compares-the-analyzers-routes-with-the-models-operations
   target: application.applicationservice.model-add-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-counts-them-the-same-when-only-counted-and-886bf5b5
+  target: application.applicationfunction.consumed-apis-call
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-finds-the-modelled-client-in-any-calling-file-a13bff4b
+  target: application.applicationfunction.check-consumed-apis
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-finds-the-modelled-client-in-any-calling-file-a13bff4b
+  target: application.applicationfunction.find-api-client-candidates
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-narrows-the-accepted-gap-contradictions
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-narrows-the-consumed-api-findings-and-their-fa7961b7
+  target: application.applicationfunction.consumed-api-groups
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-narrows-the-consumed-api-findings-and-their-fa7961b7
+  target: application.applicationfunction.consumed-apis-section
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-narrows-the-consumed-api-findings-and-their-fa7961b7
+  target: application.applicationfunction.verify-scope-in-files
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-narrows-the-suggestion-drift-lists-and-leaves-237f6b89
+  target: application.applicationfunction.compare-snapshots
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-narrows-the-suggestion-drift-lists-and-leaves-237f6b89
+  target: application.applicationfunction.record-snapshot
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-narrows-the-suggestion-drift-lists-and-leaves-237f6b89
+  target: application.applicationfunction.snapshot-of
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-orders-them-by-since-and-counts-the-rest-as-e00961f5
+  target: application.applicationfunction.consumed-apis-section
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-pages-the-ignored-and-accepted-gap-links-94aa7c85
+  target: application.applicationfunction.page-layer-report
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-scopes-a-finding-by-its-elements-own-file-d89a8530
+  target: application.applicationfunction.check-consumed-apis
   predicate: tests
   layer: testing
   targetLayer: application
@@ -109907,6 +110123,12 @@
   category: structural
 - source: testing.testcasesketch.hold-stale-files-holds-a-tests-link-whose-test-case-is-held-and-drops-the-note-for-a-list-it-empties
   target: application.applicationfunction.layer-status
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.hold-stale-files-keeps-a-link-a-rule-left-out-when-its-test-case-is-held
+  target: application.applicationfunction.hold-stale-files
   predicate: tests
   layer: testing
   targetLayer: application

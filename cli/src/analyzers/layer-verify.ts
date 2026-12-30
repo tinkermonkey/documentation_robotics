@@ -52,10 +52,10 @@ import { DEPENDENCY_MANIFEST_FILE, INFERRED_TEST_CALL_EDGE, INFERRED_TEST_EDGE, 
 
 export { manifestLists };
 import { suggestionFor, suggestionOf } from "./suggestion.js";
-import { applyProjectRules, isProjectRule, projectRuleName, type CompiledRule } from "./project-rules.js";
+import { applyProjectRules, isProjectRule, projectRuleName, relationshipRuleFor, type CompiledRule } from "./project-rules.js";
 import type { LayerVerifyEntry, LayerVerifyRelationship, LayerVerifyReport, VerifyRejections, VerifyRules } from "./types.js";
 import { IgnoreFileLoader, type IgnoreRule } from "./verify-ignore.js";
-import { groupNotChecked, layerStatus, REJECTED_REASON, RULE_REASON, type LayerNouns, type NotCheckedElement } from "./verify-status.js";
+import { groupNotChecked, layerStatus, REJECTED_LINK_REASON, REJECTED_REASON, RULE_LINK_REASON, RULE_REASON, type LayerNouns, type NotCheckedElement } from "./verify-status.js";
 
 /** A model element's source location. */
 interface Location {
@@ -326,7 +326,7 @@ export async function readRecordedDecisions(
  */
 export function rejectionsApplied(recorded: RecordedDecisions, layers: LayerVerifyReport[]): VerifyRejections {
   const applied: Record<string, number> = {};
-  for (const layer of layers) applied[layer.layer] = (layer.buckets.ignored ?? []).filter((e) => e.reason === REJECTED_REASON).length;
+  for (const layer of layers) applied[layer.layer] = ignoredBecause(layer, REJECTED_REASON, REJECTED_LINK_REASON);
   const total = Object.values(applied).reduce((n, c) => n + c, 0);
   const counts = { elements: recorded.notElements.size, relationships: recorded.notRelationships.size };
   // `file` names it: the note says only why another checkout may differ (#2673).
@@ -341,7 +341,7 @@ export function rejectionsApplied(recorded: RecordedDecisions, layers: LayerVeri
       ? `No recorded rejection was applied: ${recorded.error}. Entries someone rejected may be listed as in the code only.`
       : !recorded.found
         ? `This worktree has no recorded rejections, so nothing was left out because of one. ${local}`
-        : `${counts.elements} recorded rejection(s) were read and ${total} kept an entry out of "in the code only" (each is under its layer's ignored bucket). ${local}`,
+        : `${counts.elements + counts.relationships} recorded rejection(s) were read and ${total} kept an entry out of "in the code only" (each is under its layer's ignored bucket, a link under relationships.ignored). ${local}`,
   };
 }
 
@@ -352,7 +352,7 @@ export function rejectionsApplied(recorded: RecordedDecisions, layers: LayerVeri
  */
 export function rulesApplied(read: number, layers: LayerVerifyReport[], error?: string): VerifyRules {
   const applied: Record<string, number> = {};
-  for (const layer of layers) applied[layer.layer] = (layer.buckets.ignored ?? []).filter((e) => e.reason?.startsWith(RULE_REASON)).length;
+  for (const layer of layers) applied[layer.layer] = ignoredBecause(layer, RULE_REASON, RULE_LINK_REASON);
   const total = Object.values(applied).reduce((n, c) => n + c, 0);
   const file = path.join("documentation-robotics", "extraction-rules.yaml");
   return {
@@ -363,9 +363,15 @@ export function rulesApplied(read: number, layers: LayerVerifyReport[], error?: 
     note: error
       ? `No kept rule was applied: ${error}. Entries a rule says are not elements may be listed as in the code only.`
       : read
-        ? `${read} kept rule(s) were applied as codebase_extract applies them, and ${total} kept an entry out of "in the code only" (each is under its layer's ignored bucket, with the rule).`
+        ? `${read} kept rule(s) were applied as codebase_extract applies them, and ${total} kept an entry out of "in the code only" (each is under its layer's ignored bucket, a link under relationships.ignored, with the rule).`
         : "The project keeps no extraction rules, so none was applied.",
   };
+}
+
+/** How many entries and links a layer left out for one reason: an element's and a link's reason begin differently. */
+function ignoredBecause(layer: LayerVerifyReport, element: string, link: string): number {
+  const because = (list: ReadonlyArray<{ reason?: string }> | undefined, reason: string) => (list ?? []).filter((e) => e.reason?.startsWith(reason)).length;
+  return because(layer.buckets.ignored, element) + because(layer.relationships?.ignored, link);
 }
 
 /**
@@ -771,7 +777,7 @@ async function verifyLayer(
         // The model's `tests` links the code graph can't confirm are not differences: they are for
         // the agent to check (#1413), listed under relationships.tests_to_check.
         suggestedToCheck: suggestedToCheck.length,
-        ...(rels ? { relationshipDifferences: rels.in_graph_only.length, testsToCheck: rels.tests_to_check.length, inferredToCheck: rels.inferred_to_check?.length ?? 0 } : {}),
+        ...(rels ? { relationshipDifferences: rels.in_graph_only.length, testsToCheck: rels.tests_to_check.length, inferredToCheck: rels.inferred_to_check?.length ?? 0, ignoredLinks: rels.ignored?.length ?? 0 } : {}),
       },
       check.nouns
     ),
@@ -805,6 +811,7 @@ async function verifyLayer(
       drift_count: 0,
       tests_to_check_count: rels.tests_to_check.length,
       ...(rels.inferred_to_check?.length ? { inferred_to_check_count: rels.inferred_to_check.length } : {}),
+      ...(rels.ignored?.length ? { ignored_count: rels.ignored.length } : {}),
     };
     if (rels.tests_to_check.length) report.tests_to_check_note = TESTS_TO_CHECK_NOTE;
     if (rels.inferred_to_check?.length) report.inferred_to_check_note = INFERRED_TO_CHECK_NOTE;
@@ -878,8 +885,19 @@ function testsRelationships(
     ...(edge ? { edge } : {}),
   });
   const matched = present.filter(fromTests).map(shape);
-  // A relationship recorded as not one (codebase_extract reject) is not in the code only.
-  const inCodeAll = relationships.filter((r) => fromTests(r) && !input.notRelationships?.has(`${r.source}::${r.predicate}::${r.target}`)).map(shape);
+  // A link the agent decided against is not in the code only: recorded (codebase_extract reject), or covered
+  // by a kept relationship rule, matched as codebase_extract matches it (#2821). Listed with why, never dropped unseen.
+  const ignored: LayerVerifyRelationship[] = [];
+  const inCodeAll: LayerVerifyRelationship[] = [];
+  for (const r of relationships.filter(fromTests).map(shape)) {
+    if (input.notRelationships?.has(`${r.source}::${r.predicate}::${r.target}`)) {
+      ignored.push({ ...r, reason: REJECTED_LINK_REASON });
+      continue;
+    }
+    const kept = relationshipRuleFor(input.rules ?? [], r)?.rule;
+    if (kept) ignored.push({ ...r, reason: `${RULE_LINK_REASON} (${kept.name}${kept.reason ? `: ${kept.reason}` : ""})` });
+    else inCodeAll.push(r);
+  }
   // An accepted gap on the test case says the agent decided this connection is absent (#1469): the
   // inferred link stays visible, with the gap's reason, but is not a difference to resolve.
   const accepted: LayerVerifyRelationship[] = [];
@@ -909,6 +927,7 @@ function testsRelationships(
     tests_to_check: toCheck,
     ...(inferred.length ? { inferred_to_check: inferred } : {}),
     ...(accepted.length ? { accepted_gaps: accepted } : {}),
+    ...(ignored.length ? { ignored } : {}),
   };
 }
 

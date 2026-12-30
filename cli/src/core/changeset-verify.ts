@@ -1785,9 +1785,14 @@ export function narrowVerifyReport<R extends VerifyReport>(report: R, filter: Ve
       planned,
       note:
         `summary is over the ${planned.elements} planned elements and ${planned.relationships} relationships the filter keeps, ` +
-        "with the unplanned changes touching them; wholePlan has the whole plan's, which a slice's completeness does not speak for.",
+        "with the unplanned changes touching them; wholePlan has the whole plan's, which a slice's completeness does not speak for." +
+        (report.unreferencedChangedFiles?.length || report.testsWithoutSketch?.length
+          ? " unreferencedChangedFiles and testsWithoutSketch are files no element names, so there is nothing to narrow them by: they are over the whole range."
+          : ""),
     },
     wholePlan: { summary: report.summary },
+    // The elements the range's files name, kept by the same filter as the plan's (#2817). An empty list stays: none for this slice.
+    ...(report.onChangedFiles ? { onChangedFiles: report.onChangedFiles.filter((l) => keep(l.id)) } : {}),
     ...(report.sourceReferences
       ? {
           sourceReferences: {

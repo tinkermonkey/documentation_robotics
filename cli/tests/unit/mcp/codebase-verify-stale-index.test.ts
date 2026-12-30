@@ -213,6 +213,18 @@ describe("holdStaleFiles", () => {
     expect(rows.find((r) => r.layer === "testing")).toMatchObject({ elements: 1, relationships: 2 });
   });
 
+  // A rule or a rejection decided these already: they stay, so the counts `rules` and `rejections` give still match the list.
+  it("keeps a link a rule left out when its test case is held", () => {
+    const report = analyzerReport();
+    const testing = report.layers![1];
+    const ignored = [{ source: "testing.testcasesketch.held", predicate: "tests", target: "application.applicationfunction.f", reason: "a rule" }];
+    testing.relationships = { matched: [], in_graph_only: [], tests_to_check: [], ignored } as any;
+    testing.summary.relationships = { matched_count: 0, gap_count: 0, drift_count: 0, tests_to_check_count: 0, ignored_count: 1 };
+    const out = holdStaleFiles(report, new Set([TEST_B])).report.layers![1];
+    expect(out.relationships!.ignored).toEqual(ignored);
+    expect(out.summary.relationships!.ignored_count).toBe(1);
+  });
+
   it("zeroes the inferred-to-check count when every inferred link is held", () => {
     const report = analyzerReport();
     const testing = report.layers![1];

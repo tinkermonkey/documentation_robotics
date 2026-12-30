@@ -658,6 +658,11 @@ export interface LayerVerifyReport {
      * with the gap's reason so the agent can see its earlier decision; not a difference to resolve.
      */
     accepted_gaps?: LayerVerifyRelationship[];
+    /**
+     * Links the code shows that a kept relationship rule or a recorded rejection leaves out, each with why (#2821).
+     * The agent's earlier decision, listed so it can be re-read; not a difference.
+     */
+    ignored?: LayerVerifyRelationship[];
   };
   /** What checking `relationships.tests_to_check` means. Present when that list is not empty. */
   tests_to_check_note?: string;
@@ -679,7 +684,7 @@ export interface LayerVerifyReport {
     ignored_count?: number;
     /** Symbols a rule suggests are elements the model lacks: for the agent to check, not a gap (see `buckets.suggested_to_check`). */
     suggested_to_check_count?: number;
-    relationships?: { matched_count: number; gap_count: number; drift_count: number; tests_to_check_count?: number; inferred_to_check_count?: number };
+    relationships?: { matched_count: number; gap_count: number; drift_count: number; tests_to_check_count?: number; inferred_to_check_count?: number; ignored_count?: number };
   };
 }
 
