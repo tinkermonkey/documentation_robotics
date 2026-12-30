@@ -245,4 +245,14 @@ describe("usedByChanged (#2721)", () => {
     const text = `const long = ${Array.from({ length: 20000 }, () => '"a"').join(" + ")};\nexport function run() {\n  send();\n}\n`;
     expect(ids(run(text, [3], ["send"]))).toEqual([["send", "changedLine"]]);
   });
+
+  it("reads every condition of an else-if chain that leaves, and takes a logical left side as used", () => {
+    const text = "export function run(a: boolean, b: boolean) {\n  if (a) return 1;\n  else if (b) return 2;\n  announce();\n}\nexport function other(x: boolean) {\n  if (x) {\n    ready() || warm();\n  }\n}\nfunction busy() {\n  return true;\n}\n";
+    expect(ids(run(text, [3], ["announce"]))).toEqual([["announce", "condition"]]);
+    const guarded = text.replace("if (x) {", "if (busy()) {");
+    const c = run(guarded, [12], ["ready", "warm", "busy"]);
+    c.symbols = { [RUN]: [["run", 1, 5], ["other", 6, 10], ["busy", 11, 13]] };
+    c.edges = [call([RUN, "other"], [HELPERS, "ready"]), call([RUN, "other"], [HELPERS, "warm"]), call([RUN, "other"], [RUN, "busy"])];
+    expect(ids(c)).toEqual([["warm", "condition"]]);
+  });
 });

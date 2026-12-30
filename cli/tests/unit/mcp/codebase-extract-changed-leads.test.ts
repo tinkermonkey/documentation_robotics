@@ -151,9 +151,26 @@ describe("what a since run names of its range (#2835, #2721)", () => {
     expect((await call({ list: "onChangedFiles" })).total).toBe(3);
   }, SLOW);
 
+  it("does not name a callee as unchanged when its own code changed in a file a limited run leaves out", async () => {
+    const r = await run({ files: ["src/run.ts"] });
+    expect(r.usedByChanged.items.map((u: any) => u.id)).toEqual([fn("announce"), GIT]);
+  }, SLOW);
+
+  it("does not read a file the index is behind on against the changed lines", async () => {
+    // The range changed `idle`, not `ready`, and the file was edited again after the index: its lines can't be told apart.
+    await code({ "src/state.ts": STATE.replace("return false;", "return !true;") });
+    await commit("only idle");
+    await code({ "src/state.ts": STATE.replace("return false;", "return !!false;") });
+    git("add", "-A");
+    git("commit", "-qm", "after the index");
+    const r = await run({ autoIndex: false });
+    expect(r.onChangedFiles.items.filter((l: any) => l.id === fn("ready") || l.id === fn("idle")).map((l: any) => l.reading)).toEqual(["unplaced", "unplaced"]);
+    expect(r.usedByChanged.items.map((u: any) => u.id)).not.toContain(fn("ready"));
+  }, SLOW);
+
   it("gives up the leads' items before a card: counts and the list call take no room from the page", async () => {
     const modelled = Array.from({ length: 40 }, (_, i) => `modelledOperationNumber${i}`);
-    const added = Array.from({ length: 15 }, (_, i) => `brandNewFunctionNumber${i}`);
+    const added = Array.from({ length: 6 }, (_, i) => `brandNewFunctionNumber${i}`);
     const text = (names: string[], v: number) => names.map((n) => `export function ${n}(input: string) { return input + ${v}; }\n`).join("");
     const file = "src/services/orders/order-processing.ts";
     await code({ [file]: text(modelled, 1) });
@@ -173,8 +190,11 @@ describe("what a since run names of its range (#2835, #2721)", () => {
       const after = await run({ since: "modelled", detail: undefined });
       expect(after.onChangedFiles).toMatchObject({ total: 40, changed: 40 });
       expect(after.onChangedFiles.more).toContain('list: "onChangedFiles"');
-      expect(after.onChangedFiles.items.length).toBeLessThanOrEqual(10);
+      // These six cards fit whole beside the counts and not beside the names, so the names give way.
+      expect(after.onChangedFiles.items).toEqual([]);
+      expect(after.onChangedFiles.note).toBeUndefined();
       expect(after.undecided.items.length).toBeGreaterThanOrEqual(before.undecided.items.length);
+      expect(after.undecided.detail).toBe(before.undecided.detail);
     } finally {
       project.nodes.splice(nodes.length);
     }

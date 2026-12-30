@@ -196,6 +196,20 @@ function identity(item: unknown): string {
 }
 
 /**
+ * This pass's leads, each keeping the run's stronger reading of the same element where that one rests on a file this pass
+ * didn't read: an element sourced to two files isn't unchanged because the one read again is.
+ */
+function strongerReadings(carried: unknown[], now: unknown[], reread: ReadonlySet<string>): unknown[] {
+  const order = LEAD_ORDER.onChangedFiles!;
+  const before = new Map((carried as Array<{ id: string; files?: string[] }>).map((l) => [l.id, l]));
+  return (now as Array<{ id: string; files?: string[] }>).map((lead) => {
+    const was = before.get(lead.id);
+    if (!was?.files?.some((f) => !reread.has(f)) || order(was as never) >= order(lead as never)) return lead;
+    return { ...was, files: [...new Set([...was.files, ...(lead.files ?? [])])].sort() };
+  });
+}
+
+/**
  * The lists of a pass over some of a run's files: this pass's items, and the run's items it didn't read again. An earlier
  * item is dropped when it names a file this pass read again, or is the same item as one of this pass's (this pass's wins).
  */
@@ -211,8 +225,11 @@ export function mergeRunLists(
     const identify = order ? (i: unknown) => (i as { id: string }).id : identity;
     const seen = new Set(now.map(identify));
     const kept = (carried?.[key] ?? []).filter((i) => !touches(i, reread) && !seen.has(identify(i)));
-    const all = [...now, ...kept];
+    const all = [...(key === "onChangedFiles" ? strongerReadings(carried?.[key] ?? [], now, reread) : now), ...kept];
     out[key] = order ? all.sort((a, b) => order(a as never) - order(b as never)) : all;
   }
+  // An element whose own code a pass reads as changed is no longer one whose code didn't.
+  const changed = new Set((out.onChangedFiles ?? []).filter((l) => (l as { reading?: string }).reading === "changed").map((l) => (l as { id: string }).id));
+  if (out.usedByChanged) out.usedByChanged = out.usedByChanged.filter((u) => !changed.has((u as { id: string }).id));
   return out;
 }

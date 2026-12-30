@@ -172,6 +172,12 @@ function readScript(file: string, text: string, lines: FileLines): ScriptReading
     !!s &&
     (ts.isReturnStatement(s) || ts.isThrowStatement(s) || ts.isContinueStatement(s) || ts.isBreakStatement(s) || (ts.isBlock(s) && leaves(s.statements[s.statements.length - 1])));
 
+  /** The conditions that decide whether an `if`, its `else if`s included, leaves the block: none when no branch does. */
+  const exitConditions = (s: TS.IfStatement): TS.Expression[] => {
+    const rest = s.elseStatement && ts.isIfStatement(s.elseStatement) ? exitConditions(s.elseStatement) : [];
+    return rest.length || leaves(s.thenStatement) || leaves(s.elseStatement) ? [s.expression, ...rest] : [];
+  };
+
   /** The conditions a node runs under (`around`), and those of the earlier `if`s that leave before it is reached (`before`). */
   const conditionsOf = (node: TS.Node): { around: TS.Expression[]; before: TS.Expression[] } => {
     const out: TS.Expression[] = [];
@@ -180,7 +186,7 @@ function readScript(file: string, text: string, lines: FileLines): ScriptReading
       if (ts.isBlock(parent) || ts.isCaseClause(parent) || ts.isDefaultClause(parent)) {
         for (const s of parent.statements) {
           if (s === child) break;
-          if (ts.isIfStatement(s) && (leaves(s.thenStatement) || leaves(s.elseStatement))) before.push(s.expression);
+          if (ts.isIfStatement(s)) before.push(...exitConditions(s));
         }
       }
       if (ts.isIfStatement(parent) && child !== parent.expression) out.push(parent.expression);
@@ -207,7 +213,7 @@ function readScript(file: string, text: string, lines: FileLines): ScriptReading
         ts.isAwaitExpression(parent) ||
         ts.isVoidExpression(parent) ||
         ts.isParenthesizedExpression(parent) ||
-        (ts.isBinaryExpression(parent) && LOGICAL.has(ts.tokenToString(parent.operatorToken.kind) ?? "")) ||
+        (ts.isBinaryExpression(parent) && node === parent.right && LOGICAL.has(ts.tokenToString(parent.operatorToken.kind) ?? "")) ||
         (ts.isConditionalExpression(parent) && node !== parent.condition)
       ) {
         node = parent;

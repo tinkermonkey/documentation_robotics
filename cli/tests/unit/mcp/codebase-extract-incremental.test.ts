@@ -173,6 +173,22 @@ describe("decidedByFile", () => {
 });
 
 describe("mergeRunLists", () => {
+  it("keeps a lead's changed reading from a file a pass didn't read, and takes it out of the unchanged-code leads (#2835)", () => {
+    const merged = mergeRunLists(
+      {
+        onChangedFiles: [{ id: "two-files", files: ["a.ts", "b.ts"], reading: "changed", symbols: ["one"] }],
+        usedByChanged: [{ id: "since-edited", viaFile: "a.ts", why: "condition" }, { id: "kept", viaFile: "a.ts", why: "condition" }],
+      },
+      { onChangedFiles: [{ id: "two-files", files: ["b.ts"], reading: "unchanged" }, { id: "since-edited", files: ["b.ts"], reading: "changed" }] },
+      new Set(["b.ts"])
+    );
+    expect(merged.onChangedFiles.map((l: any) => [l.id, l.reading, l.files])).toEqual([
+      ["two-files", "changed", ["a.ts", "b.ts"]],
+      ["since-edited", "changed", ["b.ts"]],
+    ]);
+    expect(merged.usedByChanged.map((u: any) => u.id)).toEqual(["kept"]);
+  });
+
   it("replaces a range lead by its element, drops one whose calling file was read again, and keeps the lists' order (#2835, #2721)", () => {
     const use = (id: string, why: string, viaFile: string, extra: object = {}) => ({ id, symbol: id, via: "run", viaFile, line: 1, why, ...extra });
     const merged = mergeRunLists(

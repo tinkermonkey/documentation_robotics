@@ -2507,7 +2507,7 @@ const USED_BY_CHANGED_NOTE =
 /** The most items a run answer shows of each lead list: `list:` reads the rest. */
 const LEAD_ITEMS = 10;
 
-/** The answer's `onChangedFiles` and `usedByChanged` (#2835, #2721): counts and the first items, or the call that lists them. */
+/** The answer's `onChangedFiles` and `usedByChanged` (#2835, #2721): counts and the first items, or (`limit` 0) the counts and the call that lists them alone. */
 function changedSections(
   leads: ChangedFileLead[],
   uses: ChangedUse[],
@@ -2521,18 +2521,19 @@ function changedSections(
   const condition = uses.filter((u) => u.why === "condition").length;
   const common = uses.filter((u) => u.callers !== undefined).length;
   const used = { total: uses.length, condition, changedLine: uses.length - condition, ...(common ? { commonHelpers: common } : {}) };
+  const reading = (note: string) => (limit ? { note } : {});
   return {
     ...(leads.length
       ? {
           onChangedFiles: repeated.onChangedFiles
             ? { ...onChanged, same: sameAsLastRun("onChangedFiles", leads.length) }
-            : { ...capped(leads, limit, "onChangedFiles"), ...onChanged, ...(why.unplacedWhy ? { unplacedWhy: why.unplacedWhy } : {}), note: ON_CHANGED_FILES_LEADS_NOTE },
+            : { ...capped(leads, limit, "onChangedFiles"), ...onChanged, ...(why.unplacedWhy ? { unplacedWhy: why.unplacedWhy } : {}), ...reading(ON_CHANGED_FILES_LEADS_NOTE) },
         }
       : {}),
     ...(why.notComputed
       ? { usedByChanged: { notComputed: why.notComputed } }
       : uses.length
-        ? { usedByChanged: repeated.usedByChanged ? { ...used, same: sameAsLastRun("usedByChanged", uses.length) } : { ...capped(uses, limit, "usedByChanged"), ...used, note: USED_BY_CHANGED_NOTE } }
+        ? { usedByChanged: repeated.usedByChanged ? { ...used, same: sameAsLastRun("usedByChanged", uses.length) } : { ...capped(uses, limit, "usedByChanged"), ...used, ...reading(USED_BY_CHANGED_NOTE) } }
         : {}),
   };
 }
@@ -5403,7 +5404,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         let inCodeScope: ((file: string) => boolean) | null = null;
         /** Git's account of the range as it was read, before it is cut to code: what a saved run keeps. */
         const changesRead = changes;
-        /** The range cut to code, before a narrowed re-run cuts it further. */
+        /** The range cut to code, before a limited run or a narrowed re-run cuts it further. */
         let codeRange: CodeChangesResult | null = null;
         let rangeLimit: RangeLimit | null = null;
         if (changes) {
@@ -5411,6 +5412,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             .map((d) => path.relative(codebaseRoot, d).split(path.sep).join("/"))
             .filter((d) => d && !d.startsWith(".."));
           rangeChanges = scopeChanges(changes, (f) => !inDirs(f, drDirs));
+          const wholeRange = rangeChanges;
           // A limited run sees only its files of the range (#2444): every pass below reads this account.
           if (limit) {
             rangeLimit = limitRange(rangeChanges, limit, since!, codebaseRoot);
@@ -5424,7 +5426,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           inCodeScope = (f) =>
             readBySaved && ofRange.has(f) ? readBySaved.has(f) : isExtractedFile(f) || referenced.has(f);
           changes = scopeChanges(rangeChanges, inCodeScope);
-          codeRange = changes;
+          codeRange = scopeChanges(wholeRange, inCodeScope);
         }
         // A narrower re-run (files, forAdded): inside the run's range, never beyond it.
         let narrowing = narrowRerun({
@@ -5600,7 +5602,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                   ...(searched ? { files: searched } : {}),
                   ...(carriedNodes ? { carried: carriedNodes } : {}),
                   checkFiles: [...checkFiles],
-                  // The whole range's code files, so a narrowed run can still say whether a callee's own code changed (#2721).
+                  // The whole range's code files, so a run over some of them can still say whether a callee's own code changed (#2721).
                   ...(changes ? { changedFiles: codeRange!.changed } : {}),
                   deadline,
                   // A preview counts what would be staged; cluster evidence is never staged, so it isn't asked for.
