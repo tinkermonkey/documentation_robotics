@@ -10,7 +10,8 @@ description: |-
 
   **Done when:** each of the three is covered by a test, and the brief keeps its size budget and compact form.
 created: 2026-12-30T01:42:44.791Z
-status: staged
+modified: 2026-12-30T02:57:00.518Z
+status: committed
 baseSnapshot: v2:sha256:773fc822b8ec9d9ef738c9a9623365fff6499194f8baf9c09d90fc445017e073
 origin:
   kind: plan

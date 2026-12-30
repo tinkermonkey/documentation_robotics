@@ -2,7 +2,8 @@ id: changeset-1798596320543-8390bkli0
 name: extract-8ae0c69..a6ff317
 description: "As built for brief-shows-plan-faults: descriptionMentions and source-file peers in changeset_brief, and the branch drift sentence with no plan to land (#2710, #2814, #2828)."
 created: 2026-12-30T02:05:20.655Z
-status: staged
+modified: 2026-12-30T02:57:01.705Z
+status: recorded
 baseSnapshot: v2:sha256:773fc822b8ec9d9ef738c9a9623365fff6499194f8baf9c09d90fc445017e073
 origin:
   kind: extract
