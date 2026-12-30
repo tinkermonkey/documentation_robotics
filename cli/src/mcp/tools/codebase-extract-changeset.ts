@@ -76,7 +76,7 @@ export async function latestRun(projectRoot: string, manager: StagingAreaManager
 }
 
 /** A ref that names another commit once HEAD moves (`HEAD~1`, `@^`): the same words are then another range. */
-const MOVES_WITH_HEAD = /(^|[^\w/-])(HEAD|@)(?![\w{/-])|^HEAD\b/;
+export const MOVES_WITH_HEAD = /(^|[^\w/-])(HEAD|@)(?![\w{/-])|^HEAD\b/;
 
 /**
  * The staged as-built record a run with no `changeset` goes on with: the latest of the same range and plan, at whatever commit it was

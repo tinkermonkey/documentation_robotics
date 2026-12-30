@@ -1,0 +1,17 @@
+id: changeset-1798668188510-kpxo47x4t
+name: extract-reads-the-range-asked-for
+description: |-
+  A `codebase_extract` read (`view`, `list`, `page`) or reject that names `since` is answered from a run of that range, or refused with the argument that doesn't match (#2927).
+
+  **In scope:** `application.applicationservice.create-codebase-extract-handler`, `application.applicationfunction.with-preview-before-read`, and their test sketches.
+
+  **Done when:**
+  - with several runs in the checkout, a read or reject that names `since` and no changeset takes the run of that range;
+  - with none of that range, it is refused naming `since`, for a waiting, landed or empty run too, and nothing is recorded;
+  - a preview read that also carries a reject previews the range named first.
+created: 2026-12-30T22:03:08.597Z
+status: staged
+baseSnapshot: v2:sha256:c2dbffb0410b2db6c96aae677739a761c15094357775e599bfc8d4b766f30a9b
+origin:
+  kind: plan
+purpose: plan
