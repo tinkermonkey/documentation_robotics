@@ -2,11 +2,11 @@
   "version": 1,
   "changesetId": "changeset-1798588454721-y493r3l80",
   "changesetName": "analyzer-failures-as-built",
-  "gitHead": "1410be89acfd937a8c9089624e8c3ab18ecb7fc9",
+  "gitHead": "07c487e2f6ccf11b514441c165cc6ee0dad2359b",
   "since": "origin/main",
-  "base": "c252be0406522e442a7f948c95fac6bcca368601",
+  "base": "bd274d97b484f1ddc6ecc0ee32e1775efc1b816f",
   "layers": null,
-  "writtenAt": "2026-12-30T00:33:54.519Z",
+  "writtenAt": "2026-12-30T01:01:14.142Z",
   "staged": [
     {
       "id": "data-model.objectschema.analyzer-process",
@@ -85,15 +85,6 @@
       "file": "cli/tests/unit/analyzers/start-failure.test.ts",
       "symbol": "startFailureSuggestions > names the running daemon with its process id and age, and says nothing should be stopped",
       "name": "startFailureSuggestions > names the running daemon with its process id and age, and says nothing should be stopped",
-      "origin": {
-        "by": "agent"
-      }
-    },
-    {
-      "id": "testing.testcasesketch.start-failure-suggestions-says-a-daemon-with-no-index-run-may-be-hung",
-      "file": "cli/tests/unit/analyzers/start-failure.test.ts",
-      "symbol": "startFailureSuggestions > says a daemon with no index run may be hung",
-      "name": "startFailureSuggestions > says a daemon with no index run may be hung",
       "origin": {
         "by": "agent"
       }
@@ -268,14 +259,52 @@
       "origin": {
         "by": "agent"
       }
+    },
+    {
+      "id": "application.applicationfunction.not-a-commit-evidence",
+      "file": "cli/src/mcp/tools/codebase-extract-detect.ts",
+      "symbol": "notACommitEvidence",
+      "name": "Not A Commit Evidence",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.start-failure-suggestions-offers-more-time-and-the-cache-folder-when-the-analyzers-own-deadline-for-9f46b939",
+      "file": "cli/tests/unit/analyzers/start-failure.test.ts",
+      "symbol": "startFailureSuggestions > offers more time and the cache folder when the analyzer's own deadline for its daemon ran out",
+      "name": "startFailureSuggestions > offers more time and the cache folder when the analyzer's own deadline for its daemon ran out",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-detect-changes-fallback-is-said-first-with-what-to-do-next-1991-records-what-git-resolves-and-b2ea7459",
+      "file": "cli/tests/unit/mcp/codebase-extract-answers.test.ts",
+      "symbol": "a detect_changes fallback is said first, with what to do next (#1991) > records what git resolves and which daemon ran, for a report of a commit the analyzer could not resolve (#2689)",
+      "name": "a detect_changes fallback is said first, with what to do next (#1991) > records what git resolves and which daemon ran, for a report of a commit the analyzer could not resolve (#2689)",
+      "origin": {
+        "by": "agent"
+      }
     }
   ],
   "updated": [],
   "candidateDeletes": [
     "testing.testcasesketch.start-failure-suggestions-says-a-daemon-with-no-index-run-may-be-hung"
   ],
-  "suggestedLinks": [],
-  "suggestedDeletes": [
-    "testing.testcasesketch.start-failure-suggestions-says-a-daemon-with-no-index-run-may-be-hung"
-  ]
+  "suggestedLinks": [
+    "application.applicationfunction.detect-changed-symbols::depends-on::application.applicationfunction.not-a-commit-evidence",
+    "product.feature.extraction-to-a-changeset::depends-on::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.a-card-with-no-visibility-is-addressed-as-none-2182-decides-where-takes-visibility-none-and-refuses-8c602f34::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.a-detect-changes-fallback-is-said-first-with-what-to-do-next-1991-records-what-git-resolves-and-b2ea7459::tests::application.applicationfunction.detection-fallback-notice",
+    "testing.testcasesketch.a-detect-changes-fallback-is-said-first-with-what-to-do-next-1991-records-what-git-resolves-and-b2ea7459::tests::application.applicationfunction.not-a-commit-evidence",
+    "testing.testcasesketch.codebase-extract-takes-the-shapes-it-documents-1973-accept-deletes-with-an-item-reaches-the-handler-cb7ab622::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.decided-rules-say-whether-they-were-saved-1940-a-kept-item-is-a-rule-whatever-it-matched-one-that-cc4a6f49::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.decided-rules-say-whether-they-were-saved-1940-a-kept-item-is-saved-to-the-rules-file-one-not-kept-d67cf0d1::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.decided-rules-say-whether-they-were-saved-1940-a-preview-says-would-save-and-writes-nothing-a-later-dec1f9b4::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.start-failure-suggestions-offers-more-time-and-the-cache-folder-when-the-analyzers-own-deadline-for-9f46b939::tests::application.applicationfunction.start-failure-suggestions",
+    "testing.testcasesketch.suggested-updates-is-a-list-even-when-empty-1992-a-run-says-suggested-updates-total-0-and-list-fd7dd2e7::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.suggested-updates-is-a-list-even-when-empty-1992-list-rule-decided-without-a-rule-is-still-refused::tests::product.feature.changed-files-accounted-for"
+  ],
+  "suggestedDeletes": []
 }

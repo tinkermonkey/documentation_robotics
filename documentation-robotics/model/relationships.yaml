@@ -9243,6 +9243,11 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.analyzer-commands
+  target: application.applicationfunction.analyzer-changed
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.analyzer-commands
   target: application.applicationfunction.analyzer-registry-get-instance
   predicate: depends-on
   layer: application
@@ -9489,6 +9494,11 @@
   category: structural
 - source: application.applicationfunction.analyzer-unavailable-error
   target: application.applicationfunction.analyzer-install-guide
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.analyzer-unavailable-error
+  target: application.applicationfunction.start-failure-suggestions
   predicate: depends-on
   layer: application
   category: structural
@@ -14094,6 +14104,11 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.cbm-analyzer-index
+  target: application.applicationfunction.analyzer-changed
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.cbm-analyzer-index
   target: application.applicationfunction.cbm-analyzer-status
   predicate: depends-on
   layer: application
@@ -14172,6 +14187,12 @@
   target: application.applicationservice.conformance-command
   predicate: realizes
   layer: application
+  category: structural
+- source: application.applicationfunction.cbm-analyzer-index
+  target: motivation.requirement.a-failed-analyzer-says-why-and-what-to-do
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.cbm-analyzer-query
   target: data-model.objectschema.analyzer-codebase-options
@@ -14564,6 +14585,11 @@
   category: structural
 - source: application.applicationfunction.cbm-not-installed-error
   target: application.applicationfunction.cbm-not-installed-message
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.cbm-not-installed-error
+  target: application.applicationfunction.start-failure-suggestions
   predicate: depends-on
   layer: application
   category: structural
@@ -22819,6 +22845,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.detect-changed-symbols
+  target: application.applicationfunction.not-a-commit-evidence
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.detect-changed-symbols
   target: application.applicationservice.create-codebase-extract-handler
   predicate: realizes
   layer: application
@@ -22932,6 +22963,12 @@
   target: application.applicationservice.create-codebase-extract-handler
   predicate: realizes
   layer: application
+  category: structural
+- source: application.applicationfunction.detection-fallback-notice
+  target: motivation.requirement.a-failed-analyzer-says-why-and-what-to-do
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.diff-briefs
   target: application.dataobject.layer
@@ -30735,6 +30772,12 @@
   layer: application
   category: structural
 - source: application.applicationfunction.judge-index
+  target: data-model.objectschema.analyzer-mismatch
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.judge-index
   target: data-model.objectschema.index-judgement
   predicate: accesses
   layer: application
@@ -37002,6 +37045,11 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.no-usable-analyzers-report
+  target: application.applicationfunction.start-failure-suggestions
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.node-aievaluator-evaluate-layers
   target: data-model.objectschema.layer-aireview
   predicate: accesses
@@ -37500,6 +37548,22 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.not-a-commit-evidence
+  target: application.applicationfunction.running-analyzer-processes
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.not-a-commit-evidence
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.not-a-commit-evidence
+  target: motivation.requirement.a-failed-analyzer-says-why-and-what-to-do
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.not-element-items
   target: data-model.objectschema.decisions-file
   predicate: accesses
@@ -37629,6 +37693,11 @@
   category: structural
 - source: application.applicationfunction.not-installed-error
   target: application.applicationfunction.install-suggestions
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.not-installed-error
+  target: application.applicationfunction.start-failure-suggestions
   predicate: depends-on
   layer: application
   category: structural
@@ -48521,6 +48590,18 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.running-analyzer-processes
+  target: data-model.objectschema.analyzer-process
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.running-analyzer-processes
+  target: motivation.requirement.a-failed-analyzer-says-why-and-what-to-do
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.running-central-link
   target: data-model.objectschema.central-deps
   predicate: accesses
@@ -54174,6 +54255,17 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.start-failure-suggestions
+  target: application.applicationfunction.running-analyzer-processes
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.start-failure-suggestions
+  target: motivation.requirement.a-failed-analyzer-says-why-and-what-to-do
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.start-index-job
   target: data-model.objectschema.start-index-job-options
   predicate: accesses
@@ -54430,6 +54522,12 @@
   target: application.applicationfunction.stdio-client-reject-pending
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.stdio-client-spawn
+  target: motivation.requirement.a-failed-analyzer-says-why-and-what-to-do
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.step
   target: application.applicationfunction.run
@@ -59194,6 +59292,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.verify-with-code-graph
+  target: application.applicationfunction.start-failure-suggestions
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.verify-with-code-graph
   target: application.applicationfunction.verify-changeset-in-model
   predicate: depends-on
   layer: application
@@ -59207,6 +59310,12 @@
   target: application.applicationservice.changeset-verify-handler
   predicate: realizes
   layer: application
+  category: structural
+- source: application.applicationfunction.verify-with-code-graph
+  target: motivation.requirement.a-failed-analyzer-says-why-and-what-to-do
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.verify-with-code-graph
   target: motivation.requirement.verification-says-what-it-could-not-check
@@ -62226,6 +62335,12 @@
   layer: application
   targetLayer: product
   category: structural
+- source: application.applicationservice.create-codebase-index-handler
+  target: motivation.requirement.a-failed-analyzer-says-why-and-what-to-do
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationservice.create-codebase-query-handler
   target: data-model.objectschema.codebase-query-args
   predicate: accesses
@@ -64235,6 +64350,11 @@
   category: structural
 - source: data-model.objectschema.field-merge
   target: data-model.objectschema.kept-field
+  predicate: references
+  layer: data-model
+  category: structural
+- source: data-model.objectschema.index-judgement
+  target: data-model.objectschema.analyzer-mismatch
   predicate: references
   layer: data-model
   category: structural
@@ -70130,6 +70250,18 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.a-detect-changes-fallback-is-said-first-with-what-to-do-next-1991-names-why-what-it-costs-and-the-cb00a554
+  target: application.applicationfunction.detection-fallback-notice
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-detect-changes-fallback-is-said-first-with-what-to-do-next-1991-records-what-git-resolves-and-b2ea7459
+  target: application.applicationfunction.not-a-commit-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-detect-changes-fallback-is-said-first-with-what-to-do-next-1991-says-to-run-again-not-to-re-index-fed34d00
   target: application.applicationfunction.detection-fallback-notice
   predicate: tests
   layer: testing
@@ -86283,6 +86415,12 @@
   category: structural
 - source: testing.testcasesketch.changeset-verify-sized-pages-1350-holds-fewer-entries-per-list-than-the-default-when-the-default-405bfc12
   target: application.applicationservice.relationship-add-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-verify-with-an-analyzer-that-will-not-start-2807-says-the-installed-analyzer-could-not-be-bc584df9
+  target: application.applicationfunction.verify-with-code-graph
   predicate: tests
   layer: testing
   targetLayer: application
@@ -108151,6 +108289,18 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.index-freshness-bug-11-names-the-binary-and-version-on-each-side-and-codebase-index-says-so-as-it-125e5eed
+  target: application.applicationfunction.judge-index
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.index-freshness-bug-11-names-the-binary-and-version-on-each-side-and-codebase-index-says-so-as-it-125e5eed
+  target: application.applicationservice.create-codebase-index-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.index-freshness-bug-11-names-the-files-edited-since-the-index-when-it-is-also-stale-in-commits-so-a-fc816673
   target: application.applicationfunction.index-stale-files
   predicate: tests
@@ -108195,6 +108345,12 @@
   category: structural
 - source: testing.testcasesketch.index-freshness-bug-11-records-the-working-tree-as-a-run-starts-for-the-run-that-writes-the-index
   target: application.applicationservice.create-codebase-index-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.index-metadata-records-the-analyzer-version-round-trips-analyzer-version-and-analyzer-path-and-9d0da928
+  target: application.applicationfunction.read-index-meta
   predicate: tests
   layer: testing
   targetLayer: application
@@ -125389,6 +125545,60 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.start-failure-suggestions-does-not-call-a-daemon-hung-that-is-younger-than-the-wait-or-one-that-ec1fa1fa
+  target: application.applicationfunction.start-failure-suggestions
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.start-failure-suggestions-does-not-look-for-processes-when-the-binary-itself-failed
+  target: application.applicationfunction.start-failure-suggestions
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.start-failure-suggestions-does-not-name-the-daemon-for-a-refusal-that-says-nothing-of-it
+  target: application.applicationfunction.start-failure-suggestions
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.start-failure-suggestions-fits-one-note
+  target: application.applicationfunction.start-failure-suggestions
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.start-failure-suggestions-keeps-the-timeout-and-version-steps-when-no-shared-process-is-running
+  target: application.applicationfunction.start-failure-suggestions
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.start-failure-suggestions-names-the-running-daemon-with-its-process-id-and-age-and-says-nothing-a4d73a90
+  target: application.applicationfunction.start-failure-suggestions
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.start-failure-suggestions-offers-more-time-and-the-cache-folder-when-the-analyzers-own-deadline-for-9f46b939
+  target: application.applicationfunction.start-failure-suggestions
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.start-failure-suggestions-says-a-daemon-older-than-the-wait-with-no-index-run-may-be-hung-and-that-cb32e455
+  target: application.applicationfunction.start-failure-suggestions
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.start-failure-suggestions-says-what-a-cache-folder-or-build-conflict-takes
+  target: application.applicationfunction.start-failure-suggestions
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.state-dir-prefers-dr-state-dir-then-xdg-state-home-dr-then-local-state-dr
   target: application.applicationfunction.state-dir
   predicate: tests
@@ -125403,6 +125613,42 @@
   category: structural
 - source: testing.testcasesketch.stdio-bridge-a-rejected-token-1616-reconnects-on-401-and-404-but-not-on-other-statuses
   target: application.applicationfunction.is-reconnectable
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.stdio-client-initialize-timeout-defaults-to-40-seconds-past-the-analyzers-own-30-s-start-deadline
+  target: application.applicationfunction.resolve-init-timeout-ms
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.stdio-client-with-an-analyzer-that-cant-start-gives-the-analyzer-a-start-deadline-inside-its-own-25b439ed
+  target: application.applicationcomponent.stdio-client
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.stdio-client-with-an-analyzer-that-cant-start-repeats-its-stderr-without-the-advice-to-stop-fdd71502
+  target: application.applicationcomponent.stdio-client
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.stdio-client-with-an-analyzer-that-cant-start-says-the-analyzer-gave-no-reason-when-its-answer-was-b1ca3299
+  target: application.applicationcomponent.stdio-client
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.stdio-client-with-an-analyzer-that-cant-start-says-what-it-last-wrote-to-stderr-when-it-exits-f97cc933
+  target: application.applicationcomponent.stdio-client
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.stdio-client-with-an-analyzer-that-cant-start-says-what-the-analyzer-answered-before-exiting
+  target: application.applicationcomponent.stdio-client
   predicate: tests
   layer: testing
   targetLayer: application
@@ -127063,6 +127309,42 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.the-analyzers-own-words-are-kept-without-its-advice-to-stop-or-close-something
+  target: application.applicationcomponent.stdio-client
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-analyzers-own-words-arrive-before-dr-gives-up-since-the-analyzer-is-given-less-time-than-dr-4417fd0c
+  target: application.applicationcomponent.stdio-client
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-analyzers-running-processes-can-run-ps-on-this-machine
+  target: application.applicationfunction.running-analyzer-processes
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-analyzers-running-processes-gives-an-age-in-its-two-largest-units
+  target: application.applicationfunction.running-analyzer-processes
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-analyzers-running-processes-reads-the-daemon-and-index-runs-from-ps-and-nothing-that-only-aab8d53d
+  target: application.applicationfunction.running-analyzer-processes
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-analyzers-running-processes-reads-the-daemon-and-index-runs-from-ps-and-nothing-that-only-aab8d53d
+  target: data-model.objectschema.analyzer-process
+  predicate: tests
+  layer: testing
+  targetLayer: data-model
+  category: structural
 - source: testing.testcasesketch.the-arguments-are-the-shared-fragments-builds-since-and-files-from-the-vocabulary-and-accepts-a-34787bef
   target: application.applicationfunction.files-argument
   predicate: tests
@@ -128450,6 +128732,18 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.the-index-path-end-to-end-says-the-index-is-fresh-only-when-the-analyzer-holds-it-2812
+  target: application.applicationfunction.cbm-analyzer-index
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-index-path-end-to-end-says-which-analyzer-built-the-index-and-which-it-runs-before-rebuilding-392b0e9d
+  target: application.applicationfunction.analyzer-commands
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-index-path-end-to-end-says-which-analyzer-built-the-index-and-which-it-runs-before-rebuilding-392b0e9d
   target: application.applicationfunction.cbm-analyzer-index
   predicate: tests
   layer: testing
