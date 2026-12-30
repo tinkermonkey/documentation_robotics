@@ -34,6 +34,7 @@ const HELD: Record<string, string> = {
   "src/café.ts": "export const accented = true;\n",
   "src/sub/b.ts": "b\n",
   "src/[id]/page.tsx": "export default null;\n",
+  "src/[id]/empty.tsx": "",
 };
 
 /** Paths that were not files at the base, or that git may name another way. */
@@ -112,6 +113,23 @@ describe("reading many files at a commit (#2748)", () => {
     expect(changes.fileAtBase("src/empty.ts")).toBe("");
     // an empty file named some other way than git names it is still there
     expect(changes.fileAtBase("./src/empty.ts")).toBe("");
+    // and one `git show` reads as a pattern, from a folder below: the tree has it
+    const below = await codeChangesSince(path.join(root, "src"), base);
+    if ("error" in below) throw new Error("no range");
+    expect(below.fileAtBase("./[id]/empty.tsx")).toBe("");
+  });
+
+  it("can't tell whether a file that read as empty was there, where the tree can't be listed", async () => {
+    const changes = await codeChangesSince(root, base);
+    if ("error" in changes) throw new Error("no range");
+    const real = childProcess.spawnSync;
+    const spawned = spyOn(childProcess, "spawnSync").mockImplementation(((command: string, args: string[], options: object) =>
+      args.includes("ls-tree") ? { status: 128, stdout: "", stderr: "fatal" } : real(command, args, options)) as never);
+    try {
+      expect(changes.fileAtBase("src/empty.ts")).toBeUndefined();
+    } finally {
+      spawned.mockRestore();
+    }
   });
 
   it("says so too for a codebase root below a folder named like a pattern", async () => {
