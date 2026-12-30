@@ -7,6 +7,9 @@
  * - changeset_verify (compact, sections, full, and `against: {code: true}`; `dr changeset verify --json`)
  * - codebase_verify (and `dr analyzer verify --json`)
  *
+ * A follow-up call (`sections`, or a later page) gets a short block: the first answer carried the whole
+ * one, so it covers only the lists asked for (#2673, #2739).
+ *
  * The blocks take the report structurally, so this file imports nothing from the verifiers.
  */
 
@@ -22,6 +25,21 @@ export interface VerifyInterpret {
 
 interface Counted {
   length: number;
+}
+
+/** A call that asks for some lists, or a later page, after one that carried the whole block. */
+export interface FollowUp {
+  /** The sections asked for; without them, a later page of every list. */
+  sections?: readonly string[];
+}
+
+/** The last start step of a short block: where the rest of it is. */
+const FIRST_ANSWER = "The answer without sections or offset says the rest of how to start.";
+
+/** The evidence entries a follow-up's sections are about, by `what`; all of them when it names none that has one. */
+function evidenceFor(evidence: VerifyInterpret["evidence"], wanted: ReadonlySet<string>): VerifyInterpret["evidence"] {
+  const found = evidence.filter((e) => wanted.has(e.what));
+  return found.length ? found : evidence;
 }
 
 /** The parts of a changeset_verify report the interpret block counts. */
@@ -45,7 +63,7 @@ export interface ChangesetVerifyInterpretInput {
 }
 
 /** changeset_verify's block: two records compared, evidence listed, the build judged by the agent. */
-export function changesetVerifyInterpret(report: ChangesetVerifyInterpretInput): VerifyInterpret {
+export function changesetVerifyInterpret(report: ChangesetVerifyInterpretInput, followUp?: FollowUp): VerifyInterpret {
   const e = report.summary.elements;
   const r = report.summary.relationships;
   const moved = report.elements.missing.filter((m) => m.movedCandidates?.length).length;
@@ -106,6 +124,26 @@ export function changesetVerifyInterpret(report: ChangesetVerifyInterpretInput):
       count: unverifiable,
     });
   }
+  const notFoundStart = notFound ? [`Read the ${notFound} link(s) marked notFoundInBuild first: a planned link the build doesn't show is a gap unless the code has it.`] : [];
+  if (followUp?.sections?.length) {
+    const sections = followUp.sections;
+    const has = (...names: string[]) => names.some((n) => sections.includes(n));
+    const wanted = new Set([
+      ...(has("matched", "probable") ? ["matched / probable"] : []),
+      ...(has("missing", "divergent", "probable") ? ["missing and divergent", "missing items with movedCandidates"] : []),
+      ...(has("testsToCheck", "suggestedToCheck", "callPathsToCheck", "deletionsToCheck") ? ["testsToCheck, suggestedToCheck, callPathsToCheck, deletionsToCheck"] : []),
+      ...(has("unverifiable") ? ["description-only plan", "unverifiable", "the other unverifiable items", "unverifiable links marked notFoundInBuild"] : []),
+    ]);
+    return {
+      rule: "You judge whether the build matches the plan; DR reports evidence, and there is no one-word verdict.",
+      evidence: wanted.size ? evidenceFor(evidence, wanted) : [{ what: sections.join(", "), from: "leads and records to read, each with its own note: evidence, not a ruling" }],
+      start: [
+        ...(has("unverifiable") ? notFoundStart : []),
+        "Read the code behind each item before you act on it. What the tools can't see is not missing and not drift.",
+        FIRST_ANSWER,
+      ],
+    };
+  }
   return {
     rule:
       "You judge whether the build matches the plan; DR compares two records and reports evidence. Nothing here edited the plan, treated an item as built or missing for you, or ruled the build complete. " +
@@ -114,7 +152,7 @@ export function changesetVerifyInterpret(report: ChangesetVerifyInterpretInput):
     start: [
       "Read confidence.because first: it says what limits the evidence (a thin as-built side, extraction's blind spots, probable matches).",
       "Take missing, divergent and probable one line at a time and read the code behind each: is the planned thing built under another name, file or type (movedCandidates, candidates), or not built?",
-      ...(notFound ? [`Read the ${notFound} link(s) marked notFoundInBuild first: a planned link the build doesn't show is a gap unless the code has it.`] : []),
+      ...notFoundStart,
       "Check what the tools cannot see (unverifiable, testsToCheck, suggestedToCheck, callPathsToCheck, deletionsToCheck) in the code. Never count it as missing or drift, and never accept it away without reading.",
       "Verify means the as-built accounts for every change in the diff, settled by reading the code: say what you checked, corrected and could not settle. Edit the plan or the model only on what you read, activating the plan first.",
     ],
@@ -135,7 +173,7 @@ export interface CodeEvidenceInterpretInput {
 }
 
 /** changeset_verify against the code graph: evidence per planned element and link, never a verdict. */
-export function codeEvidenceInterpret(report: CodeEvidenceInterpretInput): VerifyInterpret {
+export function codeEvidenceInterpret(report: CodeEvidenceInterpretInput, followUp?: FollowUp): VerifyInterpret {
   const e = report.summary.elements;
   const r = report.summary.relationships;
   const looked = e.found + e.elsewhere + e.absent + r.direct + r.throughCalls + r.none;
@@ -161,9 +199,10 @@ export function codeEvidenceInterpret(report: CodeEvidenceInterpretInput): Verif
           "Once you have read an element's file, set its source reference with changeset_adopt_source_references and references: [{id, sourceFile, sourceSymbol}] (no against is needed, and no as-built changeset): the references you confirmed are set on the plan as they are.",
         ]
       : [];
-  return {
-    rule:
-      "You judge what the code and the plan say together; DR looked symbols and calls up in the code graph and reports what it found. found, elsewhere, absent, direct, throughCalls and none are lookups, not verdicts on the plan.",
+  const rule =
+    "You judge what the code and the plan say together; DR looked symbols and calls up in the code graph and reports what it found. found, elsewhere, absent, direct, throughCalls and none are lookups, not verdicts on the plan.";
+  const whole: VerifyInterpret = {
+    rule,
     evidence: [
       {
         what: "elements: found / elsewhere / absent",
@@ -189,6 +228,24 @@ export function codeEvidenceInterpret(report: CodeEvidenceInterpretInput): Verif
       ...readStart,
     ],
   };
+  if (!followUp?.sections?.length) return whole;
+  const sections = followUp.sections;
+  const has = (...names: string[]) => names.some((n) => sections.includes(n));
+  const wanted = new Set([
+    ...(has("elements") ? ["elements: found / elsewhere / absent"] : []),
+    ...(has("relationships") ? ["links: direct / throughCalls / none"] : []),
+    ...(has("elementsNotChecked", "relationshipsNotChecked", "toRead", "noSourceFile") ? ["not checked"] : []),
+  ]);
+  return {
+    rule,
+    evidence: evidenceFor(whole.evidence, wanted),
+    start: [
+      "Read the code behind each item before you act on it. What the graph can't see is not missing and not drift.",
+      ...staleStart,
+      ...(has("toRead", "noSourceFile", "elementsNotChecked") ? readStart : []),
+      FIRST_ANSWER,
+    ],
+  };
 }
 
 /** The parts of a codebase_verify result the interpret block counts. */
@@ -203,6 +260,7 @@ export interface CodebaseVerifyInterpretInput {
   buckets?: VerifyBuckets;
   /** The index is stale in some source files (#2603): what was held out of the comparison for them, and the call that refreshes it. */
   stale?: { files: number; items: number };
+  followUp?: FollowUp;
 }
 
 /** codebase_verify's block: the code and the model compared, each difference a place to read, none a drift ruling. */
@@ -211,53 +269,69 @@ export function codebaseVerifyInterpret(report: CodebaseVerifyInterpretInput = {
   // Every verified layer's buckets, the API layer's included; the top-level ones are the API layer's alone.
   const lists = layers.length ? layers.map((l) => l.buckets) : report.buckets ? [report.buckets] : [];
   const total = (pick: (b: VerifyBuckets) => Counted) => lists.reduce((n, b) => n + pick(b).length, 0);
-  const inCode = total((b) => b.in_graph_only);
-  const inModel = total((b) => b.in_model_only);
-  const matched = total((b) => b.matched);
-  const suggested = total((b) => b.suggested_to_check ?? []);
   const notChecked = layers.filter((l) => l.status === "not_checked").length;
+  const counted: Array<{ what: string; from: string; count: number }> = [
+    {
+      what: "matched",
+      from: "a code symbol and a model element paired by source file and symbol, or by name: a suggestion that they are one thing",
+      count: total((b) => b.matched),
+    },
+    {
+      what: "in_graph_only",
+      from: "in the code with no element: an HTTP route, or what a kept project rule of yours says is one. A gap, another name, or not an element",
+      count: total((b) => b.in_graph_only),
+    },
+    {
+      what: "suggested_to_check",
+      from: "a Tier 0 rule or the node mapping suggests a symbol is an element (suggested_by): not a decision, never a gap or drift",
+      count: total((b) => b.suggested_to_check ?? []),
+    },
+    {
+      what: "in_model_only",
+      from: "an element names code the analyzer did not find: drift, or code it cannot read (each says why)",
+      count: total((b) => b.in_model_only),
+    },
+  ];
+  // Only what this answer counts; with no layer verified there is nothing to count.
+  const held = counted.filter((e) => e.count > 0 || lists.length === 0);
+  const evidence: VerifyInterpret["evidence"] = [
+    ...held,
+    {
+      what: "not_checked, not_indexed, ignored, tests_to_check",
+      from: "what the analyzer can't see or confirm, or a rejection or kept rule left out: never missing and never drift",
+      ...(notChecked ? { count: notChecked } : {}),
+    },
+  ];
+  const rule =
+    "You judge whether the model and the code agree; DR lists evidence, and in_step, partial and drifted only summarise it. " +
+    "A suggested type (suggested_to_check) is never a gap or drift. Nothing was staged, edited or accepted for you.";
+  const stale = report.stale
+    ? [
+        `The index is stale in ${report.stale.files} source file(s): ${report.stale.items} item(s) in them were held out of the comparison (kind staleIndex, neither missing nor drift). Call staleIndex.refresh, then codebase_verify again, or read the files.`,
+      ]
+    : [];
+  const sections = report.followUp?.sections?.map((n) => n.replace(/^relationships\./, "").replace(/_groups$/, ""));
+  if (report.followUp) {
+    const wanted = new Set(
+      (sections ?? []).map((n) => (["not_checked", "not_indexed", "ignored", "tests_to_check", "inferred_to_check"].includes(n) ? "not_checked, not_indexed, ignored, tests_to_check" : n))
+    );
+    return {
+      rule: "You judge; DR lists differences as evidence, never a ruling. suggested_to_check is never a gap or drift.",
+      evidence: wanted.size ? evidenceFor(evidence, wanted) : evidence,
+      start: [...stale, "Read the code behind each entry before you change the model.", FIRST_ANSWER],
+    };
+  }
   return {
-    rule:
-      "You judge whether the model and the code agree; DR compares what the analyzer found with what the model holds and lists the differences as evidence. in_step, partial and drifted summarise the lists, they do not rule. " +
-      "A symbol a Tier 0 rule, the node mapping or its label's default type suggests is an element is listed under suggested_to_check (in codebase_verify's answer grouped by rule and kind as suggested_to_check_groups, counted, with a sample) with its suggestion, source and confidence, never as a gap or drift; a matched element whose type differs from a suggestion carries it too. In the other layers in_graph_only holds only what your own decision (a kept project rule) says is an element. Nothing was staged, edited or accepted for you.",
-    evidence: [
-      {
-        what: "matched",
-        from: "a symbol the analyzer read pairs with a model element by source file and symbol (routes by method and path; tables, services and test cases by name and file): the pairing is a suggestion that they are the same thing",
-        count: matched,
-      },
-      {
-        what: "in_graph_only",
-        from: "the analyzer found it in the code and the model has no element paired with it: an HTTP route the analyzer read (API layer), or, in the other layers, what your own decision (a kept project rule) says is an element. It may be a gap, an element under another name, or not an element",
-        count: inCode,
-      },
-      {
-        what: "suggested_to_check",
-        from: "the analyzer found a symbol a Tier 0 rule or the node mapping suggests is an element and the model has none paired with it; each entry names the suggestion (suggested_by, suggestion.source, suggestion.confidence). A suggestion is not a decision: it is never a gap or drift",
-        count: suggested,
-      },
-      {
-        what: "in_model_only",
-        from: "a model element names code the analyzer did not find; each carries its reason. It may be drift, or code the analyzer cannot read",
-        count: inModel,
-      },
-      {
-        what: "not_checked, not_indexed, ignored, tests_to_check",
-        from: "what the analyzer cannot see or confirm (a parse gap, a layer with nothing comparable) or what a recorded rejection or kept rule left out, each with its reason: listed for you to check, never counted as missing or drift",
-        ...(notChecked ? { count: notChecked } : {}),
-      },
-    ],
+    rule,
+    evidence,
     start: [
-      ...(report.stale
-        ? [
-            `The index is stale in ${report.stale.files} source file(s): ${report.stale.items} item(s) in them were held out of the comparison (kind staleIndex; staleIndex.held counts them, each layer's not_checked lists the model's elements). They are neither missing nor drift: the graph can't say what is there now. Call staleIndex.refresh, then codebase_verify again, or read the files.`,
-          ]
+      ...stale,
+      "Read status, then not_checked (a partial or not_checked layer is not in step), and check what can't be seen in the code yourself.",
+      "suggested_to_check and in_graph_only: read the code, then model it (model_add, or codebase_extract and decide) or record it as not an element.",
+      ...(counted.some((e) => e.what === "in_model_only" && (e.count > 0 || !lists.length))
+        ? ["in_model_only: read its source file (drifted, moved, renamed, unreadable?). Change the model only on what you read; model_delete is ready for the ones gone."]
         : []),
-      "Read status first, then each layer's not_checked: a partial or not_checked layer is not in step.",
-      "Read suggestionDrift: symbols whose suggestion moved between the last two full classify runs are leads, and not_checked says why it could not compare (it never means no drift). Read the code before you act on either.",
-      "Take suggested_to_check and in_graph_only: read the code for each entry. Model it (model_add, or codebase_extract and decide), or record it as not an element, as your own decision.",
-      "Take in_model_only: read the code at its source file. Is the element drifted, moved, renamed, or in code the analyzer cannot see? Fix the model only on what you read: model_delete on each page of in_model_only is a ready call with the full ids, for the ones you find gone.",
-      "Check what the analyzer cannot see or confirm (not_checked, not_indexed, tests_to_check) in the code yourself.",
+      "suggestionDrift names suggestions that moved, as leads; not_checked there never means no drift.",
     ],
   };
 }

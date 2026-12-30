@@ -1,0 +1,169 @@
+/**
+ * A codebase_verify answer spends its size budget on the entries (#2673, #2739, #2811): what every
+ * answer carries besides them stays small, a follow-up call does not repeat the explanation, and on a
+ * large model the lists nobody has to read give up their page to the differences.
+ */
+import { afterEach, beforeEach, describe, expect, it } from "bun:test";
+import { mkdir, realpath, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { Model } from "../../../src/core/model.js";
+import { clearModelCache, compactJson } from "../../../src/mcp/tools/shared.js";
+import { createCodebaseVerifyHandler, USEFUL_PAGE, VERIFY_SIZE_TARGET } from "../../../src/mcp/tools/codebase-verify.js";
+import type { CodebaseToolDeps } from "../../../src/mcp/tools/codebase-shared.js";
+import { writeIndexMeta, writeSession } from "../../../src/analyzers/session-state.js";
+import { VerifyEngine } from "../../../src/analyzers/verify-engine.js";
+import type { AnalyzerBackend } from "../../../src/analyzers/base-analyzer.js";
+import type { LayerVerifyEntry, LayerVerifyReport } from "../../../src/analyzers/types.js";
+
+const HEAD = "1111111111111111111111111111111111111111";
+const META = { git_head: HEAD, timestamp: "2026-11-09T12:00:00.000Z", node_count: 120, edge_count: 340 };
+
+const text = (result: any): string => result.content[0].text;
+const bytes = (result: any) => Buffer.byteLength(text(result), "utf-8");
+function ok(result: any): any {
+  if (result.isError) throw new Error(text(result));
+  return JSON.parse(text(result));
+}
+
+const long = "a-long-test-title-".repeat(5);
+const entry = (i: number): LayerVerifyEntry => ({
+  id: `testing.testcasesketch.${long}${i}`,
+  type: "testing.testcasesketch",
+  name: `case ${i} ${"words ".repeat(12)}`,
+  files: ["tests/some/long/folder/for/the/file/a.test.ts"],
+});
+const many = <T>(n: number, make: (i: number) => T): T[] => Array.from({ length: n }, (_, i) => make(i));
+const link = (i: number) => ({ source: `testing.testcasesketch.${long}${i}`, predicate: "tests", target: `application.applicationfunction.${long}${i}`, edge: "CALLS" });
+const notChecked = (n: number) =>
+  many(n, (g) => ({
+    reason: `group ${g} could not be checked: ${"why the analyzer can't see these elements. ".repeat(3)}`,
+    to_check: "how to read them yourself: ".repeat(6),
+    count: 40,
+    ids: many(40, (i) => `testing.testcasesketch.${long}${g}-${i}`),
+  }));
+
+/** A testing layer on which every list is far longer than a page, as on a large model. */
+function largeLayer(): LayerVerifyReport {
+  return {
+    layer: "testing",
+    status: "drifted",
+    status_text: "Checked 3,000 of the model's 3,160 test case sketches: drifted, 300 relationship difference(s).",
+    coverage: { model_elements: 3160, checked: 3000, not_checked: 160, code_entries: 8000 },
+    checks: "test cases against test case sketches",
+    buckets: {
+      matched: many(3000, (i) => entry(20_000 + i)),
+      in_graph_only: [],
+      in_model_only: [],
+      not_indexed: [],
+      ignored: many(400, (i) => entry(10_000 + i)),
+      suggested_to_check: many(5000, (i) => ({ ...entry(30_000 + i), suggested_by: "js_test_case_call", suggestion: { type: "testing.testcasesketch", confidence: "high" } }) as LayerVerifyEntry),
+    },
+    not_checked: notChecked(4),
+    relationships: { matched: many(2000, link), in_graph_only: many(300, link), tests_to_check: many(5000, link), inferred_to_check: many(20, link) },
+    tests_to_check_note: "How to check the tests links the code graph can't confirm. ".repeat(6),
+    inferred_to_check_note: "How to check the tests links shown only by inference. ".repeat(7),
+    summary: { matched_count: 3000, gap_count: 0, drift_count: 0, not_indexed_count: 0, elements_without_source_ref: 0, elements_not_checked: 160, suggested_to_check_count: 5000, relationships: { matched_count: 2000, gap_count: 300, drift_count: 0, tests_to_check_count: 5000, inferred_to_check_count: 20 } },
+  } as LayerVerifyReport;
+}
+
+let rootPath: string;
+
+beforeEach(async () => {
+  clearModelCache();
+  const dir = join(tmpdir(), `dr-verify-fixed-${Date.now()}-${Math.random().toString(36).slice(2)}`);
+  await mkdir(dir, { recursive: true });
+  rootPath = await realpath(dir);
+  await Model.init(rootPath, { name: "Verify fixed parts test", version: "0.1.0" });
+  await writeSession({ active_analyzer: "cbm", selected_at: new Date().toISOString() }, rootPath);
+  await writeIndexMeta(META, rootPath, "cbm");
+});
+
+afterEach(async () => {
+  clearModelCache();
+  await rm(rootPath, { recursive: true, force: true });
+});
+
+function deps(): CodebaseToolDeps {
+  const backend = {
+    name: "cbm",
+    displayName: "codebase-memory-mcp",
+    detect: async () => ({ installed: true, binary_path: "/bin/cbm" }),
+    verify: async (projectRoot: string, options: any) => {
+      const report = await new VerifyEngine().computeReport(projectRoot, [], { ...options, layers: ["api"] }, "cbm", META);
+      return { ...report, layers: [largeLayer()] };
+    },
+  } as unknown as AnalyzerBackend;
+  return {
+    getAnalyzer: async () => backend,
+    discover: async () => ({ found: [], selected: "cbm" }),
+    spawn: (() => {
+      throw new Error("no spawn");
+    }) as any,
+    drCommand: { command: "/usr/bin/node", args: [] },
+    isAlive: () => false,
+    kill: () => {},
+    gitHead: () => HEAD,
+    codebaseFiles: () => ({ files: [], read: () => "" }),
+  };
+}
+
+const verify = (args: Record<string, unknown> = {}) => createCodebaseVerifyHandler(deps())({ rootPath, ...args });
+
+/** The bytes of an answer with every entry taken out: what it costs before the first one. */
+function fixedBytes(answer: any): number {
+  const emptied = (lists: any) => lists && Object.fromEntries(Object.entries(lists).map(([k, v]) => [k, Array.isArray(v) && k !== "not_checked" ? [] : v]));
+  const groups = (list: any) => list?.map((g: any) => ({ ...g, ids: [] }));
+  const layer = (l: any) => ({
+    ...l,
+    ...(l.buckets ? { buckets: emptied(l.buckets) } : {}),
+    ...(l.relationships ? { relationships: emptied(l.relationships) } : {}),
+    ...(l.not_checked ? { not_checked: groups(l.not_checked) } : {}),
+    ...(l.test_files ? { test_files: { ...l.test_files, groups: [] } } : {}),
+  });
+  const { reject_call: _reject, ...rest } = answer;
+  return Buffer.byteLength(compactJson({ ...rest, buckets: emptied(rest.buckets), layers: rest.layers.map(layer) }, 1_000), "utf-8");
+}
+
+describe("a codebase_verify answer spends its size budget on the entries", () => {
+  it("a compact codebase_verify answer's fixed parts stay within their budget", async () => {
+    const result = await verify();
+    const answer = ok(result);
+    // Raise a number here only for something every reader needs: it comes out of the entries.
+    expect(fixedBytes(answer)).toBeLessThan(7_500);
+    expect(bytes(result)).toBeLessThanOrEqual(VERIFY_SIZE_TARGET);
+    expect(answer.page.limit).toBeGreaterThanOrEqual(USEFUL_PAGE);
+  });
+
+  it("counts the lists nobody has to read, and gives the page to the differences (#2811)", async () => {
+    const answer = ok(await verify());
+    const testing = answer.layers.find((l: any) => l.layer === "testing");
+    expect(testing.relationships.in_graph_only).toHaveLength(answer.page.limit);
+    // Enough of a page without these, so the tests links to check keep theirs.
+    expect(testing.relationships.tests_to_check).toHaveLength(answer.page.limit);
+    for (const empty of [testing.buckets.matched, testing.buckets.ignored, testing.relationships.matched]) expect(empty).toEqual([]);
+    expect(testing.not_checked.map((g: any) => [g.count, g.ids.length])).toEqual([[40, 0], [40, 0], [40, 0], [40, 0]]);
+    expect(answer.page.totals).toMatchObject({ "testing.ignored": 400, "testing.matched": 3000, "testing.relationships.tests_to_check": 5000 });
+    expect(answer.more).toContain('call with sections: ["matched","ignored","not_checked","relationships.matched"]');
+    // Each is one call away, with its reason and how to check it.
+    const asked = ok(await verify({ sections: ["ignored", "not_checked"], limit: 3 }));
+    const read = asked.layers.find((l: any) => l.layer === "testing");
+    expect(read.buckets.ignored).toHaveLength(3);
+    expect(read.not_checked[0].ids).toHaveLength(3);
+    expect(read.not_checked[0].to_check).toContain("how to read them yourself");
+  });
+
+  it("does not repeat the explanation on a call for some lists", async () => {
+    const answer = ok(await verify({ sections: ["relationships.in_graph_only"], limit: 40 }));
+    const testing = answer.layers.find((l: any) => l.layer === "testing");
+    expect(testing.relationships.in_graph_only).toHaveLength(40);
+    expect(testing.not_checked).toBeUndefined();
+    expect(testing.tests_to_check_note).toBeUndefined();
+    expect(answer.scope).toBeUndefined();
+    expect(answer.status.every((s: any) => s.text === undefined)).toBe(true);
+    expect(fixedBytes(answer)).toBeLessThan(3_500);
+    expect(testing.buckets.suggested_to_check_note).toBeUndefined();
+    // The answer still says how to read what it holds.
+    expect(answer.interpret.rule).toMatch(/^You judge/);
+  });
+});

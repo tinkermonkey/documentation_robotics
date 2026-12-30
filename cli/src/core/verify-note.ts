@@ -4,8 +4,8 @@
  * reads it. A verify is also what ties an as-built record that names no plan to the one it was
  * compared with (#2625).
  *
- * The note says what was judged (a hash of each staged element and link) and against which commit,
- * so a plan that grew after its verify isn't read as verified. Nothing here holds a landing back:
+ * The note says what was judged (a hash of each staged element and link), so a plan that grew after
+ * its verify isn't read as verified. It is rewritten only when the result differs. Nothing here holds a landing back:
  * the warnings say what has not been checked and what to run.
  */
 
@@ -51,8 +51,9 @@ export interface VerifiedAgainst {
 export type VerifyNote = {
   version: 1;
   against: VerifiedAgainst;
+  /** When this result was first noted: a later verify that finds the same leaves it. */
   at: string;
-  /** The code's HEAD when it was verified; absent outside git. */
+  /** The code's HEAD at `at`; absent outside git. */
   commit?: string;
   /** A short hash of each element and link the plan staged when it was verified (judgedKey). */
   judged: string[];
@@ -144,12 +145,22 @@ export async function readVerifyNote(rootPath: string, changesetId: string): Pro
   }
 }
 
-/** Writes the note, leaving the file alone when it would say nothing new (only `at` differs). */
+/** What a note found: everything but when and at which commit. */
+function resultOf(note: VerifyNote): string {
+  const { at: _at, commit: _commit, ...result } = note;
+  return JSON.stringify(result);
+}
+
+/**
+ * Writes the note, leaving the file alone when the result is the one it holds (#2864): the file is
+ * tracked, and committing it moves HEAD, so a note that followed the time or the commit was never
+ * clean after a verify.
+ */
 async function writeVerifyNote(rootPath: string, changesetId: string, note: VerifyNote): Promise<void> {
   const dir = changesetDir(rootPath, changesetId);
   await access(path.join(dir, "metadata.yaml"));
   const last = await readVerifyNote(rootPath, changesetId);
-  if (last && last !== "unreadable" && JSON.stringify({ ...last, at: "" }) === JSON.stringify({ ...note, at: "" })) return;
+  if (last && last !== "unreadable" && resultOf(last) === resultOf(note)) return;
   await atomicWrite(path.join(dir, VERIFY_NOTE_FILE), yaml.stringify(note));
 }
 

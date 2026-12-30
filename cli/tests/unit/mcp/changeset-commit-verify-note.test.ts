@@ -202,6 +202,25 @@ describe("landing a plan says what it was checked against (#2432)", () => {
     expect(warnings(landed)).not.toContain("verify");
   });
 
+  // The note is tracked, and committing it moves HEAD (#2864).
+  it("the same result after HEAD moves leaves last-verify.yaml alone", async () => {
+    const plan = await changeset("plan");
+    await changeset("as-built", { verifies: plan });
+    await writeCode();
+    await verify("as-built");
+    const first = await noteText(plan);
+    commitAll("the note");
+
+    await verify("as-built");
+    expect(await noteText(plan)).toBe(first);
+
+    // A result that differs is written, with when and at which commit it was found.
+    await changeset("other-record", { verifies: plan }, "something-else");
+    await verify("other-record");
+    expect(yaml.parse(await noteText(plan))).toMatchObject({ against: { name: "other-record" }, missing: 1 });
+    expect(yaml.parse(await noteText(plan)).commit).not.toBe(yaml.parse(first).commit);
+  });
+
   it("warns when the last verify found none of what the plan stages", async () => {
     const plan = await changeset("plan");
     await changeset("as-built", { verifies: plan }, "something-else");

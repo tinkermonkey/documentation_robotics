@@ -1223,8 +1223,8 @@ export interface OnChangedFilesHeader {
   unplaced: number;
   /** The file changed and the element's symbols didn't: counted here, listed by the call in `next`. */
   unchanged: number;
-  /** The first changed and unplaced leads; every lead, unchanged ones included, is in the section `next` calls. */
-  first: ChangedFileLead[];
+  /** The first changed and unplaced leads; every lead, unchanged ones included, is in the section `next` calls. Not in a `sections` answer. */
+  first?: ChangedFileLead[];
   /** The exact call that lists them all, a page at a time. */
   next?: string;
 }
@@ -1245,7 +1245,8 @@ export interface UnreferencedChangedFilesHeader {
   changed: number;
   /** Files git could not say new or changed for; they are yours to read, listed after the new ones. */
   unplaced: number;
-  first: UnreferencedFileLead[];
+  /** Not in a `sections` answer. */
+  first?: UnreferencedFileLead[];
   /** The call that lists them all, when more are not shown. */
   next?: string;
 }
@@ -1257,8 +1258,8 @@ export interface TestsWithoutSketchHeader {
   older: number;
   /** Cases titled at run time, when there are some. */
   atRunTime?: number;
-  /** `file (n new, m older)`, files with new cases first. */
-  first: string[];
+  /** `file (n new, m older)`, files with new cases first. Not in a `sections` answer. */
+  first?: string[];
   /** The call that names every case. */
   next: string;
 }
@@ -1602,19 +1603,27 @@ function testsWithoutSketchHeader(files: TestFileWithoutSketch[], callArgs: Reco
 
 function headerOf(
   report: VerifyReport & { plannedChangeset?: { id: string; name: string } },
-  callArgs?: Record<string, unknown>
+  callArgs?: Record<string, unknown>,
+  /** The sections of a follow-up call: the header keeps the counts, without the explanation and the leads the first answer carried (#2739). */
+  sections?: readonly VerifySection[]
 ): VerifyHeader {
+  /** A header of leads: in a sections answer the counts, never the leads again, with the call unless it is this one. */
+  const lead = <H extends { first?: unknown; next?: string }>(header: H, section: VerifySection): H => {
+    if (!sections) return header;
+    const { first: _first, next: _next, ...counts } = header;
+    return { ...counts, ...(sections.includes(section) ? {} : { next: sectionCall(section, callArgs) }) } as unknown as H;
+  };
   return {
     ...(report.plannedChangeset ? { plannedChangeset: report.plannedChangeset } : {}),
     planned: report.planned,
     against: report.against,
     confidence: confidenceOf(report),
-    interpret: changesetVerifyInterpret(report),
+    interpret: changesetVerifyInterpret(report, sections ? { sections } : undefined),
     summary: report.summary,
     ...(report.alreadyInBase ? { alreadyInBase: report.alreadyInBase } : {}),
-    ...(report.onChangedFiles?.length ? { onChangedFiles: onChangedFilesHeader(report.onChangedFiles, callArgs) } : {}),
-    ...(report.unreferencedChangedFiles?.length ? { unreferencedChangedFiles: unreferencedFilesHeader(report.unreferencedChangedFiles, callArgs) } : {}),
-    ...(report.testsWithoutSketch?.length ? { testsWithoutSketch: testsWithoutSketchHeader(report.testsWithoutSketch, callArgs) } : {}),
+    ...(report.onChangedFiles?.length ? { onChangedFiles: lead(onChangedFilesHeader(report.onChangedFiles, callArgs), "onChangedFiles") } : {}),
+    ...(report.unreferencedChangedFiles?.length ? { unreferencedChangedFiles: lead(unreferencedFilesHeader(report.unreferencedChangedFiles, callArgs), "unreferencedChangedFiles") } : {}),
+    ...(report.testsWithoutSketch?.length ? { testsWithoutSketch: lead(testsWithoutSketchHeader(report.testsWithoutSketch, callArgs), "testsWithoutSketch") } : {}),
     ...(report.descriptionOnly
       ? {
           descriptionOnly: {
@@ -2077,7 +2086,7 @@ export function verifySections(
 
   const out: VerifySectionsReport = {
     detail: "compact",
-    ...headerOf(report, page.callArgs),
+    ...headerOf(report, page.callArgs, names),
     sections: names,
     ...(filterKeeper(filter).narrows ? { filter: shownFilter(filter!) } : {}),
     page: pager.page(),

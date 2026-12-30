@@ -387,6 +387,33 @@ describe("changeset_verify sized pages (#1350)", () => {
     expect(sections.sized).toBeDefined();
   });
 
+  // The first answer carries the explanation and the leads; a call for some sections follows it (#2739).
+  it("a changeset_verify sections answer leaves out the explanation and the leads", async () => {
+    await stagePlan("plan");
+    await stagePlan("as-built", "export-order-csv");
+    const { report } = await runVerify({ changeset: "plan", against: { changeset: "as-built" }, rootPath });
+    const led = structuredClone(report);
+    led.onChangedFiles = [{ id: FUNCTION, file: "src/a.ts", changed: "yes" }] as any;
+    led.unreferencedChangedFiles = [{ file: "src/b.ts", reading: "new" }] as any;
+    led.testsWithoutSketch = [{ file: "tests/a.test.ts", new: ["one"], older: [], atRunTime: 0 }] as any;
+
+    const first = fitVerifyReport(led, {}) as any;
+    const asked = fitVerifyReport(led, { sections: ["missing"] }) as any;
+    // The section asked for is listed right there: its header names no call for it.
+    const own = fitVerifyReport(led, { sections: ["onChangedFiles"] }) as any;
+    expect(own.onChangedFiles.next).toBeUndefined();
+    for (const section of ["onChangedFiles", "unreferencedChangedFiles", "testsWithoutSketch"]) {
+      expect(first[section].first).toBeDefined();
+      // The counts stay, with the call that lists them.
+      expect(asked[section].first).toBeUndefined();
+      expect(asked[section].next).toContain(`"sections":["${section}"]`);
+    }
+    expect(asked.summary).toEqual(first.summary);
+    expect(asked.confidence).toEqual(first.confidence);
+    expect(asked.interpret.rule).toMatch(/^You judge/);
+    expect(Buffer.byteLength(compactJson(asked.interpret))).toBeLessThan(Buffer.byteLength(compactJson(first.interpret)) / 2);
+  });
+
   it("changeset_verify compact pages to the 15 KB compact budget (#2541), each page naming the exact call for the next, and detail full keeps the whole report", async () => {
     // A plan of 150 functions with long names, against a build that has none of them.
     await ok(await changesetCreateHandler({ name: "big-plan", rootPath }));

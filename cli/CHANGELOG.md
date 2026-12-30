@@ -9,11 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **`codebase_verify` and `changeset_verify` answers spend their budget on the entries** (#2673, #2739, #2811). A call with `sections` or `offset` no longer repeats the explanation the first answer carried. When a default `codebase_verify` answer on a large model would give each list fewer than 5 entries, it counts `matched`, `relationships.matched`, `ignored` and the `not_checked` ids without listing them (then the tests links to check and `test_files`), gives `not_checked` reasons in brief, and `more` names the `sections` that list them; `detail: "full"` leaves nothing out. A `limit` of yours may now fill one 40 KB tool result, and `limitReduced` says what bounds a cut page. Suggestion groups say their confidence once, and their samples no longer repeat it. A layer under `layers` no longer repeats its `status_text`, `coverage` and `page`: they are in `status` and the top-level `page`.
 - **`changeset_verify` marks a matched link that only your own edit of the as-built changeset holds as `unbacked`.** A hand-added link, or a hand-staged delete, that extraction didn't suggest and the code read doesn't show is still matched, counted in `summary.relationships.unbacked` and said under `confidence` (#2806).
 - **`changeset_verify`: a lifecycle move carries `takeBuilt`.** A match whose `status` the build moved forward (a test sketch `draft` in the plan, `automated` as built) offers the `model_update` for the built status, on `elements.matched` too, on any element type (for a test file's sketch built as one per case, when every case has that status; not for one paired on a shared file alone). It is offered, never applied; without it the plan lands with its own status (#2831).
 
 ### Fixed
 
+- **`changeset_verify` no longer rewrites `last-verify.yaml` when only the time or the commit changed** (#2864). The file is tracked, and committing it moved HEAD, so the next verify rewrote it.
 - **`changeset_verify` matches a planned `depends-on` or `uses` link whose source's code calls the target**, inside the source's closures too, where the as-built changeset lacks the link (TypeScript and JavaScript). It was listed as not found in the build, or as a call path or suggestion to check (#2709).
 - **A rename keeps who staged a link it moves**, so a suggestion you accepted doesn't read as your own edit afterwards (#2806).
 - **`changeset_verify` says which suggested links nobody decided name an element the build adds** and are neither planned nor built; no list had them (#2813).
