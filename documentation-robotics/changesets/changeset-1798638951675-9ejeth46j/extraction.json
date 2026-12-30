@@ -2,11 +2,11 @@
   "version": 1,
   "changesetId": "changeset-1798638951675-9ejeth46j",
   "changesetName": "tie-uses-by-imported-name-as-built",
-  "gitHead": "a21e8b5098e2f3a40289daef4e9ce541b9a79fcc",
+  "gitHead": "7287d1336d0c240b3c85f65477a7032b29d07709",
   "since": "origin/main",
-  "base": "5f4773082cfb68913fc19bbde8790f8acb700e32",
+  "base": "a74efa204465e531f31c2e4d7ff2222b0f73c65e",
   "layers": null,
-  "writtenAt": "2026-12-30T14:33:52.405Z",
+  "writtenAt": "2026-12-30T14:45:13.268Z",
   "staged": [
     {
       "id": "application.applicationfunction.assigns-bare-name",
