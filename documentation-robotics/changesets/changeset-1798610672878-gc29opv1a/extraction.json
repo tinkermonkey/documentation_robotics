@@ -1,0 +1,132 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798610672878-gc29opv1a",
+  "changesetName": "extract-4eabbab..ceb0ec4",
+  "gitHead": "ceb0ec4b3655d630c0862e2764ad3bc445170eaf",
+  "since": "origin/main",
+  "base": "4eabbab07b6799a688ab78a2fd55cbbdd0f98f7b",
+  "layers": null,
+  "writtenAt": "2026-12-30T06:06:14.790Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.fit-compact-brief",
+      "file": "cli/src/core/changeset-brief-budget.ts",
+      "symbol": "fitCompactBrief",
+      "name": "fitCompactBrief",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.connection-window",
+      "file": "cli/src/core/changeset-brief-cuts.ts",
+      "symbol": "connectionWindow",
+      "name": "connectionWindow",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.cut-review",
+      "file": "cli/src/core/changeset-brief-cuts.ts",
+      "symbol": "cutReview",
+      "name": "cutReview",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.share-budget",
+      "file": "cli/src/core/changeset-brief-cuts.ts",
+      "symbol": "shareBudget",
+      "name": "shareBudget",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.largest-fitting",
+      "file": "cli/src/core/paging.ts",
+      "symbol": "largestFitting",
+      "name": "largestFitting",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-brief-keeps-to-its-budget-on-a-large-plan-2699-counts-the-elements-per-type-when-listing-18fd4b54",
+      "file": "cli/tests/unit/mcp/changeset-reads-budget.test.ts",
+      "symbol": "changeset_brief keeps to its budget on a large plan (#2699) > counts the elements per type when listing them would pass it, and names the call that lists them",
+      "name": "changeset_brief keeps to its budget on a large plan (#2699) > counts the elements per type when listing them would pass it, and names the call that lists them",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-brief-keeps-to-its-budget-on-a-large-plan-2699-cuts-its-lists-under-a-smaller-target-8eaa02ab",
+      "file": "cli/tests/unit/mcp/changeset-reads-budget.test.ts",
+      "symbol": "changeset_brief keeps to its budget on a large plan (#2699) > cuts its lists under a smaller targetBytes, with true totals, and the named calls read them whole",
+      "name": "changeset_brief keeps to its budget on a large plan (#2699) > cuts its lists under a smaller targetBytes, with true totals, and the named calls read them whole",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-brief-keeps-to-its-budget-on-a-large-plan-2699-cuts-long-reviewer-verdicts-visibly-the-cb437a39",
+      "file": "cli/tests/unit/mcp/changeset-reads-budget.test.ts",
+      "symbol": "changeset_brief keeps to its budget on a large plan (#2699) > cuts long reviewer verdicts visibly, the drop ones first, and sections review pages them all",
+      "name": "changeset_brief keeps to its budget on a large plan (#2699) > cuts long reviewer verdicts visibly, the drop ones first, and sections review pages them all",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-brief-keeps-to-its-budget-on-a-large-plan-2699-pages-a-full-answer-past-one-tool-result-3bb0a999",
+      "file": "cli/tests/unit/mcp/changeset-reads-budget.test.ts",
+      "symbol": "changeset_brief keeps to its budget on a large plan (#2699) > pages a full answer past one tool result, and only an in-process caller gets it whole",
+      "name": "changeset_brief keeps to its budget on a large plan (#2699) > pages a full answer past one tool result, and only an in-process caller gets it whole",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-brief-keeps-to-its-budget-on-a-large-plan-2699-pages-one-elements-connections-when-they-45661d0b",
+      "file": "cli/tests/unit/mcp/changeset-reads-budget.test.ts",
+      "symbol": "changeset_brief keeps to its budget on a large plan (#2699) > pages one element's connections when they alone pass the budget",
+      "name": "changeset_brief keeps to its budget on a large plan (#2699) > pages one element's connections when they alone pass the budget",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-show-and-changeset-impact-size-their-pages-by-bytes-2699-changeset-impact-reads-on-from-a-944f16c0",
+      "file": "cli/tests/unit/mcp/changeset-reads-budget.test.ts",
+      "symbol": "changeset_show and changeset_impact size their pages by bytes (#2699) > changeset_impact reads on from a page sized to the budget",
+      "name": "changeset_show and changeset_impact size their pages by bytes (#2699) > changeset_impact reads on from a page sized to the budget",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-show-and-changeset-impact-size-their-pages-by-bytes-2699-changeset-show-holds-fewer-2ae7e303",
+      "file": "cli/tests/unit/mcp/changeset-reads-budget.test.ts",
+      "symbol": "changeset_show and changeset_impact size their pages by bytes (#2699) > changeset_show holds fewer changes than its count, unless a limit is given",
+      "name": "changeset_show and changeset_impact size their pages by bytes (#2699) > changeset_show holds fewer changes than its count, unless a limit is given",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationfunction.compact-json::realizes::application.applicationservice.changeset-show-handler",
+    "application.applicationfunction.largest-fitting::realizes::application.applicationservice.changeset-impact-handler",
+    "application.applicationfunction.resolve-changeset::realizes::application.applicationservice.changeset-show-handler",
+    "application.applicationservice.changeset-brief-handler::accesses::data-model.objectschema.mcp-tool-context",
+    "testing.testcasesketch.changeset-commit-drift-and-edge-cases-refuses-a-landing-over-a-field-both-the-plan-and-the-base-2ffa6494::tests::application.applicationservice.changeset-show-handler",
+    "testing.testcasesketch.changeset-commit-every-file-dr-writes-in-a-landing-ends-with-a-newline-so-the-first-commit-passes-5ca82154::tests::application.applicationservice.changeset-show-handler",
+    "testing.testcasesketch.changeset-commit-names-the-landing-record-and-the-kept-as-built-changeset-so-committing-the-list-cf271319::tests::application.applicationservice.changeset-show-handler"
+  ],
+  "suggestedDeletes": []
+}
