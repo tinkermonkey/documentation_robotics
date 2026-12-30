@@ -59,7 +59,7 @@ import {
   SeverityNumber,
 } from "../telemetry/index.js";
 import type { ChangesetOrigin } from "./changeset-review.js";
-import { stampLinkEnds } from "./link-ends.js";
+import { endReader, rowsOfLink, stampLinkEnds } from "./link-ends.js";
 import { mergeConflictRefusal } from "./model-merge-conflicts.js";
 import {
   creationPurpose,
@@ -1669,6 +1669,9 @@ export class StagingAreaManager {
         model.relationships = new Relationships(model.getBaseRelationships());
       }
 
+      // Read before anything is written: a link the base names by stored id is the one a change names by dotted ids (#2866).
+      const pathOf = await endReader(model, model.relationships.getAll());
+
       // What Step 6.5 and Step 7 did to the active marker, the landed note and the changeset's
       // status, for the rollback to undo.
       const landing = { noteWritten: false, markerCleared: false, statusSaved: false };
@@ -1710,7 +1713,7 @@ export class StagingAreaManager {
                   category?: "structural" | "behavioral";
                   properties?: Record<string, unknown>;
                 };
-                const existing = model.relationships.find(rel.source, rel.target, rel.predicate);
+                const existing = rowsOfLink(model.relationships.getAll(), rel, pathOf);
                 if (existing.length === 0) {
                   model.relationships.add({
                     source: rel.source,
@@ -1734,7 +1737,7 @@ export class StagingAreaManager {
                   target: string;
                   predicate?: string;
                 };
-                model.relationships.delete(rel.source, rel.target, rel.predicate);
+                for (const row of rowsOfLink(model.relationships.getAll(), rel, pathOf)) model.relationships.delete(row.source, row.target, row.predicate);
                 result.committed++;
                 continue;
               }

@@ -35,7 +35,7 @@
  * so what it shows is what lands (#2732).
  */
 
-import { deterministicUUID, sameStoredId, standInId } from "../utils/id-generator.js";
+import { deterministicUUID, namesShareAnId, sameStoredId, standInId } from "../utils/id-generator.js";
 import { readStagedSourceReference, setStagedSourceReference } from "./staged-source-reference.js";
 import { foldStackedUpdates } from "./staged-snapshot-fold.js";
 import { type LinkedModel, misplacedLinks } from "./link-ends.js";
@@ -392,6 +392,21 @@ export function madeAgain(change: Pick<Change, "timestamp">, found: Record<strin
   return now.name === found.name && !!made && (!staged || Date.parse(String(made)) >= Date.parse(staged));
 }
 
+/**
+ * Whether nothing was done to an element since it was made: a rename or an edit stamps `updated_at`. The two times
+ * of one just made can be a moment apart, and one written by hand may have neither.
+ */
+export function neverUpdated(record: Record<string, unknown>): boolean {
+  const { created_at: made, updated_at: updated } = (record.metadata ?? {}) as { created_at?: string; updated_at?: string };
+  return !updated || (!!made && Date.parse(updated) - Date.parse(made) < 1000);
+}
+
+/** Whether an element at `path` named `now` can be the one a plan adds there as `name`: two names that give one id are one element's. */
+export function nameFitsId(path: string, name: string, now: string): boolean {
+  const [layer, type] = path.split(".");
+  return name === now || namesShareAnId(layer, type ?? "", name, now);
+}
+
 /** The first change of each element of a folded plan, by its id: what its `before` says is what the plan found. */
 function firstChanges<T extends Staged>(folded: ReadonlyArray<T>): Map<string, T> {
   const first = new Map<string, T>();
@@ -414,13 +429,15 @@ export interface PlannedMove<T extends Staged = Staged> {
  * a delete and an add, or an update where the id was another's, known by their name and creation time.
  */
 export function plannedMoves<T extends Staged>(changes: ReadonlyArray<T>): Array<PlannedMove<T>> {
-  const first = firstChanges(foldStackedUpdates(changes));
+  const folded = foldStackedUpdates(changes);
+  const first = firstChanges(folded);
   return [...first].flatMap(([path, change]) => {
     if (!change.after) return [];
     const from = change.type === "add" ? (change.madeOn ?? movedUnnamed(change, first)) : change.type === "update" ? (takerOf(change) ?? (replacesUnnamed(change) ? movedUnnamed(change, first) : undefined)) : undefined;
     if (!from?.id || !from.path || from.path === path) return [];
-    const old = first.get(String(from.path));
-    return [{ change, from, ...(old && (old.type === "delete" || takerOf(old)) ? { leaves: old } : {}) }];
+    // An edit staged there before it was moved is not what takes it away.
+    const old = folded.find((other) => other.elementId === from.path && (other.type === "delete" || takerOf(other)));
+    return [{ change, from, ...(old ? { leaves: old } : {}) }];
   });
 }
 
@@ -442,6 +459,7 @@ function sameContent(one: Record<string, unknown>, other: Record<string, unknown
  * - An element the plan moves (`plannedMoves`), which the base edited since where the plan takes it from, or moved
  *   to a third place, or whose new id the base gave to a new element.
  * - An element the plan would leave at two ids, one of them another element's (#2866).
+ * - An element the plan makes, where the base has moved another to its id since: the add would be skipped (#2866).
  */
 function misplacedEdits(folded: ReadonlyArray<Staged>, baseElement: BaseElement): LandingMerge[] {
   const refused: LandingMerge[] = [];
@@ -455,6 +473,12 @@ function misplacedEdits(folded: ReadonlyArray<Staged>, baseElement: BaseElement)
   for (const [path, change] of first) {
     const found = recordedBefore(change);
     const now = at(change.layerName, path);
+    if (change.type === "add" && !change.madeOn && now && change.after && now.id !== change.after.id && !nameFitsId(path, String(change.after.name), String(now.name))) {
+      refuse(change, path, unclearMerge(`the plan adds ${called({ ...change.after, path })}, and the base has ${called({ name: now.name })} there`, [
+        { field: "name", base: excerpt(now.name), plan: excerpt(change.after.name) },
+      ]));
+      continue;
+    }
     if ((change.type !== "update" && change.type !== "delete") || !found) continue;
     if (!now) {
       // Moved by the base to an id that was free. One the plan moves too is read with its move, below.
@@ -560,10 +584,12 @@ function misplacedEdits(folded: ReadonlyArray<Staged>, baseElement: BaseElement)
  */
 function movedUnnamed(add: Staged, first: ReadonlyMap<string, Staged>): Record<string, unknown> | undefined {
   if (!createdAt(add.after)) return undefined;
+  const on = recordedBefore(add)?.id;
   for (const change of first.values()) {
     const found = change.layerName === add.layerName && change.type !== "add" ? recordedBefore(change) : undefined;
     const gone = change.type === "delete" || !!takerOf(change);
-    if (found && gone && change !== add && found.name === add.after!.name && sameField(createdAt(found), createdAt(add.after))) return { ...found, path: change.elementId };
+    // Made on that element itself, where the base has moved it, the update replaces none.
+    if (found && gone && change !== add && !(on && on === found.id) && found.name === add.after!.name && sameField(createdAt(found), createdAt(add.after))) return { ...found, path: change.elementId };
   }
   return undefined;
 }
@@ -1112,7 +1138,7 @@ async function linkedBase(model: BaseModel, changeset: { dependsOn?: string[] })
 
 /** The base's element by layer and id, for the layers the changeset updates, deletes or moves an element in, or undefined when it does none. */
 export async function baseElements(model: BaseModel, changes: ReadonlyArray<Staged>): Promise<BaseElement | undefined> {
-  const updated = changes.filter((change) => ((change.type === "delete" || (change.type === "update" && change.after)) && recordedBefore(change)) || (change.type === "add" && change.madeOn));
+  const updated = changes.filter((change) => ((change.type === "delete" || (change.type === "update" && change.after)) && recordedBefore(change)) || (change.type === "add" && change.after));
   if (updated.length === 0) return undefined;
   const layers = new Map<string, Awaited<ReturnType<BaseModel["getBaseLayer"]>>>();
   for (const name of new Set(updated.map((change) => change.layerName))) layers.set(name, await model.getBaseLayer(name));

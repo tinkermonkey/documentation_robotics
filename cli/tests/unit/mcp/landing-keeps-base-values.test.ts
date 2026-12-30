@@ -32,7 +32,7 @@ interface LinkEdits {
  * What a changeset does to each link's note: the one it first found and the one it leaves, null for no link. A
  * landing leaves the plan's where the base has what the plan found, and the base's where the plan did nothing.
  */
-type NoteEdits = Map<string, { from: string | null; to: string | null; places: Places }>;
+type NoteEdits = Map<string, { from: string | null; to: string | null; places: Places[]; hidden?: boolean }>;
 const noteOf = (notes: Notes, link: string) => notes.get(link)?.[0] ?? null;
 
 const placeOf = (held: Places, who: string) => Object.keys(held).find((id) => held[id].who === who);
@@ -40,20 +40,30 @@ const placeOf = (held: Places, who: string) => Object.keys(held).find((id) => he
 /**
  * Whether a landing refused over a link has a reason to. One is a link the plan and the base each did something else
  * to. Another is one the base has changed since the plan moved or let go of its end (`moved`: the base's links then),
- * where that move isn't in the base, the element deleted included. The last is one the plan changed, whose end the base
- * has moved since. What is left of a move once part of it is unstaged is not judged.
+ * where that move isn't in the base, the element deleted included, or the base has removed the link since. The last is
+ * one the plan changed, whose end the base has moved since, or one the plan's view didn't show as the base has it.
+ * What is left of a move once part of it is unstaged is not judged.
  */
-function hasReason(edits: NoteEdits, moved: Map<string, Notes>, before: Notes, held: Places, shown: Places): boolean {
-  const clash = [...edits].some(([link, { from, to, places }]) => {
+function hasReason(edits: NoteEdits, moved: Map<string, Notes>, before: Notes, held: Places, shown: Places, view: Notes): boolean {
+  const clash = [...edits].some(([link, { from, to, places, hidden }]) => {
     const had = noteOf(before, link);
-    return (had !== from && had !== to && !(from === null && to !== null)) || whoOf(link).some((who) => placeOf(places, who) !== placeOf(held, who));
+    const [moves, apart] = [whoOf(link).some((who) => placeOf(shown, who) !== placeOf(held, who)), whoOf(link).some((who) => places.some((at) => placeOf(at, who) !== placeOf(held, who)))];
+    // Both made it, and the plan's goes to the element's new id, where the base's is not found.
+    if (from === null && to !== null && had !== null && had !== to && moves) return true;
+    return !!hidden || apart || (had !== from && had !== to && !(from === null && to !== null));
   });
+  // One the plan's view never showed as the base has it: a change at its dotted ids was of another element's, or both made it.
+  const there = Object.values(shown).map((e) => e.who);
+  const misread = [...before.keys()].some((link) => whoOf(link).every((who) => there.includes(who)) && ((!edits.has(link) && noteOf(view, link) !== noteOf(before, link)) || (view.get(link)?.length ?? 0) > 1));
   const behind = [...moved].some(
     ([who, then]) =>
-      (placeOf(shown, who) !== placeOf(held, who) || !placeOf(held, who)) &&
-      [...new Set([...then.keys(), ...before.keys()])].some((link) => whoOf(link).includes(who) && noteOf(then, link) !== noteOf(before, link))
+      [...new Set([...then.keys(), ...before.keys()])].some(
+        (link) =>
+          whoOf(link).includes(who) && noteOf(then, link) !== noteOf(before, link) &&
+          (placeOf(shown, who) !== placeOf(held, who) || !placeOf(held, who) || noteOf(before, link) === null)
+      )
   );
-  return clash || behind;
+  return clash || behind || misread;
 }
 
 /** What a landing did to links that it shouldn't have. `part` of a plan may leave what it does to a link undone. */
@@ -115,7 +125,11 @@ describe("a landing keeps each element's values its own, in any order of moves a
         // Changed as the base has it now, that is what the plan found.
         const from = back || was === noteOf(base, link) ? was : (mine.get(link) ?? { from: was }).from;
         if (from === to) mine.delete(link);
-        else mine.set(link, { from, to, places: at });
+        else {
+          // A rename removes no link: one that goes with it was hidden, by a change at its dotted ids for another element.
+          const step = order.findLast((line) => line.startsWith("plan: ") || line.startsWith("next: "));
+          mine.set(link, { from, to, places: [...(mine.get(link)?.places ?? []), at], ...(to === null && step?.includes(": move ") ? { hidden: true } : {}) });
+        }
       }
     };
 
@@ -139,7 +153,7 @@ describe("a landing keeps each element's values its own, in any order of moves a
       const part = ids ? { ids, crossing: w.pick(["refuse", "include", ...(wider ? ["leave"] : [])]) } : {};
       const [before, shown] = [await places("base"), await places("view")];
       const linked = await links("base");
-      const noted = await w.notes("base");
+      const [noted, viewed] = [await w.notes("base"), await w.notes("view")];
       const rows = (await new StagedChangesetStorage(rootPath).list()).find((c) => c.name === changeset)?.changes ?? [];
       const did = (what: string, detail: unknown) => note({ seed, order: [...order, `${changeset} ${ids ?? "whole"}`], did: what, detail, ...(what === "wrong" ? { rows } : {}) });
       let kept = false;
@@ -157,7 +171,7 @@ describe("a landing keeps each element's values its own, in any order of moves a
         const reasons = said.split("\n").filter((line) => line.startsWith("  - "));
         const needless =
           wider && !ids && changeset === "plan" && reasons.length > 0 && reasons.every((line) => line.includes("the link ")) &&
-          !order.some((step) => /^plan: (half-swap|unstage)/.test(step)) && !hasReason(noteEditsOf(changeset), moved, noted, before, shown);
+          !order.some((step) => /^plan: (half-swap|unstage)/.test(step)) && !hasReason(noteEditsOf(changeset), moved, noted, before, shown, viewed);
         await did(needless ? "wrong" : "refused", needless ? [`refused for nothing: ${reasons.join(" ")}`] : said);
         expect({ order, needless, reasons: needless ? reasons : [] }).toEqual({ order, needless: false, reasons: [] });
         return "refused";
@@ -232,9 +246,11 @@ describe("a landing keeps each element's values its own, in any order of moves a
         await act("plan", ["edit", "edit", "take", "take", "take-name", "swap", "move", "delete", "unstage", "link", "link", "unlink", ...(wider ? ["link", "link", "half-swap", "new"] : [])], dependent ? "next" : "plan");
         if (dependent) await ok("changeset_activate", { changeset: "plan" });
         const left = await places("view");
+        const there = await places("base");
         for (const who of EVERYONE) {
           if (where(left, who).length > 0) gone.delete(who);
-          else if (!gone.has(who)) gone.set(who, w.clock);
+          // One the base has not made yet is not gone.
+          else if (!gone.has(who) && (!wider || where(there, who).length > 0)) gone.set(who, w.clock);
         }
         continue;
       }

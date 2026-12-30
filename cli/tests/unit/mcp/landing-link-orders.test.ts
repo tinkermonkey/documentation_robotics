@@ -48,6 +48,8 @@ const rows = async () => {
 };
 /** Writes a base link by the stored ids of its ends, as an older dr did. */
 const byId = async (source: string, note: string) => {
+  // Loaded with the plan active, the model would save the plan's links as the base's.
+  await w.ok("changeset_deactivate");
   clearModelCache();
   const model = await Model.load(w.rootPath);
   const idOf = async (id: string) => (await model.getBaseLayer("product"))!.getElement(id)!.id;
@@ -56,6 +58,7 @@ const byId = async (source: string, note: string) => {
   await model.saveRelationships();
   await model.saveManifest();
   clearModelCache();
+  await w.ok("changeset_activate", { changeset: "plan" });
 };
 const land = async (args: Record<string, unknown> = {}) => {
   const before = await rows();
@@ -133,6 +136,15 @@ describe("a link the base names by stored id is the same link", () => {
     await byId(THIRD, "old");
     expect(await land()).toBe("landed");
     expect(await rows()).toEqual(left as unknown as string[][]);
+  });
+
+  it("when the plan swaps its element with another", async () => {
+    await rename(THIRD, SPARE);
+    await rename(OTHER, THIRD);
+    await rename(SPARE, OTHER);
+    await byId(OTHER, "theirs");
+    expect(await land()).toBe("landed");
+    expect(await rows()).toEqual([[THIRD, SELLER, "theirs"]]);
   });
 
   it("when the plan gives the id of its element to another", async () => {

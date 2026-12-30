@@ -8,7 +8,7 @@
  * Staging changes are applied in sequence order to compute accurate merged views.
  */
 
-import { applyLinkChanges, type LinkedModel } from "./link-ends.js";
+import { applyLinkChanges, endReader, type LinkedModel } from "./link-ends.js";
 import type { Model } from "./model.js";
 import type { Layer } from "./layer.js";
 import type { Element } from "./element.js";
@@ -246,13 +246,14 @@ export class VirtualProjectionEngine {
   }
 
   /** The base `changeset`'s landing will meet, links included: the model with the changesets it depends on landed. */
-  async landingBase(baseModel: Model, changeset: Changeset): Promise<Omit<LinkedModel, "getBaseLayer"> & { getBaseLayer(name: string): Promise<Layer | undefined> }> {
+  async landingBase(baseModel: Model, changeset: Changeset): Promise<Omit<LinkedModel, "getBaseLayer"> & { plannedBefore: Changeset["changes"][]; getBaseLayer(name: string): Promise<Layer | undefined> }> {
     const { chain } = await loadDependencyChain(this.stagingAreaManager, changeset);
     const inOrder = chain.flatMap((c) => withSequenceNumbers(c.changes).sort((a: StagedChange, b: StagedChange) => a.sequenceNumber - b.sequenceNumber));
     const base = typeof baseModel.getBaseRelationships === "function" ? baseModel.getBaseRelationships() : baseModel.relationships.getAll();
-    const links = inOrder.length > 0 ? applyLinkChanges(base, inOrder) : base;
+    const links = inOrder.length > 0 ? applyLinkChanges(base, inOrder, await endReader(baseModel, base)) : base;
     return {
       ...(typeof baseModel.getLayerNames === "function" ? { getLayerNames: () => [...new Set([...baseModel.getLayerNames(), ...inOrder.map((c) => c.layerName)])] } : {}),
+      plannedBefore: chain.map((c) => c.changes),
       getBaseLayer: (name) => this.projectDependencies(baseModel, changeset, name),
       getBaseRelationships: () => links,
     };

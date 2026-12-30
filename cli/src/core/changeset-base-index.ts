@@ -678,6 +678,8 @@ export async function describeDrift(
   // the plan's change to the element was made on.
   const net = new Map<string, "add" | "delete">();
   const linkProperties = new Map<string, unknown>();
+  /** Relationships the plan removes, one it makes again with other properties included. */
+  const removedLinks = new Set<string>();
   const elementOps = new Map<string, string>();
   const addedHere = new Set<string>();
   const staged = { adds: new Set<string>(), deletes: new Set<string>(), replaced: new Map<string, Changeset["changes"][number]>() };
@@ -695,6 +697,7 @@ export async function describeDrift(
       const key = relationshipKey({ source: graph.resolve(source), predicate, target: graph.resolve(target) });
       if (change.type === "relationship-add" && !net.has(key)) addedHere.add(key);
       net.set(key, change.type === "relationship-add" ? "add" : "delete");
+      if (change.type === "relationship-delete") removedLinks.add(key);
       if (change.type === "relationship-add" && change.after?.properties) linkProperties.set(key, change.after.properties);
     } else {
       const id = graph.resolve(change.elementId);
@@ -772,7 +775,7 @@ export async function describeDrift(
   // the element's relationships as they were then), so landing would take it without a word. Read
   // from the base as it is now, not from the base index: a re-baseline must not clear it.
   for (const key of now.relationships) {
-    if (net.get(key) === "delete") continue;
+    if (removedLinks.has(key)) continue;
     const ref = parseKey(key);
     for (const id of new Set([ref.source, ref.target])) {
       if (staged.deletes.has(id)) flagElement(id, "linked-in-base");

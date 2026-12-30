@@ -29,7 +29,7 @@ import { ChangesetGraph } from "./changeset-graph.js";
 import type { Model } from "./model.js";
 import { milestoneScope, scopeViewOfGraph } from "./milestone-scope.js";
 import { plannedMoves, takerOf } from "./landing-merge.js";
-import { linkEnds } from "./link-ends.js";
+import { carriedTo, linkEnds } from "./link-ends.js";
 import { CLIError, ErrorCategory } from "../utils/errors.js";
 
 /** What to do with links that cross the boundary of the part. */
@@ -295,8 +295,18 @@ export async function planPartialLanding(model: Model, changeset: Changeset, sel
     if (pending(link.source) || pending(link.target)) continue;
     if (link.op === "relationship-delete" && (withDeletion(link.source) || withDeletion(link.target))) continue;
     taken.push(link);
-    sequences.push(link.change.sequenceNumber);
   }
+  // A link the plan moves along with an element lands whole or not at all (#2866): without its removal the landing
+  // couldn't tell that the base has changed it since, and without its add it would be lost.
+  const inOrder = open.map((link) => link.change).sort((a, b) => a.sequenceNumber - b.sequenceNumber);
+  for (const removal of open) {
+    const to = removal.op === "relationship-delete" ? carriedTo(removal.change, inOrder) : undefined;
+    const add = open.find((link) => link.change === to);
+    if (!add || taken.includes(add) === taken.includes(removal)) continue;
+    if (taken.includes(add)) taken.push(removal);
+    else taken.splice(taken.indexOf(removal), 1);
+  }
+  sequences.push(...taken.map((link) => link.change.sequenceNumber));
   sequences.sort((a, b) => a - b);
 
   // The removal of a link to an element the part deletes can't be left behind: the link would name nothing.

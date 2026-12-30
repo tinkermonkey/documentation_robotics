@@ -25,7 +25,7 @@ import { StagingAreaManager } from "../../core/staging-area.js";
 import { stagedRelationshipChangesAtEnds, stagedRelationshipTriple } from "../../core/relationship-staging.js";
 import { LANDED_PLAN_NEXT_STEP } from "../../core/changeset-write-refusal.js";
 import { takerOf } from "../../core/landing-merge.js";
-import { linkEnds } from "../../core/link-ends.js";
+import { carriedTo, linkEnds } from "../../core/link-ends.js";
 import { CLIError, ErrorCategory, getErrorMessage } from "../../utils/errors.js";
 import { jsonResult, loadModel, reloadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
 import { assertChangesetsExist, changesetArg, changesetArgFields, dependsOnField, intentArg, intentFields, resolveChangeset } from "./changeset-shared.js";
@@ -245,15 +245,15 @@ const sourceField = z
   .string()
   .optional()
   .describe(
-    "Drop staged relationship changes (adds and deletes) from this element: to target when given, otherwise to " +
-      "any element. The element's own changes are not touched."
+    "Drop staged relationship changes (adds and deletes) from this element, to any element. With target " +
+      "too, only the last change to each relationship between them. The element's own changes are not touched."
   );
 const targetField = z
   .string()
   .optional()
   .describe(
-    "Drop staged relationship changes (adds and deletes) to this element: from source when given, otherwise from " +
-      "any element. The element's own changes are not touched."
+    "Drop staged relationship changes (adds and deletes) to this element, from any element. With source " +
+      "too, only the last change to each relationship between them. The element's own changes are not touched."
   );
 const predicateField = z.string().optional().describe("Only relationship changes with this predicate. Omit for any.");
 const keepRelationshipsField = z
@@ -372,9 +372,22 @@ function selectUnstage(
     // delete were the agent's own decisions, not the cascade's, so they stay.
     const deleteSeqs = own.filter((c) => c.type === "delete").map(seq);
     const firstDelete = deleteSeqs.length > 0 ? Math.min(...deleteSeqs) : -1;
-    const dependent =
+    const goes =
       dependentType === "relationship-delete" ? touching.filter((c) => seq(c) > firstDelete) : [...new Set([...touching, ...taken])];
-    const deliberate = touching.filter((c) => !dependent.includes(c));
+    const deliberate = touching.filter((c) => !goes.includes(c));
+    // The removal of a link that a rename put at the element's new id goes only with that add: the two are one move (#2866).
+    const inOrder = [...changes].sort((a, b) => seq(a) - seq(b));
+    const carried = goes.filter((c) => {
+      const to = c.type === "relationship-delete" ? carriedTo(c, inOrder) : undefined;
+      return !!to && !goes.includes(to);
+    });
+    const dependent = goes.filter((c) => !carried.includes(c));
+    if (carried.length > 0) {
+      notes.push(
+        `${carried.length} relationship removal(s) on ${spec.elementId} were kept (${carried.map((c) => c.elementId).join(", ")}): ` +
+          "a rename moved each of these relationships with its element, and the changeset still has it at the new id"
+      );
+    }
     if (deliberate.length > 0) {
       notes.push(
         `${deliberate.length} relationship removal(s) on ${spec.elementId} staged before its delete were kept ` +
@@ -412,10 +425,8 @@ function selectUnstage(
       last.set(key, change);
     }
     if (over.size > 0) {
-      notes.push(
-        `Kept the removal staged before each of these relationships was made again (${[...over].map((c) => c.elementId).join(", ")}): ` +
-          "unstage it with a second call if it should go too"
-      );
+      const names = [...new Set([...over].map((c) => c.elementId))].join(", ");
+      notes.push(`Only the last change to each of these relationships was unstaged (${names}): the one before it stays staged, and a second call takes it back too`);
     }
   }
   // A relationship removal staged after the delete of one of its ends is that delete's cascade:

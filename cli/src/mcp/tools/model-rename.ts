@@ -156,9 +156,10 @@ export async function renameElementId(model: Model, layerName: string, element: 
   const manager = new StagingAreaManager(model.rootPath, model);
   const active = await manager.getWriteTarget();
   const graph = await ChangesetGraph.build(model, active ?? previewChangeset());
-  // A link the base has made since to an element the plan deletes goes with that one.
+  // A link the base has made since to an element the plan deletes goes with that one, and one it has made at this id to the
+  // element the plan replaced is not this element's to take along (#2866).
   const deleted = (id: string) => graph.getElement(id)?.status === "deleted";
-  const touching = graph.relationships().filter((rel) => rel.status !== "deleted" && (rel.source === oldId || rel.target === oldId) && !deleted(rel.source === oldId ? rel.target : rel.source));
+  const touching = graph.relationships().filter((rel) => rel.status !== "deleted" && !graph.isOfAnother(rel) && (rel.source === oldId || rel.target === oldId) && !deleted(rel.source === oldId ? rel.target : rel.source));
   const moved = (end: string) => (end === oldId ? newId : end);
   const mentions = await mentionsOf(model, oldId, element);
 

@@ -20,6 +20,7 @@ import { readStagedSourceReference, stagedSourceReference } from "./staged-sourc
 import { readAcceptedGaps, type AcceptedGap } from "./accepted-gaps.js";
 import { fieldsOf, mergeStagedChange, sameField, takeFields, takerOf } from "./landing-merge.js";
 import { foldStackedUpdates } from "./staged-snapshot-fold.js";
+import { sameStoredId } from "../utils/id-generator.js";
 import { ElementsById, type LinkEnds, linkEnds, madeOnEnds } from "./link-ends.js";
 import { loadDependencyChain, type MissingDependency } from "./changeset-dependencies.js";
 import { StagedChangesetStorage } from "./staged-changeset-storage.js";
@@ -202,6 +203,8 @@ export class ChangesetGraph {
   /** The deletion each deleted link was last staged with, and the deleted link one added for another element covers (#2866). */
   private readonly deletedBy = new Map<string, StagedChange>();
   private readonly covered = new Map<string, GraphRelationship>();
+  /** The stored ids of the elements at a base link's ends, in the base. */
+  private readonly baseEnds = new WeakMap<GraphRelationship, Record<"source" | "target", unknown>>();
   /** The staged changes this projection applied, in sequence order. */
   private appliedChanges: StagedChange[] = [];
   /** Elements the changeset adds and then deletes (see `netZeroElements`). */
@@ -257,7 +260,7 @@ export class ChangesetGraph {
         predicate: rel.predicate,
         target: graph.resolve(rel.target),
       };
-      graph.relationshipsByKey.set(relationshipKey(resolved), {
+      const link: GraphRelationship = {
         ...resolved,
         layer: rel.layer,
         ...(rel.targetLayer ? { targetLayer: rel.targetLayer } : {}),
@@ -266,7 +269,9 @@ export class ChangesetGraph {
         ...(resolved.source !== rel.source || resolved.target !== rel.target
           ? { raw: { source: rel.source, target: rel.target } }
           : {}),
-      });
+      };
+      graph.relationshipsByKey.set(relationshipKey(resolved), link);
+      graph.baseEnds.set(link, { source: graph.baseRecords.get(resolved.source)?.id, target: graph.baseRecords.get(resolved.target)?.id });
     }
 
     // What the changesets this one depends on stage counts as landed (#1292): applied first, then
@@ -339,6 +344,18 @@ export class ChangesetGraph {
   linkEnds(link: { source: string; target: string }): LinkEnds {
     const [source, target] = [this.ends.endAt(link.source), this.ends.endAt(link.target)];
     return { ...(source ? { source } : {}), ...(target ? { target } : {}) };
+  }
+
+  /**
+   * Whether a link of the base is of another element than the one the changeset has at its end: made at a dotted id
+   * the changeset gave to another. It is no link of that one's (#2866).
+   */
+  isOfAnother(rel: GraphRelationship): boolean {
+    const own = this.baseEnds.get(rel);
+    return !!own && (["source", "target"] as const).some((end) => {
+      const now = this.ends.at(rel[end]);
+      return !!own[end] && !!now && !sameStoredId(now.id, own[end], rel[end]) && !sameStoredId(String(own[end]), now.id, rel[end]);
+    });
   }
 
   /** Every relationship in the projection, including the ones the changeset deletes. */
@@ -504,7 +521,8 @@ export class ChangesetGraph {
         };
         const key = relationshipKey(rel);
         const existing = this.relationshipsByKey.get(key);
-        if (existing && existing.status === "unchanged" && !this.isCommitted()) {
+        const others = existing?.status === "unchanged" && !this.isCommitted() && this.isOfAnother(existing);
+        if (existing && existing.status === "unchanged" && !this.isCommitted() && !others) {
           // The base already has it (a staged add made before it was committed there).
           existing.alreadyInBase = true;
           return;
@@ -512,7 +530,7 @@ export class ChangesetGraph {
         // Of another element than the one whose link this changeset deleted here: a link of its own (#2866).
         const deletion = existing?.status === "deleted" ? this.deletedBy.get(key) : undefined;
         // So is one made again with other properties than it had.
-        const another = !!deletion && (!madeOnEnds(deletion, linkEnds(change), rel) || !sameField(data.properties, existing?.properties));
+        const another = others || (!!deletion && (!madeOnEnds(deletion, linkEnds(change), rel) || !sameField(data.properties, existing?.properties)));
         if (another) this.covered.set(key, existing!);
         this.relationshipsByKey.set(key, {
           ...rel,
