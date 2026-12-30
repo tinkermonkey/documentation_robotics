@@ -6101,6 +6101,12 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         let heldStale: HeldForStaleIndexPlan = { candidateDeletes: [], sketchesToCheck: [], cardsInStaleFiles: 0 };
         const planWith = (graph: ExtractionGraph) => {
           const planned = planElements(graph, before, {
+            // A sketch stands for one test: one that stands for another test is no place this card's could be another location of (#2774).
+            apart: (near, card) => {
+              const [layer, type] = near.type.split(".");
+              const locations = near.symbols.map((symbol) => ({ file: card.file, symbol }));
+              return separateTests({ layer, type, locations }, card, graph.symbols, (file, symbol) => fileHoldsSymbol(codebaseRoot, file, symbol)).length > 0;
+            },
             layers,
             plannedBy: plannedAt,
             ...(alternativesOf ? { alternativesOf } : {}),
@@ -7065,12 +7071,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           },
         };
         // What the call staged beside an element of its type, once per file for the whole call (#2705).
-        // A sketch that stands for another test is not a place this card's test could be another location of (#2774).
-        const anotherTest = (id: string, card: { file: string; symbol: string }) => {
-          const target = decisionTarget(id, before, targetPlan);
-          return !!target && separateTests(target, card, extraction.symbols, (file, symbol) => fileHoldsSymbol(codebaseRoot, file, symbol)).length > 0;
-        };
-        const sameFileRows = decideItems.length ? sameFileByFile(decided, plan, anotherTest) : [];
+        const sameFileRows = decideItems.length ? sameFileByFile(decided, plan) : [];
         const decideBase = decideItems.length
           ? {
               decide: {

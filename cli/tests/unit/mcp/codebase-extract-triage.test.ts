@@ -741,7 +741,9 @@ describe("codebase_extract decide: the status of test-sketch cards (#2108)", () 
     const h = await testProject();
     await addToBase({ layer: "testing", type: "testcasesketch", name: "builds a plan", attributes: { status: "implemented" }, sourceFile: TEST_FILE, sourceSymbol: "plan > builds a plan", sourceProvenance: "extracted" });
     const handler = createRealCodebaseExtractHandler(h.deps);
-    ok(await handler({ rootPath }));
+    const first = ok(await handler({ rootPath }));
+    // The same on the cards, before anything is decided.
+    expect(JSON.stringify(first.undecided)).not.toContain("one more location");
     const item = (name: string) => ({ card: `${TEST_FILE}#plan > ${name}`, as: "testing.testcasesketch", attributes: { status: "implemented" }, reason: "a case" });
     const answer = ok(await handler({ rootPath, changeset: "as-built", decide: [item("applies a plan"), item("tallies a plan")] }));
     expect(answer.decide.counts).toEqual({ applied: 2 });

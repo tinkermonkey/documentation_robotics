@@ -42,7 +42,7 @@ function isTest(s: ExtractedSymbol): boolean {
  * (`it.each`, a case in a loop) is written once and is one symbol, so any other live test is a separate one, with a sketch of its own.
  * A location that names a describe block stands for each case in it. A location whose test is gone stands for nothing.
  */
-export function separateTests(target: DecisionTarget, card: { file: string | null; symbol: string }, symbols: readonly ExtractedSymbol[], testInFile: (file: string, symbol: string) => boolean): string[] {
+export function separateTests(target: Pick<DecisionTarget, "layer" | "type" | "locations">, card: { file: string | null; symbol: string }, symbols: readonly ExtractedSymbol[], testInFile: (file: string, symbol: string) => boolean): string[] {
   if (`${target.layer}.${target.type}` !== TEST_SKETCH) return [];
   const own = decisionKey(card.file, card.symbol);
   const byFile = new Map<string, ExtractedSymbol[]>();

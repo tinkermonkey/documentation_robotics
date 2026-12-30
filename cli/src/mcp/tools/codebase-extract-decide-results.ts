@@ -39,24 +39,15 @@ const SAME_FILE_NEXT =
  * The elements the call's items stage beside one of their type in the same file (#2089), each file said once with its neighbours
  * however many cards the call decided there (#2589, #2705): the most added first. A file with more than {@link SAME_FILE_ROW_ADDED}
  * of them has a row for each such run of them, and one with two sets of neighbours a row for each.
- *
- * `apart` says a neighbour is surely another element than the card: a test sketch that stands for another test of the file, since a sketch
- * stands for one test (#2774). It is left out of the row, and an element with no other neighbour has none.
  */
-export function sameFileByFile(
-  decided: CompiledDecide,
-  plan: Pick<ElementPlan, "adds" | "byRule">,
-  apart?: (beside: string, card: { file: string; symbol: string }) => boolean
-): SameFileRow[] {
+export function sameFileByFile(decided: CompiledDecide, plan: Pick<ElementPlan, "adds" | "byRule">): SameFileRow[] {
   const rules = [...decided.rules.map((d) => d.compiled.rule.name), ...[...decided.byCard.values()].map((d) => cardRuleName(d.index))];
   const staged = new Set(rules.flatMap((name) => plan.byRule.get(name)?.staged ?? []));
   const rows = new Map<string, SameFileRow>();
   for (const a of plan.adds) {
     const file = a.symbol.card.file_path;
     if (!file || !a.sameFile?.length || !staged.has(a.id)) continue;
-    const card = { file, symbol: sourceSymbolOf(a.symbol) };
-    const beside = a.sameFile.map((n) => n.id).filter((id) => !apart?.(id, card));
-    if (!beside.length) continue;
+    const beside = a.sameFile.map((n) => n.id);
     const key = [file, ...beside].join("\n");
     (rows.get(key) ?? rows.set(key, { file, beside, added: [] }).get(key)!).added.push({ id: a.id, symbol: sourceSymbolOf(a.symbol) });
   }
