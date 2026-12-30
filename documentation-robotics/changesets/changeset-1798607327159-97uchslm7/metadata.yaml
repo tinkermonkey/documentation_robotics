@@ -1,0 +1,14 @@
+id: changeset-1798607327159-97uchslm7
+name: extract-f8f0baa..30ba663
+description: "As-built record of #2748: what the branch changed in the code."
+created: 2026-12-30T05:08:47.337Z
+modified: 2026-12-30T06:21:10.236Z
+status: recorded
+baseSnapshot: v2:sha256:903a58f54d41bae358c49f6f16a0aee110de4c58167969c9b100634e6bcfa1e4
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798604230897-djc826aw4
+scope:
+  since: origin/main
+  codeCommit: 30ba6637456254b84a8ae0114aca094d97825cb3
