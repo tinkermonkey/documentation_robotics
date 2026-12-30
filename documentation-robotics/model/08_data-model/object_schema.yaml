@@ -18012,7 +18012,7 @@ data-model.objectschema.plan-coverage-item:
   type: objectschema
   layer_id: data-model
   name: PlanCoverageItem
-  description: A planned element, staged (paired with an as-built element, probable pairings with their reason) or with the cards found in its source file.
+  description: "A planned element, staged (paired with an as-built element, probable pairings with their reason) or with the cards found in its source file. A planned update the run has nothing for, of an element the model has, says whether the range changed its code: codeChanged, or a reason saying it did not, or that this run did not read it (#2720)."
   attributes:
     type: object
   source_reference:
@@ -18022,8 +18022,8 @@ data-model.objectschema.plan-coverage-item:
         symbol: PlanCoverageItem
   metadata:
     created_at: 2026-11-20T16:56:25.767Z
-    updated_at: 2026-11-20T16:56:25.767Z
-    version: 1
+    updated_at: 2026-12-30T01:47:08.158Z
+    version: 2
 data-model.objectschema.plan-in-force:
   id: 28f7fb06-2406-4d7e-a523-a0e551ffe779
   path: data-model.objectschema.plan-in-force
@@ -21991,6 +21991,25 @@ data-model.objectschema.same-file-element:
     created_at: 2026-12-21T18:02:11.275Z
     updated_at: 2026-12-29T05:27:25.094Z
     version: 2
+data-model.objectschema.same-file-row:
+  id: 1109c19a-f82c-4b48-adcd-e5a6c0203de5
+  path: data-model.objectschema.same-file-row
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: SameFileRow
+  description: "One row of codebase_extract's decide.sameFile list: a file, the elements the model already has there (beside) and up to ten that this call's items staged beside them (added, each with its symbol)."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-decide-results.ts
+        symbol: SameFileRow
+  metadata:
+    created_at: 2026-12-30T00:40:11.229Z
+    updated_at: 2026-12-30T00:40:11.229Z
+    version: 1
 data-model.objectschema.saved-run:
   id: 635f97b2-217f-44e6-bda9-6e6911e92340
   path: data-model.objectschema.saved-run
@@ -27261,7 +27280,7 @@ data-model.objectschema.update-coverage-input:
   type: objectschema
   layer_id: data-model
   name: UpdateCoverageInput
-  description: "What the as-built side did to the plan's updated elements: the ids it stages updates for and the ones extraction suggests updates for."
+  description: "What the as-built side did to the plan's updated elements: the ids it stages updates for and the ones extraction suggests updates for. It also answers, for a verify run over a range, whether the range changed a planned element's code, only the file around it, or a file this run did not read (#2720)."
   attributes:
     type: object
   source_reference:
@@ -27271,8 +27290,8 @@ data-model.objectschema.update-coverage-input:
         symbol: UpdateCoverageInput
   metadata:
     created_at: 2026-12-21T18:02:11.275Z
-    updated_at: 2026-12-21T18:02:11.275Z
-    version: 1
+    updated_at: 2026-12-30T01:47:08.158Z
+    version: 2
 data-model.objectschema.update-options:
   id: 8bb6a529-ed12-43ae-86dc-e59c1acd68b0
   path: data-model.objectschema.update-options

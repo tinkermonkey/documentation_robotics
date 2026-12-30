@@ -1,0 +1,14 @@
+id: changeset-1798591007204-m6p5v7otg
+name: compact-decide-answers-as-built
+description: "As-built record of compact decide answers that count what the call changed and rest on the current code graph (#2705, #2720, #2785, #2856)"
+created: 2026-12-30T00:36:47.295Z
+modified: 2026-12-30T01:47:19.253Z
+status: recorded
+baseSnapshot: v2:sha256:2e234b0144ca4493c1992762a310888b80aed6fe58b629630f9d69b6b76f0604
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798589016341-2x9pt4ur3
+scope:
+  since: origin/main
+  codeCommit: 167d05268872b5934019a89f9ced91af826ad5ad

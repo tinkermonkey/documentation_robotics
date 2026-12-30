@@ -281,6 +281,8 @@ export interface PlanCoverageItem {
   op?: "update";
   /** For an update `candidates` item: extraction suggests the update (suggestedUpdates) and the agent has not accepted it yet. */
   suggestedUpdate?: true;
+  /** For an update `candidates` item: the range changed the element's code (or a file it names), with no update to suggest (#2720). */
+  codeChanged?: true;
   /** For `staged`: the as-built element. */
   asBuilt?: string;
   /** For `staged`: a probable pairing (by name or by a shared file), with why: the agent confirms it. Absent for an exact one. */
@@ -308,10 +310,15 @@ export interface PlannedElementRef {
   op?: "add" | "update";
 }
 
-/** What the as-built side did to the plan's updated elements: staged updates and suggested ones. */
+/** What the as-built side did to the plan's updated elements (staged updates and suggested ones), and what the range did to their code. */
 export interface UpdateCoverageInput {
   staged: ReadonlySet<string>;
   suggested: ReadonlySet<string>;
+  /**
+   * What the range changed of an element's code: the symbols it names, or (where they were not read) a file it names, deleted
+   * or renamed ones included. `unread`: the run was limited to other files. Undefined: neither was changed.
+   */
+  changed?: (p: PlannedElementRef) => "code" | "file" | "unread" | undefined;
 }
 
 /** The types a card may be: its candidates and the type its suggestion names. */
@@ -358,6 +365,9 @@ function sharedWords(nameWords: readonly string[], descriptionWords: readonly st
   return { words: [...inName, ...inDescription], score: inName.length * 2 + inDescription.length };
 }
 
+/** Whether a symbol is the one a source location names: the name itself, or a member under it. */
+export const isNamed = (symbol: string, named: string): boolean => symbol === named || symbol.endsWith(`.${named}`);
+
 /**
  * For each element a plan adds: whether the as-built side has it, and if not, which cards could be
  * it. Whether the as-built side has it is not decided here: `paired` is what the one matcher
@@ -393,7 +403,23 @@ export function planCoverage(
     if (p.op === "update") {
       if (updates.staged.has(p.id)) out.push({ planned: p.id, type, op: "update", status: "staged", asBuilt: p.id });
       else if (updates.suggested.has(p.id)) out.push({ planned: p.id, type, op: "update", status: "candidates", suggestedUpdate: true, candidates: [] });
-      else out.push({ planned: p.id, type, op: "update", status: "none" });
+      else {
+        // The model has the element, and code that says nothing new about it stages nothing: the code itself is what to read (#2720).
+        const changed = updates.changed?.(p);
+        out.push(
+          changed && changed !== "unread"
+            ? {
+                planned: p.id,
+                type,
+                op: "update",
+                status: "candidates",
+                codeChanged: true,
+                candidates: [],
+                reason: `the model has it, and the range changed ${changed === "code" ? "its code" : "a file it names"}; this run has no update of it to stage: read the change and, if it is what the plan says, stage the update with model_update`,
+              }
+            : { planned: p.id, type, op: "update", status: "none", reason: changed === "unread" ? "the model has it; this run was limited to other files of the range" : "the model has it, and the range did not change its code" }
+        );
+      }
       continue;
     }
     const pair = paired.get(p.id);
@@ -414,7 +440,7 @@ export function planCoverage(
     let stopped: string | undefined;
     for (const l of p.locations) {
       const inFile = cardsByFile.get(normFile(l.file)) ?? [];
-      const hits = inFile.filter((c) => !l.symbol || c.symbol === l.symbol || c.symbol.endsWith(`.${l.symbol}`));
+      const hits = inFile.filter((c) => !l.symbol || isNamed(c.symbol, l.symbol));
       // With a symbol on the location only that symbol's card; a file-only location offers the file's cards.
       for (const c of hits) found.set(c.cardId, c);
       const rejection = !hits.length && l.symbol ? rejectionOf?.(l.file, l.symbol) : undefined;
@@ -448,7 +474,10 @@ export function planCoverage(
       const ranked = byType ? [...found.values()].map((c) => ({ c, ...sharedWords(nameWords, descriptionWords, c) })) : [];
       const alike = ranked.filter((r) => r.score > 0).sort((a, b) => b.score - a.score || a.c.symbol.localeCompare(b.c.symbol));
       const narrowed = alike.length > 0 && alike.length < found.size;
-      const listed = narrowed ? alike : [...found.values()].map((c) => ({ c, words: [] as string[], score: 0 }));
+      // Symbols that hold the planned name come first: a compact answer shows only the first few, and a
+      // planned `differenceAtBase` built as `readDifferenceAtBase` belongs among them (#2720).
+      const nearName = (c: UndecidedCard) => Number(nameSlug.length >= 4 && slug(c.symbol).includes(nameSlug));
+      const listed = narrowed ? alike : [...found.values()].sort((a, b) => nearName(b) - nearName(a)).map((c) => ({ c, words: [] as string[], score: 0 }));
       out.push({
         planned: p.id,
         type,
