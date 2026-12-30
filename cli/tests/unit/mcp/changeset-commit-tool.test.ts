@@ -616,9 +616,14 @@ describe("changeset_commit drift and edge cases", () => {
       expect(shown.more).toContain(`names ${OVERLAPS_NAMED_PER_KIND + 1} of the ${MANY + 1} overlaps`);
       expect(shown.more).toContain('sections: ["drift"]');
 
-      // The call it names does list every one.
-      const brief = parse(await changesetBriefHandler({ changeset: "reword-goals", sections: ["drift"], rootPath } as any));
-      expect(brief.drift.overlapping.elements).toHaveLength(MANY + 1);
+      // The call it names does list every one, a page at a time.
+      const named: unknown[] = [];
+      for (let offset: number | undefined = 0; offset !== undefined; ) {
+        const brief = parse(await changesetBriefHandler({ changeset: "reword-goals", sections: ["drift"], offset, rootPath } as any));
+        named.push(...brief.drift.overlapping.elements);
+        offset = brief.page.nextOffset;
+      }
+      expect(named).toHaveLength(MANY + 1);
     });
 
     it("the result names every overlap it landed over", async () => {
@@ -636,7 +641,7 @@ describe("changeset_commit drift and edge cases", () => {
     it("changeset_brief pages what changed in the base to the end, by the call its more line names", async () => {
       await overlapManyGoals();
       const read = async (args: Record<string, unknown>) =>
-        parse(await changesetBriefHandler({ changeset: "reword-goals", sections: ["drift"], rootPath, ...args } as any)).drift;
+        parse(await changesetBriefHandler({ changeset: "reword-goals", sections: ["drift"], targetBytes: 40_000, rootPath, ...args } as any)).drift;
 
       const seen: string[] = [];
       let drift = await read({ driftLimit: 5 });

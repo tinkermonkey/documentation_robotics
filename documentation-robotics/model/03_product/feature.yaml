@@ -135,6 +135,26 @@ product.feature.change-planning-workflow:
     created_at: 2026-11-09T21:54:57.494Z
     updated_at: 2026-12-29T00:10:54.399Z
     version: 2
+product.feature.changed-elements-named:
+  id: f8319136-8d0c-46d6-912d-d2779d4b2d33
+  path: product.feature.changed-elements-named
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: Changed elements named
+  description: "MCP: codebase_extract with since (#2835, #2721). onChangedFiles lists the model elements sourced to changed files, read against the changed lines; usedByChanged lists elements whose own code didn't change but that the changed code calls on a changed line, calls when a condition changed, or runs as a program. A run answer shows up to 10 of each, counts alone when the cards need the room; list: reads them all. Leads to read, never staged."
+  attributes:
+    priority: high
+    status: delivered
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract.ts
+        symbol: createCodebaseExtractHandler
+  metadata:
+    created_at: 2026-12-30T05:19:44.121Z
+    updated_at: 2026-12-30T05:19:44.121Z
+    version: 1
 product.feature.changed-files-accounted-for:
   id: 4107512c-00a8-4c4e-b837-6fcf79ad767d
   path: product.feature.changed-files-accounted-for
@@ -164,11 +184,11 @@ product.feature.changeset-brief:
   type: feature
   layer_id: product
   name: Changeset brief
-  description: 'MCP: changeset_brief, and the CLI''s `dr changeset brief` (the same handler, so a session without the dr MCP tools can do the review step) (changes by layer, reach, gaps, unwired connections, intent trace, code touched, feedback, drift, ''since'' deltas). Also the build''s input. Compact by default; sections returns the named sections in a compact form, every list a page with its true total and the next offset (offset, limit; the page stays near a 15 KB target the caller can change (targetBytes), limit included, and says when it holds fewer than the limit); every top-level block of the compact brief is a section (summary, byLayer, reach, changesByType, neighborFiles among them), and a part cut outside the pages (changesByType''s ids, the compact drift''s lists) names the call that lists it whole. layers, types and ids narrow the element sections, and a layer or type that is not one is named; with ids, an element''s incoming staged relationships from elements the answer leaves out are listed on it, and named elements the plan does not change come back as unchanged cards, with their connections as the plan leaves them, paged with the other lists. The drift is named once: the changeset section leaves it out when drift is asked for and carries it compact otherwise, and the drift section''s base-change lists page with the answer''s other lists. With since and delta among the sections, the delta''s lists page with the rest, the changes unstaged since included; otherwise the delta comes with its first entries and its counts. detail: "full" returns everything, or the named sections in full. Intent traces a part through the whole that composes it and an element through what it realizes, names the walk''s bounds and what the hub rule leaves untraced, and counts types with no catalog route to intent apart from untraced. An added element with no relationships whose connections are all accepted gaps is not listed as unconnected: the accepted gap carries the reason and says it answers it. A plan''s own faults show before the build: a connection most of an added element''s peers have is a gap, whether the peers are wired to the same neighbour or sourced from the same file (#2814), and descriptionMentions names the element ids the plan''s description mentions that the plan changes nothing for, those the model lacks apart; layers, types, ids and milestone do not narrow it (#2710).'
+  description: 'MCP: changeset_brief, and the CLI''s `dr changeset brief` (the same handler, so a session without the dr MCP tools can do the review step) (changes by layer, reach, gaps, unwired connections, intent trace, code touched, feedback, drift, ''since'' deltas). Also the build''s input. Compact by default, kept to 15 KB (targetBytes changes it) whatever the plan: past it, lists are cut with their true totals, a changed element lists part of its connections or the elements are counted per type, and the answer names the calls that read the rest. sections returns the named sections in a compact form, every list a page with its true total and the next offset (offset, limit; the page stays near the 15 KB target, limit included, and says when it holds fewer than the limit); every top-level block of the compact brief is a section (summary, byLayer, reach, changesByType, neighborFiles, review among them), and a part cut outside the pages (changesByType''s ids, the compact drift''s lists) names the call that lists it whole. One element with more connections than a page holds lists a page of them (connectionPage, read on with connectionOffset); its own text is never cut. layers, types and ids narrow the element sections, and a layer or type that is not one is named; with ids, an element''s incoming staged relationships from elements the answer leaves out are listed on it, and named elements the plan does not change come back as unchanged cards, with their connections as the plan leaves them, paged with the other lists. The drift is named once: the changeset section leaves it out when drift is asked for and carries it compact otherwise, and the drift section''s base-change lists page with the answer''s other lists. With since and delta among the sections, the delta''s lists page with the rest, the changes unstaged since included; otherwise the delta comes with its first entries and its counts. detail: "full" returns everything, or the named sections in full; past 40 KB it comes a page at a time under the same names (`dr changeset brief --detail full` still prints it whole). The reviewer''s verdicts are cut when long, drop and ask first, and sections: review pages them all. Intent traces a part through the whole that composes it and an element through what it realizes, names the walk''s bounds and what the hub rule leaves untraced, and counts types with no catalog route to intent apart from untraced. An added element with no relationships whose connections are all accepted gaps is not listed as unconnected: the accepted gap carries the reason and says it answers it. A plan''s own faults show before the build: a connection most of an added element''s peers have is a gap, whether the peers are wired to the same neighbour or sourced from the same file (#2814), and descriptionMentions names the element ids the plan''s description mentions that the plan changes nothing for, those the model lacks apart; layers, types, ids and milestone do not narrow it (#2710).'
   attributes:
     priority: critical
     status: delivered
-    documentation: 'MCP: changeset_brief (changes by layer, reach, gaps, unwired connections, intent trace, code touched, feedback, drift, ''since'' deltas). Also the build''s input. Compact by default; sections returns the named sections in a compact form, every list a page with its true total and the next offset (offset, limit; the page is sized to a 15 KB target the caller can change); detail: "full" returns everything, or the named sections in full. Intent traces a part through the whole that composes it and an element through what it realizes, names the walk''s bounds and what the hub rule leaves untraced, and counts types with no catalog route to intent apart from untraced.'
+    documentation: 'MCP: changeset_brief (changes by layer, reach, gaps, unwired connections, intent trace, code touched, feedback, drift, ''since'' deltas). Also the build''s input. Compact by default; sections returns the named sections in a compact form, every list a page with its true total and the next offset (offset, limit; the page is sized to a 15 KB target the caller can change); detail: "full" returns everything, or the named sections in full, a page at a time past 40 KB. Intent traces a part through the whole that composes it and an element through what it realizes, names the walk''s bounds and what the hub rule leaves untraced, and counts types with no catalog route to intent apart from untraced.'
   source_reference:
     provenance: manual
     locations:
@@ -177,8 +197,8 @@ product.feature.changeset-brief:
         symbol: changesetBriefCommand
   metadata:
     created_at: 2026-11-09T21:54:57.359Z
-    updated_at: 2026-12-30T02:56:50.581Z
-    version: 2
+    updated_at: 2026-12-30T08:32:50.451Z
+    version: 3
 product.feature.changeset-commit:
   id: fdde0a71-d00b-4c56-ae39-db5f2139741e
   path: product.feature.changeset-commit
@@ -206,7 +226,7 @@ product.feature.changeset-impact:
   type: feature
   layer_id: product
   name: Changeset impact
-  description: 'MCP: changeset_impact, and the CLI''s `dr changeset impact` (the same handler, so a session without the dr MCP tools can pressure-test a plan): projected graph walk, focused ''from'', hub collapsing. Compact by default: the reached elements'' ids by layer, nearest first, with counts per layer and type over everything reached; detail: "full" lists each with how it was reached and its files. A page at a time (limit or maxElements, offset) with the true total and the next call.'
+  description: 'MCP: changeset_impact, and the CLI''s `dr changeset impact` (the same handler, so a session without the dr MCP tools can pressure-test a plan): projected graph walk, focused ''from'', hub collapsing. Compact by default: the reached elements'' ids by layer, nearest first, with counts per layer and type over everything reached; detail: "full" lists each with how it was reached and its files. A page at a time (limit or maxElements, offset) with the true total and the next call; without a limit the page holds fewer where the answer would pass 15 KB compact or 40 KB full. A long hubs list is cut, nearest first, with its total (hubTotal); list: "hubs" reads it a page at a time.'
   attributes:
     priority: high
     status: delivered
@@ -219,8 +239,8 @@ product.feature.changeset-impact:
         symbol: changesetImpactCommand
   metadata:
     created_at: 2026-11-09T21:54:57.281Z
-    updated_at: 2026-11-09T21:54:57.281Z
-    version: 1
+    updated_at: 2026-12-30T08:32:50.451Z
+    version: 2
 product.feature.changeset-lifecycle:
   id: 0e9afa3e-65d4-4d6e-b661-9df09cd9a9c1
   path: product.feature.changeset-lifecycle

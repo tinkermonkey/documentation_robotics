@@ -83,6 +83,7 @@ function readOnce(cache: NodeCache, graph: CardGraph, key: string, read: () => P
 }
 
 const COLUMNS = "n.qualified_name, n.file_path, n.name, n.start_line, n.end_line";
+const FILES_PER_QUERY = 200;
 
 /**
  * The symbol's graph nodes: those in its file with its name. A class symbol also stands for what is
@@ -285,8 +286,21 @@ export interface SymbolLines {
  * Read-only; each file is read once per graph.
  */
 export async function symbolLinesIn(graph: CardGraph, files: readonly string[]): Promise<Map<string, SymbolLines[]>> {
+  const wanted = [...new Set(files)];
+  // The files not read yet are read together: one query per file made a release's range cost seconds (#2835).
+  const unread = wanted.filter((file) => !fileCache.get(graph)?.has(file));
+  for (let i = 0; i < unread.length; i += FILES_PER_QUERY) {
+    const batch = unread.slice(i, i + FILES_PER_QUERY);
+    const rows = await graph.rows(`MATCH (n) WHERE n.file_path IN [${batch.map(quote).join(", ")}] RETURN ${COLUMNS}`);
+    const byFile = new Map<string, NodeRef[]>(batch.map((file) => [file, []]));
+    for (const row of rows) {
+      const ref = toRef(row);
+      if (ref) byFile.get(ref.file)?.push(ref);
+    }
+    for (const [file, nodes] of byFile) void readOnce(fileCache, graph, file, async () => nodes);
+  }
   const out = new Map<string, SymbolLines[]>();
-  for (const file of new Set(files)) {
+  for (const file of wanted) {
     out.set(
       file,
       (await nodesInFile(graph, file)).map((n) => ({ qualifiedName: n.qualifiedName, name: n.name, start: n.start, end: n.end }))

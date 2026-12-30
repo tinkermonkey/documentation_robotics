@@ -22219,7 +22219,7 @@ testing.testcasesketch.changeset-brief-compact-sections-page-to-15-kb:
   type: testcasesketch
   layer_id: testing
   name: changeset_brief compact sections page to 15 KB
-  description: A plan of 110 changes read with sections [changes] comes in pages of at most 15 KB, each naming the exact next call; following the calls reads every change once, and layers narrows to one layer's pages. detail full keeps the whole section.
+  description: A plan of 110 changes read with sections [changes] comes in pages of at most 15 KB, each naming the exact next call; following the calls reads every change once, and layers narrows to one layer's pages. detail full is paged past 40 KB, and targetBytes sets another size.
   attributes:
     status: automated
     implementationFormat: automated
@@ -22230,8 +22230,8 @@ testing.testcasesketch.changeset-brief-compact-sections-page-to-15-kb:
         symbol: "changeset_brief sections: long lists page, nothing is dropped (#1183, #1232) > changeset_brief compact sections page to the 15 KB compact budget (#2541): the build reads page by page, or layer by layer"
   metadata:
     created_at: 2026-12-23T18:10:18.555Z
-    updated_at: 2026-12-23T18:10:18.555Z
-    version: 1
+    updated_at: 2026-12-30T08:32:50.467Z
+    version: 2
 testing.testcasesketch.changeset-brief-delta-after-an-unstage-is-not-empty-when-an-unstage-and-a-stage-leave-the-change-23800628:
   id: 5c881caa-d17f-4808-8fcc-d7fe202cd169
   path: testing.testcasesketch.changeset-brief-delta-after-an-unstage-is-not-empty-when-an-unstage-and-a-stage-leave-the-change-23800628
@@ -23041,6 +23041,96 @@ testing.testcasesketch.changeset-brief-intent-what-counts-as-untraced-1231-1221-
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.changeset-brief-keeps-to-its-budget-on-a-large-plan-2699-counts-the-elements-per-type-when-listing-18fd4b54:
+  id: b8e2eefa-48c8-41a6-ab49-2db34a7009fd
+  path: testing.testcasesketch.changeset-brief-keeps-to-its-budget-on-a-large-plan-2699-counts-the-elements-per-type-when-listing-18fd4b54
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_brief keeps to its budget on a large plan (#2699) > counts the elements per type when listing them would pass it, and names the call that lists them
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-reads-budget.test.ts
+        symbol: changeset_brief keeps to its budget on a large plan (#2699) > counts the elements per type when listing them would pass it, and names the call that lists them
+  metadata:
+    created_at: 2026-12-30T06:07:15.697Z
+    updated_at: 2026-12-30T06:07:15.697Z
+    version: 1
+testing.testcasesketch.changeset-brief-keeps-to-its-budget-on-a-large-plan-2699-cuts-its-lists-under-a-smaller-target-8eaa02ab:
+  id: a2ed5d8a-ee70-43ac-bd1f-4c23c82bb2b7
+  path: testing.testcasesketch.changeset-brief-keeps-to-its-budget-on-a-large-plan-2699-cuts-its-lists-under-a-smaller-target-8eaa02ab
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_brief keeps to its budget on a large plan (#2699) > cuts its lists under a smaller targetBytes, with true totals, and the named calls read them whole
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-reads-budget.test.ts
+        symbol: changeset_brief keeps to its budget on a large plan (#2699) > cuts its lists under a smaller targetBytes, with true totals, and the named calls read them whole
+  metadata:
+    created_at: 2026-12-30T06:07:15.697Z
+    updated_at: 2026-12-30T06:07:15.697Z
+    version: 1
+testing.testcasesketch.changeset-brief-keeps-to-its-budget-on-a-large-plan-2699-cuts-long-reviewer-verdicts-visibly-the-cb437a39:
+  id: 41865408-5697-4bfa-8b98-cdd2a6e9a12c
+  path: testing.testcasesketch.changeset-brief-keeps-to-its-budget-on-a-large-plan-2699-cuts-long-reviewer-verdicts-visibly-the-cb437a39
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_brief keeps to its budget on a large plan (#2699) > cuts long reviewer verdicts visibly, the drop ones first, and sections review pages them all
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-reads-budget.test.ts
+        symbol: changeset_brief keeps to its budget on a large plan (#2699) > cuts long reviewer verdicts visibly, the drop ones first, and sections review pages them all
+  metadata:
+    created_at: 2026-12-30T06:07:15.697Z
+    updated_at: 2026-12-30T06:07:15.697Z
+    version: 1
+testing.testcasesketch.changeset-brief-keeps-to-its-budget-on-a-large-plan-2699-pages-a-full-answer-past-one-tool-result-3bb0a999:
+  id: 2a5017ba-4b79-400e-8cf3-e117a06e53bf
+  path: testing.testcasesketch.changeset-brief-keeps-to-its-budget-on-a-large-plan-2699-pages-a-full-answer-past-one-tool-result-3bb0a999
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_brief keeps to its budget on a large plan (#2699) > pages a full answer past one tool result, and only an in-process caller gets it whole
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-reads-budget.test.ts
+        symbol: changeset_brief keeps to its budget on a large plan (#2699) > pages a full answer past one tool result, and only an in-process caller gets it whole
+  metadata:
+    created_at: 2026-12-30T06:07:15.697Z
+    updated_at: 2026-12-30T06:07:15.697Z
+    version: 1
+testing.testcasesketch.changeset-brief-keeps-to-its-budget-on-a-large-plan-2699-pages-one-elements-connections-when-they-45661d0b:
+  id: 39a5c228-4546-473b-a39f-fa4fc4df2c8f
+  path: testing.testcasesketch.changeset-brief-keeps-to-its-budget-on-a-large-plan-2699-pages-one-elements-connections-when-they-45661d0b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_brief keeps to its budget on a large plan (#2699) > pages one element's connections when they alone pass the budget
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-reads-budget.test.ts
+        symbol: changeset_brief keeps to its budget on a large plan (#2699) > pages one element's connections when they alone pass the budget
+  metadata:
+    created_at: 2026-12-30T06:07:15.697Z
+    updated_at: 2026-12-30T06:07:15.697Z
     version: 1
 testing.testcasesketch.changeset-brief-lays-out-the-change-by-layer-its-reach-intent-trace-and-touched-code:
   id: efda9dde-2fbf-438f-b252-b31fa8c157c6
@@ -26111,6 +26201,78 @@ testing.testcasesketch.changeset-review-api-restores-the-dropped-changes-when-th
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.changeset-show-and-changeset-impact-size-their-pages-by-bytes-2699-changeset-impact-counts-a-long-a359cec0:
+  id: 38c20d95-3e67-4e74-a7e6-816a93eac19a
+  path: testing.testcasesketch.changeset-show-and-changeset-impact-size-their-pages-by-bytes-2699-changeset-impact-counts-a-long-a359cec0
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_show and changeset_impact size their pages by bytes (#2699) > changeset_impact counts a long from instead of reading it back, and lists the unknown ids when asked
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-reads-budget.test.ts
+        symbol: changeset_show and changeset_impact size their pages by bytes (#2699) > changeset_impact counts a long from instead of reading it back, and lists the unknown ids when asked
+  metadata:
+    created_at: 2026-12-30T07:52:59.310Z
+    updated_at: 2026-12-30T07:52:59.310Z
+    version: 1
+testing.testcasesketch.changeset-show-and-changeset-impact-size-their-pages-by-bytes-2699-changeset-impact-cuts-a-long-05e886e9:
+  id: 6b33f46c-d65b-45b1-b732-cff3c4768412
+  path: testing.testcasesketch.changeset-show-and-changeset-impact-size-their-pages-by-bytes-2699-changeset-impact-cuts-a-long-05e886e9
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: 'changeset_show and changeset_impact size their pages by bytes (#2699) > changeset_impact cuts a long hubs list, and list: "hubs" reads on to every hub'
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-reads-budget.test.ts
+        symbol: 'changeset_show and changeset_impact size their pages by bytes (#2699) > changeset_impact cuts a long hubs list, and list: "hubs" reads on to every hub'
+  metadata:
+    created_at: 2026-12-30T07:52:59.310Z
+    updated_at: 2026-12-30T07:52:59.310Z
+    version: 1
+testing.testcasesketch.changeset-show-and-changeset-impact-size-their-pages-by-bytes-2699-changeset-impact-reads-on-from-a-944f16c0:
+  id: 99a14d73-638d-4158-a9f2-32fcb5b41a5a
+  path: testing.testcasesketch.changeset-show-and-changeset-impact-size-their-pages-by-bytes-2699-changeset-impact-reads-on-from-a-944f16c0
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_show and changeset_impact size their pages by bytes (#2699) > changeset_impact reads on from a page sized to the budget
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-reads-budget.test.ts
+        symbol: changeset_show and changeset_impact size their pages by bytes (#2699) > changeset_impact reads on from a page sized to the budget
+  metadata:
+    created_at: 2026-12-30T06:07:15.697Z
+    updated_at: 2026-12-30T06:07:15.697Z
+    version: 1
+testing.testcasesketch.changeset-show-and-changeset-impact-size-their-pages-by-bytes-2699-changeset-show-holds-fewer-2ae7e303:
+  id: afe9bb62-c1fd-417c-b837-40fc49ce2005
+  path: testing.testcasesketch.changeset-show-and-changeset-impact-size-their-pages-by-bytes-2699-changeset-show-holds-fewer-2ae7e303
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_show and changeset_impact size their pages by bytes (#2699) > changeset_show holds fewer changes than its count, unless a limit is given
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-reads-budget.test.ts
+        symbol: changeset_show and changeset_impact size their pages by bytes (#2699) > changeset_show holds fewer changes than its count, unless a limit is given
+  metadata:
+    created_at: 2026-12-30T06:07:15.697Z
+    updated_at: 2026-12-30T06:07:15.697Z
     version: 1
 testing.testcasesketch.changeset-show-detail-summary-gives-one-entry-per-change-with-totals-changed-fields-and-no-snapshots:
   id: a17f619c-13d2-4241-883b-5b61a7169cf0
@@ -70951,6 +71113,42 @@ testing.testcasesketch.merge-run-lists-keeps-this-passs-items-and-the-earlier-ru
     created_at: 2026-12-24T03:09:29.192Z
     updated_at: 2026-12-24T03:09:29.192Z
     version: 1
+testing.testcasesketch.merge-run-lists-replaces-a-range-lead-by-its-element-drops-one-whose-calling-file-was-read-again-9f1b5bf1:
+  id: ad6bd183-c034-47dd-8eba-5fa88036e1be
+  path: testing.testcasesketch.merge-run-lists-replaces-a-range-lead-by-its-element-drops-one-whose-calling-file-was-read-again-9f1b5bf1
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "mergeRunLists > replaces a range lead by its element, drops one whose calling file was read again, and keeps the lists' order (#2835, #2721)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-incremental.test.ts
+        symbol: "mergeRunLists > replaces a range lead by its element, drops one whose calling file was read again, and keeps the lists' order (#2835, #2721)"
+  metadata:
+    created_at: 2026-12-30T09:02:19.109Z
+    updated_at: 2026-12-30T09:02:19.109Z
+    version: 1
+testing.testcasesketch.merge-run-lists-takes-an-element-a-pass-reads-as-changed-out-of-the-unchanged-code-leads-it-carries-1607a19f:
+  id: f61c00bd-e7fb-4534-b401-7ceed5bef483
+  path: testing.testcasesketch.merge-run-lists-takes-an-element-a-pass-reads-as-changed-out-of-the-unchanged-code-leads-it-carries-1607a19f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: mergeRunLists > takes an element a pass reads as changed out of the unchanged-code leads it carries (#2835)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-incremental.test.ts
+        symbol: mergeRunLists > takes an element a pass reads as changed out of the unchanged-code leads it carries (#2835)
+  metadata:
+    created_at: 2026-12-30T09:02:19.109Z
+    updated_at: 2026-12-30T09:02:19.109Z
+    version: 1
 testing.testcasesketch.merge-staged-update-has-the-plans-value-for-a-field-in-conflict-which-the-landing-refuses:
   id: 6e185940-4090-4f58-84fe-b9b42930b7a8
   path: testing.testcasesketch.merge-staged-update-has-the-plans-value-for-a-field-in-conflict-which-the-landing-refuses
@@ -98974,6 +99172,222 @@ testing.testcasesketch.the-c4-mapping-keeps-the-first-match-order-of-guarded-ele
     created_at: 2026-12-03T19:22:58.804Z
     updated_at: 2026-12-03T19:22:58.804Z
     version: 1
+testing.testcasesketch.the-calls-a-cut-changeset-brief-names-keep-to-what-the-caller-asked-2699-counts-the-unknown-ids-of-713ca4ee:
+  id: 693d219f-e557-4cfe-835f-2cc122ecdd0c
+  path: testing.testcasesketch.the-calls-a-cut-changeset-brief-names-keep-to-what-the-caller-asked-2699-counts-the-unknown-ids-of-713ca4ee
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the calls a cut changeset_brief names keep to what the caller asked (#2699) > counts the unknown ids of a long filter instead of naming them all
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-reads-budget.test.ts
+        symbol: the calls a cut changeset_brief names keep to what the caller asked (#2699) > counts the unknown ids of a long filter instead of naming them all
+  metadata:
+    created_at: 2026-12-30T07:52:59.310Z
+    updated_at: 2026-12-30T07:52:59.310Z
+    version: 1
+testing.testcasesketch.the-calls-a-cut-changeset-brief-names-keep-to-what-the-caller-asked-2699-drops-the-entries-of-as-ba090e63:
+  id: fe5ef175-0176-494b-bf97-7c3338a3450c
+  path: testing.testcasesketch.the-calls-a-cut-changeset-brief-names-keep-to-what-the-caller-asked-2699-drops-the-entries-of-as-ba090e63
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the calls a cut changeset_brief names keep to what the caller asked (#2699) > drops the entries of as many lists as it takes to keep a small size, before saying it cannot
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-reads-budget.test.ts
+        symbol: the calls a cut changeset_brief names keep to what the caller asked (#2699) > drops the entries of as many lists as it takes to keep a small size, before saying it cannot
+  metadata:
+    created_at: 2026-12-30T07:52:59.310Z
+    updated_at: 2026-12-30T07:52:59.310Z
+    version: 1
+testing.testcasesketch.the-calls-a-cut-changeset-brief-names-keep-to-what-the-caller-asked-2699-gives-the-call-that-reads-fea23e37:
+  id: 7088eef7-6051-489e-bfc5-93c24f1c7915
+  path: testing.testcasesketch.the-calls-a-cut-changeset-brief-names-keep-to-what-the-caller-asked-2699-gives-the-call-that-reads-fea23e37
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the calls a cut changeset_brief names keep to what the caller asked (#2699) > gives the call that reads a cut delta the arguments its trace depends on
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-reads-budget.test.ts
+        symbol: the calls a cut changeset_brief names keep to what the caller asked (#2699) > gives the call that reads a cut delta the arguments its trace depends on
+  metadata:
+    created_at: 2026-12-30T07:52:59.310Z
+    updated_at: 2026-12-30T07:52:59.310Z
+    version: 1
+testing.testcasesketch.the-calls-a-cut-changeset-brief-names-keep-to-what-the-caller-asked-2699-holds-none-of-a-list-whose-6da5d2f7:
+  id: 1c583aeb-8853-4add-8658-754261358561
+  path: testing.testcasesketch.the-calls-a-cut-changeset-brief-names-keep-to-what-the-caller-asked-2699-holds-none-of-a-list-whose-6da5d2f7
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the calls a cut changeset_brief names keep to what the caller asked (#2699) > holds none of a list whose one entry would pass the budget, and names the call that reads it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-reads-budget.test.ts
+        symbol: the calls a cut changeset_brief names keep to what the caller asked (#2699) > holds none of a list whose one entry would pass the budget, and names the call that reads it
+  metadata:
+    created_at: 2026-12-30T07:52:59.310Z
+    updated_at: 2026-12-30T07:52:59.310Z
+    version: 1
+testing.testcasesketch.the-calls-a-cut-changeset-brief-names-keep-to-what-the-caller-asked-2699-keeps-a-long-ids-filter-to-979129c1:
+  id: d5c3f3c3-c9d1-4e4e-b7de-685454a45d46
+  path: testing.testcasesketch.the-calls-a-cut-changeset-brief-names-keep-to-what-the-caller-asked-2699-keeps-a-long-ids-filter-to-979129c1
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "the calls a cut changeset_brief names keep to what the caller asked (#2699) > keeps a long ids filter to the budget: counted in filter, and not repeated in the next call"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-reads-budget.test.ts
+        symbol: "the calls a cut changeset_brief names keep to what the caller asked (#2699) > keeps a long ids filter to the budget: counted in filter, and not repeated in the next call"
+  metadata:
+    created_at: 2026-12-30T07:52:59.310Z
+    updated_at: 2026-12-30T07:52:59.310Z
+    version: 1
+testing.testcasesketch.the-calls-a-cut-changeset-brief-names-keep-to-what-the-caller-asked-2699-keeps-a-sections-answer-04aacbe4:
+  id: 44e23632-d714-427d-9e02-b2c90b0e7cd6
+  path: testing.testcasesketch.the-calls-a-cut-changeset-brief-names-keep-to-what-the-caller-asked-2699-keeps-a-sections-answer-04aacbe4
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the calls a cut changeset_brief names keep to what the caller asked (#2699) > keeps a sections answer with since to its budget, the delta on the first page and named after it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-reads-budget.test.ts
+        symbol: the calls a cut changeset_brief names keep to what the caller asked (#2699) > keeps a sections answer with since to its budget, the delta on the first page and named after it
+  metadata:
+    created_at: 2026-12-30T07:52:59.310Z
+    updated_at: 2026-12-30T07:52:59.310Z
+    version: 1
+testing.testcasesketch.the-calls-a-cut-changeset-brief-names-keep-to-what-the-caller-asked-2699-names-a-call-on-in-one-7b9a5f38:
+  id: baf258b2-2f78-408e-ba31-e1eb20ab5212
+  path: testing.testcasesketch.the-calls-a-cut-changeset-brief-names-keep-to-what-the-caller-asked-2699-names-a-call-on-in-one-7b9a5f38
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the calls a cut changeset_brief names keep to what the caller asked (#2699) > names a call on in one element's connections with that element's id, never as the same ids
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-reads-budget.test.ts
+        symbol: the calls a cut changeset_brief names keep to what the caller asked (#2699) > names a call on in one element's connections with that element's id, never as the same ids
+  metadata:
+    created_at: 2026-12-30T07:52:59.311Z
+    updated_at: 2026-12-30T07:52:59.311Z
+    version: 1
+testing.testcasesketch.the-calls-a-cut-changeset-brief-names-keep-to-what-the-caller-asked-2699-names-the-call-for-each-8367b958:
+  id: e348bc44-93ab-4dee-aceb-0d75e027fe65
+  path: testing.testcasesketch.the-calls-a-cut-changeset-brief-names-keep-to-what-the-caller-asked-2699-names-the-call-for-each-8367b958
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the calls a cut changeset_brief names keep to what the caller asked (#2699) > names the call for each element's unwired connections when byType leaves them out
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-reads-budget.test.ts
+        symbol: the calls a cut changeset_brief names keep to what the caller asked (#2699) > names the call for each element's unwired connections when byType leaves them out
+  metadata:
+    created_at: 2026-12-30T07:52:59.311Z
+    updated_at: 2026-12-30T07:52:59.311Z
+    version: 1
+testing.testcasesketch.the-calls-a-cut-changeset-brief-names-keep-to-what-the-caller-asked-2699-pages-the-full-deltas-40f763fa:
+  id: 4c2c3108-ea28-44b9-8aa5-7c73ffa2c9b8
+  path: testing.testcasesketch.the-calls-a-cut-changeset-brief-names-keep-to-what-the-caller-asked-2699-pages-the-full-deltas-40f763fa
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the calls a cut changeset_brief names keep to what the caller asked (#2699) > pages the full delta's unwired lists with its other lists
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-reads-budget.test.ts
+        symbol: the calls a cut changeset_brief names keep to what the caller asked (#2699) > pages the full delta's unwired lists with its other lists
+  metadata:
+    created_at: 2026-12-30T07:52:59.311Z
+    updated_at: 2026-12-30T07:52:59.311Z
+    version: 1
+testing.testcasesketch.the-calls-a-cut-changeset-brief-names-keep-to-what-the-caller-asked-2699-repeats-neither-a-from-nor-84ae9fbf:
+  id: 29b9e468-4e05-4c47-92db-bbee4eee8993
+  path: testing.testcasesketch.the-calls-a-cut-changeset-brief-names-keep-to-what-the-caller-asked-2699-repeats-neither-a-from-nor-84ae9fbf
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the calls a cut changeset_brief names keep to what the caller asked (#2699) > repeats neither a from nor an ids list of a few dozen in the calls it names
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-reads-budget.test.ts
+        symbol: the calls a cut changeset_brief names keep to what the caller asked (#2699) > repeats neither a from nor an ids list of a few dozen in the calls it names
+  metadata:
+    created_at: 2026-12-30T07:52:59.311Z
+    updated_at: 2026-12-30T07:52:59.311Z
+    version: 1
+testing.testcasesketch.the-calls-a-cut-changeset-brief-names-keep-to-what-the-caller-asked-2699-repeats-unwired-unwired-882e3ac6:
+  id: 68040901-14b2-4ee7-900f-ad3dd8863f12
+  path: testing.testcasesketch.the-calls-a-cut-changeset-brief-names-keep-to-what-the-caller-asked-2699-repeats-unwired-unwired-882e3ac6
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the calls a cut changeset_brief names keep to what the caller asked (#2699) > repeats unwired, unwiredLayers, hubThreshold and maxHops in the calls they shape, and only there
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-reads-budget.test.ts
+        symbol: the calls a cut changeset_brief names keep to what the caller asked (#2699) > repeats unwired, unwiredLayers, hubThreshold and maxHops in the calls they shape, and only there
+  metadata:
+    created_at: 2026-12-30T07:52:59.311Z
+    updated_at: 2026-12-30T07:52:59.311Z
+    version: 1
+testing.testcasesketch.the-calls-a-cut-changeset-brief-names-keep-to-what-the-caller-asked-2699-sizes-the-other-lists-fa80e7d7:
+  id: 2c584ecc-9f80-4121-b1d4-6df9a4fd339a
+  path: testing.testcasesketch.the-calls-a-cut-changeset-brief-names-keep-to-what-the-caller-asked-2699-sizes-the-other-lists-fa80e7d7
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the calls a cut changeset_brief names keep to what the caller asked (#2699) > sizes the other lists again when one entry is too heavy to hold, and does not claim a size it passes
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-reads-budget.test.ts
+        symbol: the calls a cut changeset_brief names keep to what the caller asked (#2699) > sizes the other lists again when one entry is too heavy to hold, and does not claim a size it passes
+  metadata:
+    created_at: 2026-12-30T07:52:59.311Z
+    updated_at: 2026-12-30T07:52:59.311Z
+    version: 1
 testing.testcasesketch.the-cards-the-agent-was-shown-outlive-a-commit-that-leaves-their-files-alone-and-writes-are-not-2432c5dd:
   id: 7fe690ea-87a8-4402-9712-cf99e759e13c
   path: testing.testcasesketch.the-cards-the-agent-was-shown-outlive-a-commit-that-leaves-their-files-alone-and-writes-are-not-2432c5dd
@@ -106390,6 +106804,330 @@ testing.testcasesketch.upgrade-model-re-baselines-staged-changesets-stamps-cli-v
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.used-by-changed-2721-does-not-read-a-reworded-comment-in-a-guards-function-as-a-changed-one:
+  id: 87940ddc-cb1c-44d8-a403-715595aaf86b
+  path: testing.testcasesketch.used-by-changed-2721-does-not-read-a-reworded-comment-in-a-guards-function-as-a-changed-one
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: usedByChanged (#2721) > does not read a reworded comment in a guard's function as a changed one
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/changed-uses.test.ts
+        symbol: usedByChanged (#2721) > does not read a reworded comment in a guard's function as a changed one
+  metadata:
+    created_at: 2026-12-30T09:02:19.107Z
+    updated_at: 2026-12-30T09:02:19.107Z
+    version: 1
+testing.testcasesketch.used-by-changed-2721-does-not-take-a-built-in-method-of-the-same-name-for-a-changed-function:
+  id: b0dd6772-f1dc-479f-ac75-595db6a3fec3
+  path: testing.testcasesketch.used-by-changed-2721-does-not-take-a-built-in-method-of-the-same-name-for-a-changed-function
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: usedByChanged (#2721) > does not take a built-in method of the same name for a changed function
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/changed-uses.test.ts
+        symbol: usedByChanged (#2721) > does not take a built-in method of the same name for a changed function
+  metadata:
+    created_at: 2026-12-30T06:27:02.758Z
+    updated_at: 2026-12-30T06:27:02.758Z
+    version: 1
+testing.testcasesketch.used-by-changed-2721-finds-a-call-on-a-changed-line-by-name-in-a-language-it-has-no-syntax-tree-for:
+  id: 84dbdea5-a6bc-4a91-b6f5-90ba19d28dde
+  path: testing.testcasesketch.used-by-changed-2721-finds-a-call-on-a-changed-line-by-name-in-a-language-it-has-no-syntax-tree-for
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: usedByChanged (#2721) > finds a call on a changed line by name in a language it has no syntax tree for
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/changed-uses.test.ts
+        symbol: usedByChanged (#2721) > finds a call on a changed line by name in a language it has no syntax tree for
+  metadata:
+    created_at: 2026-12-30T06:27:02.758Z
+    updated_at: 2026-12-30T06:27:02.758Z
+    version: 1
+testing.testcasesketch.used-by-changed-2721-judges-a-callees-own-code-by-the-whole-range-not-the-files-a-narrowed-pass-3f505619:
+  id: b1178229-d12d-424f-9fd0-a5a8ce5b918d
+  path: testing.testcasesketch.used-by-changed-2721-judges-a-callees-own-code-by-the-whole-range-not-the-files-a-narrowed-pass-3f505619
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: usedByChanged (#2721) > judges a callee's own code by the whole range, not the files a narrowed pass reads
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/changed-uses.test.ts
+        symbol: usedByChanged (#2721) > judges a callee's own code by the whole range, not the files a narrowed pass reads
+  metadata:
+    created_at: 2026-12-30T09:02:19.108Z
+    updated_at: 2026-12-30T09:02:19.108Z
+    version: 1
+testing.testcasesketch.used-by-changed-2721-leaves-a-reworded-comment-and-a-call-handed-a-function-whose-body-changed-alone:
+  id: 2d16a891-2589-4c73-8c5d-b1cc6e409412
+  path: testing.testcasesketch.used-by-changed-2721-leaves-a-reworded-comment-and-a-call-handed-a-function-whose-body-changed-alone
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: usedByChanged (#2721) > leaves a reworded comment, and a call handed a function whose body changed, alone
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/changed-uses.test.ts
+        symbol: usedByChanged (#2721) > leaves a reworded comment, and a call handed a function whose body changed, alone
+  metadata:
+    created_at: 2026-12-30T06:27:02.758Z
+    updated_at: 2026-12-30T06:27:02.758Z
+    version: 1
+testing.testcasesketch.used-by-changed-2721-leaves-out-a-callee-whose-own-code-changed-an-element-the-run-excludes-a-test-d3e4bbfe:
+  id: 39334131-1c7a-4ec6-b07b-05f30b8de17c
+  path: testing.testcasesketch.used-by-changed-2721-leaves-out-a-callee-whose-own-code-changed-an-element-the-run-excludes-a-test-d3e4bbfe
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: usedByChanged (#2721) > leaves out a callee whose own code changed, an element the run excludes, a test file's calls and a weak call
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/changed-uses.test.ts
+        symbol: usedByChanged (#2721) > leaves out a callee whose own code changed, an element the run excludes, a test file's calls and a weak call
+  metadata:
+    created_at: 2026-12-30T06:27:02.758Z
+    updated_at: 2026-12-30T06:27:02.758Z
+    version: 1
+testing.testcasesketch.used-by-changed-2721-names-a-call-made-for-what-it-does-that-an-earlier-exits-changed-condition-now-eca09aef:
+  id: 7664611a-a931-484b-a5fd-d32efb84f486
+  path: testing.testcasesketch.used-by-changed-2721-names-a-call-made-for-what-it-does-that-an-earlier-exits-changed-condition-now-eca09aef
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: usedByChanged (#2721) > names a call made for what it does that an earlier exit's changed condition now lets through or stops
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/changed-uses.test.ts
+        symbol: usedByChanged (#2721) > names a call made for what it does that an earlier exit's changed condition now lets through or stops
+  metadata:
+    created_at: 2026-12-30T09:02:19.108Z
+    updated_at: 2026-12-30T09:02:19.108Z
+    version: 1
+testing.testcasesketch.used-by-changed-2721-names-a-call-made-for-what-it-does-under-a-guard-that-reads-what-a-changed-4bf85c14:
+  id: ae6b09e1-3bc2-4ab3-b42a-d8fb8635d1a9
+  path: testing.testcasesketch.used-by-changed-2721-names-a-call-made-for-what-it-does-under-a-guard-that-reads-what-a-changed-4bf85c14
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: usedByChanged (#2721) > names a call made for what it does, under a guard that reads what a changed function returns (#2719)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/changed-uses.test.ts
+        symbol: usedByChanged (#2721) > names a call made for what it does, under a guard that reads what a changed function returns (#2719)
+  metadata:
+    created_at: 2026-12-30T06:27:02.758Z
+    updated_at: 2026-12-30T06:27:02.758Z
+    version: 1
+testing.testcasesketch.used-by-changed-2721-names-a-call-the-graph-holds-on-the-file-itself-whose-node-has-no-lines:
+  id: a9c99d55-7048-4595-a567-c64b1d905cc5
+  path: testing.testcasesketch.used-by-changed-2721-names-a-call-the-graph-holds-on-the-file-itself-whose-node-has-no-lines
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: usedByChanged (#2721) > names a call the graph holds on the file itself, whose node has no lines
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/changed-uses.test.ts
+        symbol: usedByChanged (#2721) > names a call the graph holds on the file itself, whose node has no lines
+  metadata:
+    created_at: 2026-12-30T06:27:02.758Z
+    updated_at: 2026-12-30T06:27:02.758Z
+    version: 1
+testing.testcasesketch.used-by-changed-2721-names-a-callee-called-on-a-changed-line-and-not-one-called-elsewhere-in-the-928101b7:
+  id: 3812b963-bcb4-491d-bae6-15262b96756e
+  path: testing.testcasesketch.used-by-changed-2721-names-a-callee-called-on-a-changed-line-and-not-one-called-elsewhere-in-the-928101b7
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: usedByChanged (#2721) > names a callee called on a changed line, and not one called elsewhere in the file
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/changed-uses.test.ts
+        symbol: usedByChanged (#2721) > names a callee called on a changed line, and not one called elsewhere in the file
+  metadata:
+    created_at: 2026-12-30T06:27:02.758Z
+    updated_at: 2026-12-30T06:27:02.758Z
+    version: 1
+testing.testcasesketch.used-by-changed-2721-names-a-callee-under-a-condition-the-range-changed-though-its-own-call-line-8ddc6f52:
+  id: f2a5e28b-7a1d-44b4-9ca5-bcfeda8cf707
+  path: testing.testcasesketch.used-by-changed-2721-names-a-callee-under-a-condition-the-range-changed-though-its-own-call-line-8ddc6f52
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: usedByChanged (#2721) > names a callee under a condition the range changed, though its own call line didn't change
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/changed-uses.test.ts
+        symbol: usedByChanged (#2721) > names a callee under a condition the range changed, though its own call line didn't change
+  metadata:
+    created_at: 2026-12-30T06:27:02.758Z
+    updated_at: 2026-12-30T06:27:02.758Z
+    version: 1
+testing.testcasesketch.used-by-changed-2721-names-every-element-that-names-a-callees-symbol-in-the-runs-layers:
+  id: 332e1368-72a9-489b-b533-1a31113e609b
+  path: testing.testcasesketch.used-by-changed-2721-names-every-element-that-names-a-callees-symbol-in-the-runs-layers
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: usedByChanged (#2721) > names every element that names a callee's symbol, in the run's layers
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/changed-uses.test.ts
+        symbol: usedByChanged (#2721) > names every element that names a callee's symbol, in the run's layers
+  metadata:
+    created_at: 2026-12-30T09:02:19.108Z
+    updated_at: 2026-12-30T09:02:19.108Z
+    version: 1
+testing.testcasesketch.used-by-changed-2721-names-the-system-software-element-of-a-program-run-on-a-changed-line-once:
+  id: 37b14af1-da71-4f65-8ad6-d48942d86c95
+  path: testing.testcasesketch.used-by-changed-2721-names-the-system-software-element-of-a-program-run-on-a-changed-line-once
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: usedByChanged (#2721) > names the system software element of a program run on a changed line, once
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/changed-uses.test.ts
+        symbol: usedByChanged (#2721) > names the system software element of a program run on a changed line, once
+  metadata:
+    created_at: 2026-12-30T06:27:02.758Z
+    updated_at: 2026-12-30T06:27:02.758Z
+    version: 1
+testing.testcasesketch.used-by-changed-2721-puts-conditions-first-calls-made-for-what-they-do-next-and-common-helpers-last-efc4031e:
+  id: b25778e7-0cbf-4017-865a-bac534778d67
+  path: testing.testcasesketch.used-by-changed-2721-puts-conditions-first-calls-made-for-what-they-do-next-and-common-helpers-last-efc4031e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: usedByChanged (#2721) > puts conditions first, calls made for what they do next, and common helpers last with their callers
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/changed-uses.test.ts
+        symbol: usedByChanged (#2721) > puts conditions first, calls made for what they do next, and common helpers last with their callers
+  metadata:
+    created_at: 2026-12-30T06:27:02.758Z
+    updated_at: 2026-12-30T06:27:02.758Z
+    version: 1
+testing.testcasesketch.used-by-changed-2721-reads-a-file-whose-tree-is-too-deep-to-walk-by-name-on-its-changed-lines:
+  id: 02957a2d-79ba-4a09-b56b-f189139fe182
+  path: testing.testcasesketch.used-by-changed-2721-reads-a-file-whose-tree-is-too-deep-to-walk-by-name-on-its-changed-lines
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: usedByChanged (#2721) > reads a file whose tree is too deep to walk by name on its changed lines
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/changed-uses.test.ts
+        symbol: usedByChanged (#2721) > reads a file whose tree is too deep to walk by name on its changed lines
+  metadata:
+    created_at: 2026-12-30T09:02:19.108Z
+    updated_at: 2026-12-30T09:02:19.108Z
+    version: 1
+testing.testcasesketch.used-by-changed-2721-reads-every-condition-of-an-else-if-chain-that-leaves-and-takes-a-logical-left-87839bfa:
+  id: 3879bf91-be49-41a0-91ee-1b7384b7616d
+  path: testing.testcasesketch.used-by-changed-2721-reads-every-condition-of-an-else-if-chain-that-leaves-and-takes-a-logical-left-87839bfa
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: usedByChanged (#2721) > reads every condition of an else-if chain that leaves, and takes a logical left side as used
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/changed-uses.test.ts
+        symbol: usedByChanged (#2721) > reads every condition of an else-if chain that leaves, and takes a logical left side as used
+  metadata:
+    created_at: 2026-12-30T09:02:19.108Z
+    updated_at: 2026-12-30T09:02:19.108Z
+    version: 1
+testing.testcasesketch.used-by-changed-2721-says-it-has-no-reading-when-git-could-not-give-the-changed-lines:
+  id: a63383d0-fe37-491b-9ecf-ff6d04090af3
+  path: testing.testcasesketch.used-by-changed-2721-says-it-has-no-reading-when-git-could-not-give-the-changed-lines
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: usedByChanged (#2721) > says it has no reading when git could not give the changed lines
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/changed-uses.test.ts
+        symbol: usedByChanged (#2721) > says it has no reading when git could not give the changed lines
+  metadata:
+    created_at: 2026-12-30T06:27:02.758Z
+    updated_at: 2026-12-30T06:27:02.758Z
+    version: 1
+testing.testcasesketch.used-by-changed-2721-takes-a-promises-chain-and-a-logical-right-side-as-made-for-what-they-do-under-876bb656:
+  id: fcbf53c4-f32c-4c2c-bfd7-ea8320a9d065
+  path: testing.testcasesketch.used-by-changed-2721-takes-a-promises-chain-and-a-logical-right-side-as-made-for-what-they-do-under-876bb656
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: usedByChanged (#2721) > takes a promise's chain and a logical right side as made for what they do, under a guard that reads a changed function
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/changed-uses.test.ts
+        symbol: usedByChanged (#2721) > takes a promise's chain and a logical right side as made for what they do, under a guard that reads a changed function
+  metadata:
+    created_at: 2026-12-30T09:02:19.108Z
+    updated_at: 2026-12-30T09:02:19.108Z
     version: 1
 testing.testcasesketch.validate-base-model-1880-does-not-ask-a-motivation-element-for-a-source-reference-as-model-validate-6455dbd5:
   id: d8649d53-e5c0-4b00-a33a-e2b953387e57
@@ -114278,6 +115016,150 @@ testing.testcasesketch.what-a-session-without-the-dr-tools-is-told-the-plugin-re
   metadata:
     created_at: 2026-12-13T20:57:21.820Z
     updated_at: 2026-12-13T20:57:21.820Z
+    version: 1
+testing.testcasesketch.what-a-since-run-names-of-its-range-2835-2721-answers-counts-and-the-list-calls-in-a-compact-answer:
+  id: 3d2c81ab-a223-4490-abc3-d14dd242e3d9
+  path: testing.testcasesketch.what-a-since-run-names-of-its-range-2835-2721-answers-counts-and-the-list-calls-in-a-compact-answer
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "what a since run names of its range (#2835, #2721) > answers counts and the list calls in a compact answer"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-changed-leads.test.ts
+        symbol: "what a since run names of its range (#2835, #2721) > answers counts and the list calls in a compact answer"
+  metadata:
+    created_at: 2026-12-30T06:27:02.759Z
+    updated_at: 2026-12-30T06:27:02.759Z
+    version: 1
+testing.testcasesketch.what-a-since-run-names-of-its-range-2835-2721-counts-a-list-the-run-already-gave-reads-it-with-list-d6af6fdf:
+  id: 97d30e09-aada-488b-97e6-9ff56529859c
+  path: testing.testcasesketch.what-a-since-run-names-of-its-range-2835-2721-counts-a-list-the-run-already-gave-reads-it-with-list-d6af6fdf
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "what a since run names of its range (#2835, #2721) > counts a list the run already gave, reads it with list:, and keeps a preview's pointers on the preview"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-changed-leads.test.ts
+        symbol: "what a since run names of its range (#2835, #2721) > counts a list the run already gave, reads it with list:, and keeps a preview's pointers on the preview"
+  metadata:
+    created_at: 2026-12-30T06:27:02.759Z
+    updated_at: 2026-12-30T06:27:02.759Z
+    version: 1
+testing.testcasesketch.what-a-since-run-names-of-its-range-2835-2721-does-not-name-a-callee-as-unchanged-when-its-own-code-87859c9e:
+  id: 782a0e01-b6d9-462c-9bf9-deeb1df3c0f1
+  path: testing.testcasesketch.what-a-since-run-names-of-its-range-2835-2721-does-not-name-a-callee-as-unchanged-when-its-own-code-87859c9e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "what a since run names of its range (#2835, #2721) > does not name a callee as unchanged when its own code changed in a file a limited run leaves out"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-changed-leads.test.ts
+        symbol: "what a since run names of its range (#2835, #2721) > does not name a callee as unchanged when its own code changed in a file a limited run leaves out"
+  metadata:
+    created_at: 2026-12-30T09:02:19.108Z
+    updated_at: 2026-12-30T09:02:19.108Z
+    version: 1
+testing.testcasesketch.what-a-since-run-names-of-its-range-2835-2721-does-not-read-a-file-the-index-is-behind-on-against-7a79eeb5:
+  id: 057c7829-4414-46ce-9cc2-6fd6815c6ca3
+  path: testing.testcasesketch.what-a-since-run-names-of-its-range-2835-2721-does-not-read-a-file-the-index-is-behind-on-against-7a79eeb5
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "what a since run names of its range (#2835, #2721) > does not read a file the index is behind on against the changed lines"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-changed-leads.test.ts
+        symbol: "what a since run names of its range (#2835, #2721) > does not read a file the index is behind on against the changed lines"
+  metadata:
+    created_at: 2026-12-30T09:02:19.108Z
+    updated_at: 2026-12-30T09:02:19.108Z
+    version: 1
+testing.testcasesketch.what-a-since-run-names-of-its-range-2835-2721-gives-up-the-leads-items-before-a-card-counts-and-the-b44dd3d4:
+  id: cce3a21f-ef9d-412f-b3b8-7116f7385eac
+  path: testing.testcasesketch.what-a-since-run-names-of-its-range-2835-2721-gives-up-the-leads-items-before-a-card-counts-and-the-b44dd3d4
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "what a since run names of its range (#2835, #2721) > gives up the leads' items before a card: counts and the list call take no room from the page"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-changed-leads.test.ts
+        symbol: "what a since run names of its range (#2835, #2721) > gives up the leads' items before a card: counts and the list call take no room from the page"
+  metadata:
+    created_at: 2026-12-30T09:02:19.108Z
+    updated_at: 2026-12-30T09:02:19.108Z
+    version: 1
+testing.testcasesketch.what-a-since-run-names-of-its-range-2835-2721-names-the-elements-whose-code-changed-apart-from-d8ea04e5:
+  id: 66af23c1-e080-4365-80ce-dbd243155162
+  path: testing.testcasesketch.what-a-since-run-names-of-its-range-2835-2721-names-the-elements-whose-code-changed-apart-from-d8ea04e5
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "what a since run names of its range (#2835, #2721) > names the elements whose code changed, apart from those whose file did, and the ones the changed code calls or runs"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-changed-leads.test.ts
+        symbol: "what a since run names of its range (#2835, #2721) > names the elements whose code changed, apart from those whose file did, and the ones the changed code calls or runs"
+  metadata:
+    created_at: 2026-12-30T06:27:02.759Z
+    updated_at: 2026-12-30T06:27:02.759Z
+    version: 1
+testing.testcasesketch.what-a-since-run-names-of-its-range-2835-2721-reads-a-limited-runs-decision-against-the-whole-range-b264085b:
+  id: 3ce0f88c-2cb5-4232-83e0-921f8c354703
+  path: testing.testcasesketch.what-a-since-run-names-of-its-range-2835-2721-reads-a-limited-runs-decision-against-the-whole-range-b264085b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "what a since run names of its range (#2835, #2721) > reads a limited run's decision against the whole range too"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-changed-leads.test.ts
+        symbol: "what a since run names of its range (#2835, #2721) > reads a limited run's decision against the whole range too"
+  metadata:
+    created_at: 2026-12-30T09:02:19.108Z
+    updated_at: 2026-12-30T09:02:19.108Z
+    version: 1
+testing.testcasesketch.what-a-since-run-names-of-its-range-2835-2721-reads-a-test-case-in-a-changed-test-file-the-run-b17ff7ef:
+  id: c76c0228-5cff-417a-bfcc-b0142550ff96
+  path: testing.testcasesketch.what-a-since-run-names-of-its-range-2835-2721-reads-a-test-case-in-a-changed-test-file-the-run-b17ff7ef
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "what a since run names of its range (#2835, #2721) > reads a test case in a changed test file the run leaves out"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-changed-leads.test.ts
+        symbol: "what a since run names of its range (#2835, #2721) > reads a test case in a changed test file the run leaves out"
+  metadata:
+    created_at: 2026-12-30T09:02:19.108Z
+    updated_at: 2026-12-30T09:02:19.108Z
     version: 1
 testing.testcasesketch.what-a-verifys-counts-hold-counts-a-planned-delete-the-code-still-has-as-missing-not-built:
   id: a5ac7f68-1c8c-4bfe-9b6f-f2371ab7f475

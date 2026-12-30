@@ -12114,6 +12114,12 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.brief-sections
+  target: data-model.objectschema.brief-gap
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.brief-sections
   target: data-model.objectschema.changeset-brief
   predicate: accesses
   layer: application
@@ -12127,6 +12133,12 @@
   category: structural
 - source: application.applicationfunction.brief-sections
   target: data-model.objectschema.compact-layer-change
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.brief-sections
+  target: data-model.objectschema.page
   predicate: accesses
   layer: application
   targetLayer: data-model
@@ -12193,6 +12205,16 @@
   layer: application
   category: structural
 - source: application.applicationfunction.brief-sections
+  target: application.applicationfunction.connection-window
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.brief-sections
+  target: application.applicationfunction.cut-review
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.brief-sections
   target: application.applicationfunction.delta-lists
   predicate: depends-on
   layer: application
@@ -12209,6 +12231,11 @@
   category: structural
 - source: application.applicationfunction.brief-sections
   target: application.applicationfunction.gap-section-line
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.brief-sections
+  target: application.applicationfunction.largest-fitting
   predicate: depends-on
   layer: application
   category: structural
@@ -12236,6 +12263,12 @@
   target: application.applicationservice.changeset-brief-handler
   predicate: realizes
   layer: application
+  category: structural
+- source: application.applicationfunction.brief-sections
+  target: motivation.requirement.model-reads-fit-one-result-and-agree
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.briefened
   target: data-model.objectschema.changeset-verify-verify-report
@@ -15943,7 +15976,17 @@
   layer: application
   category: structural
 - source: application.applicationfunction.changeset-show-view
+  target: application.applicationfunction.cut-review
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.changeset-show-view
   target: application.applicationfunction.element-filter
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.changeset-show-view
+  target: application.applicationfunction.largest-fitting
   predicate: depends-on
   layer: application
   category: structural
@@ -15989,6 +16032,12 @@
   category: structural
 - source: application.applicationfunction.changeset-show-view
   target: motivation.requirement.a-staged-edit-reads-back-as-written
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
+- source: application.applicationfunction.changeset-show-view
+  target: motivation.requirement.model-reads-fit-one-result-and-agree
   predicate: satisfies
   layer: application
   targetLayer: motivation
@@ -18425,6 +18474,12 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.collect-extraction
+  target: data-model.objectschema.symbol-lines
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.collect-extraction
   target: data-model.objectschema.types-graph-node
   predicate: accesses
   layer: application
@@ -18621,7 +18676,17 @@
   layer: application
   category: structural
 - source: application.applicationfunction.collect-extraction
+  target: application.applicationfunction.symbol-lines-in
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.collect-extraction
   target: application.applicationfunction.symbol-spellings
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.collect-extraction
+  target: application.applicationfunction.test-case-lines-in
   predicate: depends-on
   layer: application
   category: structural
@@ -20416,6 +20481,16 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.connection-window
+  target: application.applicationfunction.page-of
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.connection-window
+  target: application.applicationservice.changeset-brief-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.connections-all-accepted
   target: data-model.objectschema.element-unwired
   predicate: accesses
@@ -21781,6 +21856,16 @@
   layer: application
   targetLayer: motivation
   category: structural
+- source: application.applicationfunction.cut-review
+  target: application.applicationfunction.largest-fitting
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.cut-review
+  target: application.applicationservice.changeset-brief-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.dangling-relationship-adds
   target: data-model.objectschema.staged-change
   predicate: accesses
@@ -22600,6 +22685,11 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.delta-lists
+  target: application.applicationfunction.gap-lines
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.delta-lists
   target: application.applicationservice.changeset-brief-handler
@@ -27170,6 +27260,38 @@
   target: application.applicationservice.changeset-verify-handler
   predicate: realizes
   layer: application
+  category: structural
+- source: application.applicationfunction.fit-compact-brief
+  target: data-model.objectschema.compact-brief
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.fit-compact-brief
+  target: application.applicationfunction.cut-review
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.fit-compact-brief
+  target: application.applicationfunction.largest-fitting
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.fit-compact-brief
+  target: application.applicationfunction.share-budget
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.fit-compact-brief
+  target: application.applicationservice.changeset-brief-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.fit-compact-brief
+  target: motivation.requirement.model-reads-fit-one-result-and-agree
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.fit-verify-report
   target: application.applicationfunction.compact-verify-report
@@ -32307,6 +32429,16 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.largest-fitting
+  target: application.applicationservice.changeset-impact-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.largest-fitting
+  target: application.applicationservice.model-show-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.last-non-migration-commit
   target: data-model.objectschema.commit-info
   predicate: accesses
@@ -32619,6 +32751,34 @@
   predicate: satisfies
   layer: application
   targetLayer: motivation
+  category: structural
+- source: application.applicationfunction.leads-on-changed-files
+  target: data-model.objectschema.changed-file-lead
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.leads-on-changed-files
+  target: data-model.objectschema.lead-candidate
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.leads-on-changed-files
+  target: data-model.objectschema.symbol-lines
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.leads-on-changed-files
+  target: application.applicationfunction.place-changed-file-leads
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.leads-on-changed-files
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
   category: structural
 - source: application.applicationfunction.left-out-note
   target: data-model.objectschema.left-out-of-range
@@ -51428,6 +51588,16 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.share-budget
+  target: application.applicationfunction.largest-fitting
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.share-budget
+  target: application.applicationservice.changeset-brief-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.shared-candidate-lists
   target: data-model.objectschema.undecided-card
   predicate: accesses
@@ -58849,6 +59019,38 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.used-by-changed
+  target: data-model.objectschema.changed-use
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.used-by-changed
+  target: data-model.objectschema.extraction-graph
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.used-by-changed
+  target: application.applicationfunction.index-existing
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.used-by-changed
+  target: application.applicationfunction.symbol-spellings
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.used-by-changed
+  target: application.applicationfunction.weak-call-keys
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.used-by-changed
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.v1-state-of
   target: data-model.objectschema.state-card
   predicate: accesses
@@ -59977,6 +60179,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.verify-changeset-in-model
+  target: application.applicationfunction.leads-on-changed-files
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.verify-changeset-in-model
   target: application.applicationfunction.limited-record-note
   predicate: depends-on
   layer: application
@@ -59998,11 +60205,6 @@
   category: structural
 - source: application.applicationfunction.verify-changeset-in-model
   target: application.applicationfunction.moved-candidates-for
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.verify-changeset-in-model
-  target: application.applicationfunction.place-changed-file-leads
   predicate: depends-on
   layer: application
   category: structural
@@ -61695,6 +61897,11 @@
   category: structural
 - source: application.applicationfunction.with-relationships
   target: application.applicationfunction.cap-relationship-rows
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.with-relationships
+  target: application.applicationfunction.largest-fitting
   predicate: depends-on
   layer: application
   category: structural
@@ -63780,6 +63987,12 @@
   target: application.applicationservice.changeset-unstage-handler
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationservice.create-codebase-extract-handler
+  target: product.feature.changed-elements-named
+  predicate: realizes
+  layer: application
+  targetLayer: product
   category: structural
 - source: application.applicationservice.create-codebase-extract-handler
   target: product.feature.changed-files-accounted-for
@@ -67115,6 +67328,27 @@
   predicate: serves
   layer: product
   category: structural
+- source: product.feature.changed-elements-named
+  target: product.feature.extraction-to-a-changeset
+  predicate: depends-on
+  layer: product
+  category: structural
+- source: product.feature.changed-elements-named
+  target: product.softwarecapability.model-extraction
+  predicate: realizes
+  layer: product
+  category: structural
+- source: product.feature.changed-elements-named
+  target: motivation.requirement.extraction-names-the-elements-a-range-changed
+  predicate: satisfies
+  layer: product
+  targetLayer: motivation
+  category: structural
+- source: product.feature.changed-elements-named
+  target: product.persona.developer
+  predicate: serves
+  layer: product
+  category: structural
 - source: product.feature.changed-files-accounted-for
   target: product.feature.extraction-to-a-changeset
   predicate: depends-on
@@ -67165,6 +67399,12 @@
   category: structural
 - source: product.feature.changeset-brief
   target: motivation.requirement.a-plans-own-faults-show-in-its-brief
+  predicate: satisfies
+  layer: product
+  targetLayer: motivation
+  category: structural
+- source: product.feature.changeset-brief
+  target: motivation.requirement.model-reads-fit-one-result-and-agree
   predicate: satisfies
   layer: product
   targetLayer: motivation
@@ -67269,6 +67509,12 @@
   target: product.softwarecapability.change-modeling
   predicate: realizes
   layer: product
+  category: structural
+- source: product.feature.changeset-impact
+  target: motivation.requirement.model-reads-fit-one-result-and-agree
+  predicate: satisfies
+  layer: product
+  targetLayer: motivation
   category: structural
 - source: product.feature.changeset-impact
   target: product.persona.developer
@@ -69470,6 +69716,11 @@
 - source: product.workflowstep.keep-the-model-as-built-agent-extracts-the-changes
   target: product.workflowstep.keep-the-model-as-built-review-and-land-the-catch-up
   predicate: flows-to
+  layer: product
+  category: structural
+- source: product.workflowstep.keep-the-model-as-built-agent-extracts-the-changes
+  target: product.feature.changed-elements-named
+  predicate: uses
   layer: product
   category: structural
 - source: product.workflowstep.keep-the-model-as-built-agent-extracts-the-changes
@@ -82605,6 +82856,36 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.changeset-brief-keeps-to-its-budget-on-a-large-plan-2699-counts-the-elements-per-type-when-listing-18fd4b54
+  target: application.applicationservice.changeset-brief-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-brief-keeps-to-its-budget-on-a-large-plan-2699-cuts-its-lists-under-a-smaller-target-8eaa02ab
+  target: application.applicationservice.changeset-brief-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-brief-keeps-to-its-budget-on-a-large-plan-2699-cuts-long-reviewer-verdicts-visibly-the-cb437a39
+  target: application.applicationservice.changeset-brief-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-brief-keeps-to-its-budget-on-a-large-plan-2699-pages-a-full-answer-past-one-tool-result-3bb0a999
+  target: application.applicationservice.changeset-brief-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-brief-keeps-to-its-budget-on-a-large-plan-2699-pages-one-elements-connections-when-they-45661d0b
+  target: application.applicationservice.changeset-brief-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.changeset-brief-lays-out-the-change-by-layer-its-reach-intent-trace-and-touched-code
   target: application.applicationservice.changeset-brief-handler
   predicate: tests
@@ -85679,6 +85960,30 @@
   category: structural
 - source: testing.testcasesketch.changeset-review-api-restores-the-dropped-changes-when-the-commit-then-fails-validation
   target: application.applicationfunction.model-load
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-show-and-changeset-impact-size-their-pages-by-bytes-2699-changeset-impact-counts-a-long-a359cec0
+  target: application.applicationservice.changeset-impact-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-show-and-changeset-impact-size-their-pages-by-bytes-2699-changeset-impact-cuts-a-long-05e886e9
+  target: application.applicationservice.changeset-impact-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-show-and-changeset-impact-size-their-pages-by-bytes-2699-changeset-impact-reads-on-from-a-944f16c0
+  target: application.applicationservice.changeset-impact-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-show-and-changeset-impact-size-their-pages-by-bytes-2699-changeset-show-holds-fewer-2ae7e303
+  target: application.applicationservice.changeset-show-handler
   predicate: tests
   layer: testing
   targetLayer: application
@@ -115641,6 +115946,18 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.merge-run-lists-replaces-a-range-lead-by-its-element-drops-one-whose-calling-file-was-read-again-9f1b5bf1
+  target: application.applicationfunction.merge-run-lists
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.merge-run-lists-takes-an-element-a-pass-reads-as-changed-out-of-the-unchanged-code-leads-it-carries-1607a19f
+  target: application.applicationfunction.merge-run-lists
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.merge-staged-update-has-the-plans-value-for-a-field-in-conflict-which-the-landing-refuses
   target: application.applicationfunction.merge-staged-update
   predicate: tests
@@ -131079,6 +131396,84 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.the-calls-a-cut-changeset-brief-names-keep-to-what-the-caller-asked-2699-counts-the-unknown-ids-of-713ca4ee
+  target: application.applicationservice.changeset-brief-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-calls-a-cut-changeset-brief-names-keep-to-what-the-caller-asked-2699-drops-the-entries-of-as-ba090e63
+  target: application.applicationservice.changeset-brief-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-calls-a-cut-changeset-brief-names-keep-to-what-the-caller-asked-2699-gives-the-call-that-reads-fea23e37
+  target: application.applicationservice.changeset-brief-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-calls-a-cut-changeset-brief-names-keep-to-what-the-caller-asked-2699-holds-none-of-a-list-whose-6da5d2f7
+  target: application.applicationservice.changeset-brief-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-calls-a-cut-changeset-brief-names-keep-to-what-the-caller-asked-2699-keeps-a-long-ids-filter-to-979129c1
+  target: application.applicationservice.changeset-brief-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-calls-a-cut-changeset-brief-names-keep-to-what-the-caller-asked-2699-keeps-a-sections-answer-04aacbe4
+  target: application.applicationservice.changeset-brief-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-calls-a-cut-changeset-brief-names-keep-to-what-the-caller-asked-2699-names-a-call-on-in-one-7b9a5f38
+  target: application.applicationservice.changeset-brief-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-calls-a-cut-changeset-brief-names-keep-to-what-the-caller-asked-2699-names-the-call-for-each-8367b958
+  target: application.applicationservice.changeset-brief-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-calls-a-cut-changeset-brief-names-keep-to-what-the-caller-asked-2699-pages-the-full-deltas-40f763fa
+  target: application.applicationservice.changeset-brief-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-calls-a-cut-changeset-brief-names-keep-to-what-the-caller-asked-2699-repeats-neither-a-from-nor-84ae9fbf
+  target: application.applicationservice.changeset-brief-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-calls-a-cut-changeset-brief-names-keep-to-what-the-caller-asked-2699-repeats-neither-a-from-nor-84ae9fbf
+  target: application.applicationservice.changeset-impact-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-calls-a-cut-changeset-brief-names-keep-to-what-the-caller-asked-2699-repeats-unwired-unwired-882e3ac6
+  target: application.applicationservice.changeset-brief-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-calls-a-cut-changeset-brief-names-keep-to-what-the-caller-asked-2699-sizes-the-other-lists-fa80e7d7
+  target: application.applicationservice.changeset-brief-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.the-cards-the-agent-was-shown-outlive-a-commit-that-leaves-their-files-alone-and-writes-are-not-2432c5dd
   target: application.applicationfunction.read-shown
   predicate: tests
@@ -134909,6 +135304,114 @@
   category: structural
 - source: testing.testcasesketch.upgrade-model-re-baselines-staged-changesets-stamps-cli-version-when-it-only-applies-catalog-0421a60b
   target: application.applicationfunction.upgrade-model
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.used-by-changed-2721-does-not-read-a-reworded-comment-in-a-guards-function-as-a-changed-one
+  target: application.applicationfunction.used-by-changed
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.used-by-changed-2721-does-not-take-a-built-in-method-of-the-same-name-for-a-changed-function
+  target: application.applicationfunction.used-by-changed
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.used-by-changed-2721-finds-a-call-on-a-changed-line-by-name-in-a-language-it-has-no-syntax-tree-for
+  target: application.applicationfunction.used-by-changed
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.used-by-changed-2721-judges-a-callees-own-code-by-the-whole-range-not-the-files-a-narrowed-pass-3f505619
+  target: application.applicationfunction.used-by-changed
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.used-by-changed-2721-leaves-a-reworded-comment-and-a-call-handed-a-function-whose-body-changed-alone
+  target: application.applicationfunction.used-by-changed
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.used-by-changed-2721-leaves-out-a-callee-whose-own-code-changed-an-element-the-run-excludes-a-test-d3e4bbfe
+  target: application.applicationfunction.used-by-changed
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.used-by-changed-2721-names-a-call-made-for-what-it-does-that-an-earlier-exits-changed-condition-now-eca09aef
+  target: application.applicationfunction.used-by-changed
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.used-by-changed-2721-names-a-call-made-for-what-it-does-under-a-guard-that-reads-what-a-changed-4bf85c14
+  target: application.applicationfunction.used-by-changed
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.used-by-changed-2721-names-a-call-the-graph-holds-on-the-file-itself-whose-node-has-no-lines
+  target: application.applicationfunction.used-by-changed
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.used-by-changed-2721-names-a-callee-called-on-a-changed-line-and-not-one-called-elsewhere-in-the-928101b7
+  target: application.applicationfunction.used-by-changed
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.used-by-changed-2721-names-a-callee-under-a-condition-the-range-changed-though-its-own-call-line-8ddc6f52
+  target: application.applicationfunction.used-by-changed
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.used-by-changed-2721-names-every-element-that-names-a-callees-symbol-in-the-runs-layers
+  target: application.applicationfunction.used-by-changed
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.used-by-changed-2721-names-the-system-software-element-of-a-program-run-on-a-changed-line-once
+  target: application.applicationfunction.used-by-changed
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.used-by-changed-2721-puts-conditions-first-calls-made-for-what-they-do-next-and-common-helpers-last-efc4031e
+  target: application.applicationfunction.used-by-changed
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.used-by-changed-2721-reads-a-file-whose-tree-is-too-deep-to-walk-by-name-on-its-changed-lines
+  target: application.applicationfunction.used-by-changed
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.used-by-changed-2721-reads-every-condition-of-an-else-if-chain-that-leaves-and-takes-a-logical-left-87839bfa
+  target: application.applicationfunction.used-by-changed
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.used-by-changed-2721-says-it-has-no-reading-when-git-could-not-give-the-changed-lines
+  target: application.applicationfunction.used-by-changed
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.used-by-changed-2721-takes-a-promises-chain-and-a-logical-right-side-as-made-for-what-they-do-under-876bb656
+  target: application.applicationfunction.used-by-changed
   predicate: tests
   layer: testing
   targetLayer: application
@@ -139172,6 +139675,78 @@
   predicate: tests
   layer: testing
   targetLayer: product
+  category: structural
+- source: testing.testcasesketch.what-a-since-run-names-of-its-range-2835-2721-answers-counts-and-the-list-calls-in-a-compact-answer
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.what-a-since-run-names-of-its-range-2835-2721-answers-counts-and-the-list-calls-in-a-compact-answer
+  target: product.feature.changed-elements-named
+  predicate: tests
+  layer: testing
+  targetLayer: product
+  category: structural
+- source: testing.testcasesketch.what-a-since-run-names-of-its-range-2835-2721-counts-a-list-the-run-already-gave-reads-it-with-list-d6af6fdf
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.what-a-since-run-names-of-its-range-2835-2721-counts-a-list-the-run-already-gave-reads-it-with-list-d6af6fdf
+  target: product.feature.changed-elements-named
+  predicate: tests
+  layer: testing
+  targetLayer: product
+  category: structural
+- source: testing.testcasesketch.what-a-since-run-names-of-its-range-2835-2721-does-not-name-a-callee-as-unchanged-when-its-own-code-87859c9e
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.what-a-since-run-names-of-its-range-2835-2721-does-not-read-a-file-the-index-is-behind-on-against-7a79eeb5
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.what-a-since-run-names-of-its-range-2835-2721-gives-up-the-leads-items-before-a-card-counts-and-the-b44dd3d4
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.what-a-since-run-names-of-its-range-2835-2721-names-the-elements-whose-code-changed-apart-from-d8ea04e5
+  target: application.applicationfunction.leads-on-changed-files
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.what-a-since-run-names-of-its-range-2835-2721-names-the-elements-whose-code-changed-apart-from-d8ea04e5
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.what-a-since-run-names-of-its-range-2835-2721-names-the-elements-whose-code-changed-apart-from-d8ea04e5
+  target: product.feature.changed-elements-named
+  predicate: tests
+  layer: testing
+  targetLayer: product
+  category: structural
+- source: testing.testcasesketch.what-a-since-run-names-of-its-range-2835-2721-reads-a-limited-runs-decision-against-the-whole-range-b264085b
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.what-a-since-run-names-of-its-range-2835-2721-reads-a-test-case-in-a-changed-test-file-the-run-b17ff7ef
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
   category: structural
 - source: testing.testcasesketch.what-a-verifys-counts-hold-counts-a-planned-delete-the-code-still-has-as-missing-not-built
   target: application.applicationfunction.counts-of-code-evidence

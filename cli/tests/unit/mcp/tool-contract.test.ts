@@ -399,6 +399,7 @@ beforeAll(async () => {
   await call("changeset_create", { rootPath: root, name: "empty-plan" });
   for (const listCall of [
     ...listsOf("changeset_brief", { changeset: "empty-plan" }),
+    ...listsOf("changeset_impact", { changeset: "empty-plan" }),
     ...listsOf("changeset_verify", { changeset: "empty-plan", against: "empty-as-built" }, { against: { code: true } }),
   ])
     await readList(listCall);
