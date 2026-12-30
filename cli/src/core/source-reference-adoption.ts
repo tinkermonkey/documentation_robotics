@@ -36,6 +36,8 @@ import { ChangesetGraph } from "./changeset-graph.js";
 import { asItLands, sameField, takerOf } from "./landing-merge.js";
 import type { Model } from "./model.js";
 import { StagingAreaManager } from "./staging-area.js";
+import { JS_SOURCE } from "../analyzers/cards/js-tests.js";
+import { TITLE_SEPARATOR } from "../analyzers/cards/test-cases.js";
 import { cbmIgnored } from "../analyzers/range-coverage.js";
 import { routeKey } from "./code-matcher.js";
 import { readSymbolInFile } from "./symbol-in-file.js";
@@ -417,6 +419,18 @@ function namesItsFile(file: string, symbol: string, component: boolean): boolean
   return parts.length > 0 && parts.length <= stem.length && stem.slice(-parts.length).join("/") === parts.join("/");
 }
 
+/** Why a file that doesn't write a symbol may still be where its code is, or nothing when its text would have to. */
+function mayBeUnwritten(file: string, symbol: string): string | undefined {
+  // A router's prefix, a resource declaration or the file's own place (`app/users/route.ts`) can give a path.
+  if (routeKey(symbol)) return "the route's path may be set elsewhere (a prefix, a resource, where the file is)";
+  // Test titles are read as test cases in JavaScript only: elsewhere the code writes them apart (`t.Run`, `describe`).
+  const title = /[\s>[]/.test(symbol) || symbol.includes(TITLE_SEPARATOR) || (file.endsWith("_test.go") && symbol.includes("/"));
+  if (title && !JS_SOURCE.test(file)) return "a test's title or case is not read in this language";
+  // A default export takes its name from the file.
+  if (namesItsFile(file, symbol, true)) return "the name may come from the file";
+  return undefined;
+}
+
 /**
  * Why the location is not confirmed in this checkout, or no `why` when it is. The file's own text is read
  * (`readSymbolInFile`: whole words, comments left out), not the code index, which holds no node for many
@@ -439,11 +453,8 @@ function readLocation(root: string, location: SourceLocation, inRepository: bool
   if (inRepository) return { why: "not checked: not found here, and the reference names a repository" };
   if (read.state === "gone") return { why: "the file is gone" };
   if (read.unowned) return { why: "not checked: the file names the symbol's last part, not what qualifies it" };
-  // A route a framework takes from where the file is (`app/users/route.ts`) need not be written in it.
-  const route = routeKey(location.symbol!);
-  if (route && route.split("/").some((segment) => segment && relative.split(path.sep).includes(segment))) {
-    return { why: "not checked: the route's path may come from where the file is" };
-  }
+  const unwritten = mayBeUnwritten(relative.split(path.sep).join("/"), location.symbol!);
+  if (unwritten) return { why: `not checked: ${unwritten}` };
   if (cbmIgnored(root, [location.file]).size > 0) return { why: "not checked: the index leaves the file out" };
   return { why: "the file does not hold the symbol" };
 }
@@ -643,8 +654,8 @@ export function staleOnPlanText(count: number): string {
   return (
     `${count} source location(s) of the elements the plan adds or updates are not confirmed in the current code ` +
     '(sourceReferences.stale, each with why; one "not checked" is not known to be dead). Read where the element\'s code is ' +
-    'now, then send its model_update call (sections: ["sourceReferences"] has them): it removes the location with ' +
-    "removeSourceLocation, and adding addSourceLocation to it points it at the new place instead."
+    'now, and only for a location you find dead or moved send its model_update call (sections: ["sourceReferences"] has them): ' +
+    "it removes the location with removeSourceLocation, and adding addSourceLocation to it points it at the new place instead."
   );
 }
 

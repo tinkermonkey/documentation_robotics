@@ -1715,11 +1715,12 @@ describe("a new module's hand-added component does not lower confidence (#2822)"
   }
 
   /** The as-built side: the function staged by extraction when `extracted`, the component always by hand. */
-  async function asBuilt(options: { extracted: boolean }): Promise<any> {
+  async function asBuilt(options: { extracted: boolean; also?: Array<Parameters<typeof add>[0]> }): Promise<any> {
     const created = await ok(await changesetCreateHandler({ name: "module-as-built", rootPath }));
     await writeExtractionRecord(created.id, { staged: options.extracted ? [STAGED[0]] : [] });
     await add({ layer: "application", type: "applicationfunction", name: "compute-node-degrees", sourceFile: GRAPH_DEGREE, sourceSymbol: "computeNodeDegrees", sourceProvenance: options.extracted ? "extracted" : "manual" });
     await add({ layer: "application", type: "applicationcomponent", name: "graph-degree", attributes: { type: "internal" }, sourceFile: GRAPH_DEGREE, sourceProvenance: "manual" });
+    for (const element of options.also ?? []) await add(element);
     await ok(await changesetDeactivateHandler({ rootPath }));
     const manager = new StagingAreaManager(rootPath, await Model.load(rootPath));
     await manager.declarePurpose("module-as-built", { purpose: "verification", verifies: (await manager.load("module-plan"))!.id!, scope: { since: "HEAD" } });
@@ -1744,6 +1745,20 @@ describe("a new module's hand-added component does not lower confidence (#2822)"
     const report = await asBuilt({ extracted: true });
     expect(report.extraction.asBuilt.elements.notCounted).toBeUndefined();
     expect(report.confidence.level).toBe("medium");
+  }, 30_000);
+
+  it("counts every other hand add naming the new file, whatever symbol it claims", async () => {
+    await build({ newFile: true });
+    const invented = { layer: "motivation", type: "requirement", name: "degrees-are-weighted", attributes: { priority: "medium", requirementType: "functional" }, sourceFile: GRAPH_DEGREE, sourceSymbol: "weighDegrees", sourceProvenance: "manual" };
+    const report = await asBuilt({ extracted: true, also: [invented] });
+    expect(report.extraction.asBuilt.elements).toMatchObject({ total: 3, agentAdded: 2, notCounted: 1 });
+  }, 30_000);
+
+  it("leaves the uncounted component out of both sides of the warning's count", async () => {
+    await build({ newFile: true });
+    const byHand = ["gone-one", "gone-two"].map((name) => ({ layer: "application", type: "applicationfunction", name, sourceProvenance: "manual" }));
+    const report = await asBuilt({ extracted: true, also: byHand });
+    expect(report.warning).toContain("2 of the 3 as-built elements were not staged by extraction");
   }, 30_000);
 
   it("keeps the warning for an as-built copied from the plan: nothing extracted holds the file", async () => {

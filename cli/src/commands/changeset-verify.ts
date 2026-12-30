@@ -255,7 +255,7 @@ export function formatVerifyReport(report: VerifyReport): string {
     lines.push(
       ansis.dim(
         `As-built: ${share.elements.total} elements (${provenance || "none"} declared; ${share.elements.fromExtraction} ` +
-          `from extraction, ${share.elements.agentAdded} added by the agent${share.elements.notCounted ? `, ${share.elements.notCounted} of them not counted: new files' elements extraction can't produce` : ""}), ${share.relationships.total} relationships ` +
+          `from extraction, ${share.elements.agentAdded} added by the agent${share.elements.notCounted ? `, ${share.elements.notCounted} of them not counted: new modules' components, which get no card` : ""}), ${share.relationships.total} relationships ` +
           `(${share.relationships.betweenExtracted} between extracted elements)`
       )
     );
@@ -440,7 +440,17 @@ export function formatVerifyReport(report: VerifyReport): string {
       "Source locations the code does not confirm",
       sourceReferences.stale.map((l) => `${l.why.startsWith("not checked") ? ansis.dim("?") : ansis.red("✗")} ${l.planned}: ${l.location.file}${l.location.symbol ? `#${l.location.symbol}` : ""} (${l.why})`)
     );
-    lines.push(ansis.dim("  Read where each element's code is now: add its new place with dr update <id> --add-source-location <file[:symbol]>; removing a dead one is model_update removeSourceLocation on the dr MCP server."));
+    // dr update writes into the active changeset, which after an extraction is the as-built one.
+    const plan = sourceReferences.stale[0].call.arguments.changeset;
+    lines.push(
+      ansis.dim(
+        "  Read where each element's code is now. To add its new place: " +
+          (plan ? `dr changeset activate ${plan}, then ` : "") +
+          "dr update <id> --add-source-location <file[:symbol]>" +
+          (plan ? "" : " (it writes into the active changeset, else the model)") +
+          ". Removing a dead one is model_update removeSourceLocation on the dr MCP server."
+      )
+    );
   }
   if (sourceReferences?.unreferenced?.length) {
     section(

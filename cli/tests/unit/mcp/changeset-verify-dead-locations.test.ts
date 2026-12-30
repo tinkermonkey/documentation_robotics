@@ -109,9 +109,30 @@ describe("changeset_verify names dead source locations (#2744)", () => {
     const why = Object.fromEntries(full.sourceReferences.stale.map((s: any) => [s.location.symbol, s.why]));
     expect(why).toEqual({
       "public.users": "not checked: the file names the symbol's last part, not what qualifies it",
-      "GET /users": "not checked: the route's path may come from where the file is",
+      "GET /users": "not checked: the route's path may be set elsewhere (a prefix, a resource, where the file is)",
       missing: "not checked: the index leaves the file out",
     });
+  });
+
+  it("never calls dead what a file needn't write: a mounted route, another language's test, a default export", async () => {
+    await source("src/routes/users.js", "router.get('/', listUsers);\n");
+    await source("config/routes.rb", "resources :users\n");
+    await source("pkg/users_test.go", 'func TestFoo(t *testing.T) { t.Run("handles empty", nil) }\n');
+    await source("spec/order_spec.rb", "describe Order do\n  it 'cancels' do end\nend\n");
+    await source("tests/test_order.py", "class TestOrder:\n    def test_cancel(self): pass\n");
+    await source("src/OrderList.tsx", "export default function () { return null; }\n");
+    const locations = [
+      { file: "src/routes/users.js", symbol: "GET /people" },
+      { file: "config/routes.rb", symbol: "GET /users" },
+      { file: "pkg/users_test.go", symbol: "TestFoo/handles_empty" },
+      { file: "spec/order_spec.rb", symbol: "Order > cancels" },
+      { file: "tests/test_order.py", symbol: "TestOrder::test_cancel[paid]" },
+      { file: "src/OrderList.tsx", symbol: "OrderList" },
+    ];
+    await plan(locations);
+    const full = await verify({ sections: ["sourceReferences"] });
+    expect(full.sourceReferences.stale.map((s: any) => s.location.symbol).sort()).toEqual(locations.map((l) => l.symbol).sort());
+    expect(full.sourceReferences.stale.filter((s: any) => !s.why.startsWith("not checked: "))).toEqual([]);
   });
 
   it("names them against the base for a plan that already landed, with a call that names no changeset", async () => {

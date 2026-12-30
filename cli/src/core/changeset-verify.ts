@@ -4321,7 +4321,7 @@ export async function verifyChangesetInModel(
 
   // Computed here, once what the range added is known.
   if ("changeset" in options.against) {
-    if (changes) uncountedNewFileAdds(extraction.asBuilt!, built, changes, observability ? (e) => observability!.element(e) : undefined);
+    if (changes) uncountedNewFileAdds(extraction.asBuilt!, built, changes);
     warning = asBuiltWarning(extraction.asBuilt!, extraction.applied);
   }
 
@@ -4700,7 +4700,7 @@ export async function verifyChangesetInModel(
         (onEdited.length > 0 ? ` or that were edited after it (${onEdited.length})` : "") +
         " (builtByAgent): confirm them in the code." +
         (share.elements.notCounted
-          ? ` ${share.elements.notCounted} of those added by hand can't come from extraction and are for files the range added, so they don't lower the confidence ` +
+          ? ` ${share.elements.notCounted} of those added by hand are components of modules the range added (extraction makes cards only for symbols), so they don't lower the confidence ` +
             "(extraction.asBuilt.agentAdded, notCounted)."
           : "")
       );
@@ -5318,19 +5318,14 @@ function notCountedIds(share: AsBuiltShare | undefined): ReadonlySet<string> {
 }
 
 /**
- * Marks the hand adds that don't speak against the as-built record (#2822). Extraction makes cards only for
- * symbols, so a new module's own component, and anything else extraction can't produce, gets in by hand.
- * Such an add is not counted toward the warning or the confidence when every file it names was added by the
- * range and holds a symbol of an element extraction's record confirms (a record copied from the plan has
- * none). It stays in `agentAdded`, and its match stays the agent's (`builtByAgent`), so its source reference
- * is still copied only once confirmed.
+ * Marks the hand adds that don't speak against the as-built record (#2822): a new module's own component.
+ * Extraction makes cards only for symbols, so it gets in by hand. One that names no symbol, each of whose
+ * files the range added and holds a symbol of an element extraction's record confirms, is not counted toward
+ * the warning or the confidence. Nothing else is: what another type names can't be told from the file list.
+ * It stays in `agentAdded`, and its match stays the agent's (`builtByAgent`), so its source reference is
+ * still copied only once confirmed.
  */
-export function uncountedNewFileAdds(
-  share: AsBuiltShare,
-  built: BuiltSide,
-  changes: NonNullable<BuildFiles["changes"]>,
-  observe?: (element: VerifyElement) => { observable: boolean }
-): void {
+export function uncountedNewFileAdds(share: AsBuiltShare, built: BuiltSide, changes: NonNullable<BuildFiles["changes"]>): void {
   if (!share.agentAdded?.length) return;
   const byAgent = new Map(share.agentAdded.map((a) => [a.id, a]));
   const declared = new Set(share.declaredExtracted ?? []);
@@ -5347,12 +5342,10 @@ export function uncountedNewFileAdds(
   let count = 0;
   for (const e of changed) {
     const entry = byAgent.get(e.id);
-    if (!entry || e.change !== "added") continue;
+    if (!entry || e.change !== "added" || `${e.layer}.${e.type}` !== "application.applicationcomponent") continue;
     const locations = located(e);
-    const moduleComponent = `${e.layer}.${e.type}` === "application.applicationcomponent" && !locations.some((l) => l.symbol);
-    if (!moduleComponent && (observe?.(e).observable ?? true)) continue;
-    const files = locations.map((l) => normalizeFile(l.file));
-    if (files.length === 0 || !files.every((f) => f !== null && isNew(f) && vouched.has(f))) continue;
+    if (locations.length === 0 || locations.some((l) => l.symbol)) continue;
+    if (!locations.map((l) => normalizeFile(l.file)).every((f) => f !== null && isNew(f) && vouched.has(f))) continue;
     entry.notCounted = true;
     count++;
   }
@@ -5361,7 +5354,9 @@ export function uncountedNewFileAdds(
 
 /** The warning for an as-built side mostly not from extraction: more than half its elements. */
 export function asBuiltWarning(share: AsBuiltShare, blindSpotsApplied = true): string | undefined {
-  const { total, notCounted = 0 } = share.elements;
+  // Not counted on either side: they are no evidence that the rest came from extraction.
+  const { notCounted = 0 } = share.elements;
+  const total = share.elements.total - notCounted;
   const agentAdded = share.elements.agentAdded - notCounted;
   const edited = share.editedAfterExtraction?.length ?? 0;
   if (total === 0 || (agentAdded + edited) * 2 <= total) return undefined;

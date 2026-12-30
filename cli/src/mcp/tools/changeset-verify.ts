@@ -643,12 +643,12 @@ export const changesetVerifyTool: McpToolDefinition<typeof inputSchema> = {
     "don't edit the plan to match extracted text. By default the result is compact: the counts and confidence; missing, " +
     "divergent and probable matches one line each (confirm probable ones in the code); links marked notFoundInBuild one line each, other unverifiable items one line " +
     "per reason; unplanned changes counted per type; the warning (set when most of the as-built side was not staged " +
-    "by extraction, from its own record; a hand add extraction can't produce, such as a new module's component, in a file the range added beside extracted symbols, is notCounted and lowers nothing); extraction's as-built share in counts; and sourceReferences. " +
+    "by extraction, from its own record; a new module's hand-added component, naming a file and no symbol that the range added with extracted symbols in it, is notCounted and lowers nothing); extraction's as-built share in counts; and sourceReferences. " +
     "sourceReferences.missing lists matched plan elements whose as-built match has a source file and symbol the plan " +
     "lacks (a location the plan's own update removes is not one, so it is never offered back): changeset_adopt_source_references copies them onto the plan before it lands. sourceReferences.unreferenced " +
     "lists planned adds with no source reference and no as-built match, with the build's files that may hold their code " +
     "as candidates: confirm those the build has code for and pass them to changeset_adopt_source_references in " +
-    "references. sourceReferences.stale (against the code too) lists each location of the plan's elements the code does not confirm, a second location included, with the model_update call that removes it. For more, pass sections: [...] for only some sections in full (unplanned " +
+    "references. sourceReferences.stale (against the code too) lists each location of the plan's elements the code does not confirm, a second location included, with the model_update call that removes it, for one you read and find dead. For more, pass sections: [...] for only some sections in full (unplanned " +
     "lists the unplanned items; matched every match with its notes), narrowed with layers or ids; detail: \"full\" with sections gives those " +
     "sections whole, unpaged, and detail: \"full\" alone the whole report (large for a big build). Every list is a page (limit, offset): page.totals gives every list's " +
     `true length, page.nextOffset the next offset (absent on the last page), and more the call for it; without limit a page is smaller than the default when that keeps the answer near ${Math.round(VERIFY_RESULT_TARGET / 1024)} KB (sized says so). ` +

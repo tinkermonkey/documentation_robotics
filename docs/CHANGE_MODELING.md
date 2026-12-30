@@ -1345,7 +1345,7 @@ The code form answers compactly by default, so a plan that is mostly beyond the 
 Ansible, workflow files) still fits one result: elements and links come back as one line each, and what the
 graph can't check is counted and grouped by reason (`notChecked`), each group with a few ids, the files to read
 and the call that lists the rest. Those are items to check, never missing. `sections` (`elements`,
-`elementsNotChecked`, `relationships`, `relationshipsNotChecked`, `toRead`) pages a list, and with
+`elementsNotChecked`, `relationships`, `relationshipsNotChecked`, `toRead`, `sourceReferences`) pages a list, and with
 `detail: "full"` gives it whole; `ids`, `layers`, `milestone`, `limit` and `offset` narrow and page it as they
 do the as-built form (#2163, #2458). A planned `depends-on` whose target element stands for a whole file (a
 module) is looked up too: if the caller's code reaches another symbol of that file, the link is listed under
@@ -1821,11 +1821,10 @@ writes itself proves little: a copy of the plan matches by definition.
     missing and push the agent to add even more by hand. Without a record, the rule does not apply
     and nothing is confirmed.
   - Extraction makes cards only for symbols, so a new module's component gets in by hand. An added
-    element extraction can't produce (that component, naming a file and no symbol, or a type the
-    coverage rule says it can't see), each of whose files the range added and holds a symbol of an
-    element the record confirms, is marked `notCounted` (`elements.notCounted`): it doesn't count
-    toward the warning or the confidence, and its match is still `builtByAgent` (#2822). An as-built
-    copied from the plan has no confirmed element to hold the file, so the warning stands.
+    application component that names no symbol, each of whose files the range added and holds a symbol
+    of an element the record confirms, is marked `notCounted` (`elements.notCounted`): it is left out
+    of the warning's count on both sides and doesn't lower the confidence, and its match is still
+    `builtByAgent` (#2822). Every other hand add counts.
 - A `status` moved to a later lifecycle stage (planned → delivered, draft → automated; see
   `LIFECYCLE_FIELDS` and `LIFECYCLE_STAGES` in `cli/src/core/changeset-verify.ts`) is listed on the
   match as `lifecycle` and in the notes, not as a divergence. A move back, or to `deprecated`,
@@ -1881,11 +1880,12 @@ writes itself proves little: a copy of the plan matches by definition.
   Adoption adds to what an element already references: the staged reference, or the base model's when
   the plan's update says nothing about it, and `references` beside an as-built copy (#2335). It then
   reads every location of the plan's elements in the current code (with `milestone`, those in scope),
-  from the file's own text: whole words, comments left out, and a test sketch's title path
-  (`suite > case`) among the file's test calls (#2380). What the file can't settle is `not checked`,
-  never dead: a name whose qualifier the file doesn't have (`public.users`), a route whose path may
-  come from where the file is, a file the index leaves out. A location naming the file's own dotted
-  module path (`src.utils.graph`) is held. A location whose file is gone is removed when another of the element's locations resolves (`replaced`). What the checkout
+  from the file's own text: whole words, comments left out, and in JavaScript and TypeScript a test
+  sketch's title path (`suite > case`) among the file's test calls (#2380). What the file can't settle
+  is `not checked`, never dead: a name whose qualifier the file doesn't have (`public.users`), a route
+  the file doesn't write, a test title in another language, a name the file itself may give, a file
+  the index leaves out. A location naming the file's own dotted module path (`src.utils.graph`) is
+  held. A location whose file is gone is removed when another of the element's locations resolves (`replaced`). What the checkout
   can't see is never removed: a path outside the codebase root, or a reference that names a repository.
   Every other location the code does not hold, and those, are listed under `stale` with why and a
   ready `model_update` call that removes it, for the agent to check (#2440);

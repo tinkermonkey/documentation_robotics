@@ -44,8 +44,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `changeset_adopt_source_references` reads its `stale` list the same way, by whole words with comments
   left out, so a name the file holds only inside a longer one or in a comment is now listed.
 - **A new module's hand-added component no longer lowers `changeset_verify`'s confidence (#2822).**
-  Extraction makes cards only for symbols. An add it can't produce, whose files the range added and
-  hold extracted symbols, is marked `notCounted`; its match still asks for your confirmation before a
+  Extraction makes cards only for symbols. A component that names no symbol, whose files the range
+  added and hold extracted symbols, is marked `notCounted`; its match still asks for your confirmation before a
   source reference is copied.
 - **`codebase_verify` pages `acceptedGaps.contradicted` (#2886),** with its true total in `page.totals`:
   a long one crowded every other list out of the answer.
