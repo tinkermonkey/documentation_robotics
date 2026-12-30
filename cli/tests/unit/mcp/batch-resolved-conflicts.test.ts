@@ -12,7 +12,8 @@ import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { Model } from "../../../src/core/model.js";
 import { McpToolRegistry } from "../../../src/mcp/tool-registry.js";
-import { clearModelCache } from "../../../src/mcp/tools/shared.js";
+import { BATCH_RESULT_LINE_WIDTH, batchReport } from "../../../src/mcp/tools/batch-result.js";
+import { clearModelCache, compactJson } from "../../../src/mcp/tools/shared.js";
 
 const feature = (name: string) => `product.feature.${name}`;
 const THING = feature("thing");
@@ -184,5 +185,36 @@ describe("gap lists that settle conflicts (#2863)", () => {
     await ok("changeset_activate", { changeset: "plan" });
     const answer = await ok("gap_accept", { gaps: [{ ...gap(THING, "motivation.value", "delivers"), reason: "Not needed" }] });
     expect(items(answer)[0].resolvedConflicts).toMatchObject([{ field: "accepted_gaps" }]);
+  });
+});
+
+describe("the size of a list's answer with settled conflicts (#2863)", () => {
+  /** `count` written items that each settled one conflict against a base value of `bytes` characters. */
+  const settled = (count: number, bytes: number) =>
+    Array.from({ length: count }, (_, index) => ({
+      index,
+      id: feature(`a-feature-with-a-name-${index}`),
+      status: "staged",
+      warnings: ["Settled a landing conflict on description: this write is what lands. resolvedConflicts has what the base holds."],
+      resolvedConflicts: [{ field: "description", base: "b".repeat(bytes) }],
+    }));
+
+  /** The report as the tool sends it, with what the server puts around it. */
+  function answered(count: number, bytes: number) {
+    const report = batchReport(settled(count, bytes), { written: ["staged"], byCause: true, readBase: { rootPath: "/a/project" } });
+    const answer = { project: "p", checkout: "c", branch: "b", changeset: "plan", ...report };
+    const cut = report.causes!.flatMap((cause) => cause.items).filter((item) => "baseBytes" in (item as any).resolvedConflicts[0]);
+    return { size: Buffer.byteLength(compactJson(answer, BATCH_RESULT_LINE_WIDTH)), cut: cut.length };
+  }
+
+  // Past about 225 of these, the listed items fill the answer by themselves, with every value left out.
+  it("stays within the client's limit wherever the listed items leave room", () => {
+    for (const bytes of [80, 150, 250]) {
+      for (let count = 90; count <= 220; count++) expect(answered(count, bytes).size).toBeLessThanOrEqual(40 * 1024);
+    }
+  }, 60_000);
+
+  it("keeps values too short to be worth a second call", () => {
+    expect(answered(350, 20).cut).toBe(0);
   });
 });

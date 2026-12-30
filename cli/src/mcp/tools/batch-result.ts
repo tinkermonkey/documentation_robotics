@@ -45,7 +45,7 @@ import { z } from "zod";
 import type { RebasedField } from "../../core/landing-merge.js";
 import { COMPACT_ANSWER_BYTES, DEFAULT_ANSWER_BYTES } from "../../core/paging.js";
 import { countLimitArgument } from "../argument-vocabulary.js";
-import { detailField } from "./shared.js";
+import { compactJson, detailField } from "./shared.js";
 
 /**
  * The line width batch results are written at (jsonResult's compact form): wide enough that an
@@ -58,6 +58,9 @@ export const DEFAULT_ATTENTION_LIMIT = 50;
 
 /** A base value of a settled conflict up to this many bytes is carried, unless the answer would pass the client's limit. */
 const SHORT_BASE_BYTES = 256;
+
+/** What the server adds around a report: the changeset's name and the project, checkout and branch. */
+const ANSWER_WRAPPER_BYTES = 1024;
 
 /** The room longer base values have at least, however long the rest of the report is. */
 const MIN_BASE_VALUES_BYTES = 4 * 1024;
@@ -416,15 +419,17 @@ export function batchCauses<T extends BatchItemResult>(
 
 /**
  * Holds the base values the listed items carry to the room the report has (#2863): short ones stay,
- * longer ones are kept shortest first while they fit, and each left out is given as its size. A report
- * that the short ones alone would take past the client's limit cuts them the same way. Returns the
- * sentence naming the model_show call that reads them, when any was left out.
+ * longer ones are kept shortest first while they fit, and each left out is given as its size. An answer
+ * still past the client's limit then gives up more, the longest first, wherever that makes it smaller.
+ * `besides` is the rest of the answer's `more`. Returns the sentence naming the model_show call that
+ * reads what was left out, when anything was.
  */
 function carryResolvedConflicts(
   report: unknown,
   causes: BatchCause[],
   results: BatchItemResult[],
-  read: { rootPath?: string }
+  read: { rootPath?: string },
+  besides: string
 ): string | undefined {
   type Value = { conflicts: CarriedConflict[]; at: number; bytes: number; id: string; section: string };
   const byIndex = new Map(results.map((result) => [result.index, result]));
@@ -441,31 +446,44 @@ function carryResolvedConflicts(
     }
   }
 
-  const sum = (entries: Value[]) => entries.reduce((total, { bytes }) => total + bytes, 0);
-  const all = Buffer.byteLength(JSON.stringify(report), "utf-8");
-  const long = values.filter(({ bytes }) => bytes > SHORT_BASE_BYTES);
-  const cuttable = all - sum(long) > DEFAULT_ANSWER_BYTES ? values : long;
-  let room = Math.max(MIN_BASE_VALUES_BYTES, COMPACT_ANSWER_BYTES - (all - sum(cuttable)));
   const cut: Value[] = [];
-  for (const entry of [...cuttable].sort((a, b) => a.bytes - b.bytes)) {
-    if (entry.bytes <= room) {
-      room -= entry.bytes;
-    } else {
-      cut.push(entry);
-      entry.conflicts[entry.at] = { field: entry.conflicts[entry.at].field, baseBytes: entry.bytes };
-    }
-  }
-  if (cut.length === 0) return undefined;
-  const call = {
-    ids: [...new Set(cut.map(({ id }) => id))],
-    base: true,
-    sections: [...new Set(cut.map(({ section }) => section))],
-    rootPath: read.rootPath,
+  const named = new Set<string>();
+  const leaveOut = (entry: Value) => {
+    cut.push(entry);
+    named.add(entry.id);
+    entry.conflicts[entry.at] = { field: entry.conflicts[entry.at].field, baseBytes: entry.bytes };
   };
-  return (
-    `resolvedConflicts gives ${cut.length} base value${cut.length === 1 ? "" : "s"} as baseBytes; before the plan ` +
-    `lands, read ${cut.length === 1 ? "it" : "them"} with model_show ${JSON.stringify(call)}.`
-  );
+  const sentence = () => {
+    if (cut.length === 0) return undefined;
+    const call = { ids: [...named], base: true, sections: [...new Set(cut.map(({ section }) => section))], rootPath: read.rootPath };
+    return (
+      `resolvedConflicts gives ${cut.length} base value${cut.length === 1 ? "" : "s"} as baseBytes; before the plan ` +
+      `lands, read ${cut.length === 1 ? "it" : "them"} with model_show ${JSON.stringify(call)}.`
+    );
+  };
+
+  const long = values.filter(({ bytes }) => bytes > SHORT_BASE_BYTES).sort((a, b) => a.bytes - b.bytes);
+  const rest = Buffer.byteLength(JSON.stringify(report), "utf-8") - long.reduce((total, { bytes }) => total + bytes, 0);
+  let room = Math.max(MIN_BASE_VALUES_BYTES, COMPACT_ANSWER_BYTES - rest);
+  for (const entry of long) {
+    if (entry.bytes <= room) room -= entry.bytes;
+    else leaveOut(entry);
+  }
+
+  // The answer as it is sent, with the sentence that would name what is left out.
+  const size = () =>
+    Buffer.byteLength(compactJson(report, BATCH_RESULT_LINE_WIDTH), "utf-8") +
+    Buffer.byteLength(JSON.stringify(`${besides} ${sentence() ?? ""}`), "utf-8") +
+    ANSWER_WRAPPER_BYTES;
+  // `"base": <value>` becomes `"baseBytes": <n>`, and an id the call does not name yet joins it: a short
+  // value would only make the answer longer.
+  const saved = ({ bytes, id }: Value) => bytes - String(bytes).length - 5 - (named.has(id) ? 0 : id.length + 3);
+  const kept = values.filter((entry) => "base" in entry.conflicts[entry.at]).sort((a, b) => b.bytes - a.bytes);
+  for (const entry of kept) {
+    if (size() <= DEFAULT_ANSWER_BYTES) break;
+    if (saved(entry) > 0) leaveOut(entry);
+  }
+  return sentence();
 }
 
 /**
@@ -490,7 +508,7 @@ export function batchReport<T extends BatchItemResult>(
     byCause?: boolean;
     /**
      * With byCause: model_show with `base: true` reads what the items' settled conflicts were against,
-     * so a long value may be left out and read there. Without it every value is carried whole (a plan
+     * so a long value, or any in a very large list, may be left out and read there. Without it every value is carried whole (a plan
      * with dependsOn: the committed model may not hold what the base had).
      */
     readBase?: { rootPath?: string };
@@ -540,7 +558,9 @@ export function batchReport<T extends BatchItemResult>(
       ...(causesTotal > causes.length ? { causesTotal } : {}),
       ...(notListed > 0 ? { notListed } : {}),
     };
-    const read = options.readBase && carryResolvedConflicts(report, causes, flagged, options.readBase);
+    const read =
+      options.readBase &&
+      carryResolvedConflicts(report, causes, flagged, options.readBase, notListed > 0 ? unlisted.join(" ") : "");
     const more = [...(notListed > 0 ? unlisted : []), ...(read ? [read] : [])].join(" ");
     return { ...report, ...(more ? { more } : {}) };
   }
