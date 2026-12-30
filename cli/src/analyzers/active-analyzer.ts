@@ -13,7 +13,7 @@ import type { AnalyzerBackend, AnalyzerCodebaseOptions } from "./base-analyzer.j
 import type { DetectionResult, IndexMeta } from "./types.js";
 import { VERIFIABLE_LAYERS } from "./types.js";
 import { binaryVersion } from "./version.js";
-import { START_FAILURE_SUGGESTIONS } from "./stdio-client.js";
+import { startFailureSuggestions } from "./start-failure.js";
 import { analyzerInstallGuide } from "./install-guide.js";
 import { CLIError, ErrorCategory } from "../utils/errors.js";
 
@@ -62,7 +62,7 @@ export async function analyzerHomepage(name: string): Promise<string> {
 export async function analyzerUnavailableError(name: string, detection: DetectionResult): Promise<CLIError> {
   if (!detection.installed && detection.error) {
     return new CLIError(`Analyzer could not be started: ${detection.error}`, ErrorCategory.USER, [
-      ...START_FAILURE_SUGGESTIONS,
+      ...startFailureSuggestions(detection.error),
       "Then run `dr analyzer index` again",
     ]);
   }

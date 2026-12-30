@@ -4,7 +4,8 @@
  * check `codebase-memory-mcp --version`), never advice to install what is installed.
  */
 
-import { describe, it, expect } from "bun:test";
+import { describe, it, expect, beforeAll, afterAll } from "bun:test";
+import { analyzerProcesses } from "../../../src/analyzers/start-failure.js";
 import { CbmAnalyzer, cbmNotInstalledError } from "../../../src/analyzers/cbm-analyzer.js";
 import { MappingLoader } from "../../../src/analyzers/mapping-loader.js";
 import { CLIError } from "../../../src/utils/errors.js";
@@ -18,6 +19,16 @@ const TIMEOUT_ERROR =
 
 const startFailed = { installed: false as const, binary_path: "/usr/local/bin/codebase-memory-mcp", error: TIMEOUT_ERROR };
 const missing = { installed: false as const };
+
+// The advice reads this machine's running processes: give it none, whatever runs here.
+let read: typeof analyzerProcesses.read;
+beforeAll(() => {
+  read = analyzerProcesses.read;
+  analyzerProcesses.read = () => [];
+});
+afterAll(() => {
+  analyzerProcesses.read = read;
+});
 
 function mentionsInstall(suggestions: readonly string[] | undefined): boolean {
   return (suggestions ?? []).some((s) => /install/i.test(s));

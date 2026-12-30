@@ -49,9 +49,9 @@ describe("index metadata records the analyzer version", () => {
 
   const meta = { git_head: "abc", timestamp: "2026-11-12T00:00:00.000Z", node_count: 1, edge_count: 2 };
 
-  it("round-trips analyzer_version, and reads metadata written without it", async () => {
-    await writeIndexMeta({ ...meta, analyzer_version: "0.12.1" }, dir, "cbm");
-    expect((await readIndexMeta(dir, "cbm"))?.analyzer_version).toBe("0.12.1");
+  it("round-trips analyzer_version and analyzer_path, and reads metadata written without them", async () => {
+    await writeIndexMeta({ ...meta, analyzer_version: "0.12.1", analyzer_path: "/opt/a/codebase-memory-mcp" }, dir, "cbm");
+    expect(await readIndexMeta(dir, "cbm")).toMatchObject({ analyzer_version: "0.12.1", analyzer_path: "/opt/a/codebase-memory-mcp" });
     await writeIndexMeta(meta, dir, "cbm");
     const read = await readIndexMeta(dir, "cbm");
     expect(read).toEqual(meta);

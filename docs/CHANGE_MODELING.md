@@ -646,8 +646,10 @@ says how to ask for the other.
   that were then committed as it read them don't count either. A file it read uncommitted that is
   clean now but no longer holds what it read (reverted, or committed differently) makes it `stale`
   (`changedSinceRead`). So does an index built by another analyzer version than the one this dr
-  runs (`analyzerMismatch`: both versions, the binary's path, and `installedIsOlder` when
-  re-indexing would rebuild it with an older analyzer).
+  runs (`analyzerMismatch`: both versions, each side's binary path where known, and
+  `installedIsOlder` when re-indexing would rebuild it with an older analyzer). A terminal and the
+  dr MCP server can resolve different installs, so both are named before any rebuild, and DR
+  picks neither (#2688).
   `fresh-with-uncommitted-edits` when such files, uncommitted, differ from what the index
   read (`uncommittedEdits`): `codebase_index` records them, with content hashes, as each run starts
   (`.dr/analyzers/<analyzer>/index-worktree.json`), so an edit, delete or rename since then
@@ -1168,7 +1170,9 @@ changed lines to them. DR maps the lines itself when the analyzer has no `detect
 call fails, when the index hasn't seen an uncommitted edit, when CBM diffed from another merge base,
 or when CBM missed a file git says changed. `scope.changedSymbols` says which was used
 (`method: "detect_changes"` with its seed and caller counts, or `method: "git-hunks"` with the
-`fallback` reason). Module and route cards keep the file and line rule either way, since CBM
+`fallback` reason). A call that fails because the analyzer can't resolve a commit is asked once
+more before falling back; `detectChangesFallback` then says to run again, since git resolved the
+range and re-indexing changes nothing. Module and route cards keep the file and line rule either way, since CBM
 seeds neither, as do the test case and test suite cards DR makes from `it()` / `describe()` calls
 (no CBM node is theirs to seed). So do the cards of a file CBM seeded whole (`whole_file`, which
 CBM 0.12.1 does for a pure insertion) unless git says the whole file changed (a file new in the

@@ -4946,7 +4946,7 @@ application.applicationfunction.cbm-analyzer-index:
   type: applicationfunction
   layer_id: application
   name: CbmAnalyzer index
-  description: "Index a project or update the index. An index recorded as fresh is skipped only when the analyzer still holds the project; otherwise it says so and indexes again. The counts come from settleIndexCounts. After joining another process's run it indexes again itself and records its own HEAD and time; if that run is joined too, the index is recorded with joined: true and reads stale. Unreadable counts or an index of 0 nodes fail the run, and the failed run removes index-meta.json (removeIndexMeta), since the analyzer's graph may have been replaced (#1345). DR's folders stay out through ensureCbmIgnore."
+  description: "Index a project or update the index. An index recorded as fresh is skipped only when the analyzer still holds the project; otherwise it says so and indexes again. The counts come from settleIndexCounts. After joining another process's run it indexes again itself and records its own HEAD and time; if that run is joined too, the index is recorded with joined: true and reads stale. Unreadable counts or an index of 0 nodes fail the run, and the failed run removes index-meta.json (removeIndexMeta), since the analyzer's graph may have been replaced (#1345). DR's folders stay out through ensureCbmIgnore. It records the analyzer's version and binary path, and before rebuilding an index another version built it names both sides (#2688)."
   source_reference:
     provenance: extracted
     locations:
@@ -4954,8 +4954,8 @@ application.applicationfunction.cbm-analyzer-index:
         symbol: CbmAnalyzer.index
   metadata:
     created_at: 2026-11-20T15:06:35.166Z
-    updated_at: 2026-12-29T23:12:11.492Z
-    version: 2
+    updated_at: 2026-12-30T01:04:44.816Z
+    version: 3
 application.applicationfunction.cbm-analyzer-query:
   id: d8e0ff23-efef-406d-832f-ae9ee6a39f58
   path: application.applicationfunction.cbm-analyzer-query
@@ -28044,6 +28044,23 @@ application.applicationfunction.normalize-trace-path:
     created_at: 2026-11-20T15:07:11.555Z
     updated_at: 2026-11-20T15:07:11.555Z
     version: 1
+application.applicationfunction.not-a-commit-evidence:
+  id: 5a9b419f-9ed2-4100-8f8a-d23bbdb636ab
+  path: application.applicationfunction.not-a-commit-evidence
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: notACommitEvidence
+  description: 'What to record when detect_changes still says a commit is "not a commit" after the retry (#2689), since the cause isn''t known and the analyzer drops git''s error: when it failed, whether git resolves both commits, whether the checkout is a linked worktree, and the analyzer daemon''s process id and age. The answer carries it after why the changed lines were mapped.'
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-detect.ts
+        symbol: notACommitEvidence
+  metadata:
+    created_at: 2026-12-30T01:01:28.704Z
+    updated_at: 2026-12-30T01:01:28.704Z
+    version: 1
 application.applicationfunction.not-element-items:
   id: 943ae965-dcda-4720-a902-015ca2743828
   path: application.applicationfunction.not-element-items
@@ -37832,6 +37849,23 @@ application.applicationfunction.run-with-session-env:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-11-24T21:42:21.516Z
     version: 1
+application.applicationfunction.running-analyzer-processes:
+  id: a7ea44ae-9ac0-453e-ab2f-4b541648c1e0
+  path: application.applicationfunction.running-analyzer-processes
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: runningAnalyzerProcesses
+  description: "This account's code analyzer processes running on the machine, read from ps: the shared daemon and the index runs, each with its process id, age and, for an index run, the folder it indexes. Another account's processes are left out. It only reads, and lists nothing where ps isn't available."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/start-failure.ts
+        symbol: runningAnalyzerProcesses
+  metadata:
+    created_at: 2026-12-29T23:35:29.389Z
+    updated_at: 2026-12-29T23:35:29.389Z
+    version: 1
 application.applicationfunction.running-central-link:
   id: 620d3501-f4bb-4776-b11d-0c394b28710a
   path: application.applicationfunction.running-central-link
@@ -43035,6 +43069,23 @@ application.applicationfunction.start-central-server-with:
     created_at: 2026-12-22T21:07:45.183Z
     updated_at: 2026-12-22T21:07:45.183Z
     version: 1
+application.applicationfunction.start-failure-suggestions:
+  id: 34eaf548-9193-4954-9c6a-d24245e7373b
+  path: application.applicationfunction.start-failure-suggestions
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: startFailureSuggestions
+  description: What to try when an analyzer was found and would not start, worked out from why. When the reason can come from a shared analyzer process (a timeout, a daemon message, a build conflict) and one of this account's is running, it names the daemon and index runs with their process id and age and says dr stops none of them. It says a daemon may be hung only after dr waited out its deadline on one older than that wait with no index run, adds the timeout step only for a failure more time may get past, and gives a cache folder or build conflict its own step first. With no such process it gives the timeout and --version steps (#2786).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/start-failure.ts
+        symbol: startFailureSuggestions
+  metadata:
+    created_at: 2026-12-29T23:35:29.389Z
+    updated_at: 2026-12-29T23:35:29.389Z
+    version: 1
 application.applicationfunction.start-index-job:
   id: 95ed3ed4-e002-4b31-9006-f29f6f5c6cc7
   path: application.applicationfunction.start-index-job
@@ -43297,7 +43348,7 @@ application.applicationfunction.stdio-client-spawn:
   type: applicationfunction
   layer_id: application
   name: StdioClient spawn
-  description: "Spawn an analyzer process and listen to it: JSON-RPC lines on stdout settle the pending requests, stderr is logged, and the process's exit or error fails what is still waiting. An error on its stdin (EPIPE, when a write reaches an analyzer that has exited) fails the waiting requests while the client still runs that process, and is ignored after close() or once another process is spawned, so it is never thrown."
+  description: "Spawn an analyzer process and listen to it: JSON-RPC lines on stdout settle the pending requests; before the handshake is answered, an error whose id is null (the analyzer refusing to start) fails them with the analyzer's reason; stderr is repeated to the console and its last lines kept for the message when the process exits; and the process's exit or error fails what is still waiting. The reason, the kept lines and the repeated stderr leave out the analyzer's advice to stop or close something, except in its own level= log lines. An error on its stdin (EPIPE, when a write reaches an analyzer that has exited) fails the waiting requests while the client still runs that process, and is ignored after close() or once another process is spawned, so it is never thrown. Unless the environment already sets CBM_STARTUP_TIMEOUT_MS, the process is given a start deadline shorter than dr's, so its own reason arrives first (#2786)."
   source_reference:
     provenance: extracted
     locations:
@@ -43305,8 +43356,8 @@ application.applicationfunction.stdio-client-spawn:
         symbol: StdioClient.spawn
   metadata:
     created_at: 2026-11-20T15:05:21.254Z
-    updated_at: 2026-11-20T15:05:21.254Z
-    version: 1
+    updated_at: 2026-12-30T01:04:44.816Z
+    version: 2
 application.applicationfunction.step:
   id: 2e5de5f3-9249-49f4-8088-5598c009e82e
   path: application.applicationfunction.step
@@ -46827,7 +46878,7 @@ application.applicationfunction.verify-with-code-graph:
   type: applicationfunction
   layer_id: application
   name: verifyWithCodeGraph
-  description: Verifies a plan with the evidence only the code graph holds (call paths between the ends of missing links, symbol lines for leads), read from the project's index. changeset_verify and dr changeset verify both go through it, so one plan, record and index give one answer (#2735).
+  description: Verifies a plan with the evidence only the code graph holds (call paths between the ends of missing links, symbol lines for leads), read from the project's index. changeset_verify and dr changeset verify both go through it, so one plan, record and index give one answer (#2735). An installed analyzer that would not start is reported as that, with its error, never as no analyzer installed (#2807).
   source_reference:
     provenance: extracted
     locations:
@@ -46835,8 +46886,8 @@ application.applicationfunction.verify-with-code-graph:
         symbol: verifyWithCodeGraph
   metadata:
     created_at: 2026-12-28T23:28:18.388Z
-    updated_at: 2026-12-28T23:28:18.388Z
-    version: 1
+    updated_at: 2026-12-30T01:04:44.816Z
+    version: 2
 application.applicationfunction.version-get-cli-version:
   id: 0bf8cf38-221b-4a20-997a-2d742d522f55
   path: application.applicationfunction.version-get-cli-version
