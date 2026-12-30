@@ -19,14 +19,14 @@ import { ChangesetGraph } from "../../core/changeset-graph.js";
 import { changedFields } from "../../core/changeset-summary.js";
 import type { Changeset, StagedChange } from "../../core/changeset.js";
 import { Element } from "../../core/element.js";
-import { endReader, hasEndsAt, type LinkEnds, linkEnds, madeOnEnds, rowsOfLink } from "../../core/link-ends.js";
+import { endReader, hasEndsAt, type LinkEnds, linkEnds, rowsOfLink } from "../../core/link-ends.js";
 import type { StagedKey } from "../../core/staged-changeset-storage.js";
 import { asItLands, landedId, createdAt, fieldsOf, isElementRecord, landingConflicts, mergeStagedChange, takeFields, readLandingMerges, unsentFields, isUnclear, UNCLEAR_HINT, takerOf } from "../../core/landing-merge.js";
 import { Layer } from "../../core/layer.js";
 import type { Model } from "../../core/model.js";
 import { MutationHandler } from "../../core/mutation-handler.js";
 import { elementIdentifiers, type Relationship } from "../../core/relationships.js";
-import { doneInBase, stableJson, stagedRelationshipKeys } from "../../core/relationship-staging.js";
+import { madeInBase, stableJson, stagedRelationshipKeys } from "../../core/relationship-staging.js";
 import { readStagedSourceReference, setStagedSourceReference } from "../../core/staged-source-reference.js";
 import { StagingAreaManager } from "../../core/staging-area.js";
 import { CLIError, ErrorCategory } from "../../utils/errors.js";
@@ -251,6 +251,8 @@ export async function renameElementId(model: Model, layerName: string, element: 
       let origin: (typeof staged)[number]["origin"];
       // The element at its other end stays the one the link was made on, whatever the base has there by now (#2866).
       let madeOn: LinkEnds | undefined;
+      // The plan's own properties go along where the base has the link as the plan found it, only moved (#2866).
+      let [found, properties] = [rel.properties, rel.properties];
       if (rel.status === "added" && !rel.alreadyInBase) {
         const own = stagedRelationshipKeys(graph, active, "relationship-add", rel);
         removals.push(...own);
@@ -260,22 +262,22 @@ export async function renameElementId(model: Model, layerName: string, element: 
       } else {
         const source = rel.raw?.source ?? rel.source;
         const target = rel.raw?.target ?? rel.target;
-        removals.push(...doneInBase(graph, active, rel));
+        const made = madeInBase(graph, active, rel);
+        removals.push(...made.staged);
+        if (made.properties) [found, properties] = [made.properties.found, made.properties.given];
         changes.push({
           type: "relationship-delete",
           elementId: `${source}::${rel.predicate}::${target}`,
           layerName: rel.layer,
-          before: row(rel, source, target),
+          before: row({ ...rel, properties: found }, source, target),
         });
       }
-      const after = row(rel, moved(rel.source), moved(rel.target));
+      const after = row({ ...rel, properties }, moved(rel.source), moved(rel.target));
       // A relationship the changeset removes and this puts back as it was: unstage the removal.
       // One of the element that had the id before is that element's, and stays (#2866).
       const ends = graph.linkEnds(rel);
-      const removed = stagedRelationshipKeys(graph, active, "relationship-delete", after).filter(
-        (c) =>
-          madeOnEnds(c, ends, after) &&
-          stableJson((c.before as { properties?: unknown } | undefined)?.properties ?? null) === stableJson(rel.properties ?? null)
+      const removed = stagedRelationshipKeys(graph, active, "relationship-delete", after, ends).filter(
+        (c) => stableJson((c.before as { properties?: unknown } | undefined)?.properties ?? null) === stableJson(properties ?? null)
       );
       if (removed.length > 0) {
         removals.push(...removed);

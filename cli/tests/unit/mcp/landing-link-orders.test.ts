@@ -335,6 +335,22 @@ describe("a landing goes through", () => {
     expect(await rows()).toEqual([[THIRD, SELLER, "new"]]);
   });
 
+  it.each([["", undefined, "landed"], [", unless the base changed them too", "newer", '"third"']])("with the properties the plan gave a link, when both sides swap its element and the plan then renames it again%s", async (_, note, said) => {
+    const swap = async () => {
+      await rename(THIRD, SPARE);
+      await rename(OTHER, THIRD);
+      await rename(SPARE, OTHER);
+    };
+    await base(() => link(THIRD, "old"));
+    await change(THIRD, "new");
+    await swap();
+    await base(swap);
+    if (note) await base(() => change(OTHER, note));
+    await rename(OTHER, SPARE);
+    expect(await land()).toContain(said);
+    expect(await rows()).toEqual(note ? [[OTHER, SELLER, note]] : [[SPARE, SELLER, "new"]]);
+  });
+
   it("when both sides swap two elements and the plan then renames one again", async () => {
     const swap = async () => {
       await rename(THIRD, SPARE);
@@ -380,6 +396,20 @@ describe("a link the base removes stays removed", () => {
     // Refused for the delete left of the first move, or landed: the link is not made again.
     await land();
     expect(await buyers()).toEqual(["other serves product.persona.buyer"]);
+  });
+
+  it("when another element had the id in between, with a link of its own, and is deleted there", async () => {
+    await base(async () => {
+      await link(THIRD, "old");
+      await link(OTHER, "theirs");
+    });
+    await rename(THIRD, SPARE);
+    await rename(OTHER, THIRD);
+    await base(() => unlink(THIRD));
+    await w.ok("model_delete", { id: THIRD });
+    await rename(SPARE, THIRD);
+    expect(await land()).toBe("landed");
+    expect(await rows()).toEqual([]);
   });
 
   it("when the plan moves its element away and back, and the base removes it in between", async () => {
