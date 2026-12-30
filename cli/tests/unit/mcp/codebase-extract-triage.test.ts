@@ -843,6 +843,9 @@ describe("codebase_extract shared helpers and relationship rules", () => {
     const again = ok(await handler({ acceptLinks: [{ all: true }], acceptDeletes: [{ all: true }], changeset: first.changeset.name, rootPath }));
     expect(again.staged.relationships).toBe(0);
     expect(again.rules.decided.items.filter((r: any) => r.rule !== "suggestion")).toEqual([expect.objectContaining({ rule: "json-result-is-shared", relationships: 7 })]);
+    // A rule that only left links out decided something (#2821).
+    expect(again.interpret.keptRules).toEqual([expect.objectContaining({ rule: "json-result-is-shared", relationships: 7 })]);
+    expect(again.interpret.keptRules[0].decidedNothing).toBeUndefined();
   }, SLOW);
 });
 

@@ -6948,7 +6948,7 @@ application.applicationfunction.check-consumed-apis:
   type: applicationfunction
   layer_id: application
   name: checkConsumedApis
-  description: Reads the candidates against the model's elements and relationships and lists the leads. An element is named by its dotted id and a relationship names an element by either of its ids (uuid or path), so a client already linked to an external component or an operation is not flagged.
+  description: "Reads the candidates against the model's elements and relationships and lists the leads. A client is looked for in every file that calls the API, not the sample a candidate lists. Each lead keeps the files it rests on so `files` and `since` can narrow it (#2817): a finding about an element, that element's own files; a client the model lacks, the client's files and its API description. An element is named by its dotted id and a relationship names an element by either of its ids (uuid or path), so a client already linked to an external component or an operation is not flagged."
   source_reference:
     provenance: extracted
     locations:
@@ -6956,8 +6956,8 @@ application.applicationfunction.check-consumed-apis:
         symbol: checkConsumedApis
   metadata:
     created_at: 2026-12-12T17:07:32.538Z
-    updated_at: 2026-12-23T14:22:40.416Z
-    version: 2
+    updated_at: 2026-12-30T05:47:58.452Z
+    version: 3
 application.applicationfunction.check-description-only-plan:
   id: 7f558168-4305-45ee-bd0a-fae2df41036c
   path: application.applicationfunction.check-description-only-plan
@@ -9258,7 +9258,7 @@ application.applicationfunction.compare-snapshots:
   type: applicationfunction
   layer_id: application
   name: compareSnapshots
-  description: "Compare two suggestion snapshots: the symbols whose suggested type or band moved, new and gone symbols, and what differs besides the code. Probabilities inside a band are not drift."
+  description: "Compare two suggestion snapshots: the symbols whose suggested type or band moved, new and gone symbols, and what differs besides the code. A caller can narrow each list by the symbol's file before it is cut (#2817). Probabilities inside a band are not drift."
   source_reference:
     provenance: extracted
     locations:
@@ -9266,8 +9266,8 @@ application.applicationfunction.compare-snapshots:
         symbol: compareSnapshots
   metadata:
     created_at: 2026-12-03T17:14:03.143Z
-    updated_at: 2026-12-03T17:14:03.143Z
-    version: 1
+    updated_at: 2026-12-30T05:47:58.412Z
+    version: 2
 application.applicationfunction.compare-versions:
   id: 20c5dc94-ae50-43a7-af2c-c5a491b229e2
   path: application.applicationfunction.compare-versions
@@ -9791,6 +9791,23 @@ application.applicationfunction.connectivity-analyzer-get-connectivity-stats:
     created_at: 2026-11-20T15:05:58.730Z
     updated_at: 2026-11-20T15:05:58.730Z
     version: 1
+application.applicationfunction.consumed-api-groups:
+  id: 003f2941-2794-496d-b9c1-d0b452e5b626
+  path: application.applicationfunction.consumed-api-groups
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: consumedApiGroups
+  description: Groups a consumed-API check's findings per element and keeps each group's findings with it, so `files` can narrow the findings before they are counted (#2817).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/consumed-api-check.ts
+        symbol: consumedApiGroups
+  metadata:
+    created_at: 2026-12-30T04:22:13.769Z
+    updated_at: 2026-12-30T04:22:13.769Z
+    version: 1
 application.applicationfunction.consumed-apis-call:
   id: 66c157cc-74eb-4b0a-bce4-de22278f3a4f
   path: application.applicationfunction.consumed-apis-call
@@ -9798,7 +9815,7 @@ application.applicationfunction.consumed-apis-call:
   type: applicationfunction
   layer_id: application
   name: consumedApisCall
-  description: The call that lists the consumed-APIs findings, grouped per element.
+  description: The call that lists the consumed-APIs findings, grouped per element. It carries the caller's since, files and rootPath, so the list it reads is scoped as the answer that named it (#2817).
   source_reference:
     provenance: extracted
     locations:
@@ -9806,8 +9823,8 @@ application.applicationfunction.consumed-apis-call:
         symbol: consumedApisCall
   metadata:
     created_at: 2026-12-23T14:06:05.687Z
-    updated_at: 2026-12-23T14:06:05.687Z
-    version: 1
+    updated_at: 2026-12-30T05:47:58.452Z
+    version: 2
 application.applicationfunction.consumed-apis-section:
   id: 9b37f301-a1bc-4349-ae31-e9a44b3b65b4
   path: application.applicationfunction.consumed-apis-section
@@ -9815,7 +9832,7 @@ application.applicationfunction.consumed-apis-section:
   type: applicationfunction
   layer_id: application
   name: consumedApisSection
-  description: "The consumedApis part of a codebase_verify answer: counts and a sections call by default, the grouped findings paged with limit and offset when sections names consumedApis, and only a pointer when layers leaves out the api layer."
+  description: "The consumedApis part of a codebase_verify answer: counts and a sections call by default, the grouped findings paged with limit and offset when sections names consumedApis, and only a pointer when layers leaves out the api layer. `files` narrows the findings and their counts, and `since` orders and counts them, by the files each finding is about (#2817)."
   source_reference:
     provenance: extracted
     locations:
@@ -9823,8 +9840,8 @@ application.applicationfunction.consumed-apis-section:
         symbol: consumedApisSection
   metadata:
     created_at: 2026-12-23T13:49:27.728Z
-    updated_at: 2026-12-23T13:49:27.728Z
-    version: 1
+    updated_at: 2026-12-30T05:47:58.412Z
+    version: 2
 application.applicationfunction.content-change-files:
   id: cf49146f-6d59-49a7-b9ff-46cda2974bd7
   path: application.applicationfunction.content-change-files
@@ -16730,7 +16747,7 @@ application.applicationfunction.find-api-client-candidates:
   type: applicationfunction
   layer_id: application
   name: findApiClientCandidates
-  description: "Finds where the code calls an API it does not own: API descriptions, generated clients, URLs and base-URL variables. A base-URL variable read only in a comment or a string literal is not a use of it."
+  description: "Finds where the code calls an API it does not own: API descriptions, generated clients, URLs and base-URL variables. A base-URL variable read only in a comment or a string literal is not a use of it. A candidate lists a sample of its client's files; the result also gives all of them (filesOf), which the changed-file filter, the consumed-API check and codebase_verify's `files` and `since` read (#2817)."
   source_reference:
     provenance: extracted
     locations:
@@ -16738,8 +16755,8 @@ application.applicationfunction.find-api-client-candidates:
         symbol: findApiClientCandidates
   metadata:
     created_at: 2026-12-12T17:07:32.538Z
-    updated_at: 2026-12-23T14:22:40.416Z
-    version: 2
+    updated_at: 2026-12-30T05:47:58.452Z
+    version: 3
 application.applicationfunction.find-available-port:
   id: 01716bfd-2d17-4529-9450-7991910162f4
   path: application.applicationfunction.find-available-port
@@ -19242,7 +19259,7 @@ application.applicationfunction.group-consumed-apis:
   type: applicationfunction
   layer_id: application
   name: groupConsumedApis
-  description: Groups a consumed-API check's findings per element (one client element repeats once per environment variable) and counts them by kind; the compact form of the block is these counts and the call that lists the groups.
+  description: "A consumed-API check's findings grouped per element and kind (one client element repeats once per environment variable): the groups of consumedApiGroups without the findings in them."
   source_reference:
     provenance: extracted
     locations:
@@ -19250,8 +19267,8 @@ application.applicationfunction.group-consumed-apis:
         symbol: groupConsumedApis
   metadata:
     created_at: 2026-12-23T13:49:27.727Z
-    updated_at: 2026-12-23T13:49:27.727Z
-    version: 1
+    updated_at: 2026-12-30T05:47:58.452Z
+    version: 2
 application.applicationfunction.group-content-changes:
   id: ffb45ed4-e0b5-41fa-9257-4d8c9c5c19be
   path: application.applicationfunction.group-content-changes
@@ -19790,7 +19807,7 @@ application.applicationfunction.hold-stale-files:
   type: applicationfunction
   layer_id: application
   name: holdStaleFiles
-  description: "codebase_verify on an index stale in only some files (#2603): takes every entry in a stale file out of the analyzer's report, lists the model's elements among them as not checked (kind staleIndex), and works the layers' statuses and counts out again over the rest. Pure; nothing is decided."
+  description: "codebase_verify on an index stale in only some files (#2603): takes every entry in a stale file out of the analyzer's report, lists the model's elements among them as not checked (kind staleIndex), and works the layers' statuses and counts out again over the rest. Links a kept rule or a recorded rejection already decided stay listed, so their counts match. Pure; nothing is decided."
   source_reference:
     provenance: extracted
     locations:
@@ -19798,8 +19815,8 @@ application.applicationfunction.hold-stale-files:
         symbol: holdStaleFiles
   metadata:
     created_at: 2026-12-25T10:11:54.857Z
-    updated_at: 2026-12-25T10:11:54.857Z
-    version: 1
+    updated_at: 2026-12-30T05:47:58.454Z
+    version: 2
 application.applicationfunction.hold-stale-in-plan:
   id: e4b2dd16-8911-4de7-b290-e49b1a62d487
   path: application.applicationfunction.hold-stale-in-plan
@@ -20462,7 +20479,7 @@ application.applicationfunction.inferred-tests-links:
   type: applicationfunction
   layer_id: application
   name: inferredTestsLinks
-  description: codebase_verify's testing layer lists tests links the code shows only through the test file's name or a rejected symbol apart from drift, for the agent to check; they don't count against the layer's status.
+  description: "codebase_verify's testing layer compares the matched test cases' tests links: in the code only, to check (the model's the graph can't confirm) and, apart from drift, those shown only by inference. A link the code shows that a recorded rejection or a kept relationship rule leaves out is listed under relationships.ignored with why, never counted as a difference (#2821)."
   source_reference:
     provenance: manual
     locations:
@@ -20470,8 +20487,8 @@ application.applicationfunction.inferred-tests-links:
         symbol: testsRelationships
   metadata:
     created_at: 2026-12-21T19:58:23.582Z
-    updated_at: 2026-12-21T19:58:23.582Z
-    version: 1
+    updated_at: 2026-12-30T05:47:58.412Z
+    version: 2
 application.applicationfunction.init-project:
   id: ebd2d812-b3e7-49ea-8eb5-4dca39fae896
   path: application.applicationfunction.init-project
@@ -20835,7 +20852,7 @@ application.applicationfunction.interpret-block:
   type: applicationfunction
   layer_id: application
   name: interpretBlock
-  description: "The block that opens a codebase_extract answer (#1492): every card carries evidence and where a rule, the node mapping or Tier 1 has one a suggestion, nothing is staged until the agent decides; counts are over the cards left to decide (a since run's untouched symbols are counted apart in budget.untouched), the same number as undecided.total, budget.open and open.cards (#2160, #2226)."
+  description: "The block that opens a codebase_extract answer (#1492): every card carries evidence and where a rule, the node mapping or Tier 1 has one a suggestion, nothing is staged until the agent decides; counts are over the cards left to decide (a since run's untouched symbols are counted apart in budget.untouched), the same number as undecided.total, budget.open and open.cards (#2160, #2226). Its keptRules say what each kept rule did this run, links it left out included, and mark one that did nothing (#2821)."
   source_reference:
     provenance: extracted
     locations:
@@ -20843,8 +20860,8 @@ application.applicationfunction.interpret-block:
         symbol: interpretBlock
   metadata:
     created_at: 2026-12-01T21:03:01.112Z
-    updated_at: 2026-12-23T03:05:34.260Z
-    version: 2
+    updated_at: 2026-12-30T05:47:58.412Z
+    version: 3
 application.applicationfunction.invoke-claude-streaming:
   id: b0b3b6bb-c2ed-4409-a70a-152741197177
   path: application.applicationfunction.invoke-claude-streaming
@@ -23088,7 +23105,7 @@ application.applicationfunction.layer-status:
   type: applicationfunction
   layer_id: application
   name: layerStatus
-  description: "The status (in step, partial, drifted, not checked), its sentence and the coverage of one layer's check. A layer with anything left uncompared is never in step: partial when nothing differs among what was compared, not checked when nothing was compared."
+  description: "The status (in step, partial, drifted, not checked), its sentence and the coverage of one layer's check. A layer with anything left uncompared is never in step: partial when nothing differs among what was compared, not checked when nothing was compared. The sentence also says how many tests links the code shows that a kept rule or a recorded rejection leaves out; they are no difference (#2821)."
   source_reference:
     provenance: extracted
     locations:
@@ -23096,8 +23113,8 @@ application.applicationfunction.layer-status:
         symbol: layerStatus
   metadata:
     created_at: 2026-11-20T18:09:28.170Z
-    updated_at: 2026-12-28T18:00:36.768Z
-    version: 2
+    updated_at: 2026-12-30T05:47:58.452Z
+    version: 3
 application.applicationfunction.layer-suggestions:
   id: dabc2688-19cc-415a-9f35-6c09ca558610
   path: application.applicationfunction.layer-suggestions
@@ -27412,7 +27429,7 @@ application.applicationfunction.narrow-verify-report:
   type: applicationfunction
   layer_id: application
   name: narrowVerifyReport
-  description: Narrows a verify report to the items ids or layers keep, working the summary counts out again over them and keeping the whole plan's counts beside them in wholePlan, labelled as such (#1346). A report no filter narrows is returned as it is.
+  description: Narrows a verify report to the items ids or layers keep, the elements on changed files included, working the summary counts out again over them and keeping the whole plan's counts beside them in wholePlan, labelled as such (#1346). Files no element names have nothing to narrow by and stay. A report no filter narrows is returned as it is.
   source_reference:
     provenance: manual
     locations:
@@ -27420,8 +27437,8 @@ application.applicationfunction.narrow-verify-report:
         symbol: narrowVerifyReport
   metadata:
     created_at: 2026-11-27T17:03:25.426Z
-    updated_at: 2026-11-27T17:03:25.426Z
-    version: 1
+    updated_at: 2026-12-30T05:47:58.412Z
+    version: 2
 application.applicationfunction.narrowing-key:
   id: 81010952-3e59-4c07-a2f3-ba833a9b32fd
   path: application.applicationfunction.narrowing-key
@@ -29425,7 +29442,7 @@ application.applicationfunction.page-layer-report:
   type: applicationfunction
   layer_id: application
   name: pageLayerReport
-  description: A layer's report with every list a page of it, or only some lists (those `sections` names, or those a default answer has not given up for room), the others counted in page.totals with no entries; status, coverage and summary stay over the whole layer. With sections naming test_files, a test file's row with suggested test cases carries its ready call, with the caller's rootPath (#2471).
+  description: A layer's report with every list a page of it, its relationships lists (ignored and accepted_gaps included) too, or only some lists (those `sections` names, or those a default answer has not given up for room), the others counted in page.totals with no entries; status, coverage and summary stay over the whole layer. With sections naming test_files, a test file's row with suggested test cases carries its ready call, with the caller's rootPath (#2471).
   source_reference:
     provenance: extracted
     locations:
@@ -29433,8 +29450,8 @@ application.applicationfunction.page-layer-report:
         symbol: pageLayerReport
   metadata:
     created_at: 2026-11-20T18:09:28.172Z
-    updated_at: 2026-12-30T03:39:07.704Z
-    version: 4
+    updated_at: 2026-12-30T05:47:58.412Z
+    version: 5
 application.applicationfunction.page-of:
   id: ed57750d-58df-45e5-9ae4-794f3e1238a0
   path: application.applicationfunction.page-of
@@ -34922,7 +34939,7 @@ application.applicationfunction.rejections-applied:
   type: applicationfunction
   layer_id: application
   name: rejectionsApplied
-  description: "What a verification says about the recorded rejections it used: the file, how many were read, how many each layer applied, and the read error when there was one."
+  description: "What a verification says about the recorded rejections it used: the file, how many were read, how many entries and tests links each layer left out because of one (ignored and relationships.ignored), and the read error when there was one."
   source_reference:
     provenance: extracted
     locations:
@@ -34938,8 +34955,8 @@ application.applicationfunction.rejections-applied:
       changeset: changeset-1795198126148-0yezre21m
   metadata:
     created_at: 2026-11-20T18:09:28.172Z
-    updated_at: 2026-11-20T18:09:28.172Z
-    version: 1
+    updated_at: 2026-12-30T05:47:58.412Z
+    version: 2
 application.applicationfunction.relationship-batch-report:
   id: c015b87c-df37-478c-a05f-c674b1b2e09b
   path: application.applicationfunction.relationship-batch-report
@@ -37926,7 +37943,7 @@ application.applicationfunction.rules-applied:
   type: applicationfunction
   layer_id: application
   name: rulesApplied
-  description: "What a verification says about the project's kept rules it applied: the file, how many rules it read, how many entries each layer left out because of one (under that layer's `ignored`, the API layer's routes included), and why none was applied when the file could not be used."
+  description: "What a verification says about the project's kept rules it applied: the file, how many rules it read, how many entries and tests links each layer left out because of one (under that layer's ignored and relationships.ignored, the API layer's routes included), and why none was applied when the file could not be used."
   source_reference:
     provenance: extracted
     locations:
@@ -37934,8 +37951,8 @@ application.applicationfunction.rules-applied:
         symbol: rulesApplied
   metadata:
     created_at: 2026-12-29T11:27:47.265Z
-    updated_at: 2026-12-29T11:27:47.265Z
-    version: 1
+    updated_at: 2026-12-30T05:47:58.412Z
+    version: 2
 application.applicationfunction.run:
   id: 125a6ebc-b5c5-4381-ba8f-386a3f18a4b3
   path: application.applicationfunction.run
@@ -39040,7 +39057,7 @@ application.applicationfunction.scope-verify-list:
   type: applicationfunction
   layer_id: application
   name: scopeVerifyList
-  description: "Narrows one codebase_verify list by `files` (counting what it leaves out) and marks, orders and counts its entries by the range `since` changed (#2508, #2531): in_range by file, and on drift lists whether the difference was there at the merge base (#2315). Absent entries come first, then unknown, then present; compact lists the in-range, the absent and those unknown for a reason of their own, and counts the rest. Decides nothing."
+  description: "Narrows one codebase_verify list by `files` (counting what it leaves out) and marks, orders and counts its entries by the range `since` changed (#2508, #2531): in_range by file, and on drift lists whether the difference was there at the merge base (#2315). Absent entries come first, then unknown, then present; compact lists the in-range, the absent and those unknown for a reason of their own, and counts the rest. A list a change to the model alone can add to (accepted-gap contradictions) is only ordered by `since`, never cut. Decides nothing."
   source_reference:
     provenance: extracted
     locations:
@@ -39048,8 +39065,8 @@ application.applicationfunction.scope-verify-list:
         symbol: VerifyScope.list
   metadata:
     created_at: 2026-12-23T16:58:58.902Z
-    updated_at: 2026-12-28T23:24:49.664Z
-    version: 2
+    updated_at: 2026-12-30T05:47:58.454Z
+    version: 3
 application.applicationfunction.scoped-replacements:
   id: be7fe071-2383-4d05-a4fd-34f9fec4a24a
   path: application.applicationfunction.scoped-replacements
@@ -47490,6 +47507,23 @@ application.applicationfunction.verify-scope-files-of-link:
   metadata:
     created_at: 2026-12-26T23:24:00.220Z
     updated_at: 2026-12-26T23:24:00.220Z
+    version: 1
+application.applicationfunction.verify-scope-in-files:
+  id: e8b386ec-a57e-44cc-a79f-b4ccac3d1c01
+  path: application.applicationfunction.verify-scope-in-files
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: Verify Scope In Files
+  description: Whether `files` keeps something in the files given (true with no `files`), for a count over what a list holds (#2817).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/verify-scope.ts
+        symbol: VerifyScope.inFiles
+  metadata:
+    created_at: 2026-12-30T04:22:13.769Z
+    updated_at: 2026-12-30T04:22:13.769Z
     version: 1
 application.applicationfunction.verify-sections:
   id: 23ad2cac-8d55-425c-8e10-a0859968ae54

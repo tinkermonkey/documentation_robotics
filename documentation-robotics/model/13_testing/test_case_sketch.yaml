@@ -3511,6 +3511,24 @@ testing.testcasesketch.a-codebase-verify-answer-spends-its-size-budget-on-the-en
     created_at: 2026-12-30T01:58:32.213Z
     updated_at: 2026-12-30T01:58:32.213Z
     version: 1
+testing.testcasesketch.a-codebase-verify-answer-spends-its-size-budget-on-the-entries-counts-the-suggestion-groups-rather-4ee7facd:
+  id: 6773deff-8f6d-4495-ab03-e27a0d910a83
+  path: testing.testcasesketch.a-codebase-verify-answer-spends-its-size-budget-on-the-entries-counts-the-suggestion-groups-rather-4ee7facd
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a codebase_verify answer spends its size budget on the entries > counts the suggestion groups rather than show fewer differences than a useful page
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-fixed-parts.test.ts
+        symbol: a codebase_verify answer spends its size budget on the entries > counts the suggestion groups rather than show fewer differences than a useful page
+  metadata:
+    created_at: 2026-12-30T04:22:13.770Z
+    updated_at: 2026-12-30T04:22:13.770Z
+    version: 1
 testing.testcasesketch.a-codebase-verify-answer-spends-its-size-budget-on-the-entries-describes-the-links-a-follow-up-asks-ddb60416:
   id: 2a55f06c-c6d8-4de1-8c30-fd36a8999e87
   path: testing.testcasesketch.a-codebase-verify-answer-spends-its-size-budget-on-the-entries-describes-the-links-a-follow-up-asks-ddb60416
@@ -11691,6 +11709,24 @@ testing.testcasesketch.a-subsets-counts-1346-ids-that-name-nothing-planned-say-s
     created_at: 2026-12-01T20:59:48.513Z
     updated_at: 2026-12-01T20:59:48.513Z
     version: 1
+testing.testcasesketch.a-subsets-counts-1346-layers-narrows-the-changed-file-leads-too-and-says-the-files-with-no-element-13a84086:
+  id: 0f0705bf-c090-4130-977a-4b2b923bcb30
+  path: testing.testcasesketch.a-subsets-counts-1346-layers-narrows-the-changed-file-leads-too-and-says-the-files-with-no-element-13a84086
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a subset's counts (#1346) > layers narrows the changed-file leads too, and says the files with no element are not narrowed (#2817)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changeset-verify-scope.test.ts
+        symbol: a subset's counts (#1346) > layers narrows the changed-file leads too, and says the files with no element are not narrowed (#2817)
+  metadata:
+    created_at: 2026-12-30T04:22:13.770Z
+    updated_at: 2026-12-30T04:22:13.770Z
+    version: 1
 testing.testcasesketch.a-subsets-counts-1346-the-whole-plan-has-two-elements-missing-and-no-verdict-1579:
   id: 165ce184-a1c8-4344-aa47-c5240ab09417
   path: testing.testcasesketch.a-subsets-counts-1346-the-whole-plan-has-two-elements-missing-and-no-verdict-1579
@@ -12808,6 +12844,42 @@ testing.testcasesketch.a-tests-code-index-goes-with-its-folder-needs-codebase-me
   metadata:
     created_at: 2026-12-29T21:43:26.631Z
     updated_at: 2026-12-29T21:43:26.631Z
+    version: 1
+testing.testcasesketch.a-tests-link-a-kept-rule-or-a-recorded-rejection-covers-2821-lists-a-recorded-rejections-link-there-8f66b5d0:
+  id: 38391eb5-1409-4bb5-ac91-c85139f4c89c
+  path: testing.testcasesketch.a-tests-link-a-kept-rule-or-a-recorded-rejection-covers-2821-lists-a-recorded-rejections-link-there-8f66b5d0
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a tests link a kept rule or a recorded rejection covers (#2821) > lists a recorded rejection's link there too, and a modelled link stays matched whatever a rule says
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/layer-verify.test.ts
+        symbol: a tests link a kept rule or a recorded rejection covers (#2821) > lists a recorded rejection's link there too, and a modelled link stays matched whatever a rule says
+  metadata:
+    created_at: 2026-12-30T04:22:13.770Z
+    updated_at: 2026-12-30T04:22:13.770Z
+    version: 1
+testing.testcasesketch.a-tests-link-a-kept-rule-or-a-recorded-rejection-covers-2821-lists-it-under-relationships-ignored-ff264cdf:
+  id: 8e8955cd-6250-41cb-b6ab-5ee1a615d948
+  path: testing.testcasesketch.a-tests-link-a-kept-rule-or-a-recorded-rejection-covers-2821-lists-it-under-relationships-ignored-ff264cdf
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a tests link a kept rule or a recorded rejection covers (#2821) > lists it under relationships.ignored with the rule, and reads the layer in step, not drifted
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/layer-verify.test.ts
+        symbol: a tests link a kept rule or a recorded rejection covers (#2821) > lists it under relationships.ignored with the rule, and reads the layer in step, not drifted
+  metadata:
+    created_at: 2026-12-30T04:22:13.769Z
+    updated_at: 2026-12-30T04:22:13.769Z
     version: 1
 testing.testcasesketch.a-tests-link-a-sketch-rename-carried-over-2713-is-a-probable-match-when-the-link-is-held-under-the-9fdf1391:
   id: 65be1a08-480f-4520-bd72-997165c34ffb
@@ -29516,6 +29588,24 @@ testing.testcasesketch.check-consumed-apis-flags-an-operation-of-the-codes-api-d
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
     version: 1
+testing.testcasesketch.check-consumed-apis-gives-an-element-sourced-to-the-generated-folder-every-file-in-it-a-trailing-ea55fb7e:
+  id: 38468cdd-02bb-456d-bfb9-e4c05d8ad12d
+  path: testing.testcasesketch.check-consumed-apis-gives-an-element-sourced-to-the-generated-folder-every-file-in-it-a-trailing-ea55fb7e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: checkConsumedApis > gives an element sourced to the generated folder every file in it, a trailing slash or not
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/consumed-api-check.test.ts
+        symbol: checkConsumedApis > gives an element sourced to the generated folder every file in it, a trailing slash or not
+  metadata:
+    created_at: 2026-12-30T05:07:02.315Z
+    updated_at: 2026-12-30T05:07:02.315Z
+    version: 1
 testing.testcasesketch.check-consumed-apis-has-the-candidate-it-is-read-against:
   id: d795860c-6f4c-4fe8-b13e-eaac3685b793
   path: testing.testcasesketch.check-consumed-apis-has-the-candidate-it-is-read-against
@@ -40026,6 +40116,150 @@ testing.testcasesketch.codebase-verify-compares-the-analyzers-routes-with-the-mo
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-counts-them-the-same-when-only-counted-and-886bf5b5:
+  id: 07eb090f-54a6-4274-b2bb-c41e0086f39e
+  path: testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-counts-them-the-same-when-only-counted-and-886bf5b5
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_verify files and since scope every list (#2817) > counts them the same when only counted, and the call for the list carries files and since
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-since-files.test.ts
+        symbol: codebase_verify files and since scope every list (#2817) > counts them the same when only counted, and the call for the list carries files and since
+  metadata:
+    created_at: 2026-12-30T04:22:13.770Z
+    updated_at: 2026-12-30T04:22:13.770Z
+    version: 1
+testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-finds-the-modelled-client-in-any-calling-file-a13bff4b:
+  id: 57a3c9d3-fff0-43d2-b7de-d0d03deda3c0
+  path: testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-finds-the-modelled-client-in-any-calling-file-a13bff4b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_verify files and since scope every list (#2817) > finds the modelled client in any calling file, not only the sample the card lists
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-since-files.test.ts
+        symbol: codebase_verify files and since scope every list (#2817) > finds the modelled client in any calling file, not only the sample the card lists
+  metadata:
+    created_at: 2026-12-30T05:07:02.314Z
+    updated_at: 2026-12-30T05:07:02.314Z
+    version: 1
+testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-narrows-the-accepted-gap-contradictions:
+  id: 92cd77ee-b65e-45f2-8166-d04eb4995d4c
+  path: testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-narrows-the-accepted-gap-contradictions
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_verify files and since scope every list (#2817) > narrows the accepted-gap contradictions
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-since-files.test.ts
+        symbol: codebase_verify files and since scope every list (#2817) > narrows the accepted-gap contradictions
+  metadata:
+    created_at: 2026-12-30T04:22:13.770Z
+    updated_at: 2026-12-30T04:22:13.770Z
+    version: 1
+testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-narrows-the-consumed-api-findings-and-their-fa7961b7:
+  id: 9c871437-92b4-424a-8d5f-a74e2721ebe4
+  path: testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-narrows-the-consumed-api-findings-and-their-fa7961b7
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_verify files and since scope every list (#2817) > narrows the consumed-API findings and their counts by files
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-since-files.test.ts
+        symbol: codebase_verify files and since scope every list (#2817) > narrows the consumed-API findings and their counts by files
+  metadata:
+    created_at: 2026-12-30T04:22:13.770Z
+    updated_at: 2026-12-30T04:22:13.770Z
+    version: 1
+testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-narrows-the-suggestion-drift-lists-and-leaves-237f6b89:
+  id: 0ffa9fa0-285b-4b4b-a59a-cafef13c3247
+  path: testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-narrows-the-suggestion-drift-lists-and-leaves-237f6b89
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_verify files and since scope every list (#2817) > narrows the suggestion drift lists, and leaves its counts over every symbol
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-since-files.test.ts
+        symbol: codebase_verify files and since scope every list (#2817) > narrows the suggestion drift lists, and leaves its counts over every symbol
+  metadata:
+    created_at: 2026-12-30T04:22:13.770Z
+    updated_at: 2026-12-30T04:22:13.770Z
+    version: 1
+testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-orders-them-by-since-and-counts-the-rest-as-e00961f5:
+  id: 536670d2-bb25-406d-bd77-d5f6a09a07b8
+  path: testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-orders-them-by-since-and-counts-the-rest-as-e00961f5
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_verify files and since scope every list (#2817) > orders them by since and counts the rest, as for every list
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-since-files.test.ts
+        symbol: codebase_verify files and since scope every list (#2817) > orders them by since and counts the rest, as for every list
+  metadata:
+    created_at: 2026-12-30T04:22:13.770Z
+    updated_at: 2026-12-30T04:22:13.770Z
+    version: 1
+testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-pages-the-ignored-and-accepted-gap-links-94aa7c85:
+  id: 8a555907-dff4-4b8c-921f-0ee4aaa613d5
+  path: testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-pages-the-ignored-and-accepted-gap-links-94aa7c85
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_verify files and since scope every list (#2817) > pages the ignored and accepted-gap links, narrowed by files like the rest
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-since-files.test.ts
+        symbol: codebase_verify files and since scope every list (#2817) > pages the ignored and accepted-gap links, narrowed by files like the rest
+  metadata:
+    created_at: 2026-12-30T04:22:13.770Z
+    updated_at: 2026-12-30T04:22:13.770Z
+    version: 1
+testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-scopes-a-finding-by-its-elements-own-file-d89a8530:
+  id: 6e9a5e55-00e1-4c87-8d69-b2e4849ad849
+  path: testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-scopes-a-finding-by-its-elements-own-file-d89a8530
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_verify files and since scope every list (#2817) > scopes a finding by its element's own file when several files call the same host
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-since-files.test.ts
+        symbol: codebase_verify files and since scope every list (#2817) > scopes a finding by its element's own file when several files call the same host
+  metadata:
+    created_at: 2026-12-30T05:07:02.314Z
+    updated_at: 2026-12-30T05:07:02.314Z
     version: 1
 testing.testcasesketch.codebase-verify-files-narrows-the-lists-and-counts-what-it-left-out-2508-keeps-a-link-when-an-end-4212cc14:
   id: c60ac13f-c689-4f68-818d-a93b30cd248d
@@ -62155,6 +62389,24 @@ testing.testcasesketch.hold-stale-files-holds-a-tests-link-whose-test-case-is-he
   metadata:
     created_at: 2026-12-25T10:23:08.082Z
     updated_at: 2026-12-25T10:23:08.082Z
+    version: 1
+testing.testcasesketch.hold-stale-files-keeps-a-link-a-rule-left-out-when-its-test-case-is-held:
+  id: f0a9f517-d38a-405e-92ed-3bffa1658daf
+  path: testing.testcasesketch.hold-stale-files-keeps-a-link-a-rule-left-out-when-its-test-case-is-held
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: holdStaleFiles > keeps a link a rule left out when its test case is held
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-stale-index.test.ts
+        symbol: holdStaleFiles > keeps a link a rule left out when its test case is held
+  metadata:
+    created_at: 2026-12-30T05:07:02.315Z
+    updated_at: 2026-12-30T05:07:02.315Z
     version: 1
 testing.testcasesketch.hold-stale-files-reads-partial-for-the-s-layer-when-only-a-code-entry-is-held-out:
   id: ef5548f1-ba19-4fe3-8c97-5d869dbb1b11
