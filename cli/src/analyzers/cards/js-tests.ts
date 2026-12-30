@@ -173,13 +173,23 @@ export function scriptKind(ts: typeof TS, fileName: string): TS.ScriptKind {
   return ts.ScriptKind.TS;
 }
 
+/** The parsed tree the readers here take, parents set: a caller that reads one file several ways parses it once (#2893). */
+export function parseSource(ts: typeof TS, fileName: string, text: string): TS.SourceFile {
+  return ts.createSourceFile(fileName, text, ts.ScriptTarget.Latest, true, scriptKind(ts, fileName));
+}
+
 /**
  * Every suite and case call in a test file, in source order. The parser recovers from syntax
  * errors, so a file that doesn't compile still gives the calls it can read. `body` is given each
  * call whose callback's code is written there, with that code (the parsed tree, parents set).
  */
-export function parseJsTestCalls(ts: typeof TS, fileName: string, text: string, body?: (call: JsTestCall, code: TS.Node) => void): JsTestCall[] {
-  const sf = ts.createSourceFile(fileName, text, ts.ScriptTarget.Latest, true, scriptKind(ts, fileName));
+export function parseJsTestCalls(
+  ts: typeof TS,
+  fileName: string,
+  text: string,
+  body?: (call: JsTestCall, code: TS.Node) => void,
+  sf: TS.SourceFile = parseSource(ts, fileName, text)
+): JsTestCall[] {
   const out: JsTestCall[] = [];
   const line = (pos: number) => sf.getLineAndCharacterOfPosition(pos).line + 1;
 
@@ -241,8 +251,7 @@ export interface JsImport {
  * so a call in a test can be followed to the file it comes from. Type-only imports are left out: nothing
  * is called through them.
  */
-export function parseJsImports(ts: typeof TS, fileName: string, text: string): JsImport[] {
-  const sf = ts.createSourceFile(fileName, text, ts.ScriptTarget.Latest, true, scriptKind(ts, fileName));
+export function parseJsImports(ts: typeof TS, fileName: string, text: string, sf: TS.SourceFile = parseSource(ts, fileName, text)): JsImport[] {
   const out: JsImport[] = [];
   for (const st of sf.statements) {
     if (ts.isImportDeclaration(st) && ts.isStringLiteralLike(st.moduleSpecifier)) {

@@ -216,6 +216,8 @@ export class StdioClient {
 
       this.proc.stdout.on("data", (chunk: string) => {
         buffer += chunk;
+        // A response of megabytes arrives in many chunks: split only when one ends a line, or each chunk rescans them all (#2893).
+        if (!chunk.includes("\n")) return;
         const lines = buffer.split("\n");
         buffer = lines.pop() || "";
 

@@ -1,0 +1,277 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798628033927-26h7ksz04",
+  "changesetName": "asbuilt-verify-no-avoidable-work-final",
+  "gitHead": "115903abc48ebec063284dd60e120293d39d4f3a",
+  "since": "origin/main",
+  "base": "477ea30bcd8a95b2bddc20d7de1e4bbbc4247fd5",
+  "layers": null,
+  "writtenAt": "2026-12-30T11:00:18.760Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.file-pattern-matcher",
+      "file": "cli/src/analyzers/cards/graph.ts",
+      "symbol": "filePatternMatcher",
+      "name": "filePatternMatcher",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.parse-source",
+      "file": "cli/src/analyzers/cards/js-tests.ts",
+      "symbol": "parseSource",
+      "name": "parseSource",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.export-forms",
+      "file": "cli/src/analyzers/cards/visibility.ts",
+      "symbol": "exportForms",
+      "name": "exportForms",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.changesets-of-unstaged-decisions",
+      "file": "cli/src/core/extraction-decisions.ts",
+      "symbol": "changesetsOfUnstagedDecisions",
+      "name": "changesetsOfUnstagedDecisions",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.staged-changeset-storage-statuses-of",
+      "file": "cli/src/core/staged-changeset-storage.ts",
+      "symbol": "StagedChangesetStorage.statusesOf",
+      "name": "StagedChangesetStorage.statusesOf",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.export-forms",
+      "file": "cli/src/analyzers/cards/visibility.ts",
+      "symbol": "ExportForms",
+      "name": "ExportForms",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.cbm-card-graphs-searches-of-a-label-already-read-whole-answers-one-files-search-from-it-in-its-2a1dad1a",
+      "file": "cli/tests/unit/analyzers/card-graph-searches.test.ts",
+      "symbol": "cbmCardGraph's searches of a label already read whole > answers one file's search from it, in its order and without the columns not asked for",
+      "name": "cbmCardGraph's searches of a label already read whole > answers one file's search from it, in its order and without the columns not asked for",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.cbm-card-graphs-searches-of-a-label-already-read-whole-asks-per-file-until-the-label-has-been-read-26fcb832",
+      "file": "cli/tests/unit/analyzers/card-graph-searches.test.ts",
+      "symbol": "cbmCardGraph's searches of a label already read whole > asks per file until the label has been read whole",
+      "name": "cbmCardGraph's searches of a label already read whole > asks per file until the label has been read whole",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.cbm-card-graphs-searches-of-a-label-already-read-whole-asks-the-analyzer-for-a-column-the-whole-df38d32e",
+      "file": "cli/tests/unit/analyzers/card-graph-searches.test.ts",
+      "symbol": "cbmCardGraph's searches of a label already read whole > asks the analyzer for a column the whole read did not have, another label, or a pattern it can't match",
+      "name": "cbmCardGraph's searches of a label already read whole > asks the analyzer for a column the whole read did not have, another label, or a pattern it can't match",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.cbm-card-graphs-searches-of-a-label-already-read-whole-does-not-take-a-whole-read-that-was-cut-eabd4efb",
+      "file": "cli/tests/unit/analyzers/card-graph-searches.test.ts",
+      "symbol": "cbmCardGraph's searches of a label already read whole > does not take a whole read that was cut short as the label",
+      "name": "cbmCardGraph's searches of a label already read whole > does not take a whole read that was cut short as the label",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.file-pattern-matcher-s-takes-s-s",
+      "file": "cli/tests/unit/analyzers/card-graph-searches.test.ts",
+      "symbol": "filePatternMatcher > %s takes %s: %s",
+      "name": "filePatternMatcher > %s takes %s: %s",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.file-pattern-matcher-leaves-every-other-pattern-to-the-analyzer",
+      "file": "cli/tests/unit/analyzers/card-graph-searches.test.ts",
+      "symbol": "filePatternMatcher > leaves every other pattern to the analyzer",
+      "name": "filePatternMatcher > leaves every other pattern to the analyzer",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-calls-read-answers-the-gated-call-reader-too-so-calls-is-read-once",
+      "file": "cli/tests/unit/analyzers/card-graph-searches.test.ts",
+      "symbol": "the CALLS read > answers the gated call reader too, so CALLS is read once",
+      "name": "the CALLS read > answers the gated call reader too, so CALLS is read once",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.cbm-analyzer-with-cbm-0-12-1-responses-keeps-index-statuss-own-reason-when-the-analyzer-dies-on-it-9d56ff53",
+      "file": "cli/tests/unit/analyzers/cbm-analyzer-cbm012.test.ts",
+      "symbol": "CbmAnalyzer with CBM 0.12.1 responses > keeps index_status's own reason when the analyzer dies on it, and doesn't wait twice for one that hangs (#2893)",
+      "name": "CbmAnalyzer with CBM 0.12.1 responses > keeps index_status's own reason when the analyzer dies on it, and doesn't wait twice for one that hangs (#2893)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.cbm-analyzer-with-cbm-0-12-1-responses-names-the-project-by-index-status-and-lists-projects-only-074e7e86",
+      "file": "cli/tests/unit/analyzers/cbm-analyzer-cbm012.test.ts",
+      "symbol": "CbmAnalyzer with CBM 0.12.1 responses > names the project by index_status, and lists projects only when that names another root (#2893)",
+      "name": "CbmAnalyzer with CBM 0.12.1 responses > names the project by index_status, and lists projects only when that names another root (#2893)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.cbm-analyzer-with-cbm-0-12-1-responses-verify-reads-the-model-once-for-all-of-it-and-leaves-it-as-ba7f23b5",
+      "file": "cli/tests/unit/analyzers/cbm-analyzer-cbm012.test.ts",
+      "symbol": "CbmAnalyzer with CBM 0.12.1 responses > verify(): reads the model once for all of it, and leaves it as read (#2893)",
+      "name": "CbmAnalyzer with CBM 0.12.1 responses > verify(): reads the model once for all of it, and leaves it as read (#2893)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.cbm-responses-cbm-tools-pager-fails-rather-than-give-part-of-a-cut-query-graph-result",
+      "file": "cli/tests/unit/analyzers/cbm-responses.test.ts",
+      "symbol": "cbm-responses > CbmTools pager > fails rather than give part of a cut query_graph result",
+      "name": "cbm-responses > CbmTools pager > fails rather than give part of a cut query_graph result",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.cbm-responses-cbm-tools-pager-follows-query-graph-cursors-0-12-1-handles-query",
+      "file": "cli/tests/unit/analyzers/cbm-responses.test.ts",
+      "symbol": "cbm-responses > CbmTools pager > follows query_graph cursors (0.12.1 HANDLES query)",
+      "name": "cbm-responses > CbmTools pager > follows query_graph cursors (0.12.1 HANDLES query)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.cbm-responses-cbm-tools-pager-follows-search-graph-next-offset-until-has-more-is-false",
+      "file": "cli/tests/unit/analyzers/cbm-responses.test.ts",
+      "symbol": "cbm-responses > CbmTools pager > follows search_graph next_offset until has_more is false",
+      "name": "cbm-responses > CbmTools pager > follows search_graph next_offset until has_more is false",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.cbm-responses-cbm-tools-pager-stops-when-has-more-is-set-without-a-next-offset",
+      "file": "cli/tests/unit/analyzers/cbm-responses.test.ts",
+      "symbol": "cbm-responses > CbmTools pager > stops when has_more is set without a next offset",
+      "name": "cbm-responses > CbmTools pager > stops when has_more is set without a next offset",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.common-js-exports-are-read-from-the-files-text-s-exports-s-s",
+      "file": "cli/tests/unit/analyzers/commonjs-electron.test.ts",
+      "symbol": "CommonJS exports are read from the file's text > %s exports %s: %s",
+      "name": "CommonJS exports are read from the file's text > %s exports %s: %s",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.stdio-client-reads-a-response-that-arrives-in-pieces-2893-joins-the-pieces-of-a-line-and-reads-two-5df27339",
+      "file": "cli/tests/unit/analyzers/stdio-client.test.ts",
+      "symbol": "StdioClient reads a response that arrives in pieces (#2893) > joins the pieces of a line, and reads two lines that end in one piece",
+      "name": "StdioClient reads a response that arrives in pieces (#2893) > joins the pieces of a line, and reads two lines that end in one piece",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changesets-of-unstaged-decisions-2893-names-none-for-a-file-that-holds-no-decisions",
+      "file": "cli/tests/unit/core/changeset-statuses.test.ts",
+      "symbol": "changesetsOfUnstagedDecisions (#2893) > names none for a file that holds no decisions",
+      "name": "changesetsOfUnstagedDecisions (#2893) > names none for a file that holds no decisions",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changesets-of-unstaged-decisions-2893-names-the-changesets-of-unstage-decisions-in-either-map-and-2c976b6e",
+      "file": "cli/tests/unit/core/changeset-statuses.test.ts",
+      "symbol": "changesetsOfUnstagedDecisions (#2893) > names the changesets of unstage decisions, in either map, and nothing else",
+      "name": "changesetsOfUnstagedDecisions (#2893) > names the changesets of unstage decisions, in either map, and nothing else",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.staged-changeset-storage-statuses-of-2893-gives-the-named-changesets-the-statuses-the-full-listing-2e80733c",
+      "file": "cli/tests/unit/core/changeset-statuses.test.ts",
+      "symbol": "StagedChangesetStorage.statusesOf (#2893) > gives the named changesets the statuses the full listing gives them, and no others",
+      "name": "StagedChangesetStorage.statusesOf (#2893) > gives the named changesets the statuses the full listing gives them, and no others",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.staged-changeset-storage-statuses-of-2893-reads-nothing-when-no-changeset-is-named-and-finds-none-151a688c",
+      "file": "cli/tests/unit/core/changeset-statuses.test.ts",
+      "symbol": "StagedChangesetStorage.statusesOf (#2893) > reads nothing when no changeset is named, and finds none where there is no folder",
+      "name": "StagedChangesetStorage.statusesOf (#2893) > reads nothing when no changeset is named, and finds none where there is no folder",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.mcp-shared-tool-helpers-model-cache-keeps-a-model-whose-active-changeset-depends-on-one-with-84d2819b",
+      "file": "cli/tests/unit/mcp/shared.test.ts",
+      "symbol": "MCP shared tool helpers > model cache > keeps a model whose active changeset depends on one with damaged metadata (#2893)",
+      "name": "MCP shared tool helpers > model cache > keeps a model whose active changeset depends on one with damaged metadata (#2893)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.mcp-shared-tool-helpers-model-cache-reads-again-after-a-write-that-is-refused-so-the-retry-is-not-13c3a886",
+      "file": "cli/tests/unit/mcp/shared.test.ts",
+      "symbol": "MCP shared tool helpers > model cache > reads again after a write that is refused, so the retry is not taken as already there (#2893)",
+      "name": "MCP shared tool helpers > model cache > reads again after a write that is refused, so the retry is not taken as already there (#2893)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.mcp-shared-tool-helpers-model-cache-rereads-when-a-changeset-the-active-one-depends-on-changes-d56bf66c",
+      "file": "cli/tests/unit/mcp/shared.test.ts",
+      "symbol": "MCP shared tool helpers > model cache > rereads when a changeset the active one depends on changes, however far down (#2893)",
+      "name": "MCP shared tool helpers > model cache > rereads when a changeset the active one depends on changes, however far down (#2893)",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [],
+  "suggestedDeletes": []
+}

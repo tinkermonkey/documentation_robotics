@@ -9,6 +9,7 @@
 
 import type { AtBaseMark } from "./difference-at-base.js";
 import type { SourceReference } from "../types/source-reference.js";
+import type { Model } from "../core/model.js";
 
 /**
  * Binary detection result - whether an analyzer is installed and functional
@@ -456,6 +457,8 @@ export interface VerifyOptions {
   changesetAware?: boolean;
   /** Optional path to custom ignore file */
   ignoreFilePath?: string;
+  /** The model the analyzer has already read for this call, as `Model.load(projectRoot)` reads it, for the engine to use. */
+  model?: Model;
 }
 
 /**

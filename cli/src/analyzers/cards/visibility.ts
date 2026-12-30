@@ -57,11 +57,6 @@ function escapeRegExp(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-/**
- * Whether a JS/TS file exports a name apart from its declaration: `export { a, b as c }`,
- * `export default name`, `module.exports = name`, `exports.name = ...` or `module.exports.name = ...`
- * (also `exports.alias = name`).
- */
 /** The text of the balanced `{...}` that starts at `open` (an index of `{`), nested braces blanked, or null when unbalanced. */
 function topLevelOfObject(text: string, open: number): string | null {
   let depth = 0;
@@ -85,17 +80,59 @@ function inObjectAfter(fileText: string, before: RegExp, name: string): boolean 
   return false;
 }
 
-export function exportedElsewhere(fileText: string, name: string): boolean {
+/**
+ * What a JS/TS file holds of the forms that export a name apart from its declaration, found once per file: a form the file
+ * doesn't have is not looked for again for each name in it (#2893). Each test is for text the form's pattern cannot match
+ * without.
+ */
+export interface ExportForms {
+  /** Each `export {...}` from its `export` to the first `}`: no match of that form reaches past it. */
+  braces: string[];
+  exportDefault: boolean;
+  moduleExports: boolean;
+  objectAssign: boolean;
+  exportsDot: boolean;
+}
+
+export function exportForms(fileText: string): ExportForms {
+  const braces: string[] = [];
+  for (const m of fileText.matchAll(/export\s*(?:type\s*)?\{/g)) {
+    const close = fileText.indexOf("}", m.index + m[0].length);
+    // Unclosed (a file cut short): the pattern can still match up to a comma, so the rest is kept.
+    braces.push(fileText.slice(m.index, close >= 0 ? close + 1 : fileText.length));
+  }
+  return {
+    braces,
+    exportDefault: /export\s+default\s/.test(fileText),
+    moduleExports: fileText.includes("module.exports"),
+    objectAssign: fileText.includes("Object.assign("),
+    exportsDot: fileText.includes("exports."),
+  };
+}
+
+/**
+ * Whether a JS/TS file exports a name apart from its declaration: `export { a, b as c }`,
+ * `export default name`, `module.exports = name`, `exports.name = ...` or `module.exports.name = ...`
+ * (also `exports.alias = name`). `forms` is {@link exportForms} of the same text, for a caller that asks about several names.
+ */
+export function exportedElsewhere(fileText: string, name: string, forms: ExportForms = exportForms(fileText)): boolean {
   const n = escapeRegExp(name);
-  return (
-    new RegExp(`export\\s*(?:type\\s*)?\\{[^}]*(?:^|[\\s,{])${n}(?:\\s+as\\s+[\\w$]+)?\\s*(?:,|\\})`, "m").test(fileText) ||
-    new RegExp(`export\\s+default\\s+${n}\\b`).test(fileText) ||
-    new RegExp(`module\\.exports\\s*=\\s*${n}\\b`).test(fileText) ||
-    // `module.exports = { a, b() {}, c: a }` (names at the object's top level) and `Object.assign(module.exports, { a })`
-    inObjectAfter(fileText, /module\.exports\s*=\s*\{/g, name) ||
-    inObjectAfter(fileText, /Object\.assign\(\s*(?:module\.)?exports\s*,\s*\{/g, name) ||
+  if (forms.braces.length) {
+    const listed = new RegExp(`export\\s*(?:type\\s*)?\\{[^}]*(?:^|[\\s,{])${n}(?:\\s+as\\s+[\\w$]+)?\\s*(?:,|\\})`, "m");
+    if (forms.braces.some((block) => listed.test(block))) return true;
+  }
+  if (forms.exportDefault && new RegExp(`export\\s+default\\s+${n}\\b`).test(fileText)) return true;
+  if (forms.moduleExports) {
+    if (new RegExp(`module\\.exports\\s*=\\s*${n}\\b`).test(fileText)) return true;
+    // `module.exports = { a, b() {}, c: a }` (names at the object's top level)
+    if (inObjectAfter(fileText, /module\.exports\s*=\s*\{/g, name)) return true;
     // `module.exports = wrap(name)`
-    new RegExp(`module\\.exports\\s*=\\s*[\\w$.]+\\(\\s*${n}\\b`).test(fileText) ||
+    if (new RegExp(`module\\.exports\\s*=\\s*[\\w$.]+\\(\\s*${n}\\b`).test(fileText)) return true;
+  }
+  // `Object.assign(module.exports, { a })`
+  if (forms.objectAssign && inObjectAfter(fileText, /Object\.assign\(\s*(?:module\.)?exports\s*,\s*\{/g, name)) return true;
+  if (!forms.exportsDot) return false;
+  return (
     new RegExp(`(?:^|[^\\w$.])(?:module\\.)?exports\\.${n}\\s*=`, "m").test(fileText) ||
     // `exports.alias = name` and `module.exports.alias = name`: exported under another name
     new RegExp(`(?:^|[^\\w$.])(?:module\\.)?exports\\.[\\w$]+\\s*=\\s*${n}(?![\\w$])`, "m").test(fileText)
@@ -202,13 +239,15 @@ export function cardFacts<T extends FactsCard>(cards: readonly T[], readFile?: (
     if (!texts.has(file)) texts.set(file, readFile(file));
     return texts.get(file) ?? null;
   };
+  const forms = new Map<string, ExportForms>();
+  const formsOf = (file: string, text: string): ExportForms => forms.get(file) ?? forms.set(file, exportForms(text)).get(file)!;
   const out = new Map<T, TriageFacts>();
   for (const c of cards) {
     let visibility = visibilityOf(c);
     // A JS/TS declaration with no export of its own may be exported on another line of its file.
     if (visibility === "local" && c.file_path && JS.test(c.file_path) && !nested.has(c)) {
       const text = textOf(c.file_path);
-      if (text && exportedElsewhere(text, c.name)) visibility = "exported";
+      if (text && exportedElsewhere(text, c.name, formsOf(c.file_path, text))) visibility = "exported";
     }
     const around = heldIn.get(c);
     const facts: TriageFacts = {

@@ -148,10 +148,10 @@ export class VerifyEngine {
     notIndexed?: (files: string[]) => Promise<Map<string, string>>,
     context: ApiVerifyContext = {}
   ): Promise<VerifyReport> {
-    // Step 1: Resolve model view
+    // Step 1: Resolve model view (the caller's, when it has the model loaded: nothing here changes it)
     let model: Model;
     try {
-      model = await Model.load(projectRoot);
+      model = options.model ?? (await Model.load(projectRoot));
     } catch (error) {
       const message = getErrorMessage(error);
       // Check for model-not-found errors (matches all 4 error messages from Model.resolveModelPaths)
