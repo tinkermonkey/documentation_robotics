@@ -180,6 +180,11 @@ describe("model_show with one id (#2795)", () => {
     expect(paged.answer.relationships.incoming).toHaveLength(25);
     expect(paged.answer.relationships.limitReduced).toBeUndefined();
     expect(paged.answer.limitReduced).toContain("own text is past");
+
+    const capped = await show({ id: OVERSIZE, limit: 100, maxConnections: 5 });
+    expect(capped.answer.relationships.incoming).toHaveLength(5);
+    expect(capped.answer.relationships.more).toBeUndefined();
+    expect(capped.answer.limitReduced).toBeUndefined();
   });
 
   it("lists no relationship next to text that fits with no room for one, and names the call", async () => {

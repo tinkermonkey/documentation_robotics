@@ -217,4 +217,18 @@ describe("the size of a list's answer with settled conflicts (#2863)", () => {
   it("keeps values too short to be worth a second call", () => {
     expect(answered(350, 20).cut).toBe(0);
   });
+
+  it("keeps a value whose call would be longer than the value", () => {
+    const refused = Array.from({ length: 800 }, (_, index) => ({ index, id: feature(`refused-${index}`), status: "invalid", reason: "No" }));
+    const [one] = settled(1, 120);
+    const report = batchReport([...refused, { ...one, index: 800 }], {
+      limit: 801,
+      written: ["staged"],
+      byCause: true,
+      readBase: { rootPath: "/a/project" },
+    });
+    expect(report.more ?? "").not.toContain("baseBytes");
+    const item = report.causes!.flatMap((cause) => cause.items).find((i) => i.index === 800) as any;
+    expect(item.resolvedConflicts[0].base).toHaveLength(120);
+  });
 });

@@ -431,7 +431,7 @@ function carryResolvedConflicts(
   read: { rootPath?: string },
   besides: string
 ): string | undefined {
-  type Value = { conflicts: CarriedConflict[]; at: number; bytes: number; id: string; section: string };
+  type Value = { conflicts: CarriedConflict[]; at: number; bytes: number; id: string; section: string; carried: CarriedConflict };
   const byIndex = new Map(results.map((result) => [result.index, result]));
   const values: Value[] = [];
   for (const item of causes.flatMap((cause) => cause.items)) {
@@ -442,7 +442,7 @@ function carryResolvedConflicts(
       const id = written?.renamedFrom ?? written?.id;
       if (!section || !id || !("base" in conflict)) continue;
       const bytes = Buffer.byteLength(JSON.stringify(conflict.base), "utf-8");
-      values.push({ conflicts: item.resolvedConflicts!, at, bytes, id, section });
+      values.push({ conflicts: item.resolvedConflicts!, at, bytes, id, section, carried: conflict });
     }
   }
 
@@ -479,9 +479,18 @@ function carryResolvedConflicts(
   // value would only make the answer longer.
   const saved = ({ bytes, id }: Value) => bytes - String(bytes).length - 5 - (named.has(id) ? 0 : id.length + 3);
   const kept = values.filter((entry) => "base" in entry.conflicts[entry.at]).sort((a, b) => b.bytes - a.bytes);
+  const before = size();
+  const already = cut.length;
   for (const entry of kept) {
+    if (saved(entry) <= 0) continue;
     if (size() <= DEFAULT_ANSWER_BYTES) break;
-    if (saved(entry) > 0) leaveOut(entry);
+    leaveOut(entry);
+  }
+  // The first value left out brings the sentence with it: when that outweighs what the pass saved, keep them.
+  if (cut.length > already && size() >= before) {
+    for (const entry of cut.splice(already)) entry.conflicts[entry.at] = entry.carried;
+    named.clear();
+    for (const { id } of cut) named.add(id);
   }
   return sentence();
 }

@@ -362,7 +362,8 @@ function withRelationships(read: ReadElement, asked: Asked, body: (relationships
     const wanted = Math.min(asked.limit ?? longest, longest);
     const paged = (perList: number) => {
       const relationships = relationshipPage(read, asked, perList);
-      const reduced = asked.limit !== undefined && perList < wanted;
+      // With no next page the lists are whole, whatever the limit (a maxConnections keeps them shorter).
+      const reduced = asked.limit !== undefined && perList < wanted && relationships.page.nextOffset !== undefined;
       return {
         ...body(relationships),
         ...(reduced
@@ -372,7 +373,7 @@ function withRelationships(read: ReadElement, asked: Asked, body: (relationships
                 (oversized
                   ? `This element's own text is past ${Math.round(DEFAULT_ANSWER_BYTES / 1024)} KB, `
                   : `limit ${asked.limit} would have made this answer larger than ${Math.round(DEFAULT_ANSWER_BYTES / 1024)} KB, `) +
-                `so each direction holds ${perList}, not ${asked.limit}; relationships.more names the next page.`,
+                `so each direction holds at most ${perList}, not ${asked.limit}; relationships.more names the next page.`,
             }
           : {}),
       };
