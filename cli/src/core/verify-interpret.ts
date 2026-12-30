@@ -62,8 +62,12 @@ export interface ChangesetVerifyInterpretInput {
   descriptionOnly?: unknown;
 }
 
-/** changeset_verify's block: two records compared, evidence listed, the build judged by the agent. */
-export function changesetVerifyInterpret(report: ChangesetVerifyInterpretInput, followUp?: FollowUp): VerifyInterpret {
+/**
+ * changeset_verify's block: two records compared, evidence listed, the build judged by the agent. `short`, for an
+ * answer whose list entries need the room (#2923): each evidence row says where it came from in a clause.
+ */
+export function changesetVerifyInterpret(report: ChangesetVerifyInterpretInput, followUp?: FollowUp, short = false): VerifyInterpret {
+  const from = (whole: string, clause: string) => (short ? clause : whole);
   const e = report.summary.elements;
   const r = report.summary.relationships;
   const moved = report.elements.missing.filter((m) => m.movedCandidates?.length).length;
@@ -71,20 +75,20 @@ export function changesetVerifyInterpret(report: ChangesetVerifyInterpretInput, 
     {
       what: "matched / probable",
       from:
-        "a planned element pairs with a built one by id (exact), then by layer + type + name ignoring case and separators, then by a shared source file, though not on the file alone where the two name different symbols (probable, each with its reason); relationships pair through those element matches, and a depends-on or uses link the built side lacks matches when the source's own code calls the target (its reason says so). A pairing is a suggestion that the two are the same thing",
+        from("a planned element pairs with a built one by id (exact), then by layer + type + name ignoring case and separators, then by a shared source file, though not on the file alone where the two name different symbols (probable, each with its reason); relationships pair through those element matches, and a depends-on or uses link the built side lacks matches when the source's own code calls the target (its reason says so). A pairing is a suggestion that the two are the same thing", "records pair by id, then name, then shared source file (probable), and by a call the code makes: a suggestion that they are the same thing"),
       count: e.matched + r.matched,
     },
     {
       what: "missing and divergent",
       from:
-        "planned and built records differ. A missing element was not looked for in the code: it may be there under another name, file or type. A missing link has an end the build doesn't have, or its reason names the code that was read and doesn't use the other end, with no calls leading there. A divergent item shows both values for you to choose between",
+        from("planned and built records differ. A missing element was not looked for in the code: it may be there under another name, file or type. A missing link has an end the build doesn't have, or its reason names the code that was read and doesn't use the other end, with no calls leading there. A divergent item shows both values for you to choose between", "planned and built records differ; a missing element was not looked for in the code"),
       count: e.missing + r.missing + e.divergent + r.divergent,
     },
   ];
   if (moved) {
     evidence.push({
       what: "missing items with movedCandidates",
-      from: "a built element of the same layer and type names the symbol the plan's source reference names, in another file: the code may have moved. Never a match",
+      from: from("a built element of the same layer and type names the symbol the plan's source reference names, in another file: the code may have moved. Never a match", "the symbol the plan names is in another file: the code may have moved. Never a match"),
       count: moved,
     });
   }
@@ -97,7 +101,7 @@ export function changesetVerifyInterpret(report: ChangesetVerifyInterpretInput, 
   if (toCheck) {
     evidence.push({
       what: "testsToCheck, suggestedToCheck, callPathsToCheck, deletionsToCheck",
-      from: "planned links and deletions extraction suggested but nobody decided, planned tests links no code edge shows (each with what its test file shows), links the code graph joins only through other calls, and planned relationship deletes of links the built side still has (extraction stages no relationship deletes): not missing, not drift, not 'not done', yours to check in the code",
+      from: from("planned links and deletions extraction suggested but nobody decided, planned tests links no code edge shows (each with what its test file shows), links the code graph joins only through other calls, and planned relationship deletes of links the built side still has (extraction stages no relationship deletes): not missing, not drift, not 'not done', yours to check in the code", "suggestions, test files and the code graph: not missing, not drift, yours to check in the code"),
       count: toCheck,
     });
   }
@@ -105,7 +109,7 @@ export function changesetVerifyInterpret(report: ChangesetVerifyInterpretInput, 
   if (notFound) {
     evidence.push({
       what: "unverifiable links marked notFoundInBuild",
-      from: "the build has both ends and not the link, and nothing shows that the code lacks it: the reason gives the line that uses the other end, or why the code could not settle it. Not missing, and not settled: any of them may be a gap",
+      from: from("the build has both ends and not the link, and nothing shows that the code lacks it: the reason gives the line that uses the other end, or why the code could not settle it. Not missing, and not settled: any of them may be a gap", "both ends built, the link not shown: not missing, and not settled, so any may be a gap"),
       count: notFound,
     });
   }
@@ -113,14 +117,14 @@ export function changesetVerifyInterpret(report: ChangesetVerifyInterpretInput, 
   if (report.descriptionOnly) {
     evidence.unshift({
       what: "description-only plan",
-      from: "the plan changes only descriptions, and no code says whether a description is right: nothing here is a build to compare, so the unverifiable items are descriptions to read, not changes the tools failed to confirm. descriptionOnly lists what could be checked (source files changed in the range, symbols still in their files)",
+      from: from("the plan changes only descriptions, and no code says whether a description is right: nothing here is a build to compare, so the unverifiable items are descriptions to read, not changes the tools failed to confirm. descriptionOnly lists what could be checked (source files changed in the range, symbols still in their files)", "only descriptions changed: nothing to compare, so read each"),
       count: e.unverifiable,
     });
   }
   if (unverifiable) {
     evidence.push({
       what: notFound ? "the other unverifiable items" : "unverifiable",
-      from: "what extraction cannot see, from the one table of what it can see (intent, descriptions, re-exports, names registered by string, JS and TS test cases, links no code edge shows or a call only suggests, software the project runs that names no code), each with its reason: never missing and never drift",
+      from: from("what extraction cannot see, from the one table of what it can see (intent, descriptions, re-exports, names registered by string, JS and TS test cases, links no code edge shows or a call only suggests, software the project runs that names no code), each with its reason: never missing and never drift", "what extraction cannot see, each with its reason: never missing and never drift"),
       count: unverifiable,
     });
   }

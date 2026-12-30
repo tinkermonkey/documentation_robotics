@@ -8,14 +8,14 @@
  *   files has hundreds of those, all for the same few reasons: they are not inlined one by one.
  * - `sections`: those lists whole, as objects, a page each (`limit`, `offset`); with `detail: "full"`
  *   unpaged, as changeset_brief does.
- * - `detail: "full"`: the whole report.
+ * - `detail: "full"`: the whole report; with `limit` or `offset`, each of its lists a page (#2885).
  *
  * `ids`, `layers` and `milestone` narrow every form, the counts too, with the whole plan's beside them.
  * What the graph couldn't look up stays "not checked" in every form: it is for the agent to read, never
  * missing and never drift.
  */
 
-import { filterKeeper, shownFilter, VERIFY_LIST_LIMIT, VERIFY_SECTION_PAGE_SIZE, type VerifyFilter } from "./changeset-verify.js";
+import { filterKeeper, fullReportPage, pagedArrays, shownFilter, VERIFY_LIST_LIMIT, VERIFY_SECTION_PAGE_SIZE, type VerifyFilter } from "./changeset-verify.js";
 import { staleItemsOf, type CodeEvidenceReport, type CodeElementEvidence, type CodeLinkEvidence, type ElementNotCheckedKind, type LinkNotCheckedKind } from "./code-evidence.js";
 import { PagedLists, type MultiListPage } from "./list-page.js";
 import { nextPageCall } from "./paging.js";
@@ -263,7 +263,15 @@ export function compactCodeEvidence(whole: CodeEvidenceReport, options: CompactC
   };
   const report = narrowCodeEvidence(whole, Object.keys(filter).length > 0 ? filter : undefined);
   const sections = options.sections?.length ? [...new Set(options.sections)] : undefined;
-  if (options.detail === "full" && !sections) return report;
+  if (options.detail === "full" && !sections) {
+    if (options.limit === undefined && !options.offset) return report;
+    const pager = pagerFor({ ...options, detail: "compact" }, Number.MAX_SAFE_INTEGER);
+    const lists = {
+      ...pagedArrays(pager, report),
+      ...(report.sourceReferences ? { sourceReferences: pagedArrays(pager, report.sourceReferences, "sourceReferences.") } : {}),
+    };
+    return { ...fullReportPage(pager, options.callArgs), ...lists };
+  }
 
   const header = {
     detail: "compact" as const,

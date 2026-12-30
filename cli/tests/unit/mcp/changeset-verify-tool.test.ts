@@ -16,7 +16,7 @@ import { relationshipAddHandler } from "../../../src/mcp/tools/relationship-tool
 import { changesetVerifyHandler, fitVerifyReport, runVerify, VERIFY_RESULT_TARGET } from "../../../src/mcp/tools/changeset-verify.js";
 import { VERIFY_LIST_LIMIT } from "../../../src/core/changeset-verify.js";
 import { compactJson } from "../../../src/mcp/tools/shared.js";
-import { USEFUL_PAGE } from "../../../src/core/paging.js";
+import { DEFAULT_ANSWER_BYTES, USEFUL_PAGE } from "../../../src/core/paging.js";
 import { changesetAdoptSourceReferencesHandler } from "../../../src/mcp/tools/changeset-adopt-source-references.js";
 import { changesetVerifyCommand, formatVerifyReport } from "../../../src/commands/changeset-verify.js";
 
@@ -490,13 +490,124 @@ describe("changeset_verify sized pages (#1350)", () => {
     expect(missing).toHaveLength(300);
     expect(new Set(missing).size).toBe(300);
 
-    // The same for sections, and detail: full is the whole report, not a page.
+    // The same for sections.
     const sections = await ok(await changesetVerifyHandler({ ...call, sections: ["missing"] } as any));
     expect(sections.more).toContain(`Next page: changeset_verify ${JSON.stringify({ ...call, sections: ["missing"], offset: sections.page.nextOffset })}`);
-    const whole = await changesetVerifyHandler({ ...call, detail: "full" } as any);
-    expect(bytesOf(whole)).toBeGreaterThan(VERIFY_RESULT_TARGET);
-    expect((await ok(whole)).sized).toBeUndefined();
+    // detail: full past one tool result pages its lists and names the next call (#2885); a limit of the caller's own takes it whole.
+    const fitted = await changesetVerifyHandler({ ...call, detail: "full" } as any);
+    expect(bytesOf(fitted)).toBeLessThanOrEqual(DEFAULT_ANSWER_BYTES);
+    const page = await ok(fitted);
+    expect(page.page.totals["elements.missing"]).toBe(150);
+    expect(page.more).toContain(`Next page: changeset_verify ${JSON.stringify({ ...call, detail: "full", offset: page.page.nextOffset })}`);
+    const whole = await ok(await changesetVerifyHandler({ ...call, detail: "full", limit: 100_000 } as any));
+    expect(whole.elements.missing).toHaveLength(150);
+    expect(whole.sized).toBeUndefined();
+    expect(whole.page.nextOffset).toBeUndefined();
   }, 60_000);
+});
+
+/**
+ * A made-up report of an ordinary build, about 33 elements and 36 links, with the lists, long reason lines,
+ * notes and leads a landed one carries: only its names are invented (#2923).
+ */
+async function ordinaryReport(): Promise<any> {
+  await stagePlan("plan");
+  await stagePlan("as-built", "export-order-csv");
+  const { report } = await runVerify({ changeset: "plan", against: { changeset: "as-built" }, rootPath });
+  const made = structuredClone(report) as any;
+  const id = (i: number) => `application.applicationfunction.answer-fits-its-budget-step-${i}`;
+  const link = (i: number, predicate = "realizes") => ({ source: id(i), predicate, target: SERVICE });
+  const many = <T,>(length: number, item: (i: number) => T) => Array.from({ length }, (_, i) => item(i));
+  const prose = (what: string, length: number) => `${what} ${"read the code at the line the reason names and decide ".repeat(30)}`.slice(0, length);
+  made.elements.matched = many(23, (i) => ({ planned: id(i), built: id(i), layer: "application", type: "applicationfunction", match: "id" }));
+  made.elements.divergent = [];
+  made.elements.missing = [];
+  made.elements.unplanned = [];
+  made.elements.unverifiable = many(10, (i) => ({ planned: id(23 + i), layer: "application", type: "applicationfunction", name: `step-${i}`, op: "update", reason: prose(`Change ${i}: only its description changed.`, 160) }));
+  made.relationships.matched = many(21, (i) => ({ planned: link(i), built: link(i), match: "exact" }));
+  made.relationships.missing = [];
+  made.relationships.unplanned = [];
+  made.relationships.unverifiable = many(8, (i) => ({ planned: link(i, "depends-on"), op: "add", reason: prose(`Link ${i}: extraction cannot see it.`, 200) }));
+  made.relationships.testsToCheck = many(5, (i) => ({ planned: link(i, "tests"), reason: prose(`Case ${i}: the test file has none by that name.`, 350), files: ["cli/tests/unit/mcp/changeset-verify-tool.test.ts"] }));
+  made.relationships.suggestedToCheck = many(4, (i) => ({ planned: link(i, "accesses"), reason: prose(`Suggestion ${i}: extraction made it and nobody decided.`, 180) }));
+  made.warning = prose("This as-built record was read at an older commit than the branch is at now.", 500);
+  made.notes = [made.warning, ...many(10, (i) => prose(`Note ${i} on what this verify did not check.`, 330))];
+  made.onChangedFiles = many(200, (i) => ({ id: id(100 + i), file: "cli/src/core/changeset-verify.ts", changed: "no" }));
+  made.unreferencedChangedFiles = many(5, (i) => ({ file: `docs/page-${i}.md`, reading: "not-source" }));
+  made.testsWithoutSketch = [{ file: "cli/tests/unit/mcp/changeset-verify-tool.test.ts", new: ["one case"], older: [], atRunTime: 0 }];
+  return made;
+}
+
+describe("changeset_verify answers on a plan of ordinary size (#2923, #2885)", () => {
+  const bytes = (r: unknown) => Buffer.byteLength(compactJson(r), "utf-8");
+  /** The entries a full report's list holds, by the list's name in page.totals. */
+  const listAt = (answer: any, name: string): any[] => name.split(".").reduce((at, key) => at?.[key], answer) ?? [];
+
+  it("gives fixed text up before list entries: a useful page of every list within 15 KB", async () => {
+    const made = await ordinaryReport();
+    const answer = fitVerifyReport(made, {}) as any;
+    expect(bytes(answer)).toBeLessThanOrEqual(VERIFY_RESULT_TARGET);
+    expect(answer.page.limit).toBeGreaterThanOrEqual(USEFUL_PAGE);
+    expect(answer.unverifiable.length).toBeGreaterThanOrEqual(USEFUL_PAGE);
+    expect(answer.testsToCheck).toHaveLength(5);
+    expect(answer.suggestedToCheck).toHaveLength(4);
+    // interpret is still there, with the rule and the first steps.
+    expect(answer.interpret.rule).toStartWith("You judge");
+    expect(answer.interpret.start[0]).toContain("confidence.because");
+    // What gave way says where it is: the reading notes, the warning said twice, and every note still there.
+    expect(answer.testsToCheckNote).toBeUndefined();
+    expect(answer.notesLeftOut).toContain("sections: [that list]");
+    expect(answer.warning).toBe("Said in confidence.because: read it.");
+    expect(answer.confidence.because).toContain(made.warning);
+    expect(answer.notes).toHaveLength(11);
+    expect(answer.onChangedFiles).toMatchObject({ total: 200 });
+    expect(answer.onChangedFiles.next).toContain('"sections":["onChangedFiles"]');
+    expect((fitVerifyReport(made, { sections: ["testsToCheck"] }) as any).testsToCheck.note).toBeString();
+    expect((fitVerifyReport(made, { sections: ["notes"] }) as any).notes).toEqual(made.notes);
+
+    // A report that fits keeps every word.
+    const small = structuredClone(made);
+    small.relationships.testsToCheck = made.relationships.testsToCheck.slice(0, 1);
+    for (const list of ["unverifiable", "suggestedToCheck"]) small.relationships[list] = [];
+    small.elements.unverifiable = [];
+    small.notes = [];
+    delete small.warning;
+    delete small.onChangedFiles;
+    const whole = fitVerifyReport(small, {}) as any;
+    expect(whole.sized).toBeUndefined();
+    expect(whole.notesLeftOut).toBeUndefined();
+    expect(whole.testsToCheckNote).toBeString();
+  });
+
+  it("pages detail: full to one tool result, every field kept and every entry reached", async () => {
+    const made = await ordinaryReport();
+    // Unverifiable changes carry both texts of each description, which is what makes a full report large.
+    for (const item of made.elements.unverifiable) item.fields = [{ field: "description", planned: "p".repeat(3_000), built: "b".repeat(3_000) }];
+
+    const first = fitVerifyReport(made, { detail: "full" }) as any;
+    expect(bytes(first)).toBeLessThanOrEqual(DEFAULT_ANSWER_BYTES);
+    expect(first.sized).toContain("within one tool result");
+    expect(first.more).toStartWith("Not the whole report");
+    expect(first.page.totals).toMatchObject({ "elements.unverifiable": 10, "elements.matched": 23, "relationships.testsToCheck": 5, onChangedFiles: 200, notes: 11 });
+    expect(first.summary).toEqual(made.summary);
+    expect(first.elements.unverifiable[0].fields).toEqual(made.elements.unverifiable[0].fields);
+    expect(first.interpret.start[0]).toContain("confidence.because");
+
+    const seen: any[] = [];
+    for (let offset: number | undefined = 0; offset !== undefined; ) {
+      const answer = fitVerifyReport(made, { detail: "full", offset }) as any;
+      expect(bytes(answer)).toBeLessThanOrEqual(DEFAULT_ANSWER_BYTES);
+      seen.push(...listAt(answer, "elements.unverifiable"));
+      offset = answer.page.nextOffset;
+    }
+    expect(seen).toEqual(made.elements.unverifiable);
+
+    // A limit of the caller's own takes the lists whole, however large that is.
+    const whole = fitVerifyReport(made, { detail: "full", limit: 100_000 }) as any;
+    expect(whole.onChangedFiles).toHaveLength(200);
+    expect(whole.page.nextOffset).toBeUndefined();
+    expect(whole.sized).toBeUndefined();
+  });
 });
 
 describe("changeset_verify and changeset_adopt_source_references argument names (#1158)", () => {

@@ -333,7 +333,7 @@ A changeset is for a change to the model; a change to behavior only, which leave
    isn't known to be dead: read where the code is, and send its call only for a location you found dead or moved,
    adding `addSourceLocation` to it when it moved. `sections: [...]` returns only some
    sections in full (`["unplanned"]` lists the unplanned items, `["matched"]` every match with its notes),
-   narrowed with `layers` or `ids`; `detail: "full"` returns the whole report. Settle each missing,
+   narrowed with `layers` or `ids`; `detail: "full"` returns every field, its lists in pages when large. Settle each missing,
    unplanned or divergent item by reading the code: fix it in the code or in the plan, or correct the
    as-built record. `changeset_adopt_unplanned` takes into the plan what the build added and updated that
    you agree with (with `deletes: true`, what it deleted too); its `notTaken` names the rest with the calls. A match whose status the build moved forward (`lifecycle`) carries `takeBuilt`: send those the code bears out, or the plan lands with its old status. `unverifiable` items are the parts of the plan the tools can't see (motivation,

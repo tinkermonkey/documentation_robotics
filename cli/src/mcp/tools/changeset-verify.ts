@@ -2,7 +2,7 @@
  * changeset_verify — compare a planned changeset with what was built. It changes no element: copying
  * the source references it lists onto the plan is changeset_adopt_source_references. It notes the
  * verify on a staged plan for its landing to read (core/verify-note.ts). Returns the compact report
- * by default (`compactVerifyReport`); `detail: "full"` returns the whole report.
+ * by default (`compactVerifyReport`); `detail: "full"` returns every field, its lists paged when large.
  * See `cli/src/core/changeset-verify.ts` and docs/CHANGE_MODELING.md.
  */
 
@@ -19,6 +19,7 @@ import {
   VERIFY_LIST_LIMIT,
   VERIFY_SECTION_PAGE_SIZE,
   VERIFY_SECTIONS,
+  type GiveWay,
   type VerifySection,
 } from "../../core/changeset-verify.js";
 import { CODE_EVIDENCE_SECTIONS, CODE_GRAPH_SECTIONS, compactCodeEvidence, type CodeEvidenceSection } from "../../core/code-evidence-compact.js";
@@ -42,7 +43,7 @@ import { detailField, compactJson, jsonResult, loadModel, reloadModel, rootPathS
 import { verifyWithCodeGraph } from "./verify-code-graph.js";
 import { assertChangesetsExist, callsInto, closedPlanNote, CHANGESET_ALIAS_DESCRIPTION, changesetArg, milestoneArgs, milestoneField, missingChangesets, resolveChangeset } from "./changeset-shared.js";
 import { ChangesetGraph } from "../../core/changeset-graph.js";
-import { COMPACT_ANSWER_BYTES, USEFUL_PAGE } from "../../core/paging.js";
+import { COMPACT_ANSWER_BYTES, DEFAULT_ANSWER_BYTES, largestFitting, USEFUL_PAGE } from "../../core/paging.js";
 import { milestoneScope, scopeViewOfGraph } from "../../core/milestone-scope.js";
 
 /**
@@ -166,7 +167,7 @@ const inputSchema = {
     .describe(
       "compact (default): the counts and confidence; missing, divergent and probable matches one line each; source " +
         "references; the warning; unverifiable items one line per reason; unplanned changes counted per type. full: " +
-        "the whole report (every match with its notes and unverifiable fields, every unplanned item)."
+        "every field of the report (every match with its notes and unverifiable fields, every unplanned item), its lists in pages past one tool result."
     ),
   sections: sectionsArgument([...VERIFY_SECTIONS, ...CODE_GRAPH_SECTIONS] as const, "Return only these sections, each in full (elements and relationships), under the counts, a page of limit entries each; " +
         "with detail: \"full\" they come whole, as changeset_brief gives them. Against an as-built changeset or the base: " +
@@ -359,18 +360,47 @@ export async function runVerify(
  * a limit the page holds the default number of entries per list, or fewer when that would make the
  * answer larger than {@link VERIFY_RESULT_TARGET} bytes: the most that fit (at least one), with
  * `sized` saying so. page.nextOffset follows the size used, so the pages stay contiguous whatever
- * size each call picks. An explicit limit, and detail: "full", are taken as given.
+ * size each call picks. An explicit limit is taken as given. detail: "full" without sections is
+ * sized by {@link fitFullAnswer}; with them, the sections come whole.
  */
 export function fitVerifyReport(
   report: Parameters<typeof compactVerifyReport>[0],
   options: Parameters<typeof compactVerifyReport>[1] & {}
 ): ReturnType<typeof compactVerifyReport> | (ReturnType<typeof compactVerifyReport> & { sized: string }) {
-  const at = (brief: boolean) =>
-    fitPages((limit) => compactVerifyReport(report, { ...options, ...(brief ? { brief } : {}), ...(limit !== undefined ? { limit } : {}) }), options);
-  const answer = at(false);
-  // A default answer on a big record, cut under a useful page: the leads are counted instead of listed (#2673, #2739).
-  const limit = "sized" in answer && !options.sections?.length ? (answer as { page?: { limit: number } }).page?.limit : undefined;
-  return limit !== undefined && limit < USEFUL_PAGE ? at(true) : answer;
+  if (options.detail === "full" && !options.sections?.length) {
+    return fitFullAnswer((limit) => compactVerifyReport(report, { ...options, ...(limit !== undefined ? { limit } : {}) }), options.limit);
+  }
+  const at = (giveWay?: GiveWay) =>
+    fitPages((limit) => compactVerifyReport(report, { ...options, ...(giveWay ? { giveWay } : {}), ...(limit !== undefined ? { limit } : {}) }), options);
+  let answer = at();
+  if (!("sized" in answer) || options.sections?.length) return answer;
+  // The fixed text gives way before the entries: the reading notes as soon as the default page doesn't fit, the
+  // rest only while a list would still get under a useful page (#2673, #2739, #2923).
+  answer = at(1);
+  for (const giveWay of [2, 3] as const) {
+    const limit = "sized" in answer ? (answer as { page?: { limit: number } }).page?.limit : undefined;
+    if (limit === undefined || limit >= USEFUL_PAGE) break;
+    answer = at(giveWay);
+  }
+  return answer;
+}
+
+/**
+ * detail: "full" without sections (#2885), against anything: the report as it is when it fits one tool result,
+ * else every list a page at the most entries that do. A limit of the caller's own is taken as given.
+ */
+function fitFullAnswer<T extends object>(at: (limit?: number) => T, limit: number | undefined): T | (T & { sized: string }) {
+  const first = at(limit);
+  const size = (r: unknown) => Buffer.byteLength(compactJson(r), "utf-8");
+  if (limit !== undefined || size(first) <= DEFAULT_ANSWER_BYTES) return first;
+  const longest = Math.max(1, ...Object.values((at(1) as { page: { totals: Record<string, number> } }).page.totals));
+  const sized = (entries: number) => ({
+    sized:
+      `Lists are pages of ${entries} entries here, to keep this answer within one tool result (${Math.round(DEFAULT_ANSWER_BYTES / 1024)} KB). ` +
+      "page.totals gives each list's length and more names the call for the next page. limit takes any size: a large one returns every list whole.",
+    ...at(entries),
+  });
+  return sized(largestFitting(1, longest, (entries) => size(sized(entries)) <= DEFAULT_ANSWER_BYTES));
 }
 
 /**
@@ -381,7 +411,9 @@ export function fitCodeEvidence(
   report: CodeEvidenceReport,
   options: Parameters<typeof compactCodeEvidence>[1] & {}
 ): ReturnType<typeof compactCodeEvidence> | (ReturnType<typeof compactCodeEvidence> & { sized: string }) {
-  return fitPages((limit) => compactCodeEvidence(report, { ...options, ...(limit !== undefined ? { limit } : {}) }), options);
+  const at = (limit?: number) => compactCodeEvidence(report, { ...options, ...(limit !== undefined ? { limit } : {}) });
+  if (options.detail === "full" && !options.sections?.length) return fitFullAnswer(at, options.limit);
+  return fitPages(at, options);
 }
 
 /** The pages of `at(limit)`: the call's limit as given, else the most entries per list that keep the answer near the target. */
@@ -650,8 +682,8 @@ export const changesetVerifyTool: McpToolDefinition<typeof inputSchema> = {
     "as candidates: confirm those the build has code for and pass them to changeset_adopt_source_references in " +
     "references. sourceReferences.stale (against the code too) lists each location of the plan's elements the code does not confirm, a second location included, with the model_update call that removes it, for one you read and find dead. For more, pass sections: [...] for only some sections in full (unplanned " +
     "lists the unplanned items; matched every match with its notes), narrowed with layers or ids; detail: \"full\" with sections gives those " +
-    "sections whole, unpaged, and detail: \"full\" alone the whole report (large for a big build). Every list is a page (limit, offset): page.totals gives every list's " +
-    `true length, page.nextOffset the next offset (absent on the last page), and more the call for it; without limit a page is smaller than the default when that keeps the answer near ${Math.round(VERIFY_RESULT_TARGET / 1024)} KB (sized says so). ` +
+    "sections whole, unpaged, and detail: \"full\" alone every field, its lists in pages past one tool result (limit takes any size). Every list is a page (limit, offset): page.totals gives every list's " +
+    `true length, page.nextOffset the next offset (absent on the last page), and more the call for it; without limit a page is smaller than the default when that keeps the answer near ${Math.round(VERIFY_RESULT_TARGET / 1024)} KB (sized says so), and fixed text gives way before its entries (notesLeftOut and more say what reads it). ` +
     "An as-built record read at another commit, or from another base, than the branch has now (a review fix committed, a rebase over a newer main) is said first in the notes, with both commits: " +
     "its cards and what it staged describe the older build. It is a note, not a refusal: whether to run codebase_extract again is yours. " +
     "A committed plan, and adds or links the base already holds unchanged, are said first in the notes: those " +
@@ -673,7 +705,7 @@ export const changesetVerifyTool: McpToolDefinition<typeof inputSchema> = {
     "pass against: {code: true} alone. Every item such a file holds comes back not checked, with toRead (the files to read, each with its elements) and noSourceFile: that is what the graph can't see, never drift or missing, " +
     "and the check is your reading of each file, element by element. Against the code the default answer is compact: the counts, the elements and links the graph looked up as lines, and what it couldn't look up " +
     "counted and grouped by why in notChecked (the files to read once per group, the first ids, never missing), with sections [\"elementsNotChecked\"], [\"relationshipsNotChecked\"] and [\"toRead\"] listing every one " +
-    "(sections elements, relationships too; detail: \"full\" with sections whole, alone the whole report); ids, layers and milestone narrow it as they do an as-built comparison. Then set the source references you confirmed with changeset_adopt_source_references and references, with no against. " +
+    "(sections elements, relationships too; detail: \"full\" with sections whole, alone every field, its lists in pages past one tool result); ids, layers and milestone narrow it as they do an as-built comparison. Then set the source references you confirmed with changeset_adopt_source_references and references, with no against. " +
     "against always names the as-built record and changeset the plan: with no changeset named and the as-built changeset active, the plan is the one that record verifies (a record whose plan can't be found, or one named as its own plan or as the plan, is refused with the call that fixes it). Against the base, a committed plan is compared with itself: low confidence. A small as-built record against a big plan says so and names the ids call that counts only the part built. " +
     "onChangedFiles lists model elements sourced to files the as-built range changed that neither the plan nor the as-built record touches, read against the lines the range changed (needs the code indexed): " +
     "changed (a symbol the element names holds a changed line, or it names the whole file) and unplaced (its symbol can't be placed) first, the header showing the first few, each with its reading, with counts per reading and the call for the rest, " +
