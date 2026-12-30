@@ -156,6 +156,8 @@ export async function changesetVerifyCommand(
 
     // A plan that has landed, read against the base that holds it: said before anything else.
     const landed = options.base && plannedChangeset.status === "committed" ? landedPlanMessage(plannedChangeset.name) : undefined;
+    const evidence = confidenceOf(report);
+    const confidence = { ...evidence, because: evidence.because.map((line) => inCliTerms(line, context)) };
     if (json) {
       // The MCP tool's full report carries these beside the evidence; so does this one.
       console.log(
@@ -163,7 +165,7 @@ export async function changesetVerifyCommand(
           {
             ...(landed ? { landed } : {}),
             ...report,
-            confidence: confidenceOf(report),
+            confidence,
             interpret: changesetVerifyInterpret(report),
           },
           null,
@@ -172,7 +174,7 @@ export async function changesetVerifyCommand(
       );
     } else {
       if (landed) console.log(`${ansis.yellow(`Warning: ${landed}`)}\n`);
-      console.log(formatVerifyReport(report));
+      console.log(formatVerifyReport(report, confidence));
     }
   } catch (error) {
     fail(
@@ -228,12 +230,11 @@ const rel = (r: { source: string; predicate: string; target: string }) => `${r.s
 const value = (v: unknown) => (v === undefined || v === null ? "(none)" : JSON.stringify(v));
 
 /** Human-readable rendering of a verify report. */
-export function formatVerifyReport(report: VerifyReport): string {
+export function formatVerifyReport(report: VerifyReport, confidence = confidenceOf(report)): string {
   const lines: string[] = [];
   const unverifiable = (n: number) => (n > 0 ? `, ${n} unverifiable` : "");
 
   lines.push(ansis.bold(`Verify: ${report.planned.label}  vs  ${report.against.label}`));
-  const confidence = confidenceOf(report);
   lines.push(ansis.dim(`Confidence: ${confidence.level}${confidence.because.length ? ` (${confidence.because.join("; ")})` : ""}`));
   const e = report.summary.elements;
   const r = report.summary.relationships;

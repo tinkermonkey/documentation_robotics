@@ -35,6 +35,7 @@ import { LANDED_PLAN_NEXT_STEP } from "../core/changeset-write-refusal.js";
 import { changesetVerifyCommand } from "./changeset-verify.js";
 import { registerChangesetAnalysisCommands } from "./changeset-analysis.js";
 import { inCliTerms } from "./mcp-command.js";
+import { quotedName, shellWord } from "./cli-call.js";
 import { filesToCommit, landingWrites } from "../mcp/tools/changeset-landed.js";
 
 /**
@@ -337,6 +338,12 @@ export function overlapDecision(overlaps: number, options: { force?: boolean; in
   return options.interactive ? "ask" : "refuse";
 }
 
+/** ` --model <folder>` as a suggested command takes it, when this one was given one. */
+function modelOption(model: string | undefined): string {
+  const folder = model === undefined ? undefined : shellWord(path.resolve(model));
+  return folder ? ` --model ${folder}` : "";
+}
+
 /** Every overlap, grouped by what landing does about it, as lines: the true count first, nothing left out. */
 export function overlapReport(kinds: OverlapKind[]): string[] {
   const total = kinds.reduce((n, kind) => n + kind.items.length, 0);
@@ -364,6 +371,8 @@ export async function landsOverOverlaps(
     confirm?: (message: string) => Promise<boolean>;
     /** How the landing treats a field both the plan and the base changed (#2337). */
     onConflict?: OnConflict;
+    /** The `--model` the command was run with, which the commands a refusal suggests take too. */
+    model?: string;
   } = {}
 ): Promise<boolean> {
   const confirm =
@@ -379,9 +388,11 @@ export async function landsOverOverlaps(
   const overlapping = report.isDrifted && report.described ? report.described.overlapping.elements : [];
   const conflicts = conflictsOfOverlaps(overlapping);
   if (conflicts.length > 0) {
+    const name = quotedName(changeset.name);
+    const at = modelOption(options.model);
     throw new CLIError(`Changeset '${changeset.name}' was not committed. ${conflictMessage(conflicts)}`, ErrorCategory.USER, conflicts.every(isUnclear) ? [] : [
-      `dr changeset commit "${changeset.name}" --on-conflict keep-base lands it keeping the base's value for those fields`,
-      `Or read each element in the base (dr changeset deactivate, then dr show <id>), then dr changeset activate "${changeset.name}" and send the named fields again, whole (dr update), with the values that should stand`,
+      `dr changeset commit ${name} --on-conflict keep-base${at} lands it keeping the base's value for those fields`,
+      `Or read each element in the base (dr changeset deactivate${at}, then dr show <id>), then dr changeset activate ${name}${at} and send the named fields again, whole (dr update), with the values that should stand`,
       "--force does not land a field both sides changed: the plan's value would delete the base's edit",
     ]);
   }
@@ -527,7 +538,7 @@ export async function changesetApplyCommand(
       process.exit(1);
     }
     // Someone has to have read what landing does about overlaps: ask, or refuse without --force.
-    if (!(await landsOverOverlaps(manager, changeset, { force: options?.force }))) {
+    if (!(await landsOverOverlaps(manager, changeset, { force: options?.force, model: options?.model }))) {
       handleInfo("Not applied. Nothing was written.");
       return;
     }
@@ -1840,7 +1851,7 @@ function throwIfRecord(refusal: RecordLandingError | null, changesetName: string
   if (refusal instanceof VerificationRecordLandingError) {
     const plan = refusal.plan;
     throw new CLIError(refusal.message, ErrorCategory.USER, [
-      plan ? `Land the plan instead: dr changeset commit "${plan.name}"` : "Land the plan it verifies instead",
+      plan ? `Land the plan instead: dr changeset commit ${quotedName(plan.name)}` : "Land the plan it verifies instead",
       `Keep this record (landing the plan marks it recorded, and it is committed to git with the plan), or discard it: dr changeset delete "${changesetName}"`,
       "To reconcile the model with code drift, extract without a plan active, with purpose reconcile, and land that changeset",
     ]);
@@ -1994,7 +2005,7 @@ export async function changesetCommitCommand(
         }
 
         // Someone has to have read what landing does about overlaps: ask, or refuse without --force.
-        if (!(await landsOverOverlaps(stagingManager, changeset, { force: options?.force, onConflict: options?.onConflict }))) {
+        if (!(await landsOverOverlaps(stagingManager, changeset, { force: options?.force, onConflict: options?.onConflict, model: options?.model }))) {
           handleSuccess("Not committed. Nothing was written.", {
             name: changeset.name,
             changesetId: activeChangesetId,

@@ -14,7 +14,7 @@ import ansis from "ansis";
 import { z } from "zod";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { runAsCli } from "../mcp/tools/shared.js";
-import { commandForCall, toolCallsIn, type ToolCall } from "./cli-call.js";
+import { commandForCall, quotedSpans, shellWord, takesModel, toolCallsIn, type ToolCall } from "./cli-call.js";
 
 /**
  * The CLI command that does what each dr MCP tool does, or null where none does. Every tool the
@@ -140,6 +140,18 @@ export function runsBare(tool: string, context: CliContext = {}): boolean {
 }
 
 /**
+ * A command line as run for the project the answering command was run with: from its folder, when
+ * the command takes no `--model`.
+ */
+export function inFolderOf(line: string, context: CliContext = {}): string {
+  const program = context.program ?? cliProgram;
+  const root = context.args?.rootPath;
+  if (!program || typeof root !== "string" || takesModel(program, line)) return line;
+  const folder = shellWord(root);
+  return folder ? `cd ${folder} && ${line}` : NO_CLI_ARGUMENTS;
+}
+
+/**
  * The calls the answers write in shorthand, each written out so it can be read as a call: `or list:
  * "y"` after a list's call, and the one sentence that stands for a call per unlisted list.
  */
@@ -161,7 +173,8 @@ function spellOutCalls(text: string): string {
 }
 
 /** Follows a tool call no line can be printed for, though its tool has a command the reader can fill in. */
-export const toolCallBeside = (command: string) => `a dr MCP tool call; on the command line, ${command}`;
+export const toolCallBeside = (command: string) =>
+  `a dr MCP tool call; its command, which may not take every argument, is ${command}`;
 
 /**
  * A call as a CLI user should read it: the command that runs it, in backticks so a sentence's
@@ -169,7 +182,8 @@ export const toolCallBeside = (command: string) => `a dr MCP tool call; on the c
  */
 function sayCall(source: string, call: ToolCall, context: CliContext): string {
   const command = CLI_COMMAND_OF_TOOL[call.tool];
-  if (command === null) return `${source} (${NO_CLI_COMMAND})`;
+  const kept = () => withRootPath(source, call, context);
+  if (command === null) return `${kept()} (${NO_CLI_COMMAND})`;
   if (!(context.program ?? cliProgram)) return source;
   let { args } = call;
   if (args && call.sameAs) {
@@ -178,9 +192,25 @@ function sayCall(source: string, call: ToolCall, context: CliContext): string {
   }
   // Arguments that can't be read (a placeholder), or a landing that names no plan and so would land
   // whichever is active: there is no line to run, only the command to fill in.
-  if (!args || (call.tool === "changeset_commit" && !("changeset" in args))) return `${source} (${toolCallBeside(command!)})`;
+  if (!args || (call.tool === "changeset_commit" && !("changeset" in args))) return `${kept()} (${toolCallBeside(command!)})`;
   const line = cliCommandFor(call.tool, args, context);
-  return line ? `\`${line}\`` : `${source} (${NO_CLI_ARGUMENTS})`;
+  return line ? `\`${line}\`` : `${kept()} (${NO_CLI_ARGUMENTS})`;
+}
+
+/**
+ * A call that stays a tool call, naming the project the command was run with when the call names
+ * none: whoever makes it is not in that project because the command was pointed there.
+ */
+function withRootPath(source: string, call: ToolCall, context: CliContext): string {
+  const root = context.args?.rootPath;
+  if (typeof root !== "string" || !call.args || "rootPath" in call.args) return source;
+  const rootPath = `rootPath: ${JSON.stringify(root)}`;
+  const json = `${call.tool} {`;
+  if (source.startsWith(json)) {
+    const rest = source.slice(json.length);
+    return `${json}"rootPath":${JSON.stringify(root)}${rest.startsWith("}") ? "" : ","}${rest}`;
+  }
+  return source.endsWith(")") ? `${source.slice(0, -1)}, ${rootPath})` : `${source}, ${rootPath}`;
 }
 
 /**
@@ -192,10 +222,20 @@ function sayCall(source: string, call: ToolCall, context: CliContext): string {
  * that has no such option does what the hint asks without it.
  */
 export function inCliTerms(text: string, context: CliContext = {}): string {
-  const source = context.program ?? cliProgram ? spellOutCalls(text) : text;
+  // The project's path and the changeset's name, when a quote in one would end a quoted value early:
+  // each is stood for by a mark while the text is read, and written back as it is.
+  const known = [context.args?.rootPath, context.args?.changeset].filter(
+    (value): value is string => typeof value === "string" && value.includes('"')
+  );
+  const mask = (value: string) => known.reduce((out, literal, i) => out.replaceAll(literal, `\uE000${i}\uE001`), value);
+  const unmask = (value: string) => value.replace(/\uE000(\d+)\uE001/g, (_, i: string) => known[Number(i)]);
+  const readArgs = (args: Record<string, unknown>) =>
+    Object.fromEntries(Object.entries(args).map(([key, value]) => [key, typeof value === "string" ? unmask(value) : value]));
+
+  const source = context.program ?? cliProgram ? spellOutCalls(mask(text)) : mask(text);
   let named = false;
-  const names = (prose: string) =>
-    prose
+  const rename = (words: string) =>
+    words
       .replace(/[a-z0-9]+(?:_[a-z0-9]+)+/g, (word) => {
         if (!Object.hasOwn(CLI_COMMAND_OF_TOOL, word)) return word;
         const command = CLI_COMMAND_OF_TOOL[word];
@@ -204,28 +244,51 @@ export function inCliTerms(text: string, context: CliContext = {}): string {
         return command;
       })
       .replace(/\brootPath\b/g, "--model");
+  // What is quoted is a name or a path someone chose: only the words around it are rewritten. A
+  // tool's name quoted alone (`Use "changeset_list"`) is the answer's own.
+  const outsideQuotes = (words: string, rewrite: (part: string) => string) => {
+    let out = "";
+    let at = 0;
+    for (const [from, to] of quotedSpans(words)) {
+      const quoted = words.slice(from, to);
+      out += rewrite(words.slice(at, from)) + (Object.hasOwn(CLI_COMMAND_OF_TOOL, quoted.slice(1, -1)) ? rewrite(quoted) : quoted);
+      at = to;
+    }
+    return out + rewrite(words.slice(at));
+  };
   // Prose and calls in turn: only the prose is renamed, so a call left as it is stays whole.
   const prose: string[] = [];
   const calls: string[] = [];
   let at = 0;
   for (const call of toolCallsIn(source, (word) => Object.hasOwn(CLI_COMMAND_OF_TOOL, word))) {
-    prose.push(names(source.slice(at, call.start)));
-    const said = sayCall(source.slice(call.start, call.end), call, context);
+    prose.push(outsideQuotes(source.slice(at, call.start), rename));
+    const read = call.args ? { ...call, args: readArgs(call.args) } : call;
+    const said = sayCall(unmask(source.slice(call.start, call.end)), read, context);
     named ||= said.startsWith("`");
     calls.push(said);
     at = call.end;
   }
-  prose.push(names(source.slice(at)));
+  prose.push(outsideQuotes(source.slice(at), rename));
   return prose
-    .map((part, i) => (named ? part.replace(/ \([a-zA-Z]+: [^()]*\)/g, "") : part) + (calls[i] ?? ""))
+    .map((part, i) => {
+      const quoted = quotedSpans(part);
+      // A hint quotes its values (`status: "all"`), so only one that starts inside quotes is left.
+      const said = named
+        ? part.replace(/ \([a-zA-Z]+: [^()]*\)/g, (hint, at: number) => (quoted.some(([from, to]) => from < at && at < to) ? hint : ""))
+        : part;
+      return unmask(said) + (calls[i] ?? "");
+    })
     .join("");
 }
 
 /** The keys of a tool's answer whose string values are prose for the reader (what to do, what is left), not data. */
 const PROSE_KEYS: ReadonlySet<string> = new Set(["fix", "summary", "info", "more", "note", "rows", "staleNext"]);
 
-/** The keys under which an answer holds what the reviewer wrote, which is theirs to the letter. */
-const REVIEWER_KEYS: ReadonlySet<string> = new Set(["decisions", "feedback"]);
+/**
+ * The keys under which an answer holds what someone wrote, which is theirs to the letter: what the
+ * reviewer wrote, and the model's own data (an element's attributes, a change's before and after).
+ */
+const WRITTEN_KEYS: ReadonlySet<string> = new Set(["decisions", "feedback", "attributes", "properties", "before", "after"]);
 
 /**
  * A tool's successful answer, as a CLI user should read it: the prose in it (`model.fix`,
@@ -242,16 +305,17 @@ export function answerInCliTerms(text: string, context: CliContext = {}): string
   } catch {
     return text;
   }
-  const replacements = new Map<string, string>();
+  // By key and value, so a name elsewhere that reads the same as a hint keeps its words.
+  const replacements = new Map<string, [key: string, from: string, to: string]>();
   const visit = (value: unknown): void => {
     if (Array.isArray(value)) {
       for (const item of value) visit(item);
     } else if (value !== null && typeof value === "object") {
       for (const [key, inner] of Object.entries(value)) {
-        if (REVIEWER_KEYS.has(key)) continue;
+        if (WRITTEN_KEYS.has(key)) continue;
         if (typeof inner === "string" && PROSE_KEYS.has(key)) {
           const translated = inCliTerms(inner, context);
-          if (translated !== inner) replacements.set(inner, translated);
+          if (translated !== inner) replacements.set(JSON.stringify([key, inner]), [key, inner, translated]);
         } else {
           visit(inner);
         }
@@ -260,7 +324,11 @@ export function answerInCliTerms(text: string, context: CliContext = {}): string
   };
   visit(answer);
   let out = text;
-  for (const [from, to] of replacements) out = out.split(JSON.stringify(from)).join(JSON.stringify(to));
+  for (const [key, from, to] of replacements.values()) {
+    for (const colon of [":", ": "]) {
+      out = out.split(`${JSON.stringify(key)}${colon}${JSON.stringify(from)}`).join(`${JSON.stringify(key)}${colon}${JSON.stringify(to)}`);
+    }
+  }
   return out;
 }
 

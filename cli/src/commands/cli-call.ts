@@ -60,7 +60,15 @@ function readValue(text: string, at: number, afterEquals: boolean): { value: unk
   if (first === '"') {
     // Taken as written, but for an escaped quote: a sentence doesn't escape a path's backslashes.
     const quoted = /^"((?:\\"|[^"])*)"/.exec(text.slice(at));
-    return quoted ? { value: quoted[1].replace(/\\"/g, '"'), end: at + quoted[0].length } : undefined;
+    if (!quoted) return undefined;
+    const end = at + quoted[0].length;
+    // A quote with a word straight after it closed nothing: where the value ends can't be told, so
+    // the call is kept to the end of the line.
+    if (/^[\w\/\\-]/.test(text.slice(end))) {
+      const line = text.indexOf("\n", end);
+      return { value: undefined, end: line < 0 ? text.length : line };
+    }
+    return { value: quoted[1].replace(/\\"/g, '"'), end };
   }
   if (first === "[" || first === "{") {
     const end = closingBracket(text, at);
@@ -89,9 +97,18 @@ function readPairs(text: string, at: number): Pick<ToolCall, "args" | "end"> | u
     if (read.value === undefined) readable = false;
     else args[key[1]] = read.value;
     end = read.end;
-    const separator = /^(?:, and |, | and )(?=[a-zA-Z]+(?:: |=))/.exec(text.slice(end));
+    const rest = text.slice(end);
+    const separator = /^(?:, and |, | and )(?=[a-zA-Z]+(?:: |=))/.exec(rest);
+    // An argument this can't read follows: a line without it would do something else, so the call
+    // is kept, with what follows it in the sentence.
+    const same = /^(?:,? and |, )the same \w+/.exec(rest);
+    if (same) return { end: end + same[0].length };
     if (!separator) break;
     position = end + separator[0].length;
+    const next = /^([a-zA-Z]+)(: |=)/.exec(text.slice(position))!;
+    if (!readValue(text, position + next[0].length, next[2] === "=")) {
+      return { end: position + /^[^.;()\n]*/.exec(text.slice(position))![0].length };
+    }
   }
   return end < 0 ? undefined : { ...(readable ? { args } : {}), end };
 }
@@ -118,13 +135,25 @@ function readCall(text: string, at: number): Omit<ToolCall, "tool" | "start"> | 
   return undefined;
 }
 
-/** Every call a text names with its arguments, in order. A tool it names without any is not one. */
+/**
+ * The quoted parts of a sentence, as `[from, to)`: a name or a path someone else chose, which is not
+ * the answer's own words. A `'` opens one only where a word starts, so an apostrophe doesn't.
+ */
+export function quotedSpans(text: string): Array<[number, number]> {
+  const spans = /(?<=^|[\s([{:=])(?:"(?:\\.|[^"\\\n])*"|'[^'\n]*')(?=$|[\s.,;:)\]}!?])/g;
+  return Array.from(text.matchAll(spans), (match) => [match.index, match.index + match[0].length]);
+}
+
+/** Every call a text names with its arguments, in order. A tool it names without any, or inside quotes, is not one. */
 export function toolCallsIn(text: string, isTool: (word: string) => boolean): ToolCall[] {
   const calls: ToolCall[] = [];
+  const quoted = quotedSpans(text);
   const names = /[a-z0-9]+(?:_[a-z0-9]+)+/g;
   for (let match = names.exec(text); match; match = names.exec(text)) {
     const [tool] = match;
-    const call = isTool(tool) ? readCall(text, match.index + tool.length) : undefined;
+    const at = match.index;
+    const own = isTool(tool) && !quoted.some(([from, to]) => from < at && at < to);
+    const call = own ? readCall(text, at + tool.length) : undefined;
     if (!call) continue;
     calls.push({ tool, start: match.index, ...call });
     names.lastIndex = call.end;
@@ -139,6 +168,27 @@ export function shellWord(value: string): string | undefined {
   // A leading `=` is expanded by zsh.
   if (/^[A-Za-z0-9_@%+:,./-][A-Za-z0-9_@%+=:,./-]*$/.test(value)) return value;
   return `'${value.replaceAll("'", `'\\''`)}'`;
+}
+
+/**
+ * A name as a suggestion quotes it: in double quotes while a shell reads that back unchanged, else
+ * as `shellWord` writes it.
+ */
+export function quotedName(value: string): string {
+  // eslint-disable-next-line no-control-regex
+  return /^[^"$`\\!\x00-\x1f\x7f]*$/.test(value) ? `"${value}"` : (shellWord(value) ?? "<its name>");
+}
+
+/** Whether the command line names a command that takes the project as `--model`. */
+export function takesModel(program: Command, commandLine: string): boolean {
+  let command = program;
+  for (const word of commandLine.split(" ").slice(1)) {
+    if (word.startsWith("-")) break;
+    const sub = command.commands.find((candidate) => candidate.name() === word);
+    if (!sub) break;
+    command = sub;
+  }
+  return command.options.some((option) => option.attributeName() === "model");
 }
 
 /** The argument names a command's positional argument takes, beside its own. */

@@ -61,6 +61,7 @@ describe("a next call a dr answer names runs as printed", () => {
     }
     const second = await manager.create("second-plan", "Another plan.");
     await stageElement(second.id!, "goal", "second");
+    await manager.create("empty-record", "A record that changes nothing.");
   }, 120_000);
 
   afterAll(async () => {
@@ -144,7 +145,7 @@ describe("a next call a dr answer names runs as printed", () => {
     const lines = [compact, compact.changesets].flatMap((part) => (part?.changesets?.more ? linesIn(part.changesets.more) : linesIn(part?.more ?? "")));
     const lists = lines.filter((line) => line.includes("--list stagedChangesets"));
     expect(lists.length).toBeGreaterThan(0);
-    expect(runLine(lists[0]).answer.items.length).toBe(2);
+    expect(runLine(lists[0]).answer.items.length).toBe(3);
     // Every command the next step names with arguments, or bare, is one that exists.
     for (const command of Object.values<string>(compact.nextStep.cli.commands)) {
       if (command === NO_CLI_COMMAND || command === NO_CLI_ARGUMENTS) continue;
@@ -166,7 +167,16 @@ describe("a next call a dr answer names runs as printed", () => {
   it("dr changeset commit: a warning's call that no command takes stays the tool call, whole", async () => {
     const result = await runDr(["changeset", "commit", "ship-exports", "--model", root, "--force", "--no-validate"], { cwd: elsewhere });
     expect(result.exitCode).toBe(0);
-    expect(result.stdout).toContain(`changeset_verify {"changeset":"ship-exports"} (${NO_CLI_ARGUMENTS})`);
-    expect(result.stdout).toContain(`codebase_extract {"since":"<the base branch>","plan":"ship-exports"} (${NO_CLI_COMMAND})`);
+    expect(result.stdout).toContain(`changeset_verify {"rootPath":${JSON.stringify(root)},"changeset":"ship-exports"} (${NO_CLI_ARGUMENTS})`);
+    expect(result.stdout).toContain(`codebase_extract {"rootPath":${JSON.stringify(root)},"since":"<the base branch>","plan":"ship-exports"} (${NO_CLI_COMMAND})`);
+  }, 60_000);
+
+  // Runs after the landing above: the landed plan, compared with a record that changes nothing.
+  it("dr changeset verify: a call in the reasons for its confidence reads in CLI terms", async () => {
+    const report = await run(["changeset", "verify", "ship-exports", "--against", "empty-record", "--json"]);
+    const reason = report.confidence.because.find((line: string) => line.includes("record changes nothing"));
+    expect(reason).toContain(`changeset_verify with against: {code: true}, rootPath: ${JSON.stringify(root)} (${NO_CLI_ARGUMENTS})`);
+    const text = await runDr(["changeset", "verify", "ship-exports", "--against", "empty-record", "--model", root], { cwd: elsewhere });
+    expect(text.stdout).toContain(`(${NO_CLI_ARGUMENTS})`);
   }, 60_000);
 });

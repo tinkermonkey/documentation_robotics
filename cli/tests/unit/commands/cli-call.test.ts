@@ -7,10 +7,10 @@
 import { describe, it, expect } from "bun:test";
 import { spawnSync } from "bun";
 import { Command } from "commander";
-import { commandForCall, shellWord, toolCallsIn } from "../../../src/commands/cli-call.js";
+import { commandForCall, quotedName, shellWord, toolCallsIn } from "../../../src/commands/cli-call.js";
 import { changesetCommands } from "../../../src/commands/changeset.js";
 import { registerProjectCommands } from "../../../src/commands/project.js";
-import { CLI_COMMAND_OF_TOOL, inCliTerms, NO_CLI_ARGUMENTS, NO_CLI_COMMAND, toolCallBeside } from "../../../src/commands/mcp-command.js";
+import { answerInCliTerms, CLI_COMMAND_OF_TOOL, inCliTerms, NO_CLI_ARGUMENTS, NO_CLI_COMMAND, toolCallBeside } from "../../../src/commands/mcp-command.js";
 import { changesetBriefTool, changesetImpactTool } from "../../../src/mcp/tools/changeset-analysis-tools.js";
 import { projectStatusTool } from "../../../src/mcp/tools/project-status.js";
 
@@ -69,6 +69,15 @@ describe("shellWord", () => {
       expect(spawnSync(["sh", "-c", `printf %s ${written}`]).stdout.toString()).toBe(word);
     }
     expect(shellWord("two\nlines")).toBeUndefined();
+  });
+});
+
+describe("quotedName", () => {
+  it("keeps the double quotes a suggestion shows, unless a shell would read the name as more than a name", () => {
+    expect(quotedName("v1.1 migration")).toBe('"v1.1 migration"');
+    for (const name of ["$(id)", 'say "x"', "a`b`", "c:\\d"]) {
+      expect(spawnSync(["sh", "-c", `printf %s ${quotedName(name)}`]).stdout.toString()).toBe(name);
+    }
   });
 });
 
@@ -142,8 +151,54 @@ describe("inCliTerms on a named call", () => {
     const brief = "changeset_brief (changeset: <its name>)";
     expect(inCliTerms(`Read it with ${brief}.`, context)).toBe(`Read it with ${brief} (${toolCallBeside("dr changeset brief")}).`);
     const commit = 'changeset_commit with onConflict: "keep-base"';
-    expect(inCliTerms(`${commit} keeps the base's.`, context)).toBe(`${commit} (${toolCallBeside("dr changeset commit")}) keeps the base's.`);
+    expect(inCliTerms(`${commit} keeps the base's.`, context)).toBe(
+      `${commit}, rootPath: "/r" (${toolCallBeside("dr changeset commit")}) keeps the base's.`
+    );
     expect(inCliTerms(`changeset_commit with changeset: "p" and onConflict: "keep-base"`, context)).toBe("`dr changeset commit p --on-conflict keep-base --model /r`");
+  });
+
+  it("keeps a call whole, with what follows, when it can't read every argument", () => {
+    for (const written of [
+      'changeset_commit with changeset: "p" and the same ids',
+      'changeset_show with changeset: "p", detail: ids, offset: 50',
+    ]) {
+      const said = inCliTerms(`Run ${written}.`, { program });
+      expect(said).toStartWith(`Run ${written} (a dr MCP tool call`);
+      expect(said).not.toContain("`");
+    }
+  });
+
+  it("names the project in a call that stays a tool call", () => {
+    const here = { program, args: { rootPath: "/a b" } };
+    expect(inCliTerms('codebase_extract {"since":"x"}', here)).toBe(`codebase_extract {"rootPath":"/a b","since":"x"} (${NO_CLI_COMMAND})`);
+    expect(inCliTerms('changeset_verify with changeset: "p"', here)).toBe(
+      `changeset_verify with changeset: "p", rootPath: "/a b" (${NO_CLI_ARGUMENTS})`
+    );
+  });
+
+  it("leaves what is quoted as someone wrote it: a name is not the answer's words", () => {
+    const name = '"v1.1 (x: y) model_info rootPath"';
+    expect(inCliTerms(`${name} has no record: model_add it, or changeset_brief with changeset: ${name}`, { program })).toBe(
+      `${name} has no record: dr add it, or \`dr changeset brief 'v1.1 (x: y) model_info rootPath'\``
+    );
+  });
+
+  it("reads a project path with a quote in it, and prints no command where a value's end can't be told", () => {
+    const rootPath = '/w "q" x';
+    const written = `project_status with list: "stagedChangesets", rootPath: "${rootPath}".`;
+    expect(inCliTerms(written, { program, args: { rootPath } })).toBe(`\`dr project status --list stagedChangesets --model '${rootPath}'\`.`);
+    expect(inCliTerms(written, { program })).not.toContain("`");
+  });
+
+  it("leaves the model's own data in a brief as it is", () => {
+    const hint = 'changeset_brief {"sections":["gaps"]}';
+    const written = 'changeset_brief {"sections":["changes"]}';
+    const element = { name: hint, attributes: { note: written }, before: { summary: written } };
+    const answer = JSON.stringify({ note: hint, elements: [element] });
+    expect(JSON.parse(answerInCliTerms(answer, { program, args: { changeset: "p" } }))).toEqual({
+      note: "`dr changeset brief p --sections gaps`",
+      elements: [element],
+    });
   });
 
   it("writes out the calls a sentence leaves in shorthand", () => {
