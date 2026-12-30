@@ -1459,7 +1459,7 @@ function fitCards(
   /** What the paging call needs to read the same cards (`view: {...}, `). */
   prefix = "view: {}, ",
   /** compact: a compact view (detail: "compact", #2542), its cards start at compact detail. full: detail: "full" was asked for, so the budget is FULL_BUDGET_BYTES and the notes stay. */
-  options: { compact?: boolean; full?: boolean; asked?: readonly string[] } = {}
+  options: { compact?: boolean; full?: boolean } = {}
 ): Record<string, unknown> {
   const budget = options.full ? FULL_BUDGET_BYTES : RESPONSE_BUDGET_BYTES;
   const fits = (result: Record<string, unknown>) => Buffer.byteLength(compactJson(result), "utf-8") <= budget;
@@ -1467,7 +1467,7 @@ function fitCards(
   // `light`: only the folds that keep every item, shorter, so a list the agent checks isn't emptied while the bulk lists are still at their limit.
   const fitted = (result: Record<string, unknown>, light = false): Record<string, unknown> | undefined => {
     if (fits(result)) return result;
-    const folded = foldForSize(result, budget, { light, full: options.full, asked: options.asked });
+    const folded = foldForSize(result, budget, { light, full: options.full });
     return fits(folded) ? folded : undefined;
   };
   const compact = cards.map((c) => cardAt(c, "compact"));
@@ -1486,8 +1486,8 @@ function fitCards(
       ...(cards.length ? { detail: "compact", note: PAGE_NOTES.compact } : {}),
       ...(cards.length > 1 ? { shown: 1, readOn: cutInstruction(p, 1, prefix) } : {}),
     };
-    const folded = foldForSize(last.draw(compact.slice(0, 1), smallestFit), budget, { full: options.full, asked: options.asked });
-    return fits(folded) ? folded : foldForSize(last.draw(compact.slice(0, 1), { ...smallestFit, overBudget: true }), budget, { full: options.full, asked: options.asked });
+    const folded = foldForSize(last.draw(compact.slice(0, 1), smallestFit), budget, { full: options.full });
+    return fits(folded) ? folded : foldForSize(last.draw(compact.slice(0, 1), { ...smallestFit, overBudget: true }), budget, { full: options.full });
   };
   const plain: typeof render = (items, fit) => withoutReadingNotes(render(items, fit));
   const levels = options.full ? [render] : [render, plain];
@@ -1726,8 +1726,8 @@ function compactRun(answer: Record<string, unknown>, total: number, pages: numbe
  * A compact answer held to the compact budget (#2612): folded to its counts and list calls when a range is large enough to push it over, and
  * said so when even that is not enough (overBudget), as a page of cards says it.
  */
-function foldedCompact(answer: Record<string, unknown>, asked?: readonly string[]): Record<string, unknown> {
-  const folded = foldForSize(answer, RESPONSE_BUDGET_BYTES, { asked });
+function foldedCompact(answer: Record<string, unknown>): Record<string, unknown> {
+  const folded = foldForSize(answer, RESPONSE_BUDGET_BYTES);
   return Buffer.byteLength(compactJson(folded), "utf-8") <= RESPONSE_BUDGET_BYTES
     ? folded
     : { ...folded, overBudget: `Even folded, this compact answer is over about ${RESPONSE_BUDGET_BYTES / 1024} KB: read a section at a time with list or view.` };
@@ -1783,8 +1783,7 @@ const SIZE_FOLDS: Array<{
   notInFull?: true;
   /** A full answer keeps what this folds unless nothing else brings it under: then it goes last (#2809). Its pointer is a list: call, not detail: "full". */
   lastInFull?: true;
-  /** `asked`: the keys holding what the call asked to have listed (by `limit`), which the last fold leaves whole. */
-  fold: (answer: Record<string, unknown>, asked?: readonly string[]) => Record<string, unknown> | undefined;
+  fold: (answer: Record<string, unknown>) => Record<string, unknown> | undefined;
 }> = [
   {
     // The folders a range's data files changed in, with their counts: the sample file names and the code naming each are one list call away.
@@ -1947,39 +1946,38 @@ const SIZE_FOLDS: Array<{
     fold: saidOnce,
   },
   {
-    // Whatever list is still long: its first items, with its true length said (#2911). The last fold, for an answer nothing else brings under.
-    name: "long lists (first items)",
-    notInFull: true,
-    fold: (answer, asked = []) => {
-      const lengths: Record<string, number> = {};
-      const cut = Object.fromEntries(Object.entries(answer).map(([key, value]) => [key, UNCUT.has(key) || asked.includes(key) ? value : cutLongLists(value, key, lengths)]));
-      // Of the cards' section, the counts beside the page are about the whole run.
-      if (isObject(cut.undecided)) {
-        cut.undecided = Object.fromEntries(Object.entries(cut.undecided).map(([key, v]) => [key, PAGE_LISTS.has(key) ? v : cutLongLists(v, `undecided.${key}`, lengths)]));
-      }
-      if (!Object.keys(lengths).length) return undefined;
-      return { ...cut, listsCut: { lengths, note: `Each list named here shows its first ${LONG_LIST_KEPT} items of that many: detail: "full" lists them whole.` } };
+    // The files a range's run read and did not read (#2911): their counts stay in scope.files, and the list call names every one.
+    name: "scope files (counts and call)",
+    lastInFull: true,
+    fold: (answer) => {
+      const scope = answer.scope as (Pick<RangeCoverage, "read" | "notRead"> & Record<string, unknown>) | undefined;
+      if (!scope?.read && !scope?.notRead) return undefined;
+      const { read: _read, notRead: _notRead, ...counts } = scope;
+      return { ...answer, scope: { ...counts, filesList: RANGE_FILES_CALL } };
     },
   },
 ];
 
-/** The keys of an answer the last fold leaves whole: the cards and how to read them, the calls to make next and the list a decide call read. */
-const UNCUT = new Set(["undecided", "interpret", "next", "listRead"]);
-/** The keys of `undecided` that hold the page itself, which no fold cuts. */
-const PAGE_LISTS = new Set(["items", "groups", "byFile", "byFolder"]);
-/** How many items a list cut by the last fold keeps, and the weight under which a list is not worth cutting. */
-const LONG_LIST_KEPT = 3;
-const LONG_LIST_BYTES = 400;
-
 /**
- * What an answer says twice, said once (#2911): a stale index's warning, reason and file list when a next step says the same with the call;
- * that lists were shortened, which each list's own `more` says; and Tier 1's notice when it only repeats its reason.
+ * What an answer says twice, said once (#2911): a stale index's warning, message sentence, reason and file list when a next step says the same
+ * with the call; why detect_changes was not used, which detectChangesFallback says; that lists were shortened, which each list's own `more` says;
+ * and Tier 1's notice when it only repeats its reason.
  */
 function saidOnce(answer: Record<string, unknown>): Record<string, unknown> | undefined {
   const { warning, listsShortened, ...out } = answer;
   const next = Array.isArray(answer.next) ? (answer.next as unknown[]) : [];
-  const reindexStep = next.some((step) => typeof step === "string" && step.includes("after the index was taken") && step.includes("codebase_index"));
+  const reindexStep = next.find((step): step is string => typeof step === "string" && step.includes("after the index was taken") && step.includes("codebase_index"));
   let changed = listsShortened !== undefined;
+  if (reindexStep && typeof out.message === "string" && out.message.includes(reindexStep)) {
+    out.message = out.message.replace(reindexStep, "").replace(/ {2,}/g, " ").trim();
+    changed = true;
+  }
+  const symbols = (out.scope as { changedSymbols?: { fallback?: unknown } } | undefined)?.changedSymbols;
+  if (symbols?.fallback !== undefined && symbols.fallback === (out.detectChangesFallback as { why?: unknown } | undefined)?.why) {
+    const { fallback: _fallback, ...rest } = symbols;
+    out.scope = { ...(out.scope as Record<string, unknown>), changedSymbols: rest };
+    changed = true;
+  }
   if (warning !== undefined) {
     if (reindexStep && typeof warning === "string" && warning.includes("after the index was taken")) changed = true;
     else out.warning = warning;
@@ -1999,20 +1997,6 @@ function saidOnce(answer: Record<string, unknown>): Record<string, unknown> | un
   return changed ? out : undefined;
 }
 
-/** A value with its long lists cut to their first items; `lengths` gets each cut list's length by its path, the lists under one path added up. */
-function cutLongLists(value: unknown, at: string, lengths: Record<string, number>): unknown {
-  if (Array.isArray(value)) {
-    const long = value.length > LONG_LIST_KEPT && Buffer.byteLength(compactJson(value), "utf-8") > LONG_LIST_BYTES;
-    if (long) lengths[at] = (lengths[at] ?? 0) + value.length;
-    return (long ? value.slice(0, LONG_LIST_KEPT) : value).map((item) => cutLongLists(item, at, lengths));
-  }
-  if (!isObject(value)) return value;
-  const out = Object.fromEntries(Object.entries(value).map(([key, v]) => [key, cutLongLists(v, `${at}.${key}`, lengths)]));
-  // A page's count of what it returns is of what it still holds.
-  if (typeof out.returned === "number" && Array.isArray(out.items)) out.returned = out.items.length;
-  return out;
-}
-
 /** How many symbols of a skipped group an answer over its budget names first. */
 const SKIPPED_KEPT = 3;
 
@@ -2028,7 +2012,7 @@ function foldSkipped(answer: Record<string, unknown>, kept: number): Record<stri
     decide: {
       ...decide,
       attention,
-      symbolsFolded: `A skipped group names ${kept ? `its first ${kept} symbols` : "no symbol"} here, and count is how many cards it holds: view: {} lists the cards still open.`,
+      symbolsFolded: `A skipped group names ${kept ? `its first ${kept} symbols` : "no symbol"} here, and count is how many cards it holds: view: {} lists those still open.`,
     },
   };
 }
@@ -2041,18 +2025,19 @@ const INTERPRET_START_KEPT = 3;
  * at a time in SIZE_FOLDS order until it fits: the cards and what was decided stay whole, and what was shortened is named (foldedForSize). An
  * answer that fits is returned as it is; one the folds can't bring under the budget is returned folded as far as they go.
  */
-export function foldForSize(answer: Record<string, unknown>, budget: number, only: { light?: boolean; full?: boolean; asked?: readonly string[] } = {}): Record<string, unknown> {
+export function foldForSize(answer: Record<string, unknown>, budget: number, only: { light?: boolean; full?: boolean } = {}): Record<string, unknown> {
   const fits = (a: Record<string, unknown>) => Buffer.byteLength(compactJson(a), "utf-8") <= budget;
   if (fits(answer)) return answer;
   let current = answer;
-  const folded: string[] = [];
+  // An answer folded already, and grown since (a rename), keeps naming what was folded.
+  const folded: string[] = [...((answer.foldedForSize as string[] | undefined) ?? [])];
   const folds = only.full ? [...SIZE_FOLDS.filter((f) => !f.notInFull && !f.lastInFull), ...SIZE_FOLDS.filter((f) => f.lastInFull)] : SIZE_FOLDS;
   for (const { name, fold, light } of folds) {
     if (only.light && !light) continue;
-    const next = fold(current, only.asked);
+    const next = fold(current);
     if (!next) continue;
     current = next;
-    folded.push(name);
+    if (!folded.includes(name)) folded.push(name);
     if (fits({ ...current, foldedForSize: folded })) break;
   }
   return folded.length ? { ...current, foldedForSize: folded } : current;
@@ -4104,8 +4089,6 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         rejectItems = fromFile.reject ?? [];
         decideItems = fromFile.decide ?? [];
       }
-      // With limit, the decide results asked for are listed: the last size fold leaves them whole.
-      const listedByAsking = args.limit !== undefined && decideItems.length ? ["decide"] : [];
       // decide, acceptLinks or acceptDeletes with view is a run that answers with that view's page of the cards left (#1350, #1739).
       const acceptsInRun = !!(args.acceptLinks?.length || args.acceptDeletes?.length);
       // A decision, an accepted suggestion or a preview is planned from what the run read (#2670): no index is needed and no code is read.
@@ -6104,7 +6087,9 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             // A sketch stands for one test: one that stands for another test is no place this card's could be another location of (#2774).
             apart: (near, card) => {
               const [layer, type] = near.type.split(".");
-              const locations = near.symbols.map((symbol) => ({ file: card.file, symbol }));
+              // Its tests in the card's file, at the path they have now, and any it names in another.
+              const elsewhere = elementLocations(before.getElement(near.id)).filter((l) => l.file !== card.file);
+              const locations = [...near.symbols.map((symbol) => ({ file: card.file, symbol })), ...elsewhere];
               return separateTests({ layer, type, locations }, card, graph.symbols, (file, symbol) => fileHoldsSymbol(codebaseRoot, file, symbol)).length > 0;
             },
             layers,
@@ -6572,7 +6557,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           }
           if (keys.length) retiredByRule.set(r.rule.name, keys);
         }
-        const heldPage = { offset: args.offset ?? 0, limit: args.limit ?? DEFAULT_HELD_SYMBOLS };
+        // The default page is shared among the held items, so many of them keep the answer inside its budget (#2911).
+        const heldPage = { offset: args.offset ?? 0, limit: args.limit ?? Math.ceil(DEFAULT_HELD_SYMBOLS / Math.max(applied.held.size, 1)) };
         const { decideResults, heldItems, waitingDecisions: decisionsThatWait } = decideResultsOf({
           decided,
           plan,
@@ -6603,8 +6589,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         const othersApplied = decideResults.some((r) => r.status === "applied" || r.kept) || !!args.acceptLinks?.length || !!args.acceptDeletes?.length || rejectItems.length > problemAt.size || cleared + clearedRelationships > 0;
         const heldAnswer = heldSection(heldItems, shownIds.size, heldPage, othersApplied);
         if (heldItems.size && !othersApplied) {
-          return jsonResult(
-            {
+          const onlyHeld = {
               changeset: changeset ? { id: changeset.id, name: changeset.name } : null,
               ...heldAnswer,
               // limit and offset page the held symbols, not the report: the report keeps its own default page (#2028).
@@ -6614,9 +6599,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
               next: [
                 "Nothing was staged or recorded. Read the held items' counts and symbols, then call codebase_extract again with the same decide items and confirm: true to apply them, or with narrower items.",
               ],
-            },
-            { compact: true }
-          );
+          };
+          return jsonResult(args.detail === "full" ? onlyHeld : foldedCompact(onlyHeld), { compact: true });
         }
 
         // Everything staged in one write: adds, updates (an update of an element this changeset
@@ -7356,7 +7340,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           // Held to the budget as a run's answer is (#2911): its pointers are made the preview's own before the fold, and after it.
           const heldToBudget = (answer: Record<string, unknown>) => {
             const full = args.detail === "full";
-            return asPreviewReads(preview, foldForSize(asPreviewReads(preview, answer), full ? FULL_BUDGET_BYTES : RESPONSE_BUDGET_BYTES, { full, asked: listedByAsking }));
+            return asPreviewReads(preview, foldForSize(asPreviewReads(preview, answer), full ? FULL_BUDGET_BYTES : RESPONSE_BUDGET_BYTES, { full }));
           };
           return jsonResult(
             heldToBudget({
@@ -8575,8 +8559,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         }
         return jsonResult(
           compactAnswer
-            ? foldedCompact(compactRun(renderAnswer([], { compact: true }), cards.total, cards.pages), listedByAsking)
-            : fitCards(grouped ? [] : cards.items, cards, renderAnswer, viewArg, { full: args.detail === "full", asked: listedByAsking }),
+            ? foldedCompact(compactRun(renderAnswer([], { compact: true }), cards.total, cards.pages))
+            : fitCards(grouped ? [] : cards.items, cards, renderAnswer, viewArg, { full: args.detail === "full" }),
           { compact: true }
         );
       } finally {
@@ -8609,7 +8593,9 @@ function withRecordNamedForItsRange(run: (args: RawCodebaseExtractArgs, context?
     }
     const made = await run(args, context, listBytes);
     const reads =
-      args.preview || args.status || ((args.list !== undefined || args.view !== undefined || (args.page ?? 1) > 1) && !args.decide?.length && !args.file);
+      args.preview ||
+      args.status ||
+      ((args.list !== undefined || args.view !== undefined || (args.page ?? 1) > 1) && !args.decide?.length && !args.file && args.acceptLinks === undefined && args.acceptDeletes === undefined && !args.acceptTier1);
     if (made.isError || reads) return made;
     const text = made.content.map((part) => (part.type === "text" ? part.text : "")).join("");
     let answer: { changeset?: { id?: string | null; name?: string; renamedFrom?: string } | null };
@@ -8620,29 +8606,43 @@ function withRecordNamedForItsRange(run: (args: RawCodebaseExtractArgs, context?
     }
     const id = answer.changeset?.id;
     if (!id) return made;
-    const { projectRoot, manager } = await roots();
-    const release = await acquireProjectWriteLock(rawArgs.rootPath);
-    let was: string;
-    let name: string;
-    try {
-      const record = await readJson<StoredCards>(cardsPath(projectRoot, id));
-      const changeset = await manager.load(id);
-      // A record with since and no base says no range to name it for.
-      if (!record || record.pending || changeset?.status !== "staged" || (record.since && !record.base)) return made;
-      was = changeset.name;
-      const renamed = await renameRecord(manager, changeset, defaultRecordName(record.gitHead, record.since ? record.base : undefined, !!record.limitedTo));
-      if (!renamed) return made;
-      name = renamed.name;
-      await writeCardsRecord(projectRoot, id, { ...record, changesetName: name, formerNames: [...(record.formerNames ?? []), was] });
-      await renameShown(projectRoot, was, name);
-    } finally {
-      release();
-    }
+    // The run has staged: a rename that fails leaves the name, never the run's answer.
+    const renamed = await renameAfterRun(id).catch(() => null);
+    if (!renamed) return made;
+    const { was, name } = renamed;
     // Every call the answer names goes to the new name. The old one is not part of a longer name (another record's).
     const pointer = new RegExp(`(?<![\\w+.-])${was.replace(/[.+]/g, "\\$&")}(?![\\w+-]|\\.[\\w.])`, "g");
     const renamedAnswer = JSON.parse(text.replace(pointer, name)) as typeof answer;
     renamedAnswer.changeset!.renamedFrom = was;
-    return jsonResult(renamedAnswer, { compact: true });
+    // The answer was fitted to its budget before it said so (#2911).
+    const fitted = args.detail === "full" ? renamedAnswer : foldForSize(renamedAnswer as Record<string, unknown>, RESPONSE_BUDGET_BYTES);
+    return jsonResult(fitted, { compact: true });
+
+    async function renameAfterRun(id: string): Promise<{ was: string; name: string } | null> {
+      const { projectRoot, manager } = await roots();
+      const release = await acquireProjectWriteLock(rawArgs.rootPath);
+      try {
+        const record = await readJson<StoredCards>(cardsPath(projectRoot, id));
+        const changeset = await manager.load(id);
+        // A record with since and no base says no range to name it for.
+        if (!record || record.pending || changeset?.status !== "staged" || (record.since && !record.base)) return null;
+        const was = changeset.name;
+        const renamed = await renameRecord(manager, changeset, defaultRecordName(record.gitHead, record.since ? record.base : undefined, !!record.limitedTo));
+        if (!renamed) return null;
+        const name = renamed.name;
+        try {
+          await writeCardsRecord(projectRoot, id, { ...record, changesetName: name, formerNames: [...(record.formerNames ?? []), was] });
+        } catch (error) {
+          // Without the former name in its record the old name would reach nothing: it keeps it.
+          await manager.update(id, { name: was });
+          throw error;
+        }
+        await renameShown(projectRoot, was, name);
+        return { was, name };
+      } finally {
+        release();
+      }
+    }
   };
 }
 

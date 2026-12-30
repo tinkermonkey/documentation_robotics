@@ -144,6 +144,8 @@ export async function earlierRecordNotUpdated(call: {
   const { head, base, since, plan, layers } = call;
   for (const { id, name, record, purpose, plan: of } of await asBuiltRuns(call.projectRoot, call.manager)) {
     if (id === call.current || (record.since !== since && record.base !== base)) continue;
+    // A run of some files beside the whole range's record: the run's message says that record is left as it is.
+    if (call.limitedTo && !record.limitedTo) continue;
     const inHistory = record.gitHead === head || call.isAncestor(record.gitHead, head);
     // A commit the base already had is another branch's work, unless the record was read from this very base.
     const ofThisWork = inHistory ? record.base === base || record.gitHead === head || !call.isAncestor(record.gitHead, base) : call.wasTip(record.gitHead);
@@ -161,7 +163,7 @@ export async function earlierRecordNotUpdated(call: {
               : MOVES_WITH_HEAD.test(since) && record.gitHead !== head
                 ? `"${since}" names another range since the commit moved`
                 : !inHistory && !(plan && of === plan.id)
-                  ? "it was read at a commit this branch no longer holds (a rebase or an amend)"
+                  ? "it was read at a commit that is not in this branch's history (a rebase, an amend, or work merged since)"
                   : "records of more than one plan fit, and no plan is in force to tell which";
     return { name, gitHead: record.gitHead, why };
   }
@@ -192,7 +194,10 @@ export async function renameRecord(manager: StagingAreaManager, changeset: Chang
   const taken = new Set((await manager.listMetadata()).filter((c) => c.id !== changeset.id).map((c) => c.name));
   let name = held;
   for (let n = 2; taken.has(name); n++) name = `${held}-${n}`;
-  return manager.update(changeset.id!, { name });
+  // The description codebase_extract wrote names the commit too: one the agent wrote stays.
+  const commit = /[0-9a-f]{7}/.exec(held.slice(held.lastIndexOf(".") + 1))?.[0];
+  const description = commit ? changeset.description?.replace(/^(As-built extraction of the code at )[0-9a-f]{7}/, `$1${commit}`) : undefined;
+  return manager.update(changeset.id!, { name, ...(description && description !== changeset.description ? { description } : {}) });
 }
 
 /** The name a record has now, for a default name it had before it was renamed (#2774), else null. */

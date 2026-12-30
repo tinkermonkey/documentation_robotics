@@ -997,9 +997,10 @@ AI (@cf/cloudflare/clef, account …3f9a)`); `next` tells the agent to relay it.
    reason once, `scope.read` and `scope.notRead` to their first files (`list: "rangeFiles"` has every one), then those lists to their totals and `interpret.start` to its first
    lines (`foldedForSize` names each; nothing is dropped,
    [#2612](https://github.com/tinkermonkey/documentation_robotics/issues/2612)). An answer still over
-   folds what earlier decisions did (`carried`), the helpers left out of links and the symbols of skipped
-   groups to their counts, and last cuts any other long list to its first items, with its length in
-   `listsCut` ([#2911](https://github.com/tinkermonkey/documentation_robotics/issues/2911)). Then a page that would be larger has its cards shortened
+   folds what earlier decisions did (`carried`), the helpers left out of links, the route files and the
+   symbols of skipped groups, says once what it says twice, and last gives the range's files as counts;
+   held items share one page of symbols
+   ([#2911](https://github.com/tinkermonkey/documentation_robotics/issues/2911)). Then a page that would be larger has its cards shortened
    (`undecided.detail: "shortened"`, then `"compact"`, with a note). Before a card is left off a page, the
    other lists shorten further, down to their counts and `list:` calls, and only then is the page cut
    short ([#2879](https://github.com/tinkermonkey/documentation_robotics/issues/2879)): `undecided.cut`, `next` and the next steps all give the paging call that continues right
@@ -1275,10 +1276,10 @@ before it changed, or a condition reads what a changed function returns. `why: "
 called, or run as a program, on a changed line. A program is tied to the `technology.systemsoftware` element named for it. A
 callee that more than 8 symbols outside test files call is listed last with `callers`. Calls the index
 matched by name alone are left out, test files are not read, a removed condition leaves nothing to read,
-and outside JavaScript and TypeScript only calls on changed lines are found. A run answer counts them
-(`list: "usedByChanged"` or `detail: "full"` names them). It shows up to 10
-of each list, and the counts alone when they would take room from the cards; `list:` reads them all. Both
-lists are leads to read, never staged: most need no edit.
+and outside JavaScript and TypeScript only calls on changed lines are found. A run answer shows up to 10
+`onChangedFiles`, their counts alone when the cards need the room, and counts `usedByChanged`
+(`detail: "full"` names those elements); `list:` reads either list whole. Both lists are leads to read,
+never staged: most need no edit.
 
 Decisions stay with their as-built changeset
 ([#2454](https://github.com/tinkermonkey/documentation_robotics/issues/2454)). Each is recorded with a

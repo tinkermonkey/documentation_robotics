@@ -110,6 +110,27 @@ afterEach(async () => {
 
 describe("a large run fits 15 KB (#2911)", () => {
   it(
+    "shares one page of symbols among many held items, and the call it names reads on",
+    async () => {
+      const handler = createCodebaseExtractHandler(deps);
+      const decide = [0, 1, 2, 3].map((n) => ({ where: { symbol: `^handle${n}Of` }, as: "application.applicationfunction", reason: "Each handles one request." }));
+      decide.push({ where: { symbol: "^readBack" }, as: "none", reason: "A step of reading the record back." } as any, { where: { symbol: "^prepare" }, as: "none", reason: "A detail." } as any);
+      const call = { since: "main", rootPath, changeset: "extract-held", decide };
+      // No card was listed to the agent yet, so every item is held.
+      const held = within(await handler(call));
+      expect(held.held.items).toBe(6);
+      const items = held.decide.attention.filter((a: any) => a.status === "held");
+      expect(items.map((a: any) => a.symbolsPage.returned)).toEqual([9, 9, 9, 9, 9, 9]);
+      expect(held.heldSymbols[0].next).toContain("offset: 9 (limit: 9)");
+      const next = within(await handler({ ...call, offset: 9, limit: 9 }));
+      const first = (a: any) => a.decide.attention.find((x: any) => x.index === 0).symbols;
+      expect(first(next)).toHaveLength(3);
+      expect(first(next).filter((s: string) => first(held).includes(s))).toEqual([]);
+    },
+    SLOW
+  );
+
+  it(
     "counts what earlier decisions did and the helpers left out, each with the call that lists it",
     async () => {
       const handler = createCodebaseExtractHandler(deps);
@@ -150,7 +171,7 @@ describe("a large run fits 15 KB (#2911)", () => {
     SLOW
   );
 
-  it("folds what no list length shortens: earlier decisions, helpers, files, skipped symbols and any other long list", () => {
+  it("folds what no list length shortens: earlier decisions, helpers, files and skipped symbols", () => {
     const names = (n: number) => Array.from({ length: n }, (_, i) => `src/legacy/area/records.ts#${long("readBack", i)}`);
     const carried = (n: number) => ({ total: n, items: names(20).map((symbol) => ({ file: "src/legacy/area/records.ts", symbol, decided: "none" })), note: "Their file changed since." });
     const answer: Record<string, unknown> = {
@@ -159,7 +180,6 @@ describe("a large run fits 15 KB (#2911)", () => {
       unchanged: { unmodelledCalls: { total: 3, helperCallsLeftOut: { total: 30, first: names(10).map((helper) => ({ helper, why: "shared", callers: names(3), callerCount: 4, reaches: [] })) } } },
       routeCandidates: { total: 60, returned: 0, items: [], byFile: names(60) },
       decide: { total: 10, attention: Array.from({ length: 10 }, (_, i) => ({ index: i, status: "applied", skipped: [{ reason: "modelled", count: 40, symbols: names(20) }] })) },
-      ruleWarnings: names(50),
     };
     const folded = foldForSize(answer, BUDGET) as any;
     expect(bytesOf(folded)).toBeLessThanOrEqual(BUDGET);
@@ -171,13 +191,35 @@ describe("a large run fits 15 KB (#2911)", () => {
     // A skipped group keeps its count, which is the whole.
     expect(folded.decide.attention[0].skipped[0].count).toBe(40);
     expect(folded.decide.attention[0].skipped[0].symbols.length).toBeLessThan(20);
-    // Anything else still long is cut last, with its true length said.
-    expect(foldForSize(answer, 5 * 1024)).toMatchObject({ listsCut: { lengths: { ruleWarnings: 50 } } });
-    // A full answer is never sent to detail: "full" for what was cut.
-    expect((foldForSize(answer, 5 * 1024, { full: true }) as any).listsCut).toBeUndefined();
+    // An answer folded once and grown since is folded again from where it is, and still names what was folded before.
+    const again = foldForSize({ ...folded, grown: "x".repeat(2000) }, 1024) as any;
+    expect(again.foldedForSize).toEqual(expect.arrayContaining(folded.foldedForSize));
+    expect(again.carried.more).toBe(folded.carried.more);
+    expect(again.unchanged.unmodelledCalls.helperCallsLeftOut).toEqual(folded.unchanged.unmodelledCalls.helperCallsLeftOut);
   });
 
-  it("says once what an answer says twice, and counts the card section's run-wide rows, before it is over", () => {
+  it("says the stale index once and counts the range's files when an answer is still over", () => {
+    const step = "6 source file(s) changed after the index was taken: call codebase_index, then codebase_extract again.";
+    const why = "6 source file(s) have uncommitted edits the index hasn't seen";
+    const files = Array.from({ length: 10 }, (_, i) => `src/legacy/area/${long("records", i)}.ts`);
+    const answer: Record<string, unknown> = {
+      message: `Nothing was staged. ${step} Links to check are listed.`,
+      next: ["Read the cards with view: {}.", step],
+      detectChangesFallback: { method: "git-hunks", why },
+      scope: { files: { read: 292 }, read: { total: 292, files }, notRead: { notCode: { total: 34, files } }, changedSymbols: { method: "git-hunks", fallback: why } },
+    };
+    const folded = foldForSize(answer, 1024) as any;
+    expect(folded.message).toBe("Nothing was staged. Links to check are listed.");
+    expect(folded.next).toContain(step);
+    expect(folded.scope.changedSymbols).toEqual({ method: "git-hunks" });
+    expect(folded.scope.read).toBeUndefined();
+    expect(folded.scope.notRead).toBeUndefined();
+    expect(folded.scope.files).toEqual({ read: 292 });
+    expect(folded.scope.filesList).toContain('list: "rangeFiles"');
+    expect(bytesOf(folded)).toBeLessThanOrEqual(1024);
+  });
+
+  it("says once what an answer says twice before it is over", () => {
     const files = Array.from({ length: 11 }, (_, i) => `cli/src/mcp/tools/${long("file", i)}.ts`);
     const stale = "3 source file(s) have uncommitted edits made after the index was taken. Re-index with codebase_index.";
     const answer: Record<string, unknown> = {
@@ -186,7 +228,7 @@ describe("a large run fits 15 KB (#2911)", () => {
       index: { indexed: true, fresh: false, reason: files.join(", "), uncommittedEdits: files },
       next: ["3 source file(s) changed after the index was taken, so this run did not read them: call codebase_index, then run again."],
       tier1: { state: "off", reason: "Tier 1 is opt-in.", notice: "Tier 1 is off: Tier 1 is opt-in." },
-      undecided: { total: 900, groups: { total: 40, items: files }, byKind: files.map((label) => ({ label, cards: 1 })) },
+      undecided: { total: 900, groups: { total: 40, items: files } },
     };
     const folded = foldForSize(answer, 2200) as any;
     expect(folded.warning).toBeUndefined();
@@ -195,9 +237,7 @@ describe("a large run fits 15 KB (#2911)", () => {
     expect(folded.tier1).toEqual({ state: "off", reason: "Tier 1 is opt-in." });
     // The next step that says it stays, with the call.
     expect(folded.next).toEqual(answer.next);
-    // The page of groups is what was asked for; the rows about the whole run are cut, with their number said.
+    // The page of groups is what was asked for.
     expect(folded.undecided.groups.items).toHaveLength(11);
-    expect(folded.undecided.byKind).toHaveLength(3);
-    expect(folded.listsCut.lengths["undecided.byKind"]).toBe(11);
   });
 });

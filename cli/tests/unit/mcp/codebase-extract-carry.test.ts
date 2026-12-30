@@ -15,6 +15,7 @@ import { readDecisionsText } from "../../../src/core/extraction-decisions.js";
 import { clearModelCache } from "../../../src/mcp/tools/shared.js";
 import { createCodebaseExtractHandler, cutInstruction } from "../../../src/mcp/tools/codebase-extract.js";
 import { changesetActivateHandler, changesetCreateHandler, changesetDeactivateHandler } from "../../../src/mcp/tools/changeset-lifecycle.js";
+import { changesetShowHandler } from "../../../src/mcp/tools/changeset-show.js";
 import { inTurn } from "../../../src/mcp/tools/codebase-extract-turn.js";
 import { changesetUnstageHandler } from "../../../src/mcp/tools/changeset-editing.js";
 import { modelAddHandler } from "../../../src/mcp/tools/model-add.js";
@@ -849,10 +850,27 @@ describe("an as-built record read again is named for what it holds (#2774)", () 
     const name = `extract-${git("rev-parse", "base").slice(0, 7)}..${git("rev-parse", "HEAD").slice(0, 7)}`;
     expect(again.changeset).toMatchObject({ id: first.changeset.id, name, renamedFrom: first.changeset.name });
     expect(await changesets()).toEqual([name]);
+    // The description codebase_extract wrote names the commit too.
+    const shown = ok(await changesetShowHandler({ changeset: name, rootPath: root } as any));
+    expect(shown.description).toContain(`As-built extraction of the code at ${git("rev-parse", "HEAD").slice(0, 7)}`);
     // The agent still holds the old name.
     const byOld = await run({ changeset: first.changeset.name, decide: [NONE] });
     expect(byOld.changeset).toMatchObject({ id: first.changeset.id, name });
     expect(await changesets()).toEqual([name]);
+  }, SLOW);
+
+  it("leaves the name, and answers the run, when the rename fails", async () => {
+    const first = await run({ decide: [ENTITY] });
+    await commitCode();
+    const update = StagingAreaManager.prototype.update;
+    const failing = spyOn(StagingAreaManager.prototype, "update").mockImplementation(async function (this: StagingAreaManager, ...args: any[]) {
+      if (args[1]?.name) throw new Error("disk full");
+      return (update as any).apply(this, args);
+    });
+    const again = await run();
+    failing.mockRestore();
+    expect(again.changeset).toMatchObject({ id: first.changeset.id, name: first.changeset.name });
+    expect(again.changeset.renamedFrom).toBeUndefined();
   }, SLOW);
 
   it("keeps a name the agent gave it", async () => {
@@ -882,6 +900,13 @@ describe("an earlier record a run leaves as it was is named (#2914)", () => {
     const after = await run();
     expect(after.changesetChosen).toContain(`'${first.changeset.name}' holds an earlier record of this range`);
     expect(after.changesetChosen).toContain("this run did not update it");
+  }, SLOW);
+
+  it("leaves a files-limited run beside the whole range's record to its own message", async () => {
+    await run({ decide: [ENTITY] });
+    await commitCode();
+    const limited = await run({ files: [SERVICE_FILE] });
+    expect(limited.changesetChosen ?? "").not.toContain("earlier record");
   }, SLOW);
 
   it("says nothing of a record of another range", async () => {
