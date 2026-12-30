@@ -1,0 +1,19 @@
+id: changeset-1798615113050-zi6rtf9l6
+name: codebase-verify-does-no-avoidable-work
+description: |-
+  Make `codebase_verify` with no arguments much faster on a large model, **with byte-identical answers** (#2893). No cache of the analyzer's report: that is #2898.
+
+  **In scope**
+  - One model load per verify: the MCP handler passes its cached model to `CbmAnalyzer verify`, the verify engine and the layer checks. Nothing in verify changes it. The model cache's fingerprint takes in the changesets the active one depends on.
+  - Changeset statuses for recorded rejections are read only for the changesets an unstage decision names.
+  - The card graph serves a per-file `Function` search from the whole read it already made, and reads `CALLS` once.
+  - `query_graph` asks for the largest page, and a cut page with no way on is an error.
+  - `exportedElsewhere` only tries the export forms the file holds; each test file is parsed once; the analyzer client splits lines only when one ends; the project name comes from `index_status`.
+
+  **Done when** the answers are the same with no arguments, `layers`, `files`, `since` and an active changeset, and the time is measured before and after.
+created: 2026-12-30T07:18:33.156Z
+status: staged
+baseSnapshot: v2:sha256:4c960ab2fe5a97f4c5223c23f7c8a95a7f0b28b840ee93585e61590c8afcac67
+origin:
+  kind: plan
+purpose: plan
