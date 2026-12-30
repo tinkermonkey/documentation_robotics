@@ -7138,12 +7138,11 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           const merged = narrowing ? mergeRunLists(carrySource?.lists, runLists, changes?.changed ?? exactFiles ?? new Set()) : { ...carrySource?.lists, ...runLists };
           if (merged.suggestedLinks) merged.suggestedLinks = (merged.suggestedLinks as Array<{ key: string }>).filter((l) => !acceptedKeys.has(l.key) && !decisions.notRelationships[l.key]);
           // What a stale index holds out is this pass's own (#2609): which files are stale changes between runs, so an earlier run's held items are never carried; nor is what a run did with the decisions before it.
-          for (const held of ["heldDeletes", "heldSketches", "carried", "sameFile"] as const) {
+          // A plan read this pass gives the whole coverage list: a row for an element taken out of the plan does not stay (#2720).
+          for (const held of ["heldDeletes", "heldSketches", "carried", "sameFile", ...(listedCoverage ? (["planCoverage"] as const) : [])] as const) {
             if (runLists[held]) merged[held] = runLists[held];
             else delete merged[held];
           }
-          // Plan coverage is worked out for every planned element on each pass: nothing an earlier one listed is added to it (#2720).
-          if (runLists.planCoverage) merged.planCoverage = runLists.planCoverage;
           // The account is of the whole range already: this pass's entries, and the earlier run's for the files it didn't read (#2632).
           if (runLists.rangeFiles) merged.rangeFiles = runLists.rangeFiles;
           if (runLists.leftOut) merged.leftOut = runLists.leftOut;
@@ -7212,6 +7211,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         };
         // Verify mode: which planned elements the as-built side has, and which cards could be the others.
         let coverage: PlanCoverageItem[] = [];
+        // The list the run records: this pass's rows, and an earlier pass's for the planned elements outside its layers. Null when no plan was read.
+        let listedCoverage: PlanCoverageItem[] | null = null;
         let rejectionsUnread: string[] = [];
         if (since && recordedPrevious) {
           const planChangeset = await manager.load(recordedPrevious.id);
@@ -7278,7 +7279,12 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             const unread = new Set(plannedRefs.filter((p) => p.op === "update" && changedOf(p) === "unread").map((p) => p.id));
             coverage = coverage.map((c) => (c.status === "none" && unread.has(c.planned) ? (earlier.get(c.planned) ?? c) : c));
           }
-          coverage.sort((a, b) => rank[a.status] - rank[b.status] || a.planned.localeCompare(b.planned));
+          const byStatus = (a: PlanCoverageItem, b: PlanCoverageItem) => rank[a.status] - rank[b.status] || a.planned.localeCompare(b.planned);
+          coverage.sort(byStatus);
+          if (fullPlan) {
+            const outside = new Set(fullPlan.elements.filter((e) => layers && !layers.includes(e.layer)).map((e) => e.id));
+            listedCoverage = [...coverage, ...((carrySource?.lists?.planCoverage ?? []) as PlanCoverageItem[]).filter((c) => outside.has(c.planned))].sort(byStatus);
+          }
         }
         const coverageCounts = {
           total: coverage.length,
@@ -7288,7 +7294,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           // Of the candidates, the planned updates with no card: their changed code is what to read.
           ...(coverage.some((c) => c.codeChanged) ? { codeChanged: coverage.filter((c) => c.codeChanged).length } : {}),
         };
-        keepList("planCoverage", coverage);
+        keepList("planCoverage", listedCoverage ?? coverage);
         const pendingPath = path.join(extractDir(projectRoot), PENDING_FILE);
         const lastRunPath = path.join(extractDir(projectRoot), LAST_RUN_FILE);
         const uncommittedHashes = saved ? saved.run.uncommitted : await uncommittedAsRead();

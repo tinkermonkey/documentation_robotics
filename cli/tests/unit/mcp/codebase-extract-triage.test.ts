@@ -958,25 +958,29 @@ describe("codebase_extract intent and plan coverage", () => {
     const h = harness();
     h.changes.value = { base: "abc123", changed: new Set(["src/app/plan.ts", "src/app/plan.test.ts"]), deleted: new Map(), hunks: new Map([["src/app/plan.ts", "all"], ["src/app/plan.test.ts", "all"]]) };
     ok(await changesetCreateHandler({ name: "plan-the-planner", description: "Add the planner.", rootPath }));
-    ok(await modelAddHandler({ elements: [{ layer: "application", type: "applicationfunction", name: "buildPlan" }, { layer: "application", type: "applicationfunction", name: "undoPlan" }], rootPath }));
+    ok(await modelAddHandler({ elements: [{ layer: "application", type: "applicationfunction", name: "buildPlan" }, { layer: "application", type: "applicationfunction", name: "undoPlan" }, { layer: "testing", type: "testcasesketch", name: "plans", attributes: { status: "implemented" } }], rootPath }));
     clearModelCache();
     const handler = createCodebaseExtractHandler(h.deps);
     const args = { changeset: "planner-as-built", confirm: true as const, rootPath };
+    const listedIds = async () => ok(await handler({ changeset: "planner-as-built", list: "planCoverage", rootPath })).items.map((i: any) => i.planned).sort();
     ok(await handler({ ...args, since: "main", decide: [{ card: "buildPlan", as: "application.applicationfunction", reason: "planned" }] }));
     const narrow = ok(await handler({ ...args, files: ["src/app/plan.test.ts"], detail: "full" }));
-    expect(narrow.planCoverage).toMatchObject({ total: 2, staged: 1, candidates: 1, none: 0 });
+    expect(narrow.planCoverage).toMatchObject({ total: 3, staged: 1, candidates: 1, none: 1 });
     const listed = ok(await handler({ changeset: "planner-as-built", list: "planCoverage", rootPath }));
     expect(listed.items.map((i: any) => [i.planned, i.status])).toEqual([
       ["application.applicationfunction.undo-plan", "candidates"],
+      ["testing.testcasesketch.plans", "none"],
       ["application.applicationfunction.build-plan", "staged"],
     ]);
+    // A pass over fewer layers keeps the rows of the others.
+    ok(await handler({ ...args, files: ["src/app/plan.test.ts"], layers: ["application"], detail: "full" }));
+    expect(await listedIds()).toEqual(["application.applicationfunction.build-plan", "application.applicationfunction.undo-plan", "testing.testcasesketch.plans"]);
     // Taken out of the plan, it is out of the list too, narrower run or not.
     ok(await changesetActivateHandler({ changeset: "plan-the-planner", rootPath }));
     ok(await changesetUnstageHandler({ elementId: "application.applicationfunction.undo-plan", rootPath }));
     clearModelCache();
     ok(await handler({ ...args, files: ["src/app/plan.test.ts"], detail: "full" }));
-    const after = ok(await handler({ changeset: "planner-as-built", list: "planCoverage", rootPath }));
-    expect(after.items.map((i: any) => i.planned)).toEqual(["application.applicationfunction.build-plan"]);
+    expect(await listedIds()).toEqual(["application.applicationfunction.build-plan", "testing.testcasesketch.plans"]);
   }, SLOW);
 
   it("plan coverage does not take another function of the file for a symbol still declared (#2693)", async () => {
