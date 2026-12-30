@@ -11,6 +11,7 @@
 import { LayerFileConflictError, Model } from "./model.js";
 import { Element, stampUpdatedMetadata } from "./element.js";
 import { elementIdentifiers } from "./relationships.js";
+import { linkEnds } from "./link-ends.js";
 import { stagedAddKeysOf } from "./relationship-staging.js";
 import { StagingAreaManager } from "./staging-area.js";
 import { CLIError } from "../utils/errors.js";
@@ -417,11 +418,23 @@ export class MutationHandler {
       const ids = new Set(identifiers);
       // A cascade delete stages one handler per element; a row between two deleted
       // elements must not be staged for removal twice.
-      // One removed at this id and then added for the element that took it is there to remove (#2866).
+      // One removed at this id and then added for the element that took it is there to remove (#2866). Where a rename
+      // brought it, its add is taken off: a removal beside it would be left once the id's own element is back.
       const alreadyStaged = new Set<string>();
-      for (const change of activeChangeset.changes) {
+      const brought: StagedChange[] = [];
+      for (const change of activeChangeset.changes as StagedChange[]) {
         if (change.type === "relationship-delete") alreadyStaged.add(change.elementId);
-        else if (change.type === "relationship-add") alreadyStaged.delete(change.elementId);
+        else if (change.type === "relationship-add") {
+          const { source, target } = linkEnds(change);
+          const [from, , to] = change.elementId.split("::");
+          if ((ids.has(from) && source?.path) || (ids.has(to) && target?.path)) brought.push(change);
+          else alreadyStaged.delete(change.elementId);
+        }
+      }
+      if (brought.length > 0) {
+        const base = await this.context.model.getVirtualProjectionEngine().landingBase(this.context.model, activeChangeset);
+        const has = new Set((base.getBaseRelationships?.() ?? []).map((rel) => `${rel.source}::${rel.predicate}::${rel.target}`));
+        for (const change of brought) if (!has.has(change.elementId)) alreadyStaged.add(change.elementId);
       }
       const dangling = this.context.model.relationships
         .getAll()
@@ -444,7 +457,7 @@ export class MutationHandler {
           timestamp,
         });
       }
-      await this.stagingManager.stageMany(activeChangeset.id, changes);
+      await this.stagingManager.stageMany(activeChangeset.id, changes, [], brought);
       return;
     }
 

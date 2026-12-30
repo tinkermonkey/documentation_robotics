@@ -351,6 +351,20 @@ describe("a landing goes through", () => {
     expect(await rows()).toEqual(note ? [[OTHER, SELLER, note]] : [[SPARE, SELLER, "new"]]);
   });
 
+  it("when the plan swaps two linked elements, deletes one and renames the other back", async () => {
+    await base(async () => {
+      await link(THIRD, "third's");
+      await link(OTHER, "other's");
+    });
+    await rename(THIRD, SPARE);
+    await rename(OTHER, THIRD);
+    await rename(SPARE, OTHER);
+    await w.ok("model_delete", { id: OTHER });
+    await rename(THIRD, OTHER);
+    expect(await land()).toBe("landed");
+    expect(await rows()).toEqual([[OTHER, SELLER, "other's"]]);
+  });
+
   it("when both sides swap two elements and the plan then renames one again", async () => {
     const swap = async () => {
       await rename(THIRD, SPARE);

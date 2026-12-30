@@ -115,8 +115,8 @@ describe("a landing keeps each element's values its own, in any order of moves a
     /** The base's links each time a changeset moved an element or let it go. */
     const moves = new Map<string, Array<[string, Notes]>>();
     const movedBy = (changeset: string) => moves.get(changeset) ?? moves.set(changeset, []).get(changeset)!;
-    /** Records what a call did to the links the plan shows. `own` are the notes the changeset had staged before it. */
-    const follow = async (changeset: string, seen: Notes, held: Places, own: ReadonlyArray<string | null>): Promise<void> => {
+    /** Records what a call did to the links the plan shows. `isOwn` says whether the changeset had made one before it. */
+    const follow = async (changeset: string, seen: Notes, held: Places, isOwn: (link: string, note: string | null) => boolean): Promise<void> => {
       const [shown, base, mine] = [await w.notes("view"), await w.notes("base"), noteEditsOf(changeset)];
       const [now, at] = [await places("view"), await places("base")];
       const [had, there] = [held, now].map((all) => Object.values(all).map((e) => e.who));
@@ -129,7 +129,7 @@ describe("a landing keeps each element's values its own, in any order of moves a
         const [was, to] = [back ? noteOf(base, link) : noteOf(seen, link), noteOf(shown, link)];
         if (was === to && !back) continue;
         // Changed as the base has it now, that is what the plan found. A note of the plan's own is none it found.
-        const from = back || was === noteOf(base, link) ? was : (mine.get(link) ?? { from: own.includes(was) ? noteOf(base, link) : was }).from;
+        const from = back || was === noteOf(base, link) ? was : (mine.get(link) ?? { from: isOwn(link, was) ? noteOf(base, link) : was }).from;
         if (from === to) mine.delete(link);
         else {
           // A rename removes no link: one that goes with it was hidden, by a change at its dotted ids for another element.
@@ -147,12 +147,15 @@ describe("a landing keeps each element's values its own, in any order of moves a
     const act = async (side: "plan" | "base", kinds: string[], changeset = "plan"): Promise<void> => {
       const seen = await links("view");
       const [notes, had] = [await w.notes("view"), await places("view")];
-      const notesIn = async (name: string) => (await w.staged(name)).map((change) => change.after?.properties?.note ?? null);
-      // One a rename carried from the plan it depends on is that plan's.
-      const theirs = changeset === "next" ? await notesIn("plan") : [];
-      const stagedNotes = (await notesIn(changeset)).filter((one) => !theirs.includes(one));
+      // The links the changeset itself had made before this, not those a rename of its brought along.
+      const made = (await w.staged(changeset)).filter((change) => change.type === "relationship-add" && !change.madeOn?.source?.path && !change.madeOn?.target?.path);
+      const isOwn = (link: string, note: string | null) => {
+        const at = (end: string) => placeOf(had, end) ?? end;
+        const [source, predicate, target] = link.split(" ");
+        return made.some((change) => change.elementId === `${at(source)}::${predicate}::${at(target)}` && String(change.after.properties?.note ?? "") === note);
+      };
       await w.act(side, kinds, changeset, wider);
-      if (wider && side === "plan") await follow(changeset, notes, had, stagedNotes);
+      if (wider && side === "plan") await follow(changeset, notes, had, isOwn);
       const left = await links("view");
       const { added, removed } = editsOf(changeset);
       // Taken back is not done at all. A link that goes or comes with its element is no edit of it.
