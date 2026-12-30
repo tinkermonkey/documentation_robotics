@@ -92,25 +92,6 @@ describe("usedByChanged (#2721)", () => {
     ]);
   });
 
-  it("#2714: leaves out a call matched to another file's function by its name alone, and keeps one an import or the index ties", () => {
-    const matched = { strategy: "unique_name", confidence: 0.75, candidates: 1, callee: "x", calleeImportance: 1 };
-    const [local, imported, resolved, method, older] = callsFromRun("local", "imported", "resolved", "method", "older");
-    method.to.qualifiedName = qn(HELPERS, "Helper.method");
-    const edges: ExtractedEdge[] = [
-      { ...local, evidence: matched },
-      { ...imported, evidence: matched, imported: true },
-      { ...resolved, evidence: { ...matched, strategy: "lsp_ts_import" } },
-      { ...method, evidence: matched },
-      older,
-    ];
-    const text = "export function run(local: () => void) {\n  local(); imported(); resolved(); h.method(); older();\n}\n";
-    const found = ids({ files: { "src/run.ts": { text, lines: [2] } }, edges, elements: helpers("local", "imported", "resolved", "method", "older") });
-    expect(found.map(([name]) => name).sort()).toEqual(["imported", "method", "older", "resolved"]);
-    // The graph has no edge for `import()`, so in a file with one the name may be imported.
-    const dynamic = "export async function run() {\n  const { local } = await import(\"./helpers.js\"); local();\n}\n";
-    expect(ids({ files: { "src/run.ts": { text: dynamic, lines: [2] } }, edges: [edges[0]], elements: helpers("local") })).toEqual([["local", "changedLine"]]);
-  });
-
   it("names a callee under a condition the range changed, though its own call line didn't change", () => {
     const text = "export function run(a: boolean, b: boolean) {\n  if (a && b) {\n    started();\n  }\n}\n";
     expect(ids({ files: { "src/run.ts": { text, lines: [2] } }, edges: callsFromRun("started"), elements: helpers("started") })).toEqual([["started", "condition"]]);

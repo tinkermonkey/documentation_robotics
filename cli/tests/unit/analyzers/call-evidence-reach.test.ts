@@ -91,7 +91,7 @@ describe("fileReach by the imported name (#2714)", () => {
     const all = [...DEFINED, ...defined];
     const files = [...new Set([...edges.flatMap(([from, to]) => [from, to]), ...all.map(([f]) => f)])];
     const reaches = fileReach(edges, files, { project: "p", symbols: all });
-    return (user: string, name: string, definer = IMPL) => reaches(user, definer, qn(definer, name));
+    return (user: string, name: string, definer = IMPL, namedOnly = false) => reaches(user, definer, qn(definer, name), namedOnly);
   };
 
   it("ties the name a file imports, and not another name of the same file", () => {
@@ -155,19 +155,50 @@ describe("fileReach by the imported name (#2714)", () => {
     }
   });
 
-  it("reads a name that is also the end of the path as the name, except where a file may pass on or require the whole module", () => {
+  it("ties the file for an import named like it, which may be its default or the whole module, whether or not the file defines that name", () => {
     const format = "src/format.ts";
     const defined: Array<[string, string]> = [[format, qn(format, "format")], [format, qn(format, "formatDate")]];
     const tied = tie([
       ["src/a.ts", format, "format"],
-      ["src/a.js", format, "format"],
       ["src/passes.ts", format, "format"],
       ["src/b.ts", "src/passes.ts", "formatDate"],
     ], defined);
     expect(tied("src/a.ts", "format", format)).toBe(true);
-    expect(tied("src/a.ts", "formatDate", format)).toBe(false);
-    expect(tied("src/a.js", "formatDate", format)).toBe(true);
+    // `import format from "./format"` and `import * as format` read the same as `import { format }`.
+    expect(tied("src/a.ts", "formatDate", format)).toBe(true);
     expect(tied("src/b.ts", "formatDate", format)).toBe(true);
+  });
+
+  it("follows a namespace a file imports and exports again, by the name it is asked for", () => {
+    const external = "src/lib/external.ts";
+    const defined: Array<[string, string]> = [[external, qn(external, "parse")]];
+    const tied = tie([
+      ["src/lib/index.ts", external, "z"],
+      ["src/a.ts", "src/lib/index.ts", "z"],
+      ["src/plain.ts", external, "z"],
+      ["src/plain.ts", IMPL, "other"],
+      ["src/b.ts", "src/plain.ts", "z"],
+    ], defined);
+    expect(tied("src/a.ts", "parse", external)).toBe(true);
+    expect(tied("src/b.ts", "parse", external)).toBe(true);
+    // What plain.ts imports under another name is for its own use.
+    expect(tied("src/b.ts", "load")).toBe(false);
+  });
+
+  it("goes to a file directly in an imported folder that has no index file", () => {
+    const tied = tie([["src/a.ts", "src/raw", "load"]], [["src/raw/one.ts", qn("src/raw/one.ts", "load")], ["src/raw/deep/two.ts", qn("src/raw/deep/two.ts", "load")]]);
+    expect(tied("src/a.ts", "load", "src/raw/one.ts")).toBe(true);
+    expect(tied("src/a.ts", "load", "src/raw/deep/two.ts")).toBe(false);
+  });
+
+  it("asked for the imported name alone, leaves out an import that may bring any name", () => {
+    const other = "src/other.ts";
+    const tied = tie([["src/a.ts", other, "save"], ["src/a.ts", IMPL, "impl"], ["src/b.ts", "src/store.ts", "save"], ["src/store.ts", IMPL, "js"]], [[other, qn(other, "save")]]);
+    expect(tied("src/a.ts", "save")).toBe(true);
+    expect(tied("src/a.ts", "save", IMPL, true)).toBe(false);
+    expect(tied("src/b.ts", "save", IMPL, true)).toBe(true);
+    const python = fileReach([["app/use.py", "app/money.py", "tax"]], [], { project: "p", symbols: [] });
+    expect(python("app/use.py", "app/money.py", "p.app.money.tax", true)).toBe(false);
   });
 
   it("ties a member by its file or its class's name, and another language by the file", () => {
@@ -192,6 +223,7 @@ describe("an assignment to a bare name (#2823)", () => {
     expect(assignsBareName("src/a.ts", "const runs = 3; other.runsLeft = runs;", "runs")).toBe(true);
     expect(assignsBareName("src/a.ts", "s?.runs = 3; s.#runs = 1", "runs")).toBe(false);
     expect(assignsBareName("src/a.ts", "s.$el = 3", "$el")).toBe(false);
+    expect(assignsBareName("src/a.ts", "x = 3", "a(b")).toBe(true);
     // Java and C# reach their own field by its bare name.
     expect(assignsBareName("src/Pet.java", "runs = 3;", "runs")).toBe(false);
   });

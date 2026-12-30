@@ -952,7 +952,8 @@ export async function collectExtraction(
       const name = bareCallee(str(callee) ?? undefined);
       const importedFrom = name && from.file ? importsOf.get(importKey(from.file, name)) ?? [] : [];
       // A name imported through a file that passes it on comes from the callee's file as well (#2714).
-      const passedOn = tie.imported && importedFrom.length > 0 && name === to.name && !isMember(graph.project, to.file!, bq);
+      const passedOn =
+        !!from.file && !!to.file && importedFrom.length > 0 && name === to.name && !isMember(graph.project, to.file, bq) && factsIndex.reaches(from.file, to.file, bq, true);
       const evidence: CallEvidence = {
         confidence: conf,
         ...(str(strategy) ? { strategy: str(strategy)! } : {}),

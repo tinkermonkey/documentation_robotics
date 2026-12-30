@@ -19,7 +19,6 @@ import { requireTypeScript, scriptKind } from "./cards/js-tests.js";
 import { TEST_PATH } from "./cards/routes.js";
 import { symbolSpellings, type ExtractionGraph } from "./cards/extract.js";
 import { changedInRange } from "./code-changes.js";
-import { isMember, resolvedToDefinition } from "./call-evidence.js";
 import { allBySymbol, indexExisting, languageFamily, weakCallKeys, type CodeChanges, type ExistingIndex } from "./extraction-plan.js";
 
 export type UseReason = "condition" | "changedLine";
@@ -309,21 +308,6 @@ function programElement(index: ExistingIndex, program: string) {
   );
 }
 
-/** An import the graph has no edge for: a file with one may call what no edge says it imports. */
-const DYNAMIC_IMPORT = /\bimport\s*\(/;
-
-/**
- * Whether a JS or TS call is matched to another file's function by its name alone: the caller's file imports no such name from there
- * and nothing resolved the call, so it is likely a local function's or a parameter's (#2714). A call of a method says nothing by
- * its imports (its object may come from anywhere), so it is kept.
- */
-function matchedByNameAlone(e: ExtractionGraph["edges"][number], project: string): boolean {
-  if (e.imported || !e.evidence?.strategy || resolvedToDefinition(e.evidence.strategy)) return false;
-  const { file: from } = e.from;
-  const { file: to, qualifiedName } = e.to;
-  return !!from && !!to && from !== to && SCRIPT.test(from) && SCRIPT.test(to) && !isMember(project, to, qualifiedName);
-}
-
 /**
  * The elements the changed code uses ({@link ChangedUse}), one lead each: those under a changed condition first, then
  * the calls made for what they do, then the other calls on changed lines, and the common helpers last. `notComputed`
@@ -339,7 +323,6 @@ export function usedByChanged(input: ChangedUsesInput): { uses: ChangedUse[]; no
 
   const files = new Map<string, FileLines>();
   const scripts = new Map<string, ScriptReading>();
-  const importsUnseen = new Set<string>();
   for (const file of changes.changed) {
     const ranges = changes.hunks.get(file);
     if (!ranges || !CODE.test(file) || TEST_PATH.test(file)) continue;
@@ -347,7 +330,6 @@ export function usedByChanged(input: ChangedUsesInput): { uses: ChangedUse[]; no
     if (typeof text !== "string") continue;
     const lines = fileLines(file, text, ranges);
     files.set(file, lines);
-    if (DYNAMIC_IMPORT.test(text)) importsUnseen.add(file);
     if (!SCRIPT.test(file)) continue;
     try {
       scripts.set(file, readScript(file, text, lines));
@@ -364,7 +346,6 @@ export function usedByChanged(input: ChangedUsesInput): { uses: ChangedUse[]; no
     const from = languageFamily(e.from.file);
     const to = languageFamily(e.to.file);
     if (from && to && from !== to) continue;
-    if (!importsUnseen.has(e.from.file) && matchedByNameAlone(e, extraction.project)) continue;
     (callsFrom.get(e.from.file) ?? callsFrom.set(e.from.file, []).get(e.from.file)!).push(e);
   }
 
