@@ -1,0 +1,223 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798588454721-y493r3l80",
+  "changesetName": "analyzer-failures-as-built",
+  "gitHead": "0c57929719732102ae50b79b8bad4d6a196d11de",
+  "since": "origin/main",
+  "base": "0bfe52aebe40701def22c38600c5c40db658cb55",
+  "layers": null,
+  "writtenAt": "2026-12-29T23:57:20.291Z",
+  "staged": [
+    {
+      "id": "data-model.objectschema.analyzer-process",
+      "file": "cli/src/analyzers/start-failure.ts",
+      "symbol": "AnalyzerProcess",
+      "name": "AnalyzerProcess",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.analyzer-mismatch",
+      "file": "cli/src/mcp/tools/codebase-shared.ts",
+      "symbol": "AnalyzerMismatch",
+      "name": "AnalyzerMismatch",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.running-analyzer-processes",
+      "file": "cli/src/analyzers/start-failure.ts",
+      "symbol": "runningAnalyzerProcesses",
+      "name": "runningAnalyzerProcesses",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.start-failure-suggestions",
+      "file": "cli/src/analyzers/start-failure.ts",
+      "symbol": "startFailureSuggestions",
+      "name": "startFailureSuggestions",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.index-metadata-records-the-analyzer-version-round-trips-analyzer-version-and-analyzer-path-and-9d0da928",
+      "file": "cli/tests/unit/analyzers/analyzer-version.test.ts",
+      "symbol": "index metadata records the analyzer version > round-trips analyzer_version and analyzer_path, and reads metadata written without them",
+      "name": "index metadata records the analyzer version > round-trips analyzer_version and analyzer_path, and reads metadata written without them",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.start-failure-suggestions-does-not-look-for-processes-when-the-binary-itself-failed",
+      "file": "cli/tests/unit/analyzers/start-failure.test.ts",
+      "symbol": "startFailureSuggestions > does not look for processes when the binary itself failed",
+      "name": "startFailureSuggestions > does not look for processes when the binary itself failed",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.start-failure-suggestions-fits-one-note",
+      "file": "cli/tests/unit/analyzers/start-failure.test.ts",
+      "symbol": "startFailureSuggestions > fits one note",
+      "name": "startFailureSuggestions > fits one note",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.start-failure-suggestions-keeps-the-timeout-and-version-steps-when-no-shared-process-is-running",
+      "file": "cli/tests/unit/analyzers/start-failure.test.ts",
+      "symbol": "startFailureSuggestions > keeps the timeout and --version steps when no shared process is running",
+      "name": "startFailureSuggestions > keeps the timeout and --version steps when no shared process is running",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.start-failure-suggestions-names-the-running-daemon-with-its-process-id-and-age-and-says-nothing-a4d73a90",
+      "file": "cli/tests/unit/analyzers/start-failure.test.ts",
+      "symbol": "startFailureSuggestions > names the running daemon with its process id and age, and says nothing should be stopped",
+      "name": "startFailureSuggestions > names the running daemon with its process id and age, and says nothing should be stopped",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.start-failure-suggestions-says-a-daemon-with-no-index-run-may-be-hung",
+      "file": "cli/tests/unit/analyzers/start-failure.test.ts",
+      "symbol": "startFailureSuggestions > says a daemon with no index run may be hung",
+      "name": "startFailureSuggestions > says a daemon with no index run may be hung",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.start-failure-suggestions-says-what-a-cache-folder-or-build-conflict-takes",
+      "file": "cli/tests/unit/analyzers/start-failure.test.ts",
+      "symbol": "startFailureSuggestions > says what a cache folder or build conflict takes",
+      "name": "startFailureSuggestions > says what a cache folder or build conflict takes",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.stdio-client-with-an-analyzer-that-cant-start-gives-the-analyzer-a-start-deadline-inside-its-own-25b439ed",
+      "file": "cli/tests/unit/analyzers/start-failure.test.ts",
+      "symbol": "StdioClient with an analyzer that can't start > gives the analyzer a start deadline inside its own, unless one is set",
+      "name": "StdioClient with an analyzer that can't start > gives the analyzer a start deadline inside its own, unless one is set",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.stdio-client-with-an-analyzer-that-cant-start-says-what-it-last-wrote-to-stderr-when-it-exits-f97cc933",
+      "file": "cli/tests/unit/analyzers/start-failure.test.ts",
+      "symbol": "StdioClient with an analyzer that can't start > says what it last wrote to stderr when it exits without an answer",
+      "name": "StdioClient with an analyzer that can't start > says what it last wrote to stderr when it exits without an answer",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.stdio-client-with-an-analyzer-that-cant-start-says-what-the-analyzer-answered-before-exiting",
+      "file": "cli/tests/unit/analyzers/start-failure.test.ts",
+      "symbol": "StdioClient with an analyzer that can't start > says what the analyzer answered before exiting",
+      "name": "StdioClient with an analyzer that can't start > says what the analyzer answered before exiting",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-analyzers-own-words-are-kept-without-its-advice-to-stop-or-close-something",
+      "file": "cli/tests/unit/analyzers/start-failure.test.ts",
+      "symbol": "the analyzer's own words > are kept, without its advice to stop or close something",
+      "name": "the analyzer's own words > are kept, without its advice to stop or close something",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-analyzers-own-words-arrive-before-dr-gives-up-since-the-analyzer-is-given-less-time-than-dr-4417fd0c",
+      "file": "cli/tests/unit/analyzers/start-failure.test.ts",
+      "symbol": "the analyzer's own words > arrive before dr gives up, since the analyzer is given less time than dr waits",
+      "name": "the analyzer's own words > arrive before dr gives up, since the analyzer is given less time than dr waits",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-analyzers-running-processes-can-run-ps-on-this-machine",
+      "file": "cli/tests/unit/analyzers/start-failure.test.ts",
+      "symbol": "the analyzer's running processes > can run ps on this machine",
+      "name": "the analyzer's running processes > can run ps on this machine",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-analyzers-running-processes-gives-an-age-in-its-two-largest-units",
+      "file": "cli/tests/unit/analyzers/start-failure.test.ts",
+      "symbol": "the analyzer's running processes > gives an age in its two largest units",
+      "name": "the analyzer's running processes > gives an age in its two largest units",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-analyzers-running-processes-reads-the-daemon-and-index-runs-from-ps-and-nothing-that-only-aab8d53d",
+      "file": "cli/tests/unit/analyzers/start-failure.test.ts",
+      "symbol": "the analyzer's running processes > reads the daemon and index runs from ps, and nothing that only mentions them",
+      "name": "the analyzer's running processes > reads the daemon and index runs from ps, and nothing that only mentions them",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.stdio-client-initialize-timeout-defaults-to-40-seconds-past-the-analyzers-own-30-s-start-deadline",
+      "file": "cli/tests/unit/analyzers/stdio-client.test.ts",
+      "symbol": "StdioClient > Initialize Timeout > defaults to 40 seconds, past the analyzer's own 30 s start deadline",
+      "name": "StdioClient > Initialize Timeout > defaults to 40 seconds, past the analyzer's own 30 s start deadline",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-with-an-analyzer-that-will-not-start-2807-says-the-installed-analyzer-could-not-be-bc584df9",
+      "file": "cli/tests/unit/mcp/changeset-verify-cli-parity.test.ts",
+      "symbol": "changeset_verify with an analyzer that will not start (#2807) > says the installed analyzer could not be started, with its error, not that none is installed",
+      "name": "changeset_verify with an analyzer that will not start (#2807) > says the installed analyzer could not be started, with its error, not that none is installed",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-detect-changes-fallback-is-said-first-with-what-to-do-next-1991-says-to-run-again-not-to-re-index-fed34d00",
+      "file": "cli/tests/unit/mcp/codebase-extract-answers.test.ts",
+      "symbol": "a detect_changes fallback is said first, with what to do next (#1991) > says to run again, not to re-index, when the analyzer could not resolve the commits (#2689)",
+      "name": "a detect_changes fallback is said first, with what to do next (#1991) > says to run again, not to re-index, when the analyzer could not resolve the commits (#2689)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.index-freshness-bug-11-names-the-binary-and-version-on-each-side-and-codebase-index-says-so-as-it-125e5eed",
+      "file": "cli/tests/unit/mcp/codebase-tools.test.ts",
+      "symbol": "index freshness (bug 11) > names the binary and version on each side, and codebase_index says so as it rebuilds (#2688)",
+      "name": "index freshness (bug 11) > names the binary and version on each side, and codebase_index says so as it rebuilds (#2688)",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [],
+  "suggestedDeletes": []
+}

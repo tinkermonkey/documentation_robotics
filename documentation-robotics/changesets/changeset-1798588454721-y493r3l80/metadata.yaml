@@ -1,0 +1,13 @@
+id: changeset-1798588454721-y493r3l80
+name: analyzer-failures-as-built
+description: "As-built record of the analyzer failure messages (#2786, #2807, #2688, #2689)."
+created: 2026-12-29T23:54:14.804Z
+status: staged
+baseSnapshot: v2:sha256:e1020e75fc1e95b5ed11192d8b05862a117d626982bcb0a804de78c54a8471f4
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798587307664-6n7x4x8jj
+scope:
+  since: origin/main
+  codeCommit: 0c57929719732102ae50b79b8bad4d6a196d11de

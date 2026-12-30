@@ -1,0 +1,19 @@
+id: changeset-1798587307664-6n7x4x8jj
+name: analyzer-failures-name-the-cause
+description: |-
+  When the code analyzer fails, dr names the real cause and a step that can help (#2786, #2807, #2688, #2689).
+
+  **In scope:**
+  - dr keeps the analyzer's own refusal (a JSON-RPC error with no id) and the last thing it wrote to stderr, instead of dropping them, and lets the analyzer's own start deadline run out before dr's.
+  - A start failure names the shared analyzer daemon and index runs that are running (process id, age). dr stops none of them.
+  - `changeset_verify` says the installed analyzer could not be started, with its error.
+  - A stale index built by another analyzer names both binaries' paths and versions, and a rebuild says so first.
+  - The `detect_changes` fallback for a commit the analyzer can't resolve says to run again, not to re-index.
+
+  **Done when:** each case is covered by a test with a fake analyzer.
+created: 2026-12-29T23:35:07.757Z
+status: staged
+baseSnapshot: v2:sha256:e1020e75fc1e95b5ed11192d8b05862a117d626982bcb0a804de78c54a8471f4
+origin:
+  kind: plan
+purpose: plan
