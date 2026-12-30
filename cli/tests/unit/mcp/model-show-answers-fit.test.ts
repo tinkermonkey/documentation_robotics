@@ -10,7 +10,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { z } from "zod";
 import { Model } from "../../../src/core/model.js";
-import { COMPACT_ANSWER_BYTES, DEFAULT_ANSWER_BYTES } from "../../../src/core/paging.js";
+import { DEFAULT_ANSWER_BYTES } from "../../../src/core/paging.js";
 import { clearModelCache } from "../../../src/mcp/tools/shared.js";
 import { modelAddHandler } from "../../../src/mcp/tools/model-add.js";
 import { modelShowHandler, modelShowTool } from "../../../src/mcp/tools/model-show.js";
@@ -25,6 +25,9 @@ const WORDS = "It does a thing, at length, and says so. ".repeat(300);
 /** An element whose description alone nearly fills an answer. */
 const HUGE = fn("huge");
 const HUGE_DESCRIPTION = "Nearly a whole answer on its own. ".repeat(1150);
+/** An element whose description alone is past the budget. */
+const OVERSIZE = fn("oversize");
+const OVERSIZE_DESCRIPTION = "More than a whole answer on its own. ".repeat(1300);
 /** Elements with many relationships each, for cards. */
 const CARDED = Array.from({ length: 25 }, (_, i) => fn(`carded-${i}-with-a-long-name-that-says-what-it-does-in-detail`));
 
@@ -49,6 +52,7 @@ beforeAll(async () => {
     elements: [
       element(HUB, "The hub."),
       element(HUGE, HUGE_DESCRIPTION),
+      element(OVERSIZE, OVERSIZE_DESCRIPTION),
       ...WORDY.map((id) => element(id, WORDS)),
       ...CARDED.map((id) => element(id, "Carded. ".repeat(40))),
       ...Array.from({ length: TESTS }, (_, i) => ({
@@ -61,6 +65,7 @@ beforeAll(async () => {
     relationships: [
       ...Array.from({ length: TESTS }, (_, i) => ({ source: testId(i), predicate: "tests", target: HUB })),
       ...Array.from({ length: 30 }, (_, i) => ({ source: testId(i), predicate: "tests", target: HUGE })),
+      ...Array.from({ length: 3 }, (_, i) => ({ source: testId(i), predicate: "tests", target: OVERSIZE })),
       ...CARDED.flatMap((target) => Array.from({ length: 5 }, (_, i) => ({ source: testId(i), predicate: "tests", target }))),
     ],
   });
@@ -151,6 +156,22 @@ describe("model_show with one id (#2795)", () => {
     expect(answer.limitReduced).toBeUndefined();
   });
 
+  it("names the call for what maxConnections leaves off every page", async () => {
+    const { answer } = await show({ id: HUB, detail: "full", maxConnections: 300 });
+    expect(answer.relationships.page.totals.incoming).toBe(300);
+    expect(answer.relationships.message).toContain(`${TESTS - 300} relationships are past maxConnections 300`);
+    const rest = namedCall(answer.relationships.message);
+    expect(rest.maxConnections).toBeUndefined();
+    const { sources } = await readPages(rest, (a) => a.relationships);
+    expect([...sources].sort()).toEqual(everyTest);
+  });
+
+  it("keeps a default read's relationships when the element's own text is past the budget anyway", async () => {
+    const { answer } = await show({ id: OVERSIZE });
+    expect(answer.element.description).toBe(OVERSIZE_DESCRIPTION);
+    expect(answer.relationships.incoming).toHaveLength(3);
+  });
+
   it("says when a limit was lowered to fit", async () => {
     const { bytes, answer } = await show({ id: HUB, sections: ["relationships"], limit: TESTS });
     expect(bytes).toBeLessThanOrEqual(DEFAULT_ANSWER_BYTES);
@@ -196,19 +217,19 @@ describe("model_show with several ids (#2795)", () => {
     expect(rest.answer.elements[0].description).toBe(WORDS);
   });
 
-  it("holds compact cards to the compact budget by default, and an explicit limit to the larger one", async () => {
+  it("keeps a page of 25 cards whole when it fits, and cuts a larger one by size", async () => {
     const byDefault = await show({ ids: CARDED });
-    expect(byDefault.bytes).toBeLessThanOrEqual(COMPACT_ANSWER_BYTES);
-    expect(byDefault.answer.page.returned).toBeLessThan(CARDED.length);
-    expect(byDefault.answer.limitReduced).toBeUndefined();
+    expect(byDefault.answer.page.returned).toBe(CARDED.length);
+    expect(byDefault.answer.page.nextOffset).toBeUndefined();
 
-    const asked = await show({ ids: CARDED, limit: CARDED.length });
+    const asked = await show({ ids: everyTest, limit: everyTest.length });
     expect(asked.bytes).toBeLessThanOrEqual(DEFAULT_ANSWER_BYTES);
-    expect(asked.answer.page.returned).toBeGreaterThan(byDefault.answer.page.returned);
+    expect(asked.answer.page.returned).toBeLessThan(everyTest.length);
+    expect(asked.answer.limitReduced).toContain(`not ${everyTest.length}`);
   });
 
   it("does not repeat a long list of ids in the next page's call", async () => {
-    const { answer } = await show({ ids: CARDED });
+    const { answer } = await show({ ids: CARDED, limit: 10 });
     expect(answer.more).toContain(`call model_show again with the same arguments and offset: ${answer.page.nextOffset}`);
   });
 
@@ -219,6 +240,17 @@ describe("model_show with several ids (#2795)", () => {
     expect(answer.notFound).toHaveLength(answer.page.returned);
     expect(answer.page.nextOffset).toBe(answer.page.returned);
     expect(answer.limitAsked).toBe(unknown.length);
+  });
+
+  it("starts a new page for an element the unknown ids ahead of it leave no room for", async () => {
+    const unknown = Array.from({ length: 120 }, (_, i) => fn(`no-such-element-with-a-long-name-${i}`));
+    const args = { ids: [...unknown, HUGE], detail: "full", limit: 121 };
+    const { bytes, answer } = await show(args);
+    expect(bytes).toBeLessThanOrEqual(DEFAULT_ANSWER_BYTES);
+    expect(answer.elements).toEqual([]);
+    const next = await show({ ...args, offset: answer.page.nextOffset });
+    expect(next.bytes).toBeLessThanOrEqual(DEFAULT_ANSWER_BYTES);
+    expect(next.answer.elements[0].element.description).toBe(HUGE_DESCRIPTION);
   });
 
   it("counts ids that are not in the model in the page it took them from", async () => {
