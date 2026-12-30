@@ -414,7 +414,8 @@ function testSketchStillThere(files: string[], symbol: string | undefined, input
   for (const [id, other] of matched) {
     if (!other.symbol || !other.files.some((f) => files.includes(f))) continue;
     const reads = (a: string, b: string) => ["same", "trailing"].includes(testTitleMatches(a, b) ?? "");
-    if (reads(symbol, other.symbol) || reads(other.symbol, symbol) || tail(symbol) === tail(other.symbol)) {
+    // `Class.method` beside the method's own name, which may hold spaces (a Kotlin backtick name).
+    if (reads(symbol, other.symbol) || reads(other.symbol, symbol) || symbol.endsWith(`.${other.symbol}`) || tail(symbol) === tail(other.symbol)) {
       return {
         reason: "another sketch already pairs this case: the check pairs a case with one sketch, so this one, which names the same case, is left unpaired",
         to_check: "keep one of the two sketches for the case (duplicate_of, printed as \"duplicate of\", names the other), or give this one a title of its own if it covers a different test",

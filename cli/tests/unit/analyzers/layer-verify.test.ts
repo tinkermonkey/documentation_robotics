@@ -397,6 +397,25 @@ describe("layer-verify (#1082)", () => {
     expect((testing.not_checked ?? []).some((g) => g.duplicate_of)).toBe(false);
   });
 
+  it("reads a duplicate Class.method sketch as one, when the method's name holds spaces (#2912)", async () => {
+    await add("testing", "testcasesketch", "shows", { status: "automated" }, TEST_FILE, "OwnerTests.shows the owner");
+    await add("testing", "testcasesketch", "shows again", { status: "automated" }, TEST_FILE, "OwnerTests.shows the owner");
+
+    const node: FakeNode = {
+      label: "Method",
+      name: "shows the owner",
+      qualified_name: `${P}.src.test.OwnerTests.OwnerTests.shows the owner`,
+      file_path: TEST_FILE,
+      parent_class: `${P}.src.test.OwnerTests.OwnerTests`,
+      decorators: ["@Test"],
+      source: "@Test\nfun `shows the owner`() {\n}",
+    };
+    const [testing] = (await verifyResult(["testing"], new Map(), {}, fakeGraph([node]))).reports;
+    expect(testing.buckets.in_model_only).toEqual([]);
+    expect(testing.buckets.matched).toHaveLength(1);
+    expect(Object.keys(testing.not_checked?.find((g) => g.duplicate_of)?.duplicate_of ?? {})).toHaveLength(1);
+  });
+
   it("checks test cases and the tests relationships of the ones that match", async () => {
     await add("application", "applicationfunction", "OwnerController showOwner", {}, CONTROLLER_FILE, "OwnerController.showOwner");
     await add("application", "applicationfunction", "VetController list", {}, "src/vet/VetController.java", "VetController.list");
