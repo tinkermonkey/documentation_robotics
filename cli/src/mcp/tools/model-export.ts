@@ -14,7 +14,7 @@ import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { createExportManager } from "../../export/default-exporters.js";
 import { Validator } from "../../validators/validator.js";
 import { CLIError, ErrorCategory } from "../../utils/errors.js";
-import { writeFile } from "../../utils/file-io.js";
+import { writeOutput } from "../../utils/file-io.js";
 import { COMPACT_ANSWER_BYTES, nextPageCall, pageWithinBytes } from "../../core/paging.js";
 import { limitArgument } from "../argument-vocabulary.js";
 import { jsonResult, loadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
@@ -105,7 +105,7 @@ export async function writeExportFile(
   content: string,
   target: string
 ): Promise<{ path: string; bytes: number; lines: number; begins: string[]; outline?: Array<{ offset: number; heading: string }>; outlineTotal?: number }> {
-  await writeFile(target, content);
+  await writeOutput(target, content);
   const lines = content.split("\n");
   const outline = EXTENSIONS_WITH_OUTLINE.has(path.extname(target)) ? outlineOf(lines) : [];
   return {

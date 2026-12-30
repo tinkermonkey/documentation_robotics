@@ -1695,8 +1695,8 @@ export async function farmSyncCommand(options: {
 
     // Write output file if requested (extension validated above; only .json is supported)
     if (options.output) {
-      const { writeFile } = await import("../utils/file-io.js");
-      await writeFile(
+      const { writeOutput } = await import("../utils/file-io.js");
+      await writeOutput(
         options.output,
         JSON.stringify(
           {

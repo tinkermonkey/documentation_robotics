@@ -1,3 +1,18 @@
+motivation.requirement.a-batch-write-answer-carries-what-its-warnings-point-at:
+  id: ad27dd74-5bce-41a0-b888-01dc43012a17
+  path: motivation.requirement.a-batch-write-answer-carries-what-its-warnings-point-at
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: A batch write answer carries what its warnings point at
+  description: A list written by model_update, gap_accept or gap_reopen answers, by default, with what the base held for each landing conflict an item settled, on that item, since sending the list again reads it as unchanged. A base value too large for the answer is given as its size, with the call that reads it, where the committed model can give it; a plan that depends on another gets every value whole.
+  attributes:
+    priority: medium
+    requirementType: functional
+  metadata:
+    created_at: 2026-12-30T01:08:04.832Z
+    updated_at: 2026-12-30T01:08:04.832Z
+    version: 1
 motivation.requirement.a-call-reads-only-the-folder-it-names:
   id: 1653afed-ef03-4361-ba9a-630d1208fb7a
   path: motivation.requirement.a-call-reads-only-the-folder-it-names
@@ -356,6 +371,22 @@ motivation.requirement.a-migration-takes-the-route-the-catalog-offers:
   metadata:
     created_at: 2026-11-19T13:36:34.344Z
     updated_at: 2026-11-19T13:36:34.344Z
+    version: 1
+motivation.requirement.a-model-file-is-read-whole:
+  id: dbab9f9b-258b-4a65-94f3-b860dfc86a0d
+  path: motivation.requirement.a-model-file-is-read-whole
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: A model file is read whole
+  description: A process reading a model file while dr writes it sees the file as it was or as it is, never a partial or mixed one, for every model file dr writes (manifest, layer files, relationships.yaml, landing files). The write keeps a symlink, the file's mode and the refusal of a read-only file. A temporary file a crash leaves is not read, and documentation-robotics/.gitignore, once written, keeps it out of git. Several files changing together are not covered.
+  attributes:
+    requirementType: quality
+    priority: high
+    obligation: must
+  metadata:
+    created_at: 2026-12-30T03:26:43.933Z
+    updated_at: 2026-12-30T03:26:43.933Z
     version: 1
 motivation.requirement.a-model-holds-only-what-its-declared-spec-defines:
   id: f1d7c773-70c5-4354-9455-28b27f01c369
@@ -1156,15 +1187,15 @@ motivation.requirement.model-reads-fit-one-result-and-agree:
   type: requirement
   layer_id: motivation
   name: Model reads fit one result and agree
-  description: "A read tool's default answer fits one tool result however large the model, puts errors and the few items that matter ahead of bulk listings, and two tools asked the same thing about the same view give the same answer and say which view it was. A limit is a page size, never a cut-off: a longer list is paged with its true total, and every count and verdict is of the whole set."
+  description: "A read tool's default answer fits one tool result however large the model, puts errors and the few items that matter ahead of bulk listings, and two tools asked the same thing about the same view give the same answer and say which view it was. A limit is a page size, never a cut-off: a longer list is paged with its true total, and every count and verdict is of the whole set. A list too long for one result, an element's own relationships included, is cut with its total and the call that reads the rest."
   attributes:
     requirementType: quality
     priority: high
     documentation: "Found by sister projects' agents (issues 1203, 1204, 1214, 1215, 1216), with the maintainer's rule on limits of 2026-11-20: limits are flexible boundaries, paged or pageable, and an answer never portrays completeness it does not have. The default of model_validate, model_stats, model_list and model_trace does not grow with the model: bulk is counted by kind, layer and type, and listed on request a page at a time (limit, offset, the true total, nextOffset, and the exact next call). Counts, summaries and verdicts are computed over the whole set, never the page. model_stats and model_validate report the same validity for the same view (the base model, or the active changeset's projection) and name the view. A trace answers what an element depends on by the predicate's meaning, and reports only the changeset edges it walked. Verified by the before and after response sizes on DR's own model in the pull request, and by tests that the pages together equal the whole list."
   metadata:
     created_at: 2026-11-20T16:31:17.277Z
-    updated_at: 2026-11-20T16:31:17.277Z
-    version: 1
+    updated_at: 2026-12-30T03:12:34.070Z
+    version: 2
 motivation.requirement.models-load-lazily-and-are-evicted:
   id: b526c79c-8ed6-422f-b573-1e616505664e
   path: motivation.requirement.models-load-lazily-and-are-evicted

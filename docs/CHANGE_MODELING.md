@@ -422,9 +422,11 @@ supposed to confirm it, and git already shows everything that changed.
   `sourceFile` or `clearSourceReference` (a location added or removed, or a symbol or provenance alone,
   is made on the plan's value and leaves the conflict). A field sent again that conflicts is read as changed from the base's present value; the
   plan's other changes and the base's other edits are untouched, and the answer's `resolvedConflicts`
-  holds the base value it now lands over. An update that recorded no `before` has nothing to merge against and lands whole;
-  the next update of that element gives it the base's element as its `before` (#2765). Several updates of one element that an
-  older version stacked are read as the one update they amount to, by the landing and by the views, before a write folds them.
+  holds the base value it now lands over (in a list's answer, on each item concerned, a long value, or any in a very
+  large list, as `baseBytes` with the `model_show` call that reads it). An update that recorded no `before` has nothing
+  to merge against and lands whole; the next update of that element gives it the base's element as its `before` (#2765).
+  Several updates of one element that an older version stacked are read as the one update they amount to, by the landing
+  and by the views, before a write folds them.
   The changeset's view (`model_show`, the brief, `changeset_show`) shows the element this same merge leaves, so what it
   shows is what lands (#2732): a field the plan never changed shows the base's present value, and the
   value the plan first found, written over a newer base value, lands (`resolvedConflicts` holds the base's). A value that is

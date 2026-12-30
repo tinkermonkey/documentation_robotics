@@ -13,7 +13,7 @@
  * layers are left dirty for the upgrade's saveDirtyLayers(); relationships.yaml and changesets
  * are rewritten on disk.
  */
-import { readdir, readFile, writeFile } from "fs/promises";
+import { readdir, readFile } from "fs/promises";
 import type { Model } from "./model.js";
 import { Element } from "./element.js";
 import type { Change } from "./changeset.js";
@@ -24,6 +24,7 @@ import { getErrorMessage } from "../utils/errors.js";
 import type { Relationship } from "./relationships.js";
 import { relationshipsFileText } from "./relationships-file.js";
 import { RELATIONSHIP_REWRITE_TABLE } from "./relationship-migration-table.js";
+import { writeFile } from "../utils/file-io.js";
 
 export interface ElementTypeRenameChange {
   /** Element path before and after (the UUID does not change) */
@@ -192,7 +193,7 @@ export async function migrateElementTypes(
         return { ...rel, ...(source && { source }), ...(target && { target }) };
       });
       if (changed) {
-        await writeFile(relationshipsPath, relationshipsFileText(rewritten as unknown as Relationship[]), "utf-8");
+        await writeFile(relationshipsPath, relationshipsFileText(rewritten as unknown as Relationship[]));
         result.filesModified++;
       }
     }

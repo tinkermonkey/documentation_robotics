@@ -18,7 +18,7 @@ import {
   type CollisionCandidate,
 } from "../core/attribute-collision-repair.js";
 import { ModelNotFoundError, getErrorMessage, handleError } from "../utils/errors.js";
-import { writeFile } from "../utils/file-io.js";
+import { writeOutput } from "../utils/file-io.js";
 
 export interface RepairAttributeCollisionOptions {
   apply?: boolean;
@@ -81,7 +81,7 @@ export async function repairAttributeCollisionCommand(
       };
       const json = JSON.stringify(report, null, 2);
       if (options.output) {
-        await writeFile(options.output, json);
+        await writeOutput(options.output, json);
         console.log(ansis.green(`✓ Report written to ${options.output}`));
       } else {
         console.log(json);

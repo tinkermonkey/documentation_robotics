@@ -318,6 +318,7 @@ async function stageBatch(
         written: ["staged"],
         settled: ["unchanged"],
         byCause: true,
+        readBase: changeset.dependsOn?.length ? undefined : { rootPath: args.rootPath },
       }),
     },
     { compact: true, lineWidth: BATCH_RESULT_LINE_WIDTH }

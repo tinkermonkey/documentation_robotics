@@ -23,6 +23,7 @@ import { Model } from "../core/model.js";
 import { changesetFilesStamp, isChangesetFolder, StagedChangesetStorage } from "../core/staged-changeset-storage.js";
 import { StagingAreaManager } from "../core/staging-area.js";
 import { getErrorMessage } from "../utils/errors.js";
+import { TEMP_FILE } from "../utils/file-io.js";
 
 /** One map key per checkout. Project names are kebab-case and git worktree names hold no NUL. */
 export function checkoutKey(ref: CheckoutRef): string {
@@ -401,7 +402,9 @@ export class CheckoutContext<S extends CheckoutSubscriber = CheckoutSubscriber> 
       this.watcher = chokidar.watch([drRoot, markerDir], {
         persistent: true,
         ignoreInitial: true,
+        // A write goes through a temporary file (file-io.ts): only the rename over the real one is news
         ignored: (filePath: string) =>
+          TEMP_FILE.test(filePath) ||
           !(
             filePath === drRoot ||
             filePath === markerDir ||
