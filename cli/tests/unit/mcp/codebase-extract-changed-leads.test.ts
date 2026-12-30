@@ -69,7 +69,7 @@ const git = (...args: string[]) => execFileSync("git", ["-C", root, "-c", "user.
 const analyzer = {
   name: "cbm",
   detect: async () => ({ installed: true, binary_path: "/bin/cbm" }),
-  extract: async (_root: string, options: any) => collectExtraction(fakeGraph(project), CONFIG, "cbm", options),
+  extract: async (_root: string, options: any) => collectExtraction(fakeGraph(project), CONFIG, "cbm", { ...options, sourceRoot: root }),
   withCodeGraph: async (_root: string, ask: (graph: any) => Promise<unknown>) => ask(fakeGraph(project)),
 } as unknown as AnalyzerBackend;
 const deps = { getAnalyzer: async () => analyzer, discover: async () => ({ found: [], selected: "cbm" }), isAlive: () => true } as unknown as CodebaseToolDeps;
@@ -163,6 +163,19 @@ describe("what a since run names of its range (#2835, #2721)", () => {
     ok(await modelUpdateHandler({ id: fn("idle"), addSourceLocation: { file: "src/run.ts", symbol: "run" }, rootPath: root } as any));
     const other = await run({ files: ["src/state.ts"] });
     expect(other.onChangedFiles.items.find((l: any) => l.id === fn("idle"))).toMatchObject({ reading: "changed", symbols: ["run"] });
+  }, SLOW);
+
+  it("reads a test case in a changed test file the run leaves out", async () => {
+    const spec = 'it("reads idle", () => {\n  expect(1).toBe(1);\n});\n';
+    await code({ "tests/state.test.ts": spec });
+    await commit("spec");
+    git("tag", "-f", "base");
+    await code({ ...BUILT, "tests/state.test.ts": spec.replace("toBe(1)", "toBe(2)"), "src/state.ts": BUILT["src/state.ts"].replace("> 0", "> 2") });
+    await commit("case changed");
+    clearModelCache();
+    ok(await modelUpdateHandler({ id: fn("idle"), addSourceLocation: { file: "tests/state.test.ts", symbol: "reads idle" }, rootPath: root } as any));
+    const r = await run({ files: ["src/state.ts"] });
+    expect(r.onChangedFiles.items.find((l: any) => l.id === fn("idle"))).toMatchObject({ reading: "changed", symbols: ["reads idle"] });
   }, SLOW);
 
   it("reads a limited run's decision against the whole range too", async () => {

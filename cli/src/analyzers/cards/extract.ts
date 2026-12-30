@@ -1068,8 +1068,12 @@ export async function collectExtraction(
   if (options.changedFiles?.size) {
     checkDeadline("reading the changed files' symbol lines");
     symbolLines = await symbolLinesIn(graph, [...options.changedFiles]);
-    // A test case has no node: its lines are the ones the test reader gave it.
-    for (const { qualifiedName, card } of testCases?.symbols ?? []) {
+    // A test case has no node: its lines are the ones the test reader gave it. A run over some of the files reads the
+    // changed test files it leaves out too, for their lines alone (#2721).
+    const leftOut = new Set([...options.changedFiles].filter((f) => scope && !scope.has(f)));
+    const outside =
+      testCases && leftOut.size ? await collectJsTestCases(graph, (qn) => cardId(graph.project, qn), { sourceRoot: options.sourceRoot!, files: leftOut, edgeTypes: mappedEdges }) : null;
+    for (const { qualifiedName, card } of [...(testCases?.symbols ?? []), ...(outside?.symbols ?? [])]) {
       if (card.label !== TEST_CASE_LABEL || !card.file_path) continue;
       symbolLines.get(card.file_path)?.push({ qualifiedName, name: card.name, start: card.start_line, end: card.end_line });
     }
