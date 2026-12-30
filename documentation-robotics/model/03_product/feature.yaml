@@ -142,7 +142,7 @@ product.feature.changed-elements-named:
   type: feature
   layer_id: product
   name: Changed elements named
-  description: 'MCP: codebase_extract with since (#2835, #2721). onChangedFiles lists the model elements sourced to changed files, read against the changed lines; usedByChanged lists elements whose own code didn''t change but that the changed code calls on a changed line, calls when a condition changed, or runs as a program. A run answer shows up to 10 onChangedFiles, counts alone when the cards need the room, and counts usedByChanged (detail: "full" names them, #2911); list: reads them all. Leads to read, never staged.'
+  description: 'MCP: codebase_extract with since (#2835, #2721). onChangedFiles lists the model elements sourced to changed files, read against the changed lines; usedByChanged lists elements whose own code didn''t change but that the changed code calls on a changed line, calls when a condition changed, or runs as a program. A run answer shows up to 10 onChangedFiles, counts alone when the cards need the room, and counts usedByChanged (detail: "full" names them, #2911); list: reads them all. The symbols recorded as not elements whose code the range changed are counted, the newly exported named, and list: "notElementsInRange" gives each with its recorded reason (#2800). Leads to read, never staged.'
   attributes:
     priority: high
     status: delivered
@@ -153,8 +153,8 @@ product.feature.changed-elements-named:
         symbol: createCodebaseExtractHandler
   metadata:
     created_at: 2026-12-30T05:19:44.121Z
-    updated_at: 2026-12-30T19:32:27.330Z
-    version: 2
+    updated_at: 2026-12-30T21:37:21.737Z
+    version: 3
 product.feature.changed-files-accounted-for:
   id: 4107512c-00a8-4c4e-b837-6fcf79ad767d
   path: product.feature.changed-files-accounted-for

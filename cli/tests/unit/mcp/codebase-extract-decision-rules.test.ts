@@ -430,7 +430,7 @@ describe("codebase_extract: rejecting code no run showed (#2378)", () => {
     ok(await handler({ changeset: "as-built", reject: [{ files: PLAN, reason: "not product" }], rootPath } as any));
     const again = ok(await handler({ since: "main", changeset: "as-built", preview: true, detail: "full", rootPath } as any));
     expect(again.undecided.total).toBe(0);
-    expect(again.notElements.inRange).toEqual({ total: 5, rejected: 5, unstaged: 0 });
+    expect(again.notElements.inRange).toEqual({ total: 5, rejected: 5, unstaged: 0, more: expect.stringContaining('list: "notElementsInRange"') });
     expect(again.message).toContain("5 symbol(s) the range changed are left out");
     expect(again.message).toContain("clearRejected");
   }, SLOW);

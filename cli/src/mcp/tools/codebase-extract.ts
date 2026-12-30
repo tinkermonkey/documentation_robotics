@@ -71,7 +71,7 @@
 import { recordedRejections } from "../../analyzers/recorded-rejections.js";
 import { ignoreRecordBaseIndex } from "../../core/changeset-base-index.js";
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { mkdir, readdir, rename, rm, writeFile } from "node:fs/promises";
 import { atomicWrite } from "../../utils/file-io.js";
 import path from "node:path";
@@ -102,6 +102,7 @@ import { codeChangesSince, inDirs, scopeChanges, sinceWarning, type CodeChangesR
 import { CARD_VERSION, INFRA_FILE, VENDOR_EXCLUDE, isExtractedFile } from "../../analyzers/cards/build.js";
 import { fileKind, findContentFolders, groupContentChanges, rangeFirst, scanWrittenDirectories, touchedByRange, type CodeSite, type ContentChangeGroup, type ContentFolderCandidate, type FolderNames, type RangeLines, type StoreCandidate } from "../../analyzers/cards/store-candidates.js";
 import { readCodebaseFiles } from "../../analyzers/codebase-files.js";
+import { isJsTestFile } from "../../analyzers/cards/test-cases.js";
 import { findRouteCandidates, type RouteCandidate } from "../../analyzers/cards/route-candidates.js";
 import { findApiClientCandidates, type ApiClientCandidate } from "../../analyzers/cards/api-client-candidates.js";
 import { elementLocations, routeKey } from "../../core/code-matcher.js";
@@ -392,12 +393,16 @@ import {
   exactly,
   relationshipsToReject,
   relationshipsInFiles,
+  namedBy,
   notElementItems,
   notElementsNarrowed,
   notRelationshipItems,
   notRelationshipsResult,
   leftOutNote,
   leftOutOfRange,
+  notElementsInRange,
+  notFollowedCases,
+  type LeftOutOfRange,
   ownersOfSymbols,
 } from "./codebase-extract-reject.js";
 import { DEFAULT_HELD_SYMBOLS, UNAPPLIED, decideResultsOf, decisionNeedsAttention, heldSection, keptRuleConflicts, sameFileByFile, sameFileSection, shortSameFileRow, whatWasRecorded, type WaitingDecision, modelledNote } from "./codebase-extract-decide-results.js";
@@ -483,10 +488,28 @@ const RUN_LISTS = [
   "carried",
   "sameFile",
   "helperCallsLeftOut",
+  "notElementsInRange",
+  "notFollowed",
+  "testFilesNotRead",
 ] as const;
 
 /** A list `list` can read: the name a shortened list's hint gives. */
 type RunListName = (typeof RUN_LISTS)[number];
+
+/** The lists `files` filters. Beside any other list it limits or names a run, or is refused (#2922): never ignored. */
+const LISTS_BY_FILES: ReadonlySet<string> = new Set<RunListName>(["notElements", "notElementsInRange", "notFollowed"]);
+const filtersByFiles = (list: string | undefined): boolean => !!list && LISTS_BY_FILES.has(list);
+
+/** A `files` or `view` beside a list it doesn't filter: refused, naming what does (#2922). */
+function notFilteredBy(argument: "files" | "view", list: string, more: string[] = []): CLIError {
+  const filter =
+    list === "suggestedLinks"
+      ? 'linkFilter: {files} filters "suggestedLinks"'
+      : list === "groups"
+        ? 'view: {files} filters "groups"'
+        : `files filters list: ${[...LISTS_BY_FILES].map((name) => `"${name}"`).join(", ")}; view: {files} reads the cards of some files`;
+  return new CLIError(`${argument} doesn't filter list: "${list}". Nothing was read`, ErrorCategory.USER, [filter, `Or leave ${argument} out to read the whole list`, ...more]);
+}
 
 /**
  * Which suggested links the agent accepts, as its own decision. Every condition given must hold; an
@@ -598,7 +621,7 @@ const inputSchema = {
         "so a range that also holds other work can be read for one change's files (by file: one both touched shows both; git diff --name-only --no-renames --relative <base> <head> lists a change's files). " +
         "Cards, suggestions and the record cover only them, scope.limitedTo says what was left out, later calls into its changeset keep the limit, and it is always a verification record; after a fix, name that changeset with a list that covers the old one to extend the limit. " +
         "With changeset naming any other run: narrow this pass to these files inside what that run read, so a large changeset re-runs within its time; its other cards, candidate deletes and suggestions stay. " +
-        'With list: "notElements" and nothing to decide they filter that list instead.'
+        'With list: "notElements", "notElementsInRange" or "notFollowed" and nothing to decide they filter that list instead; beside another list they are refused unless they name the run read.'
     ),
   forAdded: z
     .literal(true)
@@ -799,7 +822,7 @@ const inputSchema = {
     .optional()
     .describe(
       "Read one list of the last run in full, a page at a time (limit, offset): nothing is extracted or staged. Each list a run shortens says " +
-        "which name to pass here. ruleDecided needs rule (the rule's name). notElements and notRelationships read this checkout's recorded decisions, run or no run; files narrows notElements (file, folder, glob or file#symbol). " +
+        "which name to pass here. ruleDecided needs rule (the rule's name). notElements and notRelationships read this checkout's recorded decisions, run or no run; files narrows notElements, notElementsInRange and notFollowed (file, folder, glob or file#symbol). " +
         "A list (and page 2 on) reads the record on a stale index too: its stale block says so and names the run call that reads the code as it is now. " +
         "suggestedLinks takes linkFilter. With decide, acceptLinks or acceptDeletes the list is read from the run they make, under listRead in their answer."
     ),
@@ -1960,6 +1983,18 @@ const SIZE_FOLDS: Array<{
       return { ...answer, scope: { ...counts, filesList: answer.warming ? WARMING_FILES_CALL : RANGE_FILES_CALL } };
     },
   },
+  {
+    // The newly exported symbols recorded as not elements: the counts and the call (#2800). Last: they are few, and the
+    // ones a count alone would hide.
+    name: "notElements.inRange (counts and call)",
+    lastInFull: true,
+    fold: (answer) => {
+      const notElements = answer.notElements as { inRange?: LeftOutOfRange } | undefined;
+      const exported = notElements?.inRange?.nowExported;
+      if (!exported?.first) return undefined;
+      return { ...answer, notElements: { ...notElements, inRange: { ...notElements!.inRange, nowExported: { total: exported.total } } } };
+    },
+  },
 ];
 
 /**
@@ -2749,6 +2784,37 @@ function changedSections(
         ? { usedByChanged: repeated.usedByChanged ? { ...used, same: sameAsLastRun("usedByChanged", uses.length) } : { ...capped(uses, usesLimit, "usedByChanged"), ...used, ...reading(USED_BY_CHANGED_NOTE, usesLimit) } }
         : {}),
   };
+}
+
+/** When a file was last written (epoch ms): by an edit, committed or not, or by a checkout. Undefined when it isn't there. */
+function writtenAt(codebaseRoot: string, file: string): number | undefined {
+  try {
+    return statSync(path.join(codebaseRoot, file)).mtimeMs;
+  } catch {
+    return undefined;
+  }
+}
+
+/** The JS/TS test files of a codebase that `.cbmignore` doesn't leave out: what a full run is asked to read. None, with git's reason, when git can't list them. */
+function codebaseTestFiles(codebaseRoot: string, list: typeof readCodebaseFiles = readCodebaseFiles): { files: string[]; error?: string } {
+  const listed = list(codebaseRoot);
+  const tests = listed.files.filter((file) => isJsTestFile(file, false));
+  const ignored = cbmIgnored(codebaseRoot, tests);
+  return { files: tests.filter((file) => !ignored.has(file)), ...(listed.error ? { error: listed.error } : {}) };
+}
+
+/** A run's test files that could not be read or looked for, so it says which cases it may lack (#2790). */
+function testFilesNotRead({ testFilesNotRead: files, testFilesUnlisted: unlisted }: ExtractionGraph): Record<string, unknown> {
+  const notListed = unlisted ? `Git couldn't list the project's files (${unlisted.slice(0, 200)}), so test files the code graph holds no node for were not looked for: their test cases are not in this run.` : undefined;
+  if (!files?.length) return notListed ? { testFilesNotRead: { note: notListed } } : {};
+  const notReadNote = "These test files are there and could not be read (permissions, or a link out of the project): their test cases are not in this run.";
+  return { testFilesNotRead: { total: files.length, files: files.slice(0, 5), ...(files.length > 5 ? { more: 'list: "testFilesNotRead" has them all.' } : {}), note: notListed ? `${notReadNote} ${notListed}` : notReadNote } };
+}
+
+/** The next step for symbols recorded as not elements that the range made reachable from other files (#2800): read, nothing staged. */
+function exportedStep(left: LeftOutOfRange | null): string[] {
+  if (!left?.nowExported) return [];
+  return [`${left.nowExported.total} symbol(s) recorded as not elements are exported now: read each (list: "notElementsInRange", with its recorded reason), model one that is an element now, and leave the rest.`];
 }
 
 /** The next step for the leads a range's own changes give: read, not stage. It names no `usedByChanged` id unless the answer lists them (`usesListed`, #2911). */
@@ -3730,8 +3796,8 @@ export function whyNotIndexedFirst(args: CodebaseExtractArgs): string {
   if (args.preview === true) return "A preview call never indexes first: run codebase_index, then repeat this call.";
   if (args.autoIndex === false) return "autoIndex: false was passed, so this call doesn't index first; drop it and a run indexes first.";
   const reads = args.list !== undefined ? "list" : pastFirst(args) ? "page" : "reject or clearRejected";
-  // Beside list: "notElements", files filters the list and limits no run.
-  const own = runCallArgs({ changeset: args.changeset, since: args.since, layers: args.layers, files: args.list === "notElements" ? undefined : args.files, forAdded: args.forAdded });
+  // Beside a list they filter, files filter it and limit no run.
+  const own = runCallArgs({ changeset: args.changeset, since: args.since, layers: args.layers, files: filtersByFiles(args.list) ? undefined : args.files, forAdded: args.forAdded });
   return (
     `A ${reads} call never indexes first (autoIndex applies to runs and to a view on page 1). ` +
     `To index and read the cards in one go: call codebase_extract with ${own ? `${own}, ` : ""}view: {}, which indexes first and re-runs` +
@@ -4041,12 +4107,16 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           "To stage links by those conditions, acceptLinks takes them with the run's own arguments",
         ]);
       }
+      if (args.list !== undefined && args.list !== "groups" && args.view && Object.keys(args.view).length && !args.decide?.length && !args.file && !acceptLinks && !acceptDeletes) {
+        throw notFilteredBy("view", args.list);
+      }
       if (args.linkFilter && !linkFilterGiven(args.linkFilter)) {
         throw new CLIError("linkFilter names no condition", ErrorCategory.USER, [
           'Give edge, predicate, files, source, target, minConfidence or keys, or leave linkFilter out to list every suggested link (list: "suggestedLinks")',
         ]);
       }
       if ((args.list === "notElements" || args.list === "notRelationships") && !args.reject?.length && !args.decide?.length && args.clearRejected === undefined && !args.file) {
+        if (args.list === "notRelationships" && args.files) throw notFilteredBy("files", args.list);
         const decisions = await readDecisions(projectRoot);
         const limit = listPageLimit(args.limit, MAX_LISTED, args.list);
         const narrowedTo = args.list === "notElements" ? askedEntries(args.files, codebaseRoot) : undefined;
@@ -4100,9 +4170,9 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
       const planNow = await planInForce(projectRoot, manager, args.plan);
       let chosen: AsBuiltRun | null = null;
       // The files the call names (#2444): with since and no changeset, the run is limited to them, whatever the range's whole-range record holds.
-      // Beside list: "notElements" with nothing to apply they filter the list, and neither limit nor narrow a run (#2473).
-      const listFiles = args.list === "notElements" ? askedEntries(args.files, codebaseRoot) : undefined;
-      const asked = args.list === "notElements" && !decideItems.length && !acceptsInRun ? undefined : askedEntries(args.files, codebaseRoot);
+      // Beside a list they filter (LISTS_BY_FILES) with nothing to apply, they neither limit nor narrow a run (#2473).
+      const listFiles = filtersByFiles(args.list) ? askedEntries(args.files, codebaseRoot) : undefined;
+      const asked = filtersByFiles(args.list) && !decideItems.length && !acceptsInRun ? undefined : askedEntries(args.files, codebaseRoot);
       /** What the call named, before choose() fills the changeset in: a preview records it (#2826). */
       const namedChangeset = args.changeset;
       /** The as-built record of the whole range that a new limited run leaves as it is: the answer names it. */
@@ -4406,6 +4476,10 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
       const heldLimit = stored ? (holdsRun || paging || decisionsOnly ? stored.limitedTo?.asked : undefined) : changeset?.scope?.limitedTo;
       let limit = heldLimit;
       let narrowFiles = asked;
+      // Beside a list they don't filter, files can only name the run whose list is read (#2922).
+      if (asked && args.list !== undefined && !previewRead && !decideItems.length && !acceptsInRun && !sameLimit(heldLimit, asked)) {
+        throw notFilteredBy("files", args.list, since && !args.changeset ? ["To read the list of a run limited to these files, run the same call without list first"] : []);
+      }
       /** This pass reads or plans only part of what a run of the record would. */
       const partial = () => !!narrowFiles?.length || args.forAdded === true || !sameLayers(recordLayers ?? null, layers ?? null);
       if (heldLimit) {
@@ -5419,7 +5493,17 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             const linksInRecord =
               args.list === "suggestedLinks" ? (recordedItems as ListedSuggestedLink[] | undefined)?.filter((l) => !gone?.has(l.source) && !gone?.has(l.target)) : undefined;
             const linkRead = linksInRecord && args.linkFilter ? suggestedLinkMatches(args.linkFilter, linksInRecord) : undefined;
-            const items = linkRead ? linkRead.matched : (linksInRecord ?? recordedItems);
+            const listed = linkRead ? linkRead.matched : (linksInRecord ?? recordedItems);
+            // notElements is narrowed as it is read from the decisions; a run's own lists, here.
+            const narrowed = narrowedTo && listed && args.list !== "notElements" ? (listed as Parameters<ReturnType<typeof namedBy>>[0][]).filter(namedBy(narrowedTo)) : listed;
+            // Which element each case's sketch is, as the record has it now: decided since the run or not.
+            const items =
+              args.list === "notFollowed"
+                ? (narrowed as Array<{ file: string; symbol: string }> | undefined)?.map((row) => {
+                    const element = modelledAt.get(`${row.file}#${row.symbol}`);
+                    return element ? { ...row, element } : row;
+                  })
+                : narrowed;
             if (!items) {
               if (args.list === "ruleDecided") {
                 // Without rule: the rules that decided something in the run, each a call that lists them (#2460).
@@ -5457,9 +5541,10 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                     })()
                   : {}),
                 ...filtered,
-                ...(narrowedTo ? notElementsNarrowed(decisions, narrowedTo, items.length) : {}),
+                ...(narrowedTo ? (args.list === "notElements" ? notElementsNarrowed(decisions, narrowedTo, items.length) : { files: narrowedTo, inAll: recordedItems?.length ?? 0 }) : {}),
                 ...(args.list === "groups" ? { cards: cards.length, ...(untouched ? { untouched } : {}) } : {}),
                 ...(args.list === "rangeFiles" ? { files: rangeCoverage(items as RangeFile[]).counts, note: items.length ? RANGE_FILES_NOTE : "The run had no since, so no range of files to account for." } : {}),
+                ...(args.list === "notElementsInRange" && !items.length && !stored?.since ? { note: 'The run had no since, so no range to compare. list: "notElements" has every recorded decision.' } : {}),
                 ...(args.list === "contentChanges" ? contentChangesUnit(contentChangeFiles(items as ContentChangeGroup[])) : {}),
                 ...(args.list === "usedByChanged" && items.length ? { note: USED_BY_CHANGED_NOTE } : {}),
                 ...(linksInRecord
@@ -5849,9 +5934,12 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             extraction = await startActiveSpan(
               "codebase_extract.read",
               async (span) => {
+                // A full run reads every test file of the codebase, the ones the graph holds no node for too (#2790).
+                const tests = searched ? undefined : codebaseTestFiles(codebaseRoot, deps.codebaseFiles);
                 const read = await backend!.extract!(projectRoot, {
                   codebaseRoot,
                   ...(searched ? { files: searched } : {}),
+                  ...(tests ? { alsoReadTestFiles: tests.files } : {}),
                   ...(carriedNodes ? { carried: carriedNodes } : {}),
                   checkFiles: [...checkFiles],
                   // The whole range's code files, so a run over some of them can still say whether a callee's own code changed (#2721).
@@ -5862,6 +5950,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                   ...(crossRepo ? { crossModel: true } : {}),
                 });
                 setSpanAttribute(span, "extract.symbols", read.symbols.length);
+                if (tests?.error) read.testFilesUnlisted = tests.error;
                 return read;
               },
               {
@@ -5921,6 +6010,14 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                 return text;
               },
             };
+            // What the base held of every changed file with a symbol: a symbol decided after this run is compared with it too (#2800).
+            const renamed = new Map([...changes.deleted].flatMap(([from, to]) => (to ? [[to, from] as const] : [])));
+            const compared = new Set(extraction.symbols.flatMap((s) => {
+              const file = normFile(s.card.file_path);
+              return file && changes!.changed.has(file) ? [renamed.get(file) ?? file] : [];
+            }));
+            changes.readAtBase?.(compared);
+            for (const file of compared) changes.fileAtBase!(file);
           }
         }
         const dirtyNow = saves ? await uncommittedFileHashes(codebaseRoot, (f) => savedRunSees(f) || f in reader.files) : null;
@@ -6040,15 +6137,30 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         // With a range whose changed lines are known, a rule that names a type stages only what the range changed.
         // Without the changed lines (git couldn't give them) nothing says which symbols the range touched: every card is listed.
         const rangeChanged = changes && changes.hunks && !changes.hunksError ? changes : null;
-        // What decisions recorded before this call left out of the range's cards: a run with no card says why (#2378). Unknown without the changed lines.
-        const leftOut = rangeChanged
-          ? leftOutOfRange(
+        // What decisions recorded before this call left out of the range's cards, each symbol with what changed (#2378, #2800). Unknown without the changed lines.
+        const inRangeNotElements = rangeChanged
+          ? notElementsInRange(
               extraction.symbols
-                .map((s) => ({ key: decisionKey(s.card.file_path ?? null, sourceSymbolOf(s)), changed: symbolChangedInRange(s, rangeChanged.hunks, rangeChanged) }))
+                .map((s) => ({ key: decisionKey(s.card.file_path ?? null, sourceSymbolOf(s)), file: normFile(s.card.file_path), name: s.card.name, label: s.card.label, changed: symbolChangedInRange(s, rangeChanged.hunks, rangeChanged) }))
                 .filter(({ key }) => !checkAgain.has(key)),
-              decidedBefore
+              decidedBefore,
+              rangeChanged,
+              saved ? (file) => saved.run.files[file]?.text : (file) => reader.text(file),
+              (file) => writtenAt(codebaseRoot, file)
             )
           : null;
+        const leftOut = inRangeNotElements && leftOutOfRange(inRangeNotElements);
+        // The calls test case cards could not follow: kept as a list, so deciding a card does not lose them (#2789).
+        const notFollowed = notFollowedCases(extraction.symbols.map((s) => ({ file: normFile(s.card.file_path), symbol: sourceSymbolOf(s), calls: s.card.notFollowed })));
+        const notFollowedSection = () =>
+          notFollowed.length
+            ? {
+                notFollowed: {
+                  total: notFollowed.length,
+                  more: 'list: "notFollowed" lists them: calls in test cases to check, never drift; nothing is staged from them.',
+                },
+              }
+            : {};
         // The cards the agent was shown: a where item that reaches others is held for confirm, alone (#1941, #2660).
         const shownIds = decideItems.length ? await readShown(projectRoot, changeset?.name ?? name, head, codebaseRoot) : new Set<string>();
         const holds = !preview && !args.confirm;
@@ -7230,6 +7342,9 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         keepList("rangeFiles", rangeFiles ?? []);
         keepList("leftOut", rangeLimit?.leftOut ?? []);
         keepList("carried", carriedItems(carriedDecisions, carriedDone));
+        keepList("notElementsInRange", inRangeNotElements?.rows ?? []);
+        keepList("notFollowed", notFollowed);
+        keepList("testFilesNotRead", (extraction.testFilesNotRead ?? []).map((file) => ({ file })));
         for (const r of rules) {
           const d = plan.byRule.get(r.rule.name);
           keepList(`ruleDecided:${r.rule.name}`, [
@@ -7425,6 +7540,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
               ...decideSection(args.detail === "full" ? undefined : COMPACT_ATTENTION),
               ...rejectSection(),
               ...helpersSection(),
+              ...notFollowedSection(),
+              ...testFilesNotRead(extraction),
               ...(ignore ? { ignoreCandidates: ignore } : {}),
               ...notElementsResult(onDisk, plan.skipped, [], 0, MAX_LISTED, undefined, leftOut),
               ...notRelationshipsResult(onDisk, relationshipsSkipped, [], 0),
@@ -7447,6 +7564,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                         .join(", ")}; add preview: true to count it first.`,
                     ]
                   : []),
+                ...exportedStep(leftOut),
                 ...(ignore ? [ignoreStep(ignore)] : []),
               ],
               durationMs: Date.now() - startedAt,
@@ -8432,6 +8550,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                   },
                   layout
                 ),
+            ...notFollowedSection(),
+            ...testFilesNotRead(extraction),
             ...(planned.unwiredTests.length || inferredTests || planned.sharedTestHelpers.length
               ? {
                   testLinks: {
@@ -8540,6 +8660,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                       ...(ignore ? [ignoreStep(ignore)] : []),
                     ]
                   )),
+              ...exportedStep(leftOut),
               ...changedStep(leadsRepeated.onChangedFiles ? [] : changedLeads, leadsRepeated.usedByChanged ? [] : changedUses, args.detail === "full"),
               ...(impactedRepeated ? [] : impactStep(impactHints)),
               ...suggestionSteps({
@@ -8686,7 +8807,7 @@ function withListAfterDecision(run: (args: RawCodebaseExtractArgs, context?: Mcp
     // half of it, so a large answer can't shrink the page to an item or two; its next call keeps the limit asked for (#2677).
     const room = Math.max(COMPACT_BUDGET_BYTES - Buffer.byteLength(textOf(made)), COMPACT_BUDGET_BYTES / 2);
     const read = await run(
-      { rootPath: rawArgs.rootPath, ...(changesetName ? { changeset: changesetName } : {}), list, limit, offset, rule, linkFilter, groupBy, groupDepth, ...(list === "notElements" ? { files: rawArgs.files } : {}) },
+      { rootPath: rawArgs.rootPath, ...(changesetName ? { changeset: changesetName } : {}), list, limit, offset, rule, linkFilter, groupBy, groupDepth, ...(filtersByFiles(list) ? { files: rawArgs.files } : {}) },
       context,
       room
     );
@@ -8724,11 +8845,14 @@ function withPreviewTurns(run: (args: RawCodebaseExtractArgs, context?: McpToolC
  */
 function withPreviewBeforeRead(run: (args: RawCodebaseExtractArgs, context?: McpToolContext) => Promise<CallToolResult>) {
   return async function codebaseExtractHandler(rawArgs: RawCodebaseExtractArgs, context?: McpToolContext): Promise<CallToolResult> {
-    const { view, list, page, offset, limit, rule, linkFilter, groupBy, groupDepth, ...previewArgs } = rawArgs;
+    const { view, list, page, offset, limit, rule, linkFilter, groupBy, groupDepth, ...runArgs } = rawArgs;
+    // Beside a list they filter, files are the read's, not the preview's.
+    const { files: _filterFiles, ...unfiltered } = runArgs;
+    const previewArgs: RawCodebaseExtractArgs = filtersByFiles(list) ? unfiltered : runArgs;
     const reads = rawArgs.preview === true && (view !== undefined || list !== undefined || (page ?? 1) > 1);
     const { since, layers, files, changeset, forAdded } = previewArgs;
     const names = since !== undefined || !!layers?.length || files !== undefined || changeset !== undefined || forAdded === true;
-    // A call that decides, accepts or rejects is run as it was, and beside list: "notElements" files filters the list.
+    // A call that decides, accepts or rejects is run as it was. list: "notElements" and "notRelationships" read the decisions, no run.
     const acts = !!(rawArgs.decide?.length || rawArgs.acceptLinks || rawArgs.acceptDeletes || rawArgs.reject?.length || rawArgs.file) || rawArgs.clearRejected !== undefined;
     if (!reads || !names || acts || list === "notElements" || list === "notRelationships") return run(rawArgs, context);
     const savedAt = async () => {
@@ -8774,7 +8898,7 @@ export const codebaseExtractTool: McpToolDefinition<typeof inputSchema> = {
     "Stages only what you decided and what differs from the model (matched by source file and symbol): new symbols are cards with a suggestion, and what the code says about an element the model has is a suggested update (suggestedUpdates), neither staged until you decide. " +
     "A run saves what it read, in this checkout's git-ignored .dr/ (source text of the files it read included): a later call that decides, accepts, rejects or previews is planned from it and reads no code (scope.savedRun), unless the code was indexed again at the same commit with no file it read changed. " +
     "What it decides on a file that changed since that run waits, listed in waiting with the call that reads the file, and the call's other decisions apply; unjudged lists elements whose files that run did not read. " +
-    "Relationships (from calls and other CBM edges, and tests links inferred from a test file's name) and deletions are suggestions: suggested.links lists each relationship with its evidence (the edge, call sites, resolution confidence) and candidateDeletes each element with code that is gone (file-deleted, symbol-missing, ...), and nothing is staged for either until you accept it, in bulk, with acceptLinks (by edge, predicate, files, source, target, minConfidence, keys or all) or acceptDeletes (by evidence, files, ids or all), as your own decision (origin agent); list: \"suggestedLinks\" with linkFilter reads them by the same conditions. A test case's tests links are calls its code makes, so setup calls are among them, and an open card lists in notFollowed calls that could not be followed, not all of them: read the case. A since run also says, on each suggested delete, where its symbol is declared now (movedTo) or which of its locations are not found gone (otherLocations), why each element the plan deletes is not suggested (plannedDeletesNotSuggested), and lists the model's links that a call supported at since and none does now (linksToCheck): to check against the code, never drift and never staged. since (a git ref) limits it to " +
+    "Relationships (from calls and other CBM edges, and tests links inferred from a test file's name) and deletions are suggestions: suggested.links lists each relationship with its evidence (the edge, call sites, resolution confidence) and candidateDeletes each element with code that is gone (file-deleted, symbol-missing, ...), and nothing is staged for either until you accept it, in bulk, with acceptLinks (by edge, predicate, files, source, target, minConfidence, keys or all) or acceptDeletes (by evidence, files, ids or all), as your own decision (origin agent); list: \"suggestedLinks\" with linkFilter reads them by the same conditions. A test case's tests links are calls its code makes, so setup calls are among them, and notFollowed (on an open card; list: \"notFollowed\" after it is decided) names calls that could not be followed, not all of them: read the case. testFilesNotRead names test files a full run could not read. A since run also says, on each suggested delete, where its symbol is declared now (movedTo) or which of its locations are not found gone (otherLocations), why each element the plan deletes is not suggested (plannedDeletesNotSuggested), and lists the model's links that a call supported at since and none does now (linksToCheck): to check against the code, never drift and never staged. It counts in notElements.inRange the changed symbols decided not to be elements (list: \"notElementsInRange\"; read nowExported first). since (a git ref) limits it to " +
     "files changed since then, for verifying a branch (read the diff and the code too: a change no card shows is yours to find and stage): its cards are the symbols the range changed, and the symbols it did not touch are counted " +
     "(undecided.untouched; view: {changed: false} lists them). With a plan active before a since run, or named with plan (a staged changeset's id or name), planCoverage pairs the plan's elements with the as-built side as changeset_verify does (id, name, source file and symbol; a probable pairing says why) and lists those with " +
     "no as-built element yet, with the cards that could be them. " +

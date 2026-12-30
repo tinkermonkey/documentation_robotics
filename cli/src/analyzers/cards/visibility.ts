@@ -51,10 +51,15 @@ const JVM = /\.(java|kt|kts|cs|scala)$/i;
 /** Labels that are members of a class: their visibility is a modifier, not an export. */
 const MEMBER_LABELS: ReadonlySet<string> = new Set(["Method"]);
 /** Labels a source file declares: the ones visibility is read for. */
-const DECLARED_LABELS: ReadonlySet<string> = new Set(["Function", "Method", "Class", "Interface", "Type", "Enum", "Trait", "Struct", "Variable"]);
+export const DECLARED_LABELS: ReadonlySet<string> = new Set(["Function", "Method", "Class", "Interface", "Type", "Enum", "Trait", "Struct", "Variable"]);
 
 function escapeRegExp(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/** Whether a text has a name as a whole word, in any language. */
+export function hasWord(text: string, name: string): boolean {
+  return new RegExp(`(?<![\\w$])${escapeRegExp(name)}(?![\\w$])`).test(text);
 }
 
 /** The text of the balanced `{...}` that starts at `open` (an index of `{`), nested braces blanked, or null when unbalanced. */
@@ -137,6 +142,22 @@ export function exportedElsewhere(fileText: string, name: string, forms: ExportF
     // `exports.alias = name` and `module.exports.alias = name`: exported under another name
     new RegExp(`(?:^|[^\\w$.])(?:module\\.)?exports\\.[\\w$]+\\s*=\\s*${n}(?![\\w$])`, "m").test(fileText)
   );
+}
+
+/**
+ * Whether a JS/TS file's text exports a name it declares, at the declaration or apart from it ({@link exportedElsewhere}); a member
+ * (`member: true`) is exported unless it is `private` or `#name`. Undefined when the text declares no such name.
+ */
+export function isExportedIn(fileText: string, name: string, member = false): boolean | undefined {
+  const n = escapeRegExp(name.replace(/^#/, ""));
+  if (member) {
+    const declared = [...fileText.matchAll(new RegExp(`^[ \\t]*((?:(?:public|private|protected|static|async|override|readonly|abstract|declare|get|set)[ \\t]+)*)(?:\\*[ \\t]*)?(#?)${n}[ \\t]*[?!]?[ \\t]*[(<=:]`, "gm"))];
+    if (!declared.length) return undefined;
+    return !declared.some((m) => m[2] === "#" || /\bprivate\b/.test(m[1]));
+  }
+  const declared = [...fileText.matchAll(new RegExp(`^[ \\t]*(export[ \\t]+(?:default[ \\t]+)?)?(?:(?:declare|async|abstract)[ \\t]+)*(?:function\\b[ \\t]*\\*?|class|interface|type|enum|namespace|const[ \\t]+enum\\b|const|let|var)[ \\t]*${n}(?![\\w$])`, "gm"))];
+  if (!declared.length) return undefined;
+  return declared.some((m) => !!m[1]) || exportedElsewhere(fileText, name);
 }
 
 /**

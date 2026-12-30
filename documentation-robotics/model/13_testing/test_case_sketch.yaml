@@ -3817,6 +3817,66 @@ testing.testcasesketch.a-data-shape-that-names-another-as-a-member-type-2734-rea
     created_at: 2026-12-28T23:45:51.130Z
     updated_at: 2026-12-29T13:17:08.477Z
     version: 1
+testing.testcasesketch.a-decision-a-later-edit-or-run-goes-past-2800-asks-again-about-an-export-made-after-the-decision-009abaed:
+  id: c05bfaa6-e1e9-4739-9860-36140cd6f509
+  path: testing.testcasesketch.a-decision-a-later-edit-or-run-goes-past-2800-asks-again-about-an-export-made-after-the-decision-009abaed
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a decision a later edit or run goes past (#2800) > asks again about an export made after the decision, committed or not
+  description: An export written after a symbol was decided, not yet committed, is named as newly exported.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-left-out.test.ts
+        symbol: a decision a later edit or run goes past (#2800) > asks again about an export made after the decision, committed or not
+  metadata:
+    created_at: 2026-12-30T21:32:05.970Z
+    updated_at: 2026-12-30T21:32:05.970Z
+    version: 1
+testing.testcasesketch.a-decision-a-later-edit-or-run-goes-past-2800-is-compared-with-the-base-when-the-run-is-planned-1c6fa65a:
+  id: 1410f1a5-7b98-47df-becb-ca28d1bc72e3
+  path: testing.testcasesketch.a-decision-a-later-edit-or-run-goes-past-2800-is-compared-with-the-base-when-the-run-is-planned-1c6fa65a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a decision a later edit or run goes past (#2800) > is compared with the base when the run is planned again from what it saved
+  description: A symbol decided after a run is compared with the base when the run is planned again from its saved record.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-left-out.test.ts
+        symbol: a decision a later edit or run goes past (#2800) > is compared with the base when the run is planned again from what it saved
+  metadata:
+    created_at: 2026-12-30T21:32:05.971Z
+    updated_at: 2026-12-30T21:32:05.971Z
+    version: 1
+testing.testcasesketch.a-decision-made-with-the-ranges-code-to-read-2800-is-not-asked-about-again-as-newly-exported:
+  id: ec46722f-fc67-4041-8377-d4c9f44113b3
+  path: testing.testcasesketch.a-decision-made-with-the-ranges-code-to-read-2800-is-not-asked-about-again-as-newly-exported
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a decision made with the range's code to read (#2800) > is not asked about again as newly exported
+  description: A symbol decided again after its file was last written is not named as newly exported, and stays in the list.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-left-out.test.ts
+        symbol: a decision made with the range's code to read (#2800) > is not asked about again as newly exported
+  metadata:
+    created_at: 2026-12-30T20:59:34.922Z
+    updated_at: 2026-12-30T21:31:50.571Z
+    version: 1
 testing.testcasesketch.a-decision-on-a-changed-file-waits-and-the-others-apply:
   id: d029b083-cf4d-4075-9d12-b453f616cd9b
   path: testing.testcasesketch.a-decision-on-a-changed-file-waits-and-the-others-apply
@@ -61541,6 +61601,66 @@ testing.testcasesketch.file-reach-ties-files-of-one-package-or-namespace-folder-
     created_at: 2026-12-28T18:55:36.587Z
     updated_at: 2026-12-28T18:55:36.587Z
     version: 1
+testing.testcasesketch.files-beside-a-list-it-does-not-filter-2922-filters-a-previews-list-without-limiting-the-preview:
+  id: f6a4b238-2ead-4d54-9ebf-be9e094ddd5a
+  path: testing.testcasesketch.files-beside-a-list-it-does-not-filter-2922-filters-a-previews-list-without-limiting-the-preview
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: files beside a list it does not filter (#2922) > filters a preview's list without limiting the preview
+  description: Beside a preview's list, files filters the rows and limits no run.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-left-out.test.ts
+        symbol: files beside a list it does not filter (#2922) > filters a preview's list without limiting the preview
+  metadata:
+    created_at: 2026-12-30T20:59:34.922Z
+    updated_at: 2026-12-30T20:59:34.922Z
+    version: 1
+testing.testcasesketch.files-beside-a-list-it-does-not-filter-2922-filters-the-lists-it-names:
+  id: 5973828b-793c-4f5c-9d89-14fbcce17a7d
+  path: testing.testcasesketch.files-beside-a-list-it-does-not-filter-2922-filters-the-lists-it-names
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: files beside a list it does not filter (#2922) > filters the lists it names
+  description: 'files narrows list: "notElements" and "notElementsInRange" to one symbol, or to nothing for a folder with none.'
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-left-out.test.ts
+        symbol: files beside a list it does not filter (#2922) > filters the lists it names
+  metadata:
+    created_at: 2026-12-30T20:59:34.922Z
+    updated_at: 2026-12-30T20:59:34.922Z
+    version: 1
+testing.testcasesketch.files-beside-a-list-it-does-not-filter-2922-is-refused-naming-what-filters-the-list:
+  id: 9ed7b14f-801d-49a1-8c6c-47f827b39e3f
+  path: testing.testcasesketch.files-beside-a-list-it-does-not-filter-2922-is-refused-naming-what-filters-the-list
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: files beside a list it does not filter (#2922) > is refused, naming what filters the list
+  description: files or view beside a list they do not filter is refused, naming what does.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-left-out.test.ts
+        symbol: files beside a list it does not filter (#2922) > is refused, naming what filters the list
+  metadata:
+    created_at: 2026-12-30T20:59:34.922Z
+    updated_at: 2026-12-30T20:59:34.922Z
+    version: 1
 testing.testcasesketch.files-changed-between-1697-names-the-files-two-commits-differ-in-and-says-nothing-when-git-cant-49e14a61:
   id: b6dd8b1f-fcad-4b50-85a5-cfee14ec1a1e
   path: testing.testcasesketch.files-changed-between-1697-names-the-files-two-commits-differ-in-and-says-nothing-when-git-cant-49e14a61
@@ -64438,6 +64558,26 @@ testing.testcasesketch.helpers-compares-an-operations-method-and-path-the-way-th
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.helpers-deeper-than-a-case-is-followed-2789-says-so-on-the-case-rather-than-leave-the-calls-out-in-e87f9866:
+  id: 9893d4ac-7872-490b-b07c-f10a9981553b
+  path: testing.testcasesketch.helpers-deeper-than-a-case-is-followed-2789-says-so-on-the-case-rather-than-leave-the-calls-out-in-e87f9866
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: helpers deeper than a case is followed (#2789) > says so on the case, rather than leave the calls out in silence
+  description: A case whose helpers nest six deep names the fifth in notFollowed, with the reason that it is more than four helpers deep.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/js-test-cases.test.ts
+        symbol: helpers deeper than a case is followed (#2789) > says so on the case, rather than leave the calls out in silence
+  metadata:
+    created_at: 2026-12-30T20:59:34.922Z
+    updated_at: 2026-12-30T20:59:34.922Z
     version: 1
 testing.testcasesketch.helpers-describes-a-docstring-by-its-first-paragraph-without-comment-markers:
   id: f9305330-3969-47d5-9e93-da3d19c1bb8c
@@ -86755,6 +86895,66 @@ testing.testcasesketch.proposal-to-spec-changes-uses-the-reviewers-edits-in-plac
     created_at: 2026-12-12T17:09:03.928Z
     updated_at: 2026-12-12T17:09:03.928Z
     version: 1
+testing.testcasesketch.pytest-calls-through-an-import-adds-a-calls-edge-for-each-call-an-import-binds-to-one-top-level-306c9220:
+  id: da13935e-e0a2-42a7-878a-d12637a1e076
+  path: testing.testcasesketch.pytest-calls-through-an-import-adds-a-calls-edge-for-each-call-an-import-binds-to-one-top-level-306c9220
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: pytest calls through an import > adds a CALLS edge for each call an import binds to one top-level function or class of the project
+  description: Module aliases, a submodule import and a relative import give a CALLS edge each; a fixture of the same name, a standard library name and a method of an imported class give none.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/py-test-calls.test.ts
+        symbol: pytest calls through an import > adds a CALLS edge for each call an import binds to one top-level function or class of the project
+  metadata:
+    created_at: 2026-12-30T20:59:34.922Z
+    updated_at: 2026-12-30T20:59:34.922Z
+    version: 1
+testing.testcasesketch.pytest-calls-through-an-import-gives-the-calls-line-and-no-second-edge-for-one-the-graph-already-has:
+  id: 1d4fc8f5-0ed9-40a9-b422-705c812436c4
+  path: testing.testcasesketch.pytest-calls-through-an-import-gives-the-calls-line-and-no-second-edge-for-one-the-graph-already-has
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: pytest calls through an import > gives the call's line, and no second edge for one the graph already has
+  description: The edge read from an import carries the call's line and is marked imported; a call the graph already holds is not added again.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/py-test-calls.test.ts
+        symbol: pytest calls through an import > gives the call's line, and no second edge for one the graph already has
+  metadata:
+    created_at: 2026-12-30T20:59:34.922Z
+    updated_at: 2026-12-30T20:59:34.922Z
+    version: 1
+testing.testcasesketch.pytest-calls-through-an-import-reads-no-call-from-a-comment-or-a-string:
+  id: eef653b7-5c34-4268-94e0-40ef7bb3ac02
+  path: testing.testcasesketch.pytest-calls-through-an-import-reads-no-call-from-a-comment-or-a-string
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: pytest calls through an import > reads no call from a comment or a string
+  description: Comments and string contents are blanked, so nothing in them reads as a call.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/py-test-calls.test.ts
+        symbol: pytest calls through an import > reads no call from a comment or a string
+  metadata:
+    created_at: 2026-12-30T20:59:34.922Z
+    updated_at: 2026-12-30T20:59:34.922Z
+    version: 1
 testing.testcasesketch.quoted-name-keeps-the-double-quotes-a-suggestion-shows-unless-a-shell-would-read-the-name-as-more-70131787:
   id: 78a1c9fd-d0a1-4109-8052-78a3f1f24095
   path: testing.testcasesketch.quoted-name-keeps-the-double-quotes-a-suggestion-shows-unless-a-shell-would-read-the-name-as-more-70131787
@@ -88844,6 +89044,26 @@ testing.testcasesketch.recorded-changesets-project-status-doesnt-count-a-recorde
   metadata:
     created_at: 2026-12-23T14:32:26.818Z
     updated_at: 2026-12-23T14:32:26.818Z
+    version: 1
+testing.testcasesketch.recorded-not-an-element-decisions-a-range-changed-2800-names-each-with-its-reason-and-what-changed-56e842ff:
+  id: 23086e53-e9a7-4fcc-89e8-51730c35dc5e
+  path: testing.testcasesketch.recorded-not-an-element-decisions-a-range-changed-2800-names-each-with-its-reason-and-what-changed-56e842ff
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: recorded not-an-element decisions a range changed (#2800) > names each with its reason and what changed, the newly exported first
+  description: 'Of symbols decided not to be elements that a range changed, the newly exported are named first and list: "notElementsInRange" gives each with its reason and what changed.'
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-left-out.test.ts
+        symbol: recorded not-an-element decisions a range changed (#2800) > names each with its reason and what changed, the newly exported first
+  metadata:
+    created_at: 2026-12-30T20:59:34.922Z
+    updated_at: 2026-12-30T20:59:34.922Z
     version: 1
 testing.testcasesketch.registered-by-name-1226-finds-a-tool-the-code-registers-by-a-name-string-with-no-declaration-of-d5dbdc47:
   id: efdb1e21-6a74-45ce-920f-19434fa3e28a
@@ -100282,6 +100502,66 @@ testing.testcasesketch.test-file-readers-reads-imports-leaving-type-only-ones-ou
   metadata:
     created_at: 2026-12-03T19:47:16.559Z
     updated_at: 2026-12-03T19:47:16.559Z
+    version: 1
+testing.testcasesketch.test-files-the-graph-holds-no-node-for-2789-2790-a-full-run-reads-them-and-their-cases-unfollowed-5c2e1449:
+  id: 43e56f69-0261-4d01-920e-60a7a20579f3
+  path: testing.testcasesketch.test-files-the-graph-holds-no-node-for-2789-2790-a-full-run-reads-them-and-their-cases-unfollowed-5c2e1449
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "test files the graph holds no node for (#2789, #2790) > a full run reads them, and their cases' unfollowed calls stay readable once the case is decided"
+  description: 'A full run reads test files the graph has no node for, leaves out the .cbmignore''d one, and list: "notFollowed" still names a case''s calls after it is decided, with its element.'
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-left-out.test.ts
+        symbol: "test files the graph holds no node for (#2789, #2790) > a full run reads them, and their cases' unfollowed calls stay readable once the case is decided"
+  metadata:
+    created_at: 2026-12-30T20:59:34.922Z
+    updated_at: 2026-12-30T20:59:34.922Z
+    version: 1
+testing.testcasesketch.test-files-the-graph-holds-no-node-for-2789-2790-a-test-file-that-cant-be-read-is-said:
+  id: 9f4d3bb1-15a9-43a7-841f-cadb94fa986e
+  path: testing.testcasesketch.test-files-the-graph-holds-no-node-for-2789-2790-a-test-file-that-cant-be-read-is-said
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "test files the graph holds no node for (#2789, #2790) > a test file that can't be read is said"
+  description: A test file that links out of the project is named in testFilesNotRead.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-left-out.test.ts
+        symbol: "test files the graph holds no node for (#2789, #2790) > a test file that can't be read is said"
+  metadata:
+    created_at: 2026-12-30T20:59:34.922Z
+    updated_at: 2026-12-30T20:59:34.922Z
+    version: 1
+testing.testcasesketch.test-files-the-graph-holds-no-node-for-2789-2790-says-when-git-couldnt-list-the-projects-files:
+  id: 15aad71f-f942-498f-aba7-f07a523a142d
+  path: testing.testcasesketch.test-files-the-graph-holds-no-node-for-2789-2790-says-when-git-couldnt-list-the-projects-files
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "test files the graph holds no node for (#2789, #2790) > says when git couldn't list the project's files"
+  description: A full run whose project files git can't list says so in testFilesNotRead.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-left-out.test.ts
+        symbol: "test files the graph holds no node for (#2789, #2790) > says when git couldn't list the project's files"
+  metadata:
+    created_at: 2026-12-30T21:32:05.971Z
+    updated_at: 2026-12-30T21:32:05.971Z
     version: 1
 testing.testcasesketch.test-suites-2391-a-suite-card-in-a-renamed-file-still-says-the-sketches-that-name-it-at-the-old-path:
   id: 55b47910-67b1-459d-838a-aebe1c9a39a3
@@ -112947,6 +113227,26 @@ testing.testcasesketch.visibility-read-from-the-declaration-marks-a-function-dec
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.visibility-read-from-the-declaration-reads-a-const-enums-own-name-not-a-name-that-begins-with-enum:
+  id: bf684c53-503e-420f-a72a-ee9b33761e67
+  path: testing.testcasesketch.visibility-read-from-the-declaration-reads-a-const-enums-own-name-not-a-name-that-begins-with-enum
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: visibility read from the declaration > reads a const enum's own name, not a name that begins with enum
+  description: export const enum X is read as X, and const enumValue is not read as Value.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/triage-rules.test.ts
+        symbol: visibility read from the declaration > reads a const enum's own name, not a name that begins with enum
+  metadata:
+    created_at: 2026-12-30T21:36:57.542Z
+    updated_at: 2026-12-30T21:37:03.846Z
     version: 1
 testing.testcasesketch.visibility-read-from-the-declaration-reads-a-members-modifier:
   id: eaf95881-9188-49b7-b35c-59eff581d7b5

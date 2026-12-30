@@ -5,6 +5,7 @@
 
 import { z } from "zod";
 import { type CodeHashes } from "../../analyzers/cards/code-hash.js";
+import type { NotFollowed } from "../../analyzers/cards/types.js";
 import { strictItem } from "../strict-schema.js";
 import { decisionKey, parseRouteReference, type UndecidedCard } from "../../analyzers/extraction-plan.js";
 import { Changeset, type StagedChange } from "../../core/changeset.js";
@@ -13,6 +14,8 @@ import { stagedRelationshipTriple } from "../../core/relationship-staging.js";
 import { stagedSourceReference } from "../../core/staged-source-reference.js";
 import { filesMatcher } from "../../analyzers/project-rules.js";
 import { normFile } from "../../analyzers/triage.js";
+import { DECLARED_LABELS, hasWord, isExportedIn } from "../../analyzers/cards/visibility.js";
+import type { CodeChangesResult } from "../../analyzers/code-changes.js";
 import { cardsNamed, namesCode } from "./codebase-extract-decide.js";
 import {
   MAX_LISTED,
@@ -141,24 +144,115 @@ export function notElementsResult(
   };
 }
 
-/** The symbols a range changed that decisions recorded before this call left out of its cards (#2378). */
+/** What a range changed of a symbol decided not to be an element (#2800): read in this order. */
+export type RangeChange = "now exported" | "added" | "edited";
+const RANGE_CHANGES: readonly RangeChange[] = ["now exported", "added", "edited"];
+
+export interface LeftOutSymbol {
+  symbol: string;
+  file: string;
+  how: NotElementDecision["how"];
+  reason: string;
+  changed: RangeChange;
+}
+
+/**
+ * The symbols decided not to be elements whose code a range changed (#2800), the newly exported first. A JS/TS symbol is "now
+ * exported" when the base declared it without exporting it, whether or not its own lines changed (`export { name }` changes none);
+ * other languages' exports are not read. "added" when the base file didn't have it. The records stand: each row is for the agent
+ * to read and decide.
+ */
+export function notElementsInRange(
+  symbols: ReadonlyArray<{ key: string; file: string | null; name: string; label: string; changed: boolean }>,
+  notElements: DecisionsFile["notElements"],
+  range: Pick<CodeChangesResult, "changed" | "deleted" | "fileAtBase" | "readAtBase">,
+  textNow: (file: string) => string | null | undefined,
+  /** When a file was last written (epoch ms): a decision recorded after that was made with this code to read. */
+  writtenAt: (file: string) => number | undefined = () => undefined
+): { rows: LeftOutSymbol[]; answered: Set<LeftOutSymbol> } {
+  const renamedFrom = new Map([...range.deleted].flatMap(([from, to]) => (to ? [[to, from] as const] : [])));
+  const atBase = (file: string) => renamedFrom.get(file) ?? file;
+  const recorded = new Map<string, { file: string; name: string; label: string; changed: boolean }>();
+  for (const s of symbols) {
+    if (!notElements[s.key] || !s.file || !(s.changed || range.changed.has(s.file))) continue;
+    recorded.set(s.key, { file: s.file, name: s.name, label: s.label, changed: s.changed || !!recorded.get(s.key)?.changed });
+  }
+  range.readAtBase?.(new Set([...recorded.values()].filter((r) => range.changed.has(r.file)).map((r) => atBase(r.file))));
+  const rows: LeftOutSymbol[] = [];
+  const answered = new Set<LeftOutSymbol>();
+  for (const [key, r] of recorded) {
+    let changed: RangeChange | undefined = r.changed ? "edited" : undefined;
+    const base = range.changed.has(r.file) ? range.fileAtBase?.(atBase(r.file)) : undefined;
+    const name = r.name.slice(r.name.lastIndexOf(".") + 1);
+    if (base === null) {
+      if (r.changed) changed = "added";
+    } else if (base !== undefined && DECLARED_LABELS.has(r.label)) {
+      const member = r.label === "Method";
+      const jsts = /\.[cm]?[jt]sx?$/i.test(r.file);
+      // What the base text declares is read for JS/TS; elsewhere, only whether it had the name at all.
+      const then = jsts ? isExportedIn(base, name, member) : hasWord(base, name) || undefined;
+      if (then === undefined) {
+        if (r.changed) changed = "added";
+      } else if (jsts && !then && isExportedIn(textNow(r.file) ?? "", name, member)) changed = "now exported";
+    }
+    if (!changed) continue;
+    const { symbol, how, reason, at } = notElements[key];
+    const row = { symbol, file: r.file, how, reason, changed };
+    rows.push(row);
+    const written = writtenAt(r.file);
+    if (written !== undefined && Date.parse(at) >= written) answered.add(row);
+  }
+  const order = (row: LeftOutSymbol) => RANGE_CHANGES.indexOf(row.changed);
+  return { rows: rows.sort((a, b) => order(a) - order(b) || a.file.localeCompare(b.file) || a.symbol.localeCompare(b.symbol)), answered };
+}
+
+/** How many of the newly exported symbols an answer names, and how much of each recorded reason. */
+const NOW_EXPORTED_SHOWN = 5;
+const REASON_SHOWN = 100;
+
+/** The symbols a range changed that decisions recorded before this call left out of its cards (#2378, #2800). */
 export interface LeftOutOfRange {
   total: number;
   rejected: number;
   unstaged: number;
+  /** Of them, the ones the range made reachable from other files, read these first: how many, and some by name. */
+  nowExported?: { total: number; first?: Array<{ symbol: string; file: string; reason: string }> };
+  more?: string;
 }
 
-export function leftOutOfRange(symbols: ReadonlyArray<{ key: string; changed: boolean }>, notElements: DecisionsFile["notElements"]): LeftOutOfRange {
-  const hows = [...new Set(symbols.filter((s) => s.changed && notElements[s.key]).map((s) => s.key))].map((key) => notElements[key].how);
-  const unstaged = hows.filter((how) => how === "unstaged").length;
-  return { total: hows.length, rejected: hows.length - unstaged, unstaged };
+/** The counts of {@link notElementsInRange}'s rows; `nowExported` leaves out the ones decided since the code was committed. */
+export function leftOutOfRange({ rows, answered }: ReturnType<typeof notElementsInRange>): LeftOutOfRange {
+  const unstaged = rows.filter((r) => r.how === "unstaged").length;
+  const exported = rows.filter((r) => r.changed === "now exported" && !answered.has(r));
+  return {
+    total: rows.length,
+    rejected: rows.length - unstaged,
+    unstaged,
+    ...(exported.length
+      ? {
+          nowExported: {
+            total: exported.length,
+            first: exported.slice(0, NOW_EXPORTED_SHOWN).map(({ symbol, file, reason }) => ({ symbol, file, reason: reason.length > REASON_SHOWN ? `${reason.slice(0, REASON_SHOWN)}…` : reason })),
+          },
+        }
+      : {}),
+    ...(rows.length ? { more: 'list: "notElementsInRange" lists each with its recorded reason and what changed.' } : {}),
+  };
+}
+
+/**
+ * One row per test case a run read whose card names calls it could not follow (#2789): `list: "notFollowed"` reads them after the
+ * card is decided or modelled. Something to check in the test, never drift: nothing is staged from them.
+ */
+export function notFollowedCases(symbols: ReadonlyArray<{ file: string | null; symbol: string; calls: NotFollowed[] | undefined }>) {
+  return symbols.flatMap(({ file, symbol, calls }) => (file && calls?.length ? [{ file, symbol, calls }] : []));
 }
 
 /** Said when a range's cards are all decided already, or none is left: why, and how to see them again. */
 export function leftOutNote(left: LeftOutOfRange | null): string {
   if (!left?.total) return "";
   const how = [...(left.rejected ? [`${left.rejected} rejected`] : []), ...(left.unstaged ? [`${left.unstaged} unstaged`] : [])].join(", ");
-  return ` ${left.total} symbol(s) the range changed are left out by decisions recorded earlier in this worktree (${how}): list: "notElements" lists them, and clearRejected with a file#symbol makes one a card again.`;
+  return ` ${left.total} symbol(s) the range changed are left out by decisions recorded earlier in this worktree (${how}): list: "notElementsInRange" lists them with what changed, and clearRejected with a file#symbol makes one a card again.`;
 }
 
 /**
@@ -685,14 +779,18 @@ export function relationshipsInFiles(graph: ChangesetGraph, files: string, predi
  */
 export function notElementItems(decisions: Pick<Decisions, "notElements">, files?: readonly string[]) {
   const items = Object.entries(decisions.notElements).map(([key, d]) => ({ key, symbol: d.symbol, file: d.file, how: d.how, reason: d.reason }));
-  if (!files) return items;
+  return files ? items.filter(namedBy(files)) : items;
+}
+
+/** Whether a list row is one `files` names: a file, folder or glob of its code, or one symbol of it as file#symbol. */
+export function namedBy(files: readonly string[]): (row: { key?: string; symbol: string; file: string | null }) => boolean {
   // A file#symbol entry names its record by the record's own key (a route's is normalized).
   const keys = files.map((entry) => {
     const hash = entry.indexOf("#");
     return hash < 0 ? entry : decisionKey(entry.slice(0, hash), entry.slice(hash + 1));
   });
   const inFiles = files.map((entry) => filesMatcher(entry));
-  return items.filter((item) => keys.includes(item.key) || (!!item.file && inFiles.some((matches) => matches(item.file!))));
+  return (row) => keys.includes(row.key ?? decisionKey(row.file, row.symbol)) || (!!row.file && inFiles.some((matches) => matches(row.file!)));
 }
 
 /** What a `notElements` list narrowed by `files` says it left out. */

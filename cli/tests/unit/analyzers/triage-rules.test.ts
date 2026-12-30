@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { cardFacts, exportedElsewhere, nestedCards, visibilityOf } from "../../../src/analyzers/cards/visibility.js";
+import { cardFacts, exportedElsewhere, isExportedIn, nestedCards, visibilityOf } from "../../../src/analyzers/cards/visibility.js";
 import type { ExtractedSymbol, ExtractionGraph } from "../../../src/analyzers/cards/extract.js";
 import {
   applyProjectRules,
@@ -31,6 +31,11 @@ function card(label: string, name: string, file: string, source: string, start =
 }
 
 describe("visibility read from the declaration", () => {
+  it("reads a const enum's own name, not a name that begins with enum", () => {
+    expect(isExportedIn("export const enum Colour { Red }", "Colour")).toBe(true);
+    expect(isExportedIn("export const enumValue = 1;", "Value")).toBeUndefined();
+  });
+
   it("tells an exported TypeScript declaration from a module-private one", () => {
     expect(visibilityOf(card("Function", "run", "src/a.ts", "export async function run() {}"))).toBe("exported");
     expect(visibilityOf(card("Function", "tally", "src/a.ts", "function tally() {}"))).toBe("local");

@@ -37,6 +37,7 @@
  *
  * Card labels `TestCase` and `TestSuite` are DR's, not CBM's: CBM has no node for either.
  */
+import { existsSync } from "node:fs";
 import { readFile, realpath } from "node:fs/promises";
 import path from "node:path";
 import type { SymbolLines } from "../call-path.js";
@@ -130,6 +131,8 @@ export interface TestCaseExtraction {
   edges: ExtractedEdge[];
   /** The test files read: every suite and case in them is in {@link fileSymbols}. */
   filesRead: string[];
+  /** Test files that are there and could not be read: none of their cases is here. */
+  unread: string[];
   /** For each file with tests: the source symbols of its suites and cases. */
   fileSymbols: Record<string, string[]>;
   /** For each file with tests: the titles of its cases alone (an `it` / `test`), not its suites (#1589). */
@@ -148,6 +151,8 @@ export interface TestCaseOptions {
   sourceRoot: string;
   /** Only test files in this set (paths relative to the root). */
   files?: ReadonlySet<string>;
+  /** Without `files`: the codebase's JS/TS test files, so one the graph holds no node for is read too (#2790). */
+  alsoRead?: readonly string[];
   /** Edge types to produce (those the edge mapping maps). */
   edgeTypes: ReadonlySet<string>;
 }
@@ -284,7 +289,7 @@ export function quotesUrl(source: string, routePath: string, method: string | nu
   return false;
 }
 
-const NOT_INDEXED: NotFollowed = { reason: "the code graph holds no node for this file, so the calls its cases make are not read: index the code again (codebase_index), or read them and add the links" };
+const NOT_INDEXED: NotFollowed = { reason: "the code graph holds no node for this file, so the calls its cases make are not read: read them and add the links (indexing again helps only if the file is newer than the index)" };
 
 function note(card: SymbolCard, call: string, reason: string): void {
   if (!card.notFollowed?.some((n) => n.call === call && n.reason === reason)) (card.notFollowed ??= []).push({ call, reason });
@@ -395,7 +400,7 @@ export async function collectJsTestCases(
     misbound: 0,
     edges: 0,
   };
-  const result: TestCaseExtraction = { symbols: [], edges: [], filesRead: [], fileSymbols: {}, fileCases: {}, fileSuites: {}, calls: [], methodTestFiles: new Map(), stats };
+  const result: TestCaseExtraction = { symbols: [], edges: [], filesRead: [], fileSymbols: {}, fileCases: {}, fileSuites: {}, calls: [], methodTestFiles: new Map(), unread: [], stats };
   const root = path.resolve(options.sourceRoot);
 
   // Test modules, and every test file (a call into one is never production code).
@@ -411,7 +416,7 @@ export async function collectJsTestCases(
   }
   // A test file in scope that the graph holds no node for is read from its text all the same (#2137).
   const unindexed = new Set<string>();
-  for (const file of wanted ?? []) {
+  for (const file of wanted ?? options.alsoRead ?? []) {
     if (moduleOf.has(file) || !isJsTestFile(file, false)) continue;
     // The extension stays: `a.test.ts` and `a.test.tsx` are two files.
     moduleOf.set(file, `${graph.project}.${file.split("/").join(".")}`);
@@ -434,7 +439,10 @@ export async function collectJsTestCases(
   const parsed = new Map<string, { scopes: TestScopes; lines: string[]; aliases: Map<string, string> }>();
   for (const file of [...moduleOf.keys()].sort()) {
     const text = await textOf(file);
-    if (text === undefined) continue;
+    if (text === undefined) {
+      if (existsSync(path.join(root, file))) result.unread.push(file);
+      continue;
+    }
     stats.files++;
     result.filesRead.push(file);
     const source = parseSource(ts, file, text);
@@ -561,11 +569,12 @@ export async function collectJsTestCases(
      * this file, never the production function of the same name; a value or an import, never the helper;
      * a parameter or a factory's value, never the production function that happens to share the name.
      */
-    const expand = (r: CallRow, body: ScopedBody | undefined, depth: number, seen: Set<unknown>, out: CallRow[], unsure?: (name: string, reason: string) => void): void => {
+    const expand = (r: CallRow, body: ScopedBody | undefined, depth: number, seen: Set<unknown>, out: CallRow[], unsure?: (name: string, reason: string) => void, helperAt?: (calleeQn: string, name: string, followed: boolean) => void): void => {
       const name = r.type === "CALLS" && r.callee && !r.callee.includes(".") ? r.callee : null;
       const meaning = name ? body?.means(name) : undefined;
       if (r.type === "CALLS" && r.calleeFile === file) {
-        if (depth >= HELPER_DEPTH) return;
+        if (depth >= HELPER_DEPTH) return helperAt?.(r.calleeQn, name ?? r.calleeName, false);
+        helperAt?.(r.calleeQn, name ?? r.calleeName, true);
         const spelled = r.callee ? calledName(r.callee) : "";
         // Called on an object: the graph drops a receiver it can't name, and then writes the bare name.
         const onObject = !name || (!!body && !meaning);
@@ -589,7 +598,7 @@ export async function collectJsTestCases(
           for (const h of rowsByCaller.get(r.calleeQn) ?? []) {
             // The graph's node holds the calls of every function of this name: only those this one makes.
             if (helper && defined > 1 && !makes(helper, h)) continue;
-            expand(h, helper, depth + 1, seen, out, unsure);
+            expand(h, helper, depth + 1, seen, out, unsure, helperAt);
           }
         }
         return;
@@ -670,6 +679,9 @@ export async function collectJsTestCases(
       targetsOf.get(symbol)!.set(key, p);
       wayOf.get(symbol)!.set(key, by);
     };
+    // The helpers each case's calls go into, and the ones only reached past the depth: a case that also calls one nearer follows it.
+    const followed = new Set<string>();
+    const tooDeep = new Map<string, { symbol: ExtractedSymbol; name: string }>();
     for (const r of moduleRows) {
       let way: "byName" | "byLine" | "byFile" = "byName";
       const route = r.type === "HTTP_CALLS" ? routeOf(r) : null;
@@ -688,9 +700,17 @@ export async function collectJsTestCases(
       }
       for (const hit of hits) {
         const out: CallRow[] = [];
-        expand(r, scopes.bodyOf(hit.call), 0, new Set(), out, (name, reason) => note(hit.symbol.card, name, reason));
+        const helperAt = (calleeQn: string, name: string, near: boolean) => {
+          const key = `${hit.symbol.qualifiedName}\u0000${calleeQn}`;
+          if (near) followed.add(key);
+          else tooDeep.set(key, { symbol: hit.symbol, name });
+        };
+        expand(r, scopes.bodyOf(hit.call), 0, new Set(), out, (name, reason) => note(hit.symbol.card, name, reason), helperAt);
         for (const p of out) link(p, hit.symbol, way, byName.includes(hit) ? "byName" : byLine.includes(hit) ? "byLine" : "byFile");
       }
+    }
+    for (const [key, { symbol, name }] of tooDeep) {
+      if (!followed.has(key)) note(symbol.card, name, `it is a helper more than ${HELPER_DEPTH} helpers deep from the case, so what it calls is not followed`);
     }
     /** Whether the file mocks the module a class is imported from, or the one it is in. */
     const mocked = (from: string, classFile: string): boolean =>

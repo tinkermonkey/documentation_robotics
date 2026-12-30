@@ -127,6 +127,21 @@ testing.testcoveragetarget.extraction-answers-show-the-next-call:
     created_at: 2026-12-29T22:32:00.367Z
     updated_at: 2026-12-29T22:32:00.367Z
     version: 1
+testing.testcoveragetarget.extraction-says-what-it-left-out:
+  id: 89ea288a-e04c-4775-b8cb-ec805f139688
+  path: testing.testcoveragetarget.extraction-says-what-it-left-out
+  spec_node_id: testing.testcoveragetarget
+  type: testcoveragetarget
+  layer_id: testing
+  name: Extraction says what it left out
+  description: "A codebase_extract run says what it left out and why: recorded not-an-element decisions a range changed, calls a test case could not follow, test files it could not read, pytest calls read from imports, and files beside a list it does not filter (#2800, #2789, #2790, #2922)."
+  attributes:
+    targetType: application-component
+    priority: high
+  metadata:
+    created_at: 2026-12-30T20:59:34.922Z
+    updated_at: 2026-12-30T20:59:34.922Z
+    version: 1
 testing.testcoveragetarget.farm-v2-migration:
   id: 262322a2-ad7c-4f61-8f48-822cab30ac05
   path: testing.testcoveragetarget.farm-v2-migration

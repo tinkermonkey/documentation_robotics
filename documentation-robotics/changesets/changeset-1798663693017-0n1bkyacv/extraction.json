@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798663693017-0n1bkyacv",
+  "changesetName": "as-built-extraction-says-what-it-left-out",
+  "gitHead": "3d59f0f8f85924957aa6a7f2a0e37acd7d72d6c6",
+  "since": "origin/main",
+  "base": "9a3dc3540d19f1311b1c0ec99534ef0b1c718052",
+  "layers": null,
+  "writtenAt": "2026-12-30T20:48:53.464Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.python-test-calls",
+      "file": "cli/src/analyzers/cards/py-test-calls.ts",
+      "symbol": "pythonTestCalls",
+      "name": "pythonTestCalls",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.is-exported-in",
+      "file": "cli/src/analyzers/cards/visibility.ts",
+      "symbol": "isExportedIn",
+      "name": "isExportedIn",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.not-elements-in-range",
+      "file": "cli/src/mcp/tools/codebase-extract-reject.ts",
+      "symbol": "notElementsInRange",
+      "name": "notElementsInRange",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.not-followed-cases",
+      "file": "cli/src/mcp/tools/codebase-extract-reject.ts",
+      "symbol": "notFollowedCases",
+      "name": "notFollowedCases",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationcomponent.staging-area-manager::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.canonical-roots::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.changeset-graph-build::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.end-span::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.file-matches::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.json-result::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.load-model::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.not-elements-in-range::accesses::data-model.objectschema.code-changes-result",
+    "application.applicationfunction.not-elements-in-range::accesses::data-model.objectschema.decisions-file",
+    "application.applicationfunction.not-followed-cases::accesses::data-model.objectschema.not-followed",
+    "application.applicationfunction.python-test-calls::accesses::data-model.objectschema.card-graph",
+    "application.applicationfunction.python-test-calls::accesses::data-model.objectschema.extracted-edge",
+    "application.applicationfunction.python-test-calls::accesses::data-model.objectschema.extracted-symbol",
+    "application.applicationfunction.read-batch-file::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.read-build-files::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.reload-model::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.run-tool::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.set-span-attribute::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.start-active-span::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.start-span::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationservice.create-codebase-extract-handler::accesses::application.dataobject.element",
+    "testing.testcasesketch.a-card-decision-stages-the-planned-element-with-its-description::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.a-decision-stays-in-the-range-of-its-as-built-record::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.a-held-group-holds-only-itself::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.a-named-symbol-outside-the-range-can-be-rejected::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.a-preview-with-no-cards-says-how-many-the-ranges-rejections-hid::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.a-test-joins-an-existing-sketch-only-within-one-parameterized-family::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.cards-two-groups-share-in-part-stay-open-and-are-listed::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-a-card-item-names-its-element-2534-2628-2417-adds-the-cards-code-to-an-element-the-7bfadba9::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-a-card-item-names-its-element-2534-2628-2417-refuses-what-an-item-cant-say-of-its-9aba99fc::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-a-card-item-names-its-element-2534-2628-2417-says-when-a-card-the-plan-names-is-b8dc13fd::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-a-decision-stays-in-the-range-of-its-as-built-record-2675-refuses-it-when-the-runs-eb71a7c7::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-one-set-of-rules-for-every-decision-2660-applies-the-calls-rejects-while-one-39e9de9a::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-one-set-of-rules-for-every-decision-2660-leaves-what-an-earlier-call-staged-alone-a08d9ae1::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-one-set-of-rules-for-every-decision-2660-refuses-an-item-that-lacks-a-required-b1de3699::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-one-set-of-rules-for-every-decision-2660-says-a-recorded-decision-is-recorded-what-7bfcef02::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-rejecting-code-no-run-showed-2378-records-nothing-for-code-an-element-of-the-model-ac3c427c::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-rejecting-code-no-run-showed-2378-warns-when-the-file-does-not-have-the-symbol-a63c0ab4::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-compares-groups-on-the-cards-as-read-whatever-a-e61278a9::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-keeps-every-rule-when-one-call-swaps-two-kept-6d6ca30c::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-keeps-no-rule-that-lacks-an-attribute-when-it-79250cf8::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-leaves-a-card-open-when-the-item-that-names-it-is-b68e80b3::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-leaves-every-card-a-refused-item-names-open-22a91cc2::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-lets-a-kept-item-replace-the-kept-rule-of-its-c0c97bb5::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-lists-a-card-decided-as-none-in-what-was-recorded::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-refuses-a-second-item-for-a-card-a-card-items-own-4a8a23e7::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-refuses-a-second-item-with-a-name-the-call-used-2fe997f4::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-refuses-an-element-for-a-card-another-element-3ea41d77::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-replaces-a-kept-rule-when-another-already-says-2d6675d7::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-says-a-cleared-rejection-was-applied-when-every-2ac2ed67::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-says-a-kept-rule-stood-aside-when-the-item-that-03be20d7::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-says-the-rules-file-changed-when-a-kept-reject-b40aaef8::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-says-which-kept-rules-leave-a-card-open::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-stages-a-route-as-the-element-its-item-names-not-7c0f0af1::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-stages-no-update-for-a-held-item::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-stages-the-element-a-card-item-names-not-one-of-a-613e0616::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-writes-a-kept-item-that-matched-nothing-while-ade9477c::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.each-decision-says-matched-decided-and-skipped-with-the-reason::tests::application.applicationservice.create-codebase-extract-handler"
+  ],
+  "suggestedDeletes": []
+}
