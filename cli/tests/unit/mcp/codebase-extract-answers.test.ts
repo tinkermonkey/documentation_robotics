@@ -234,18 +234,25 @@ describe("a detect_changes fallback is said first, with what to do next (#1991)"
     expect(next).not.toContain("force: true");
   });
 
-  it("records what git resolves and which daemon ran, for a report of a commit the analyzer could not resolve (#2689)", () => {
+  it("records what git resolves and which daemon ran, for a report of a commit the analyzer could not resolve (#2689)", async () => {
     const read = analyzerProcesses.read;
     analyzerProcesses.read = () => [{ pid: 4242, age: "3h 12m", seconds: 11520, kind: "daemon" }];
+    // A repository of its own: the release gate's Linux run tests an export of the commit, which has none.
+    const repo = join(tmpdir(), `dr-evidence-${process.pid}-${Date.now()}`);
     try {
-      const head = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf-8" }).trim();
+      await mkdir(repo, { recursive: true });
+      const git = (...args: string[]) => execFileSync("git", ["-C", repo, "-c", "user.name=test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false", ...args], { encoding: "utf-8" }).trim();
+      git("init", "-q");
+      git("commit", "-q", "--allow-empty", "--no-verify", "-m", "one");
+      const head = git("rev-parse", "HEAD");
       const none = "0".repeat(40);
-      const why = detectionFallbackNotice("detect_changes failed: x", notACommitEvidence(process.cwd(), head, head, "2026-12-01T10:00:00.000Z"))!.why;
+      const why = detectionFallbackNotice("detect_changes failed: x", notACommitEvidence(repo, head, head, "2026-12-01T10:00:00.000Z"))!.why;
       expect(why).toContain("Asked twice, failed at 2026-12-01T10:00:00.000Z.");
       expect(why).toContain(`resolved both (base ${head}, HEAD ${head}); analyzer daemon now pid 4242, up 3h 12m`);
-      expect(notACommitEvidence(process.cwd(), none, head, undefined)).toContain("did not resolve base (");
+      expect(notACommitEvidence(repo, none, head, undefined)).toContain("did not resolve base (");
     } finally {
       analyzerProcesses.read = read;
+      await rm(repo, { recursive: true, force: true });
     }
   });
 });
