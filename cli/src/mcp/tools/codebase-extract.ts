@@ -347,6 +347,7 @@ import {
   runsAt,
   DEFAULT_RECORD_NAME,
   MOVES_WITH_HEAD,
+  runOfRange,
   defaultRecordName,
   earlierRecordNotUpdated,
   renameRecord,
@@ -4058,11 +4059,6 @@ async function savedRunFor(call: {
   return null;
 }
 
-/** Whether a record's since names another range now that the commit moved (HEAD~1): the same words, another run. */
-function otherRangeNow(since: string, record: Pick<StoredCards, "gitHead">, head: string | null): boolean {
-  return MOVES_WITH_HEAD.test(since) && record.gitHead !== head;
-}
-
 /** How many cards and files each waiting decision names in the answer; the rest are counted. */
 const WAITING_SHOWN = 10;
 
@@ -4183,10 +4179,10 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
       const namedChangeset = args.changeset;
       /** The as-built record of the whole range that a new limited run leaves as it is: the answer names it. */
       let wholeRecord: string | undefined;
+      const headNow = (deps.gitHead ?? currentGitHead)(codebaseRoot);
       const choose = async () => {
         if (args.changeset) return;
         const decides = decideItems.length > 0 || acceptsInRun;
-        const headNow = (deps.gitHead ?? currentGitHead)(codebaseRoot);
         if ((decides || args.acceptTier1) && !asked && args.since !== undefined && headNow) {
           const isAncestor = (a: string, b: string) => (deps.isAncestor ?? isAncestorCommit)(codebaseRoot, a, b);
           const kept = await limitLeftOut({ projectRoot, manager, head: headNow, since: args.since, isAncestor });
@@ -4218,16 +4214,26 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
       // A preview read chooses no run: it reads the preview's record.
       const readsPreview = args.preview === true && readsRecord && !decideItems.length && !acceptsInRun;
       if (!readsPreview && (decideItems.length || acceptsInRun || asked || !(readsRecord || onlyRejects))) await choose();
-      // A read or a reject that names its range and no changeset is of the latest run of that range, whichever is active (#2927): one that
-      // staged, or one that left cards waiting or nothing at all. With none, the run it finds is refused below for its since.
-      else if (!readsPreview && args.since !== undefined && !args.changeset) {
-        await choose();
-        const at = (deps.gitHead ?? currentGitHead)(codebaseRoot);
-        for (const file of [PENDING_FILE, LAST_RUN_FILE]) {
-          const record = await readJson<StoredCards>(path.join(extractDir(projectRoot), file));
-          const latest = (chosen as AsBuiltRun | null)?.record.createdAt ?? "";
-          if (record?.since === args.since && !record.limitedTo && !otherRangeNow(args.since, record, at) && record.createdAt > latest) args.changeset = record.changesetName;
-        }
+      // A read, or a reject of cards, that names its range and no changeset is of the latest run of that range, whichever is active (#2927).
+      const rejectsOnlyCards = !readsRecord && onlyRejects && rejectItems.some((i) => i.card !== undefined || i.files !== undefined);
+      let noRunOfRange: string[] | undefined;
+      if (!readsPreview && args.since !== undefined && !args.changeset && !asked && (rejectsOnlyCards || (readsRecord && !decideItems.length && !acceptsInRun))) {
+        const since = args.since;
+        const found = await runOfRange({
+          projectRoot,
+          manager,
+          head: headNow,
+          plan: planNow,
+          since,
+          layers: argLayers,
+          purpose: args.purpose,
+          rejects: rejectsOnlyCards,
+          isAncestor: (a, b) => (deps.isAncestor ?? isAncestorCommit)(codebaseRoot, a, b),
+          baseOf: async () => (await (deps.codeChanges ?? codeChangesSince)(codebaseRoot, since).catch(() => null))?.base,
+          extendsRun: (run) => (deps.extendsRun ?? extendsReconcileRun)(codebaseRoot, run, since) !== undefined,
+        });
+        if (found.changeset) args.changeset = found.changeset;
+        else if (found.others.length) noRunOfRange = found.others;
       }
       let passedOver = false;
       const saved = await savedRunFor({ args, decideItems, rejectItems, acceptsInRun, projectRoot, codebaseRoot, manager, plan: planNow, deps, indexedAgain: () => (passedOver = true) });
@@ -4281,6 +4287,15 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         // It is a run now: it goes on with what a run of the range does, not with the record it would have read.
         args.changeset = namedChangeset;
         await choose();
+      }
+      // What reads the range a refused read or reject names, for that call to be sent again (#2927).
+      const readFirst = () =>
+        `Or read the code for these arguments first: call codebase_extract with ${[runCallArgs({ since: args.since, layers: args.layers, files: asked && args.files }), ...(args.purpose ? [`purpose: "${args.purpose}"`] : [])].filter(Boolean).join(", ") || "no arguments"}, then send this call again without changeset`;
+      if (noRunOfRange && !viewAfterRun) {
+        throw new CLIError(`No run of since: ${args.since} is in this checkout to ${rejectsOnlyCards ? "reject from" : "read"}: the runs here are ${noRunOfRange.slice(0, 5).join(", ")}${noRunOfRange.length > 5 ? ` and ${noRunOfRange.length - 5} more` : ""}. Nothing was read, recorded, staged or created`, ErrorCategory.USER, [
+          "For one of those runs, pass its changeset and leave since out",
+          readFirst(),
+        ]);
       }
       if (paging && decideItems.length) {
         throw new CLIError("decide is applied in a run; it can't be combined with page without view, nor with list when the items come from file", ErrorCategory.USER, [
@@ -4445,7 +4460,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
       const rejectsCards = decisionsOnly && rejectItems.some((i) => i.card !== undefined || i.files !== undefined);
       if (stored && (holdsRun || paging || rejectsCards)) {
         const conflicts: string[] = [];
-        if (args.since !== undefined && (args.since !== (stored.since ?? undefined) || ((paging || rejectsCards) && otherRangeNow(args.since, stored, head)))) {
+        if (args.since !== undefined && (args.since !== (stored.since ?? undefined) || ((paging || rejectsCards) && MOVES_WITH_HEAD.test(args.since) && stored.gitHead !== headNow))) {
           // Another name for the same range (origin/main for a main that was not behind it) is the same run: the run's since stays (#2191).
           let askedError: string | undefined;
           const asked = stored.base
@@ -4467,11 +4482,11 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             );
           }
         }
-        if (args.purpose && stored.purpose && args.purpose !== stored.purpose) {
+        if (holdsRun && args.purpose && stored.purpose && args.purpose !== stored.purpose) {
           conflicts.push(`purpose: ${args.purpose} (its run was a ${stored.purpose})`);
         }
         // Fewer layers than the run had is a narrower pass inside its range; layers it did not have are another run.
-        const outsideRun = stored.layers ? (argLayers ?? []).filter((l) => !stored!.layers!.includes(l)) : [];
+        const outsideRun = holdsRun && stored.layers ? (argLayers ?? []).filter((l) => !stored!.layers!.includes(l)) : [];
         if (outsideRun.length) {
           conflicts.push(`layers: ${outsideRun.join(", ")} (its run had layers: ${stored.layers!.join(", ")}; a re-run may name some of those)`);
         }
@@ -4484,7 +4499,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
               ? ["A since inside this reconcile's range (at or after where it started, up to the head it read) extends it to the current head"]
               : []),
             paging || rejectsCards
-              ? `Or read the code for these arguments first: call codebase_extract with ${runCallArgs({ since: args.since, layers: args.layers }) || "no arguments"}, then send this call again without changeset`
+              ? readFirst()
               : "Or pass another changeset name for a run with these arguments",
           ]);
         }
@@ -4876,7 +4891,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         // is not about the preview's cards.
         if (rejects && preview && (previewRead || (decisionsOnly && !changeset && !args.changeset)) && !stored?.cards?.length) {
           const shown = await readJson<StoredCards>(path.join(extractDir(projectRoot), PREVIEW_FILE));
-          const sameRange = args.since === undefined || args.since === (shown?.since ?? undefined);
+          // A preview read is of the preview just made with this call's arguments.
+          const sameRange = previewRead || args.since === undefined || args.since === (shown?.since ?? undefined);
           if (shown && shown.gitHead === head && shown.cards?.length && sameRange) stored = shown;
         }
         if (rejects) {

@@ -10,7 +10,8 @@ import {
   readdir,
   readFile,
   realpath,
-  rm
+  rm,
+  writeFile
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -670,7 +671,7 @@ describe("a read or reject is of the since it names (#2927)", () => {
       await expect(
         extract({ since: "other", reject: rejectAll, preview })
       ).rejects.toThrow(
-        /this call names since: other \(its run had since: main.*Nothing was read, recorded, staged or created[^]*call codebase_extract with since: \\"other\\", then send this call again/
+        /No run of since: other is in this checkout to reject from.*since: main.*Nothing was read, recorded, staged or created[^]*call codebase_extract with since: \\"other\\", then send this call again/
       );
     }
     await expect(
@@ -687,21 +688,32 @@ describe("a read or reject is of the since it names (#2927)", () => {
 
   it("refuses a read naming another range than a landed or an empty run's", async () => {
     const empty = extractor({ nodes: [], edges: [] });
-    await empty({ since: "main" });
-    expect((await empty({ since: "main", list: "groups" })).scope.since).toBe(
-      "main"
+    await empty({ since: "third" });
+    expect((await empty({ since: "third", list: "groups" })).scope.since).toBe(
+      "third"
     );
     await expect(empty({ since: "other", list: "groups" })).rejects.toThrow(
+      "No run of since: other"
+    );
+    const named = { changeset: "extract-0000000..1111111", list: "groups" };
+    await expect(empty({ ...named, since: "other" })).rejects.toThrow(
       "this call names since: other"
     );
 
     const extract = extractor(project(3));
     const made = await extract({ since: "main", decide: [asFunction(0)] });
-    const manager = new StagingAreaManager(
+    const metadata = join(
       rootPath,
-      await Model.load(rootPath)
+      "documentation-robotics/changesets",
+      made.changeset.id,
+      "metadata.yaml"
     );
-    await manager.update(made.changeset.id, { status: "recorded" });
+    const text = await readFile(metadata, "utf-8");
+    expect(text).toMatch(/^status: staged$/m);
+    await writeFile(
+      metadata,
+      text.replace(/^status: staged$/m, "status: recorded")
+    );
     clearModelCache();
     const landed = { changeset: made.changeset.name, view: {} };
     expect((await extract({ ...landed, since: "main" })).scope.since).toBe(
@@ -710,6 +722,40 @@ describe("a read or reject is of the since it names (#2927)", () => {
     await expect(extract({ ...landed, since: "other" })).rejects.toThrow(
       "this call names since: other"
     );
+    // Unnamed, a read finds it; a reject can't be recorded on it.
+    const read = await extract({ since: "main", view: {} });
+    expect(read.changeset.name).toBe(made.changeset.name);
+    await expect(extract({ since: "main", reject: rejectAll })).rejects.toThrow(
+      "read at 1111111, kept after its plan landed"
+    );
+  });
+
+  it("refuses, naming since, when no run is of that range", async () => {
+    const extract = extractor(project(3));
+    // With no run at all, a read says how to make one.
+    await expect(extract({ since: "main", view: {} })).rejects.toThrow(
+      "No run has been made"
+    );
+    await extract({ since: "main", decide: [asFunction(0)] });
+    await extract({ since: "other", decide: [asFunction(1)] });
+    for (const call of [
+      { view: {} },
+      { list: "groups" },
+      { reject: rejectAll }
+    ]) {
+      await expect(
+        extract({ since: "third", purpose: "reconcile", ...call })
+      ).rejects.toThrow(
+        /No run of since: third is in this checkout[^]*\(since: main, read at 1111111\)[^]*call codebase_extract with since: \\"third\\", purpose: \\"reconcile\\", then/
+      );
+    }
+    expect(await rejected(extract)).toBe(0);
+    // The call it names, then the same read.
+    await extract({ since: "third", purpose: "reconcile" });
+    expect(
+      (await extract({ since: "third", purpose: "reconcile", view: {} })).scope
+        .since
+    ).toBe("third");
   });
 
   it("previews the range named for a preview read that also rejects", async () => {

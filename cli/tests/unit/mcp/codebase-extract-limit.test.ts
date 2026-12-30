@@ -576,3 +576,40 @@ describe("codebase_extract limited by files (#2444)", () => {
     ]);
   });
 });
+
+describe("a reject is of the since it names, over a repository (#2927)", () => {
+  const stagedIn = async (id: string) => (await new StagedChangesetStorage(rootPath).load(id))!.changes.filter((c) => c.type === "add").length;
+
+  it("takes the latest run of the range, limited or not, and unstages from it", async () => {
+    const run = handler();
+    ok(await run({ rootPath, since: base }));
+    const helper = (await cards(run, { since: base })).find((c) => c.file === HELPERS_FILE)!;
+    const whole = ok(await run({ rootPath, since: base, decide: [asService(helper, "Helper")] }));
+    const limited = await stageLimited(run, SERVICE_FILE, "Service");
+    expect(limited.changeset.id).not.toBe(whole.changeset.id);
+    expect(ok(await run({ rootPath, since: base, view: {} })).changeset.id).toBe(limited.changeset.id);
+
+    // A later run of the range that left nothing holds no card to reject.
+    ok(await run({ rootPath, since: base, layers: ["security"], changeset: "sec" }));
+    expect(ok(await run({ rootPath, since: base, list: "groups" })).scope.since).toBe(base);
+    const answer = ok(await run({ rootPath, since: base, reject: [{ card: "application.applicationservice.service", reason: "not an element" }] }));
+    expect(answer.changeset.id).toBe(limited.changeset.id);
+    expect(await stagedIn(limited.changeset.id)).toBe(0);
+    expect(await stagedIn(whole.changeset.id)).toBe(1);
+  });
+
+  it("refuses a since that names another range once the commit moved, and records nothing", async () => {
+    const run = handler();
+    ok(await run({ rootPath, since: "HEAD~1" }));
+    const [card] = await cards(run, { since: "HEAD~1" });
+    const staged = ok(await run({ rootPath, since: "HEAD~1", decide: [asService(card, "Owner")] }));
+    write("docs/notes.md", "# More notes\n");
+    commit("edit the notes");
+    const reject = [{ files: "src/**", reason: "not an element" }];
+    expect(refused(await run({ rootPath, since: "HEAD~1", reject }))).toContain("No run of since: HEAD~1 is in this checkout to reject from");
+    expect(refused(await run({ rootPath, since: "HEAD~1", changeset: staged.changeset.name, reject }))).toContain("this call names since: HEAD~1");
+    expect(ok(await run({ rootPath, list: "notElements" })).total).toBe(0);
+    // The commit it named then is still that run's range.
+    expect(ok(await run({ rootPath, since: git("rev-parse", "HEAD~2"), view: {} })).changeset.id).toBe(staged.changeset.id);
+  });
+});

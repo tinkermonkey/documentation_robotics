@@ -121,6 +121,66 @@ export async function changesetForRun(call: {
 }
 
 /**
+ * The run a read or a reject of cards that names `since` and no `changeset` is about (#2927): the latest of that range, staged or left
+ * waiting (for a read, one that left nothing or a record kept after its plan landed too), whatever files or layers it was limited to and whichever changeset is active. Runs of
+ * the plan in force, and runs that hold the layers and purpose named, come before others. With none, `others` names the runs there are.
+ */
+export async function runOfRange(call: {
+  projectRoot: string;
+  manager: StagingAreaManager;
+  head: string | null;
+  plan: PlanInForce | null;
+  since: string;
+  layers?: readonly string[];
+  purpose?: string;
+  rejects: boolean;
+  isAncestor: (commit: string, of: string) => boolean;
+  /** The merge base of `since` and HEAD, for a range the runs name in other words. */
+  baseOf: () => Promise<string | undefined>;
+  /** Whether `since` is inside a staged reconcile's range (#2525). */
+  extendsRun: (run: { purpose?: string; base?: string; gitHead: string }) => boolean;
+}): Promise<{ changeset?: string; others: string[] }> {
+  const { projectRoot, manager, head, plan, since, layers, purpose, rejects } = call;
+  type Run = { id?: string; changeset: string; name: string; record: StoredCards; purpose?: ChangesetPurpose; plan?: string; staged: boolean };
+  const activeId = await manager.getActiveId();
+  const all = await asBuiltRuns(projectRoot, manager, true);
+  const landed = new Set((await manager.listMetadata()).filter((c) => c.status === "recorded").map((c) => c.id));
+  const runs: Run[] = [];
+  for (const run of all) {
+    // A record kept after its plan landed takes no reject; a read may be of it.
+    if (rejects && landed.has(run.id)) continue;
+    // Work of another branch has the same words for its range: a run of it counts only when it is active or of the plan in force.
+    const { gitHead } = run.record;
+    if (run.id !== activeId && !(plan && run.plan === plan.id) && gitHead !== head && !(head && call.isAncestor(gitHead, head))) continue;
+    runs.push({ ...run, staged: !landed.has(run.id), changeset: (await manager.resolve(run.name).catch(noneWhenShared)) ? run.name : run.id });
+  }
+  for (const file of rejects ? [PENDING_FILE] : [PENDING_FILE, LAST_RUN_FILE]) {
+    const record = await readJson<StoredCards>(path.join(extractDir(projectRoot), file));
+    if (!record || (file === PENDING_FILE && !record.pending)) continue;
+    const of = planOf(record, {});
+    runs.push({ changeset: record.changesetName, name: record.changesetName, record, staged: false, ...(record.purpose ? { purpose: record.purpose } : {}), ...(of ? { plan: of } : {}) });
+  }
+  let fits = runs.filter(({ record }) => record.since === since && !(MOVES_WITH_HEAD.test(since) && record.gitHead !== head));
+  if (!fits.length && runs.some((r) => r.record.base)) {
+    const base = await call.baseOf();
+    fits = base ? runs.filter(({ record }) => record.base === base) : [];
+  }
+  if (!fits.length) fits = runs.filter((r) => r.staged && call.extendsRun({ purpose: r.purpose, base: r.record.base ?? undefined, gitHead: r.record.gitHead }));
+  const prefer = (test: (run: Run) => boolean) => {
+    const those = fits.filter(test);
+    if (those.length) fits = those;
+  };
+  prefer((r) => !landed.has(r.id ?? ""));
+  if (plan) prefer((r) => r.plan === plan.id);
+  if (purpose) prefer((r) => r.purpose === purpose);
+  if (layers?.length) prefer(({ record }) => !record.layers || layers.every((l) => record.layers!.includes(l)));
+  const latest = fits.sort((a, b) => b.record.createdAt.localeCompare(a.record.createdAt))[0];
+  if (latest) return { changeset: latest.changeset, others: [] };
+  const said = [...all, ...runs.filter((r) => !r.id)].map(({ id, name, record }: { id?: string; name: string; record: StoredCards }) => `'${name}' (${record.since ? `since: ${record.since}` : "the whole codebase"}, read at ${record.gitHead.slice(0, 7)}${id && landed.has(id) ? ", kept after its plan landed" : ""})`);
+  return { others: [...new Set(said)] };
+}
+
+/**
  * The latest staged record of this range that a `since` run naming no changeset did not go on with (#2914), and why: {@link changesetForRun}
  * passed it over, so the answer says it was not updated. Of this range: read with the same `since` or from the same merge base, at a commit
  * of this branch's own work, the tip it had before a rebase or an amend included.
