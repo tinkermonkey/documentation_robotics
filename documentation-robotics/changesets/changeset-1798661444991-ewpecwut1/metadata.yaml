@@ -12,7 +12,8 @@ description: |-
 
   **Done when:** each shape reproduced on main has a test, and no answer passes its 15 KB budget.
 created: 2026-12-30T20:10:45.082Z
-status: staged
+modified: 2026-12-30T21:37:31.481Z
+status: committed
 baseSnapshot: v2:sha256:2f083b0da76ed968abfded0c9c268fe0c74ec7b7918534c1f0bb5eb0ee65bad1
 origin:
   kind: plan

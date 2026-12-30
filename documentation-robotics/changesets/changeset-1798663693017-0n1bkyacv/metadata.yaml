@@ -2,7 +2,8 @@ id: changeset-1798663693017-0n1bkyacv
 name: as-built-extraction-says-what-it-left-out
 description: "Verification record of the build for extraction saying what a run left out (#2800, #2789, #2790, #2922)"
 created: 2026-12-30T20:48:13.120Z
-status: staged
+modified: 2026-12-30T21:37:31.704Z
+status: recorded
 baseSnapshot: v2:sha256:2f083b0da76ed968abfded0c9c268fe0c74ec7b7918534c1f0bb5eb0ee65bad1
 origin:
   kind: extract

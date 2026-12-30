@@ -5785,7 +5785,7 @@ data-model.objectschema.codebase-extract-args:
   type: objectschema
   layer_id: data-model
   name: CodebaseExtractArgs
-  description: 'codebase_extract''s arguments. A re-run into an extraction changeset may narrow inside the run''s range: layers (fewer than the run had), files, or forAdded (the files of elements the agent added since the run). The changeset keeps its run''s since and layers. acceptDeletes takes an item, "all", an evidence kind or a list of those (normalizeAcceptDeletes), as acceptLinks does (#2028). list takes notRelationships (the recorded relationship rejections) beside notElements; with list: "notElements" files narrows the decisions listed (#2473), and with list: "suggestedLinks" linkFilter reads only the links its conditions match (#2160, #2476); linkFilter without that list, or naming no condition, is refused.'
+  description: 'codebase_extract''s arguments. A re-run into an extraction changeset may narrow inside the run''s range: layers (fewer than the run had), files, or forAdded (the files of elements the agent added since the run). The changeset keeps its run''s since and layers. acceptDeletes takes an item, "all", an evidence kind or a list of those (normalizeAcceptDeletes), as acceptLinks does (#2028). list takes notRelationships (the recorded relationship rejections) beside notElements, and the run''s notElementsInRange, notFollowed and testFilesNotRead; with list: "notElements", "notElementsInRange" or "notFollowed" files narrows the rows listed (#2473, #2922), beside another list it is refused unless it repeats the run''s, and with list: "suggestedLinks" linkFilter reads only the links its conditions match (#2160, #2476); linkFilter without that list, or naming no condition, is refused.'
   attributes:
     type: object
   source_reference:
@@ -5795,8 +5795,8 @@ data-model.objectschema.codebase-extract-args:
         symbol: CodebaseExtractArgs
   metadata:
     created_at: 2026-11-20T15:05:47.923Z
-    updated_at: 2026-12-29T23:40:18.711Z
-    version: 3
+    updated_at: 2026-12-30T21:37:21.779Z
+    version: 4
 data-model.objectschema.codebase-extract-relationship-ref:
   id: 164e27af-6df2-48de-bde4-ff9241a9701b
   path: data-model.objectschema.codebase-extract-relationship-ref
@@ -10699,7 +10699,7 @@ data-model.objectschema.extraction-graph:
   type: objectschema
   layer_id: data-model
   name: ExtractionGraph
-  description: "What collectExtraction read of a project for a run: the symbols with their cards, the edges between them, the routes, what the test files hold and, for each method a test case calls on an instance, how many of the project's test files call it so (#2774)."
+  description: "What collectExtraction read of a project for a run: the symbols with their cards, the edges between them, the routes, what the test files hold and which of them could not be read (#2790) and, for each method a test case calls on an instance, how many of the project's test files call it so (#2774)."
   attributes:
     type: object
   source_reference:
@@ -10709,8 +10709,8 @@ data-model.objectschema.extraction-graph:
         symbol: ExtractionGraph
   metadata:
     created_at: 2026-11-20T15:04:09.767Z
-    updated_at: 2026-12-30T16:29:35.039Z
-    version: 2
+    updated_at: 2026-12-30T21:37:21.737Z
+    version: 3
 data-model.objectschema.extraction-origin:
   id: 61d321df-3413-4abc-88d2-e093beca3c6f
   path: data-model.objectschema.extraction-origin
@@ -14292,7 +14292,7 @@ data-model.objectschema.left-out-of-range:
   type: objectschema
   layer_id: data-model
   name: LeftOutOfRange
-  description: The symbols a range changed that decisions recorded before this call left out of its cards (#2378).
+  description: "The symbols a range changed that decisions recorded before this call left out of its cards (#2378): how many, split into rejected and unstaged, and of the ones now exported how many and up to five by name, each with its recorded reason (#2800)."
   attributes:
     type: object
   source_reference:
@@ -14302,7 +14302,26 @@ data-model.objectschema.left-out-of-range:
         symbol: LeftOutOfRange
   metadata:
     created_at: 2026-12-29T10:38:56.543Z
-    updated_at: 2026-12-29T10:38:56.543Z
+    updated_at: 2026-12-30T21:37:21.737Z
+    version: 2
+data-model.objectschema.left-out-symbol:
+  id: ba635b3d-1428-4efc-bf94-6d2134faca4a
+  path: data-model.objectschema.left-out-symbol
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: LeftOutSymbol
+  description: 'One row of list: "notElementsInRange": a symbol decided not to be an element whose code the range changed, its file, how it was left out (rejected or unstaged), the recorded reason and what changed (#2800).'
+  attributes:
+    type: object
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-reject.ts
+        symbol: LeftOutSymbol
+  metadata:
+    created_at: 2026-12-30T20:59:34.922Z
+    updated_at: 2026-12-30T20:59:34.922Z
     version: 1
 data-model.objectschema.legacy-farm-entry:
   id: 2ceb9abe-43f1-4bbd-a6fd-9c15894bc3e9
@@ -19531,6 +19550,25 @@ data-model.objectschema.range-account-input:
   metadata:
     created_at: 2026-12-28T14:59:12.401Z
     updated_at: 2026-12-28T14:59:12.401Z
+    version: 1
+data-model.objectschema.range-change:
+  id: 9ac04d25-4e3e-4cc9-8654-799e2b3dae8e
+  path: data-model.objectschema.range-change
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: RangeChange
+  description: "What a range changed of a symbol decided not to be an element, in the order the rows are read: now exported, added or edited (#2800)."
+  attributes:
+    type: string
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-reject.ts
+        symbol: RangeChange
+  metadata:
+    created_at: 2026-12-30T20:59:34.922Z
+    updated_at: 2026-12-30T20:59:34.922Z
     version: 1
 data-model.objectschema.range-coverage:
   id: 13ee0209-e82c-48a5-9459-6647857174ee
@@ -25626,7 +25664,7 @@ data-model.objectschema.test-case-extraction:
   type: objectschema
   layer_id: data-model
   name: TestCaseExtraction
-  description: "What reading a project's JS/TS test files gave: a symbol per suite and case, the edges from cases to production code, each file's titles, the calls each case makes and, for each method a case calls on an instance, how many of the project's test files call it so (#2774)."
+  description: "What reading a project's JS/TS test files gave: a symbol per suite and case, the edges from cases to production code, each file's titles, the calls each case makes, the files that are there and could not be read (#2790) and, for each method a case calls on an instance, how many of the project's test files call it so (#2774)."
   attributes:
     type: object
   source_reference:
@@ -25636,8 +25674,8 @@ data-model.objectschema.test-case-extraction:
         symbol: TestCaseExtraction
   metadata:
     created_at: 2026-11-20T15:04:42.136Z
-    updated_at: 2026-12-30T16:29:35.039Z
-    version: 2
+    updated_at: 2026-12-30T21:37:21.737Z
+    version: 3
 data-model.objectschema.test-case-options:
   id: 4200750b-261e-40c3-bcfa-b209f7d0f350
   path: data-model.objectschema.test-case-options

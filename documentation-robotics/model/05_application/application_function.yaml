@@ -8717,7 +8717,7 @@ application.applicationfunction.collect-extraction:
   type: applicationfunction
   layer_id: application
   name: collectExtraction
-  description: "Read a project for extraction: every candidate symbol's card with its Tier-0 outcome, each Route card with its reach (#2062), and every graph route's served evidence. With a small file scope (a narrowed or incremental re-run), the symbols of labels that need a file are searched file by file instead of across the project (#2565). An incremental re-run also gives it the unchanged files' symbols from the saved run (carried): the edges are read for all of them, so the graph it returns is the whole range's (#2670). A run over some of the files also reads the files outside it that call into it (callerFiles), and keeps the calls the index leaves on a file or a variable in scope, each with its line, so planRelationships can tell whose a call is (#2387). Given the files a range changed, it also reads their symbols' lines and how many symbols outside test files call what they call, for the leads a since run names (#2835, #2721). Each edge says whether the graph's imports tie its two ends, by the imported name in JS and TS (the tie buildFactsIndex keeps), and a call's evidence counts a name imported through a file that passes it on as coming from the callee's file (#2714). A write the index matched to a member, or to another file's symbol, is marked when the caller's own lines never name it on an owner (#2823); with no source to read, nothing is marked. It passes on, for each method a test case calls on an instance, how many of the project's test files call it so (#2774)."
+  description: "Read a project for extraction: every candidate symbol's card with its Tier-0 outcome, each Route card with its reach (#2062), and every graph route's served evidence. With a small file scope (a narrowed or incremental re-run), the symbols of labels that need a file are searched file by file instead of across the project (#2565). An incremental re-run also gives it the unchanged files' symbols from the saved run (carried): the edges are read for all of them, so the graph it returns is the whole range's (#2670). A run over some of the files also reads the files outside it that call into it (callerFiles), and keeps the calls the index leaves on a file or a variable in scope, each with its line, so planRelationships can tell whose a call is (#2387). Given the files a range changed, it also reads their symbols' lines and how many symbols outside test files call what they call, for the leads a since run names (#2835, #2721). Each edge says whether the graph's imports tie its two ends, by the imported name in JS and TS (the tie buildFactsIndex keeps), and a call's evidence counts a name imported through a file that passes it on as coming from the callee's file (#2714). A write the index matched to a member, or to another file's symbol, is marked when the caller's own lines never name it on an owner (#2823); with no source to read, nothing is marked. It passes on, for each method a test case calls on an instance, how many of the project's test files call it so (#2774). A full run also reads the JS/TS test files the code graph holds no node for, and says which it could not read (#2790). Without labels, it adds the calls a pytest test makes through an import of its own (#2790)."
   source_reference:
     provenance: extracted
     locations:
@@ -8725,8 +8725,8 @@ application.applicationfunction.collect-extraction:
         symbol: collectExtraction
   metadata:
     created_at: 2026-11-20T15:06:35.166Z
-    updated_at: 2026-12-30T16:29:35.039Z
-    version: 7
+    updated_at: 2026-12-30T21:37:21.736Z
+    version: 8
 application.applicationfunction.collect-hand-routes:
   id: 648374cf-a186-402a-a086-8df00cd5dde5
   path: application.applicationfunction.collect-hand-routes
@@ -8768,7 +8768,7 @@ application.applicationfunction.collect-js-test-cases:
   type: applicationfunction
   layer_id: application
   name: collectJsTestCases
-  description: "Read every JS/TS test file in scope, one the code graph holds no node for included: a card per suite and case, and the calls each case's own code makes into production code, following the helpers visible to it, what factories return, and the methods it calls on an instance, unless the file mocks the module the instance's class comes from (#2774)."
+  description: "Read every JS/TS test file in scope, one the code graph holds no node for included (a full run reads every one git lists that .cbmignore does not leave out, #2790): a card per suite and case, and the calls each case's own code makes into production code, following the helpers visible to it (four deep; a deeper one is named in the card's notFollowed, #2789), what factories return, and the methods it calls on an instance, unless the file mocks the module the instance's class comes from (#2774). A file that is there and cannot be read is listed as unread."
   source_reference:
     provenance: extracted
     locations:
@@ -8776,8 +8776,8 @@ application.applicationfunction.collect-js-test-cases:
         symbol: collectJsTestCases
   metadata:
     created_at: 2026-11-20T15:06:35.166Z
-    updated_at: 2026-12-30T16:29:35.008Z
-    version: 3
+    updated_at: 2026-12-30T21:37:21.736Z
+    version: 4
 application.applicationfunction.collect-known-identifiers:
   id: bad72546-7f94-4ba8-bd7c-d269f879549d
   path: application.applicationfunction.collect-known-identifiers
@@ -19867,6 +19867,23 @@ application.applicationfunction.has-whole-word:
     created_at: 2026-12-23T12:46:34.824Z
     updated_at: 2026-12-23T13:07:15.268Z
     version: 1
+application.applicationfunction.has-word:
+  id: bd5ae935-cfb8-41ad-bbe4-3cbb492770ca
+  path: application.applicationfunction.has-word
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: hasWord
+  description: "Whether a text has a name as a whole word, in any language: what notElementsInRange asks of a base file in a language whose exports it does not read (#2800)."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/cards/visibility.ts
+        symbol: hasWord
+  metadata:
+    created_at: 2026-12-30T20:59:34.921Z
+    updated_at: 2026-12-30T20:59:34.921Z
+    version: 1
 application.applicationfunction.hash-files:
   id: ff1332e7-bc3b-4bed-bc08-5d0c1eb7c394
   path: application.applicationfunction.hash-files
@@ -21503,6 +21520,23 @@ application.applicationfunction.is-explained-refusal:
   metadata:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-11-24T21:42:21.516Z
+    version: 1
+application.applicationfunction.is-exported-in:
+  id: b455e6ab-cb31-4727-9b3e-21203c1f9505
+  path: application.applicationfunction.is-exported-in
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: isExportedIn
+  description: "Whether a JS/TS file's text exports a declared name, on its declaration or apart from it: what tells a symbol that was private at a range's base from one exported now."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/cards/visibility.ts
+        symbol: isExportedIn
+  metadata:
+    created_at: 2026-12-30T20:10:55.200Z
+    updated_at: 2026-12-30T20:10:55.200Z
     version: 1
 application.applicationfunction.is-extracted-file:
   id: 0d1dedf4-abb1-4775-a337-5d8753de3a2e
@@ -23563,7 +23597,7 @@ application.applicationfunction.left-out-of-range:
   type: applicationfunction
   layer_id: application
   name: leftOutOfRange
-  description: Counts the symbols a range changed that earlier decisions left out as not elements, so a run with no cards says why (#2378).
+  description: 'Counts notElementsInRange''s rows, split into rejected and unstaged, so a run with no cards says why (#2378), and counts the newly exported ones, naming up to five with their recorded reasons cut short and leaving out those decided after their file was last written; points at list: "notElementsInRange", which gives every row (#2800).'
   source_reference:
     provenance: extracted
     locations:
@@ -23571,8 +23605,8 @@ application.applicationfunction.left-out-of-range:
         symbol: leftOutOfRange
   metadata:
     created_at: 2026-12-28T20:09:17.043Z
-    updated_at: 2026-12-28T20:09:17.043Z
-    version: 1
+    updated_at: 2026-12-30T21:37:21.736Z
+    version: 2
 application.applicationfunction.left-to-the-agent:
   id: 96cb59ec-c0ad-485b-b33b-059f40b1a09a
   path: application.applicationfunction.left-to-the-agent
@@ -27591,6 +27625,23 @@ application.applicationfunction.named-by:
     created_at: 2026-12-03T19:22:58.804Z
     updated_at: 2026-12-03T19:22:58.804Z
     version: 1
+application.applicationfunction.named-by-extraction-lists:
+  id: 25978037-73f7-4044-a350-62961b8359dd
+  path: application.applicationfunction.named-by-extraction-lists
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: namedBy (extraction lists)
+  description: "Whether a row of an extraction list is one `files` names: a file, folder or glob of its code, or one symbol of it as file#symbol, matched by the decision's key. What files filters notElements, notElementsInRange and notFollowed by (#2473, #2922)."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-reject.ts
+        symbol: namedBy
+  metadata:
+    created_at: 2026-12-30T20:59:34.921Z
+    updated_at: 2026-12-30T20:59:34.921Z
+    version: 1
 application.applicationfunction.named-or-active-changeset:
   id: f8cbfa55-606c-4f88-9224-6214e65a0cb7
   path: application.applicationfunction.named-or-active-changeset
@@ -28808,6 +28859,23 @@ application.applicationfunction.not-element-record:
     created_at: 2026-12-29T10:38:56.543Z
     updated_at: 2026-12-29T10:38:56.543Z
     version: 1
+application.applicationfunction.not-elements-in-range:
+  id: 8af6ccf2-9d00-4412-89f4-6e244089bcc9
+  path: application.applicationfunction.not-elements-in-range
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: notElementsInRange
+  description: "The symbols decided not to be elements whose code a since range changed, with the recorded reason and what changed: now exported (JS and TS only: the base declared it without exporting it, even where its own lines did not change), added or edited. The newly exported come first. It also marks the ones decided after their file was last written, which are not asked about again as newly exported. The records stand: each is something to read, not a change to make (#2800)."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-reject.ts
+        symbol: notElementsInRange
+  metadata:
+    created_at: 2026-12-30T20:10:55.200Z
+    updated_at: 2026-12-30T20:10:55.200Z
+    version: 1
 application.applicationfunction.not-elements-narrowed:
   id: ec0d1246-bd14-45eb-9166-082df60fb6fe
   path: application.applicationfunction.not-elements-narrowed
@@ -28841,6 +28909,23 @@ application.applicationfunction.not-elements-result:
   metadata:
     created_at: 2026-12-29T10:38:56.543Z
     updated_at: 2026-12-29T10:38:56.543Z
+    version: 1
+application.applicationfunction.not-followed-cases:
+  id: 7df506a8-b649-4432-afa6-7224f3764cea
+  path: application.applicationfunction.not-followed-cases
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: notFollowedCases
+  description: 'One row per test case a run read whose card names calls it could not follow, with each call and why, as list: "notFollowed" reads them after the card is decided or modelled. Something to check, never drift.'
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-reject.ts
+        symbol: notFollowedCases
+  metadata:
+    created_at: 2026-12-30T20:10:55.200Z
+    updated_at: 2026-12-30T20:10:55.200Z
     version: 1
 application.applicationfunction.not-in-base-result:
   id: fe4338b6-fbe2-405e-958f-881e55ced306
@@ -32725,6 +32810,40 @@ application.applicationfunction.purpose-of:
     created_at: 2026-11-20T15:07:43.619Z
     updated_at: 2026-11-20T15:07:43.619Z
     version: 1
+application.applicationfunction.python-code-only:
+  id: 68219ab8-07db-44cd-b44b-5fe96fcadc1b
+  path: application.applicationfunction.python-code-only
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: pythonCodeOnly
+  description: A Python file's text with comments and string contents blanked and lines kept, so neither reads as an import or a call (#2790).
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/cards/py-test-calls.ts
+        symbol: pythonCodeOnly
+  metadata:
+    created_at: 2026-12-30T20:59:34.922Z
+    updated_at: 2026-12-30T20:59:34.922Z
+    version: 1
+application.applicationfunction.python-test-calls:
+  id: 23c904b2-b63b-46f7-9df3-3ece10bee70b
+  path: application.applicationfunction.python-test-calls
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: pythonTestCalls
+  description: The calls a pytest test function or method makes through a name it or its module imports (a module alias, or a function or class imported from a module), for calls the code graph has no edge for. Read from the file's text, comments and strings blanked, and only when the import names one file of the project, under a folder imports start from, and that file declares the function or class once at its top level; a name the test binds itself or patches is not taken for the import (#2790).
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/cards/py-test-calls.ts
+        symbol: pythonTestCalls
+  metadata:
+    created_at: 2026-12-30T20:10:55.200Z
+    updated_at: 2026-12-30T20:10:55.200Z
+    version: 1
 application.applicationfunction.qset-by-id:
   id: 35db3c2d-7e20-47a7-b6c3-dec24ae4beb3
   path: application.applicationfunction.qset-by-id
@@ -33360,7 +33479,7 @@ application.applicationfunction.read-codebase-files:
   type: applicationfunction
   layer_id: application
   name: readCodebaseFiles
-  description: The codebase's files (git's list of tracked and untracked, not ignored) and a reader for their text, for the store candidate reader.
+  description: The codebase's files (git's list of tracked and untracked, not ignored) and a reader for their text, for the store candidate reader; a full codebase_extract run also takes its JS/TS test files from the list (#2790).
   source_reference:
     provenance: manual
     locations:
@@ -33368,8 +33487,8 @@ application.applicationfunction.read-codebase-files:
         symbol: readCodebaseFiles
   metadata:
     created_at: 2026-12-03T17:29:19.819Z
-    updated_at: 2026-12-03T17:29:19.819Z
-    version: 1
+    updated_at: 2026-12-30T21:37:21.780Z
+    version: 2
 application.applicationfunction.read-composed-sketches:
   id: 1d5452b9-8494-4d04-af7b-c7649d714310
   path: application.applicationfunction.read-composed-sketches
@@ -49384,7 +49503,7 @@ application.applicationfunction.with-preview-before-read:
   type: applicationfunction
   layer_id: application
   name: withPreviewBeforeRead
-  description: "Wraps the codebase_extract run handler for a preview call that reads (view, page or list): when it names since, changeset, layers, files or forAdded it previews with those arguments first and then reads that preview; a read naming none of them reads the last preview (#2826). Nothing decides whether a saved preview matches the arguments. The recorded-decision lists and calls that decide, accept or reject go to the handler as they are. Nothing is staged."
+  description: "Wraps the codebase_extract run handler for a preview call that reads (view, page or list): when it names since, changeset, layers, files or forAdded it previews with those arguments first and then reads that preview; a read naming none of them reads the last preview (#2826). files beside a list it filters is the list's filter and no argument of the preview (#2922). Nothing decides whether a saved preview matches the arguments. The recorded-decision lists and calls that decide, accept or reject go to the handler as they are. Nothing is staged."
   source_reference:
     provenance: manual
     locations:
@@ -49392,8 +49511,8 @@ application.applicationfunction.with-preview-before-read:
         symbol: withPreviewBeforeRead
   metadata:
     created_at: 2026-12-29T21:33:52.179Z
-    updated_at: 2026-12-29T21:33:52.179Z
-    version: 1
+    updated_at: 2026-12-30T21:37:21.736Z
+    version: 2
 application.applicationfunction.with-preview-turns:
   id: 83e33053-cb30-42ed-b20b-be493ec86943
   path: application.applicationfunction.with-preview-turns
