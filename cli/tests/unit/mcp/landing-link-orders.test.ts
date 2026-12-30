@@ -1,0 +1,168 @@
+/**
+ * Orders of a plan's and the base's changes in which a landing lost a link or its properties, put them on another
+ * element, or was refused with nothing to lose (#2866), each found in a review. The generated orders of
+ * landing-keeps-base-values cover their kinds; these are the shortest of each.
+ */
+
+import { afterEach, beforeEach, describe, expect, it } from "bun:test";
+import { Model } from "../../../src/core/model.js";
+import { clearModelCache } from "../../../src/mcp/tools/shared.js";
+import { MovingElements } from "../../helpers/moving-elements.js";
+
+const [THING, OTHER, THIRD, SPARE, EXTRA] = ["thing", "other", "third", "spare", "extra"].map((name) => `product.feature.${name}`);
+const SELLER = "product.persona.seller";
+
+let w: MovingElements;
+let clock = 0;
+beforeEach(async () => {
+  w = await MovingElements.create(0);
+  await w.ok("changeset_create", { name: "plan", description: "The plan" });
+});
+afterEach(() => w.remove());
+
+const link = (source: string, note?: string, target = SELLER) =>
+  w.ok("relationship_add", { source, predicate: target === SELLER ? "serves" : "depends-on", target, ...(note ? { properties: { note } } : {}) });
+const unlink = (source: string) => w.ok("relationship_delete", { source, predicate: "serves", target: SELLER });
+const change = async (source: string, note: string) => {
+  await unlink(source);
+  await link(source, note);
+};
+const rename = (id: string, newId: string, name?: string) => w.ok("model_update", { id, newId, ...(name ? { name } : {}) });
+const make = (description: string) =>
+  w.ok("model_add", { layer: "product", type: "feature", name: "extra", description, attributes: { priority: "low", status: "planned", size: "xl" } });
+const base = async (does: () => Promise<unknown>, back = "plan") => {
+  await w.ok("changeset_deactivate");
+  const name = `base-${++clock}`;
+  await w.ok("changeset_create", { name, description: "The base" });
+  await does();
+  await w.ok("changeset_commit", { changeset: name });
+  await w.ok("changeset_activate", { changeset: back });
+};
+/** The seller's links and those between features, with their notes. */
+const rows = async () => {
+  clearModelCache();
+  const model = await Model.load(w.rootPath);
+  const path = new Map((await model.getBaseLayer("product"))!.listElements().map((e) => [e.id, e.path]));
+  return model.getBaseRelationships().filter((r) => r.predicate !== "realizes").map((r) => [path.get(r.source) ?? r.source, path.get(r.target) ?? r.target, r.properties?.note ?? ""] as string[])
+    .filter(([, target]) => target !== "product.persona.buyer").sort();
+};
+/** Writes a base link by the stored ids of its ends, as an older dr did. */
+const byId = async (source: string, note: string) => {
+  clearModelCache();
+  const model = await Model.load(w.rootPath);
+  const idOf = async (id: string) => (await model.getBaseLayer("product"))!.getElement(id)!.id;
+  for (const row of model.getBaseRelationships().filter((r) => r.source === source && r.target === SELLER)) model.relationships.delete(row.source, row.target, row.predicate);
+  model.relationships.add({ source: await idOf(source), predicate: "serves", target: await idOf(SELLER), layer: "product", category: "structural", properties: { note } });
+  await model.saveRelationships();
+  await model.saveManifest();
+  clearModelCache();
+};
+const land = async (args: Record<string, unknown> = {}) => {
+  const before = await rows();
+  const result = await w.call("changeset_commit", { changeset: "plan", ...args });
+  const said = JSON.parse(result.content[0].text);
+  if (result.isError) expect(await rows()).toEqual(before);
+  return result.isError ? String(said.error) : "landed";
+};
+
+describe("a landing refuses, naming the link", () => {
+  it.each([
+    ["adds it, then renames its source", async () => { await link(THIRD, "mine"); await rename(THIRD, SPARE); }],
+    ["renames its source, then adds it", async () => { await rename(THIRD, SPARE); await link(SPARE, "mine"); }],
+    ["adds it with no properties", async () => { await link(THIRD); await rename(THIRD, SPARE); }],
+    ["gives its source a taken id", async () => { await link(THIRD, "mine"); await w.ok("model_delete", { id: THING }); await rename(THIRD, THING); }],
+  ])("one both add with other properties, when the plan %s", async (_, plans) => {
+    await plans();
+    await base(() => link(THIRD, "theirs"));
+    expect(await land()).toContain('"third"');
+  });
+
+  it("one both add with other properties, when the plan renames its target", async () => {
+    await link(THIRD, "mine", OTHER);
+    await rename(OTHER, SPARE);
+    await base(() => link(THIRD, "theirs", OTHER));
+    expect(await land()).toContain('"other"');
+  });
+
+  it("one on an element the plan makes, when the base renamed another to that id", async () => {
+    await make("the plan's");
+    await link(EXTRA);
+    await base(() => rename(OTHER, EXTRA));
+    const said = await land();
+    expect(said).toContain('"extra"');
+    expect(said).toContain('"other"');
+  });
+
+  it.each([
+    ["removed it", async () => { await rename(THIRD, SPARE); await unlink(SPARE); }],
+    ["deleted its element", () => w.ok("model_delete", { id: THIRD })],
+  ])("one a part would bring back, when the base %s", async (_, bases) => {
+    await base(() => link(THIRD, "old"));
+    await rename(THIRD, SPARE);
+    await w.ok("model_update", { id: OTHER, description: "the plan's" });
+    await base(bases);
+    expect(await land({ ids: [SPARE] })).toContain("the base has removed it since");
+    expect(await land()).toContain("the base has removed it since");
+  });
+
+  it("one a dependent plan made on an element that another has replaced since, under its id and name", async () => {
+    await make("the plan's");
+    await w.ok("changeset_create", { name: "next", description: "Builds on it", dependsOn: ["plan"] });
+    await link(EXTRA);
+    expect(await land()).toBe("landed");
+    await base(async () => {
+      await w.ok("model_delete", { id: EXTRA });
+      await rename(OTHER, EXTRA, "extra");
+    }, "next");
+    expect(await land({ changeset: "next" })).toContain("would be that of another element");
+  });
+});
+
+describe("a link the base names by stored id is the same link", () => {
+  it("when both add it", async () => {
+    await link(THIRD, "mine");
+    await byId(THIRD, "theirs");
+    expect(await land()).toBe("landed");
+    expect(await rows()).toEqual([[THIRD, SELLER, "theirs"]]);
+  });
+
+  it.each([["removes it", undefined, []], ["gives it other properties", "new", [[THIRD, SELLER, "new"]]]] as const)("when the plan %s", async (_, note, left) => {
+    await base(() => link(THIRD, "old"));
+    await unlink(THIRD);
+    if (note) await link(THIRD, note);
+    await byId(THIRD, "old");
+    expect(await land()).toBe("landed");
+    expect(await rows()).toEqual(left as unknown as string[][]);
+  });
+
+  it("when the plan gives the id of its element to another", async () => {
+    await w.ok("model_delete", { id: OTHER });
+    await rename(THIRD, OTHER);
+    await byId(OTHER, "theirs");
+    expect(await land()).toContain('"other"');
+  });
+});
+
+describe("a landing goes through", () => {
+  it("when a slice landed the rename and the base changed the link's properties after it", async () => {
+    await base(() => link(THIRD, "old"));
+    await rename(THIRD, SPARE);
+    await base(() => rename(THIRD, SPARE));
+    await base(() => change(SPARE, "newer"));
+    expect(await land()).toBe("landed");
+    expect(await rows()).toEqual([[SPARE, SELLER, "newer"]]);
+  });
+
+  it.each([
+    ["renames its element", () => rename(THIRD, SPARE), [[SPARE, SELLER, "new"]]],
+    ["removes the link", () => unlink(THIRD), []],
+    ["changes it again", () => change(THIRD, "newest"), [[THIRD, SELLER, "newest"]]],
+  ] as Array<[string, () => Promise<unknown>, string[][]]>)("when the base made the plan's change to a link as well, and the plan then %s", async (_, then, left) => {
+    await base(() => link(THIRD, "old"));
+    await change(THIRD, "new");
+    await base(() => change(THIRD, "new"));
+    await then();
+    expect(await land()).toBe("landed");
+    expect(await rows()).toEqual(left);
+  });
+});

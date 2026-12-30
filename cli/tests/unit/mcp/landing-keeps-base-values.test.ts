@@ -14,18 +14,64 @@
 import { describe, it, expect, afterEach } from "bun:test";
 import { StagedChangesetStorage } from "../../../src/core/staged-changeset-storage.js";
 import { clearModelCache } from "../../../src/mcp/tools/shared.js";
-import { FIELDS, MovingElements, NAMES, note, ordersToTry, PREFIX, where, whoOf } from "../../helpers/moving-elements.js";
+import { EVERYONE, FIELDS, MovingElements, NAMES, note, ordersToTry, PREFIX, where, whoOf, WIDER, type Notes, type Places } from "../../helpers/moving-elements.js";
 
 /** Orders where the base edits an element whose id the plan has given away already. */
 const EDITED_ONCE_REPLACED = [15, 60, 145];
 /** From this order on, a second plan depends on the first and lands after it, and the base deletes more. */
 const DEPENDENT = 1000;
-const USUAL = [...Array(12).keys(), ...EDITED_ONCE_REPLACED, ...[0, 1, 2, 3].map((n) => DEPENDENT + n)];
+const USUAL = [...Array(12).keys(), ...EDITED_ONCE_REPLACED, ...[0, 1, 2, 3].map((n) => DEPENDENT + n), ...[0, 1, 2, 3, 4, 5].map((n) => WIDER + n)];
 
 /** What a changeset does to links, by the elements at their ends. */
 interface LinkEdits {
   added: Set<string>;
   removed: Set<string>;
+}
+
+/**
+ * What a changeset does to each link's note: the one it first found and the one it leaves, null for no link. A
+ * landing leaves the plan's where the base has what the plan found, and the base's where the plan did nothing.
+ */
+type NoteEdits = Map<string, { from: string | null; to: string | null; places: Places }>;
+const noteOf = (notes: Notes, link: string) => notes.get(link)?.[0] ?? null;
+
+const placeOf = (held: Places, who: string) => Object.keys(held).find((id) => held[id].who === who);
+
+/**
+ * Whether a landing refused over a link has a reason to. One is a link the plan and the base each did something else
+ * to. Another is one the base has changed since the plan moved or let go of its end (`moved`: the base's links then),
+ * where that move isn't in the base, the element deleted included. The last is one the plan changed, whose end the base
+ * has moved since. What is left of a move once part of it is unstaged is not judged.
+ */
+function hasReason(edits: NoteEdits, moved: Map<string, Notes>, before: Notes, held: Places, shown: Places): boolean {
+  const clash = [...edits].some(([link, { from, to, places }]) => {
+    const had = noteOf(before, link);
+    return (had !== from && had !== to && !(from === null && to !== null)) || whoOf(link).some((who) => placeOf(places, who) !== placeOf(held, who));
+  });
+  const behind = [...moved].some(
+    ([who, then]) =>
+      (placeOf(shown, who) !== placeOf(held, who) || !placeOf(held, who)) &&
+      [...new Set([...then.keys(), ...before.keys()])].some((link) => whoOf(link).includes(who) && noteOf(then, link) !== noteOf(before, link))
+  );
+  return clash || behind;
+}
+
+/** What a landing did to links that it shouldn't have. `part` of a plan may leave what it does to a link undone. */
+function wrongLinks(edits: NoteEdits, before: Notes, after: Notes, stands: (link: string) => boolean, part: boolean): string[] {
+  const wrong: string[] = [];
+  for (const [link, rows] of after) if (rows.length > 1 && (before.get(link)?.length ?? 0) < 2) wrong.push(`${link} is there ${rows.length} times`);
+  for (const link of new Set([...before.keys(), ...after.keys(), ...edits.keys()])) {
+    if (!stands(link) || link.includes("gone:")) continue;
+    const [had, has] = [noteOf(before, link), noteOf(after, link)];
+    const { from, to } = edits.get(link) ?? { from: had, to: had };
+    // A link both add stays as the base has it.
+    const kept = had === to || (from === null && had !== null && to !== null);
+    const right = from === had ? [to] : kept ? [had] : [];
+    if (part) right.push(had);
+    const says = (note: string | null) => (note === null ? "no link" : `"${note}"`);
+    if (!right.includes(has)) wrong.push(`${link} is ${says(has)}: the base had ${says(had)}, the plan found ${says(from)} and leaves ${says(to)}`);
+  }
+  return wrong;
 }
 
 let world: MovingElements | undefined;
@@ -38,6 +84,7 @@ describe("a landing keeps each element's values its own, in any order of moves a
   it.each(ordersToTry(USUAL))("order %i", async (seed) => {
     const w = (world = await MovingElements.create(seed));
     const { next, order, set, rootPath } = w;
+    const wider = seed >= WIDER;
     const [call, ok, places, links] = [w.call.bind(w), w.ok.bind(w), w.places.bind(w), w.links.bind(w)];
     /** When the plan let an element go. */
     const gone = new Map<string, number>();
@@ -48,9 +95,35 @@ describe("a landing keeps each element's values its own, in any order of moves a
     const edits = new Map<string, LinkEdits>();
     const editsOf = (changeset: string) => edits.get(changeset) ?? edits.set(changeset, { added: new Set(), removed: new Set() }).get(changeset)!;
 
+    const noteEdits = new Map<string, NoteEdits>();
+    const noteEditsOf = (changeset: string) => noteEdits.get(changeset) ?? noteEdits.set(changeset, new Map()).get(changeset)!;
+    /** The base's links when the plan last moved each element or let it go. */
+    const moved = new Map<string, Notes>();
+    /** Records what a call did to the links the plan shows. */
+    const follow = async (changeset: string, seen: Notes, held: Places): Promise<void> => {
+      const [shown, base, mine] = [await w.notes("view"), await w.notes("base"), noteEditsOf(changeset)];
+      const [now, at] = [await places("view"), await places("base")];
+      const [had, there] = [held, now].map((all) => Object.values(all).map((e) => e.who));
+      for (const who of EVERYONE) if (placeOf(held, who) !== placeOf(now, who)) moved.set(who, base);
+      for (const link of new Set([...seen.keys(), ...shown.keys(), ...base.keys()])) {
+        // A link goes with its element.
+        if (!whoOf(link).every((who) => there.includes(who))) continue;
+        // One of an element that is back is as the base has it, but for what the plan does.
+        const back = !whoOf(link).every((who) => had.includes(who));
+        const [was, to] = [back ? noteOf(base, link) : noteOf(seen, link), noteOf(shown, link)];
+        if (was === to && !back) continue;
+        // Changed as the base has it now, that is what the plan found.
+        const from = back || was === noteOf(base, link) ? was : (mine.get(link) ?? { from: was }).from;
+        if (from === to) mine.delete(link);
+        else mine.set(link, { from, to, places: at });
+      }
+    };
+
     const act = async (side: "plan" | "base", kinds: string[], changeset = "plan"): Promise<void> => {
       const seen = await links("view");
-      await w.act(side, kinds, changeset);
+      const [notes, had] = [await w.notes("view"), await places("view")];
+      await w.act(side, kinds, changeset, wider);
+      if (wider && side === "plan") await follow(changeset, notes, had);
       const left = await links("view");
       const { added, removed } = editsOf(changeset);
       // Taken back is not done at all. A link that goes or comes with its element is no edit of it.
@@ -63,9 +136,10 @@ describe("a landing keeps each element's values its own, in any order of moves a
 
     /** Lands the plan (or the one that depends on it), or the part of it `ids` names, and checks what that did. */
     const land = async (ids?: string[], changeset = "plan"): Promise<string> => {
-      const part = ids ? { ids, crossing: w.pick(["refuse", "include"]) } : {};
+      const part = ids ? { ids, crossing: w.pick(["refuse", "include", ...(wider ? ["leave"] : [])]) } : {};
       const [before, shown] = [await places("base"), await places("view")];
       const linked = await links("base");
+      const noted = await w.notes("base");
       const rows = (await new StagedChangesetStorage(rootPath).list()).find((c) => c.name === changeset)?.changes ?? [];
       const did = (what: string, detail: unknown) => note({ seed, order: [...order, `${changeset} ${ids ?? "whole"}`], did: what, detail, ...(what === "wrong" ? { rows } : {}) });
       let kept = false;
@@ -77,9 +151,15 @@ describe("a landing keeps each element's values its own, in any order of moves a
         kept = onConflict === "keep-base";
         if (!result.isError) break;
         expect(await places("base")).toEqual(before);
-        expect(await links("base")).toEqual(linked);
+        expect(await w.notes("base")).toEqual(noted);
         if (!kept) continue;
-        await did("refused", result.content[0].text);
+        const said: string = JSON.parse(result.content[0].text).error;
+        const reasons = said.split("\n").filter((line) => line.startsWith("  - "));
+        const needless =
+          wider && !ids && changeset === "plan" && reasons.length > 0 && reasons.every((line) => line.includes("the link ")) &&
+          !order.some((step) => /^plan: (half-swap|unstage)/.test(step)) && !hasReason(noteEditsOf(changeset), moved, noted, before, shown);
+        await did(needless ? "wrong" : "refused", needless ? [`refused for nothing: ${reasons.join(" ")}`] : said);
+        expect({ order, needless, reasons: needless ? reasons : [] }).toEqual({ order, needless: false, reasons: [] });
         return "refused";
       }
 
@@ -88,8 +168,11 @@ describe("a landing keeps each element's values its own, in any order of moves a
       for (const [id, held] of Object.entries(after)) {
         for (const field of FIELDS) if (held[field].split("-")[1] !== held.who) wrong.push(`${id} is ${held.who} and has ${held[field]}`);
       }
-      for (const who of NAMES) {
-        const had = where(shown, who).length > 0 && (!ids || where(before, who).length > 0);
+      // Made by both under one id and name, it is one element, and the base's stays.
+      const [plans] = where(shown, "planned");
+      const both = !!plans && where(after, "planned").length === 0 && Object.values(before).some((e) => e.who === "built" && e.name === plans.name);
+      for (const who of EVERYONE) {
+        const had = where(shown, who).length > 0 && (!ids || where(before, who).length > 0) && !(both && who === "planned");
         if (had && where(after, who).length === 0) wrong.push(`${who} is gone, though the plan has it`);
         if (where(after, who).length > 1) wrong.push(`${who} is there twice`);
       }
@@ -111,9 +194,19 @@ describe("a landing keeps each element's values its own, in any order of moves a
           if (setBy("plan", value) !== undefined && now.length > 0 && !kept && !now.some((e) => FIELDS.some((field) => e[field] === value))) wrong.push(`${value} did not land`);
         }
       }
+      const stands = (link: string) => whoOf(link).every((who) => where(after, who).length > 0);
+      if (wider) {
+        const [now, mine] = [await w.notes("base"), noteEditsOf(changeset)];
+        for (const link of now.keys()) if (link.includes("gone:")) wrong.push(`${link}: an end is nowhere`);
+        const named = new Map([...mine].map(([link, edit]) => [both ? link.replace("planned", "built") : link, edit]));
+        wrong.push(...wrongLinks(named, noted, now, stands, !!ids));
+        for (const [link, { to }] of mine) if (noteOf(now, link) === to) mine.delete(link);
+        await did(wrong.length > 0 ? "wrong" : "landed", wrong);
+        expect({ order, wrong }).toEqual({ order, wrong: [] });
+        return "landed";
+      }
       const { added, removed } = editsOf(changeset);
       const now = await links("base");
-      const stands = (link: string) => whoOf(link).every((who) => where(after, who).length > 0);
       for (const link of now) {
         if (link.includes("gone:")) wrong.push(`${link}: an end is nowhere`);
         else if (!linked.has(link) && !added.has(link)) wrong.push(`${link} was linked by nobody`);
@@ -128,24 +221,25 @@ describe("a landing keeps each element's values its own, in any order of moves a
       return "landed";
     };
 
-    const steps = 3 + Math.floor(next() * 5);
+    const steps = (wider ? 4 : 3) + Math.floor(next() * 5);
+    const dependents = wider ? seed % 3 === 0 : seed >= DEPENDENT;
     for (let step = 0; step < steps; step++) {
       const turn = next();
       if (turn < 0.55) {
-        const dependent = seed >= DEPENDENT && next() < 0.5 && (await staged("plan"));
+        const dependent = dependents && next() < 0.5 && (await staged("plan"));
         if (dependent && !(await staged("next"))) await call("changeset_create", { name: "next", description: "Builds on the plan", dependsOn: ["plan"] });
         if (dependent) await ok("changeset_activate", { changeset: "next" });
-        await act("plan", ["edit", "edit", "take", "take", "take-name", "swap", "move", "delete", "unstage", "link", "link", "unlink"], dependent ? "next" : "plan");
+        await act("plan", ["edit", "edit", "take", "take", "take-name", "swap", "move", "delete", "unstage", "link", "link", "unlink", ...(wider ? ["link", "link", "half-swap", "new"] : [])], dependent ? "next" : "plan");
         if (dependent) await ok("changeset_activate", { changeset: "plan" });
         const left = await places("view");
-        for (const who of NAMES) {
+        for (const who of EVERYONE) {
           if (where(left, who).length > 0) gone.delete(who);
           else if (!gone.has(who)) gone.set(who, w.clock);
         }
         continue;
       }
       if (turn < 0.65 && (await staged("plan"))) {
-        const ids = [w.pick([...NAMES, "spare"].map((name) => PREFIX + name))];
+        const ids = [w.pick([...NAMES, "spare", ...(wider ? ["extra"] : [])].map((name) => PREFIX + name))];
         order.push(`part ${ids}: ${await land(ids)}`);
         // Landed to its last change, the plan is a record.
         if (!(await staged("plan"))) return;
@@ -155,8 +249,9 @@ describe("a landing keeps each element's values its own, in any order of moves a
       await ok("changeset_deactivate");
       await ok("changeset_create", { name: `base-${step}`, description: "The base moves" });
       edits.delete(`base-${step}`);
-      await act("base", ["edit", "edit", "edit", "take", "take-name", "swap", "move", "delete", "link", "link", "unlink", ...(seed >= DEPENDENT ? ["delete", "delete"] : [])], `base-${step}`);
+      await act("base", ["edit", "edit", "edit", "take", "take-name", "swap", "move", "delete", "link", "link", "unlink", ...(dependents ? ["delete", "delete"] : []), ...(wider ? ["link", "link", "again", "again", "again", "new"] : [])], `base-${step}`);
       if (await staged(`base-${step}`)) await ok("changeset_commit", { changeset: `base-${step}` });
+      if (wider) await w.landById();
       await ok("changeset_activate", { changeset: "plan" });
     }
     if (await staged("plan")) order.push(`whole: ${await land()}`);

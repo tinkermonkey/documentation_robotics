@@ -3,6 +3,10 @@
  * landing-keeps-base-values and merge-keeps-each-branch drive (#2775, #2866). Each feature has a size of its own
  * for good (names move with ids), and each value says who set it on which feature, so what a landing or a merge
  * did is read from the model alone. A link is known by the elements at its ends, wherever each is.
+ *
+ * Orders from WIDER on do more: links have properties (a note that says who gave it) and some of the base's name
+ * their ends by stored id, each side makes an element of its own, swaps are half unstaged, and the base makes some
+ * of the plan's changes too.
  */
 
 import { appendFile, mkdir, readdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
@@ -19,17 +23,24 @@ import { clearModelCache } from "../../src/mcp/tools/shared.js";
 export const NAMES = ["thing", "other", "third"];
 /** The one attribute no order changes: which element it is, whatever its id and name. */
 const SIZES: Record<string, string> = { thing: "s", other: "m", third: "l" };
+/** What each side makes, under one id and name. Told apart by priority, as a size is all the others have of their own. */
+export const MADE: Record<string, { name: string; priority: string }> = { plan: { name: "planned", priority: "low" }, base: { name: "built", priority: "medium" } };
+export const EVERYONE = [...NAMES, ...Object.values(MADE).map((made) => made.name)];
+export const WIDER = 2000;
 const PERSONAS = ["product.persona.buyer", "product.persona.seller"];
 const SERVICE = "application.applicationservice.shop";
 export const PREFIX = "product.feature.";
 export const FIELDS = ["description", "documentation"] as const;
 
-export type Held = { who: string } & Record<(typeof FIELDS)[number], string>;
+export type Held = { who: string; name: string } & Record<(typeof FIELDS)[number], string>;
 /** Which feature is at each id. */
 export type Places = Record<string, Held>;
 
 export const where = (held: Places, who: string) => Object.values(held).filter((e) => e.who === who);
-export const whoOf = (link: string) => link.split(" ").filter((end) => NAMES.includes(end));
+export const whoOf = (link: string) => link.split(" ").filter((end) => EVERYONE.includes(end));
+
+/** The notes on each link, by the elements at its ends: one for each row that says it. */
+export type Notes = Map<string, string[]>;
 
 /** Numbers from 0 to 1, the same ones for the same seed (mulberry32). */
 export function numbers(seed: number): () => number {
@@ -60,6 +71,10 @@ export class MovingElements {
   readonly set = new Map<string, number>();
   readonly order: string[] = [];
   clock = 0;
+  /** The plan's calls that moved, deleted or linked, for the base to make as well. */
+  private readonly calls: Array<[string, Record<string, unknown>]>[] = [];
+  /** Links the base is to have by the stored ids of their ends. */
+  private readonly byId: Array<{ source: string; predicate: string; target: string; note: string }> = [];
 
   private constructor(
     readonly rootPath: string,
@@ -150,13 +165,18 @@ export class MovingElements {
         .filter((e) => e.path.startsWith(PREFIX))
         .map((e) => [
           e.path,
-          { who: NAMES.find((name) => SIZES[name] === e.attributes?.size)!, description: e.description ?? "", documentation: String(e.attributes?.documentation ?? "") },
+          { who: NAMES.find((name) => SIZES[name] === e.attributes?.size) ?? Object.values(MADE).find((made) => made.priority === e.attributes?.priority)!.name, name: e.name, description: e.description ?? "", documentation: String(e.attributes?.documentation ?? "") },
         ])
     );
   }
 
   /** The links of the base or of the active changeset's view, each by the elements at its ends. An end that is nowhere is `gone`. */
   async links(of: "base" | "view"): Promise<Set<string>> {
+    return new Set((await this.notes(of)).keys());
+  }
+
+  /** The same links, each with the note of every row that names it. */
+  async notes(of: "base" | "view"): Promise<Notes> {
     const model = await Model.load(this.rootPath);
     const held = await this.places(of);
     const ids = new Map<string, string>();
@@ -168,14 +188,36 @@ export class MovingElements {
       return path ? (held[path]?.who ?? path) : `gone:${id}`;
     };
     const rows = of === "base" ? model.getBaseRelationships() : model.relationships.getAll();
-    return new Set(rows.map((rel) => `${end(rel.source)} ${rel.predicate} ${end(rel.target)}`));
+    const notes: Notes = new Map();
+    for (const rel of rows) {
+      const link = `${end(rel.source)} ${rel.predicate} ${end(rel.target)}`;
+      notes.set(link, [...(notes.get(link) ?? []), String(rel.properties?.note ?? "")]);
+    }
+    return notes;
+  }
+
+  /** Writes the links the base has by stored id, as a model an older dr wrote has them. */
+  async landById(): Promise<void> {
+    clearModelCache();
+    const model = await Model.load(this.rootPath);
+    const elements = (await Promise.all(model.getLayerNames().map((name) => model.getBaseLayer(name)))).flatMap((layer) => layer?.listElements() ?? []);
+    const idOf = (end: string) => elements.find((e) => e.path === end)?.id;
+    for (const { source, predicate, target, note } of this.byId.splice(0)) {
+      const [from, to] = [idOf(source), idOf(target)];
+      const same = (end: string, path: string, id?: string) => end === path || end === id;
+      if (!from || !to || model.getBaseRelationships().some((r) => r.predicate === predicate && same(r.source, source, from) && same(r.target, target, to))) continue;
+      model.relationships.add({ source: from, predicate, target: to, layer: "product", category: "structural", properties: { note } });
+    }
+    await model.saveRelationships();
+    await model.saveManifest();
+    clearModelCache();
   }
 
   /**
    * One change by `side` in the active changeset (`changeset`), of one of `kinds`. A call may be refused (a rename
    * over a conflict): the order goes on without it.
    */
-  async act(side: string, kinds: string[], changeset: string): Promise<void> {
+  async act(side: string, kinds: string[], changeset: string, wider = false): Promise<void> {
     const { next, order, set } = this;
     const now = await this.places("view");
     const names = Object.fromEntries(((await (await Model.load(this.rootPath)).getLayer("product"))?.listElements() ?? []).map((e) => [e.path, e.name]));
@@ -184,8 +226,13 @@ export class MovingElements {
     const kind = this.pick(kinds);
     const a = this.pick(here);
     const b = this.pick(here.filter((id) => id !== a));
-    const free = [...NAMES, "spare"].map((name) => PREFIX + name).find((id) => !now[id])!;
-    const does = async (name: string, args: Record<string, unknown>) => !(await this.call(name, args)).isError;
+    const free = [...NAMES, "spare", ...(wider ? ["extra"] : [])].map((name) => PREFIX + name).find((id) => !now[id])!;
+    const made: Array<[string, Record<string, unknown>]> = [];
+    const does = async (name: string, args: Record<string, unknown>) => {
+      const done = !(await this.call(name, args)).isError;
+      if (done && !("description" in args || "attributePatch" in args || name === "changeset_unstage" || name === "model_add")) made.push([name, args]);
+      return done;
+    };
     const rename = (id: string, newId: string) => does("model_update", { id, newId });
     order.push(`${changeset}: ${kind} ${a} ${b}`);
     if (kind === "edit") {
@@ -197,7 +244,39 @@ export class MovingElements {
     if (kind === "swap" && b && (await rename(a, free)) && (await rename(b, a))) await rename(free, b);
     if (kind === "move") await rename(a, free);
     if (kind === "take-name" && b && (await does("model_delete", { id: b })) && (await rename(a, b))) await does("model_update", { id: b, name: names[b] });
-    if (kind === "link") {
+    if (kind === "half-swap" && b && (await rename(a, free)) && (await rename(b, a)) && (await rename(free, b))) {
+      await does("changeset_unstage", { changeset, elementId: this.pick([a, b]) });
+    }
+    if (kind === "new" && !now[`${PREFIX}extra`]) {
+      const [value, { priority }] = [`${side}-${MADE[side].name}-${++this.clock}`, MADE[side]];
+      // An add the base has already is skipped, so what the plan's says is not looked for.
+      if (side === "base") set.set(value, this.clock);
+      if (!this.everMade(side)) await does("model_add", { layer: "product", type: "feature", name: "extra", description: value, attributes: { priority, status: "planned", size: "xl", documentation: value } });
+    }
+    if (kind === "again" && this.calls.length > 0) {
+      for (const [name, args] of this.pick(this.calls.slice(-3))) await does(name, args);
+      order.push(`  again ${JSON.stringify(made)}`);
+    }
+    if (kind === "link" && wider) {
+      const turn = next();
+      const known = this.calls.flat().filter(([name]) => name.startsWith("relationship_"));
+      const [source, predicate, target] =
+        side === "base" && known.length > 0 && turn < 0.4
+          ? (({ source, predicate, target }) => [source, predicate, target] as string[])(this.pick(known)[1] as Record<string, string>)
+          : turn < 0.75 ? [a, "serves", this.pick(PERSONAS)] : turn < 0.85 || !b ? [SERVICE, "realizes", a] : [a, "depends-on", b];
+      const note = `${side}-${++this.clock}`;
+      const properties = next() < 0.8 ? { properties: { note } } : {};
+      const linked = (await Model.load(this.rootPath)).relationships.getAll().some((r) => r.source === source && r.predicate === predicate && r.target === target);
+      if (linked) await does("relationship_delete", { source, predicate, target });
+      else if (side === "base" && predicate !== "realizes" && next() < 0.25) {
+        this.byId.push({ source, predicate, target, note });
+        order.push(`  by id ${source} ${predicate} ${target} ${note}`);
+        return;
+      }
+      const done = await does("relationship_add", { source, predicate, target, ...properties });
+      order.push(`  ${linked ? "changes " : ""}${source} ${predicate} ${target} ${properties.properties ? note : ""} ${done}`);
+    }
+    if (kind === "link" && !wider) {
       const [to, turn] = [this.pick(PERSONAS), next()];
       if (turn < 0.5) await does("relationship_add", { source: a, predicate: "serves", target: to });
       else if (turn < 0.75 || !b) await does("relationship_add", { source: SERVICE, predicate: "realizes", target: a });
@@ -212,5 +291,12 @@ export class MovingElements {
     }
     if (kind === "delete") await does("model_delete", { id: a });
     if (kind === "unstage") await does("changeset_unstage", { changeset, ...(next() < 0.7 ? { elementId: a } : { source: a }) });
+    if (side === "plan" && made.length > 0) this.calls.push(made);
+  }
+
+  private readonly makers = new Set<string>();
+  /** Whether this side has made its element, which it does once: made again it would be another one. */
+  private everMade(side: string): boolean {
+    return this.makers.has(side) || !this.makers.add(side);
   }
 }
