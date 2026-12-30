@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798664758142-nlja3hf7u",
+  "changesetName": "extract-9a3dc35..785f74a",
+  "gitHead": "aa1828460860dee8e61af6c1c1491b49e2d00710",
+  "since": "origin/main",
+  "base": "9a3dc3540d19f1311b1c0ec99534ef0b1c718052",
+  "layers": null,
+  "writtenAt": "2026-12-30T21:09:27.090Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.full-report-page",
+      "file": "cli/src/core/changeset-verify.ts",
+      "symbol": "fullReportPage",
+      "name": "fullReportPage",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.page-verify-report",
+      "file": "cli/src/core/changeset-verify.ts",
+      "symbol": "pageVerifyReport",
+      "name": "pageVerifyReport",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.fit-full-answer",
+      "file": "cli/src/mcp/tools/changeset-verify.ts",
+      "symbol": "fitFullAnswer",
+      "name": "fitFullAnswer",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.verify-report-page",
+      "file": "cli/src/core/changeset-verify.ts",
+      "symbol": "VerifyReportPage",
+      "name": "VerifyReportPage",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-against-the-code-when-most-elements-cant-be-checked-2458-pages-detail-full-alone-248259ae",
+      "file": "cli/tests/unit/core/code-evidence-compact.test.ts",
+      "symbol": "changeset_verify against the code, when most elements can't be checked (#2458) > pages detail: full alone past one tool result, every entry reached, and takes a limit as given (#2885)",
+      "name": "changeset_verify against the code, when most elements can't be checked (#2458) > pages detail: full alone past one tool result, every entry reached, and takes a limit as given (#2885)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-answers-on-a-plan-of-ordinary-size-2923-2885-gives-fixed-text-up-before-list-4e6f6304",
+      "file": "cli/tests/unit/mcp/changeset-verify-tool.test.ts",
+      "symbol": "changeset_verify answers on a plan of ordinary size (#2923, #2885) > gives fixed text up before list entries: a useful page of every list within 15 KB",
+      "name": "changeset_verify answers on a plan of ordinary size (#2923, #2885) > gives fixed text up before list entries: a useful page of every list within 15 KB",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-answers-on-a-plan-of-ordinary-size-2923-2885-pages-detail-full-to-one-tool-result-681bc1aa",
+      "file": "cli/tests/unit/mcp/changeset-verify-tool.test.ts",
+      "symbol": "changeset_verify answers on a plan of ordinary size (#2923, #2885) > pages detail: full to one tool result, every field kept and every entry reached",
+      "name": "changeset_verify answers on a plan of ordinary size (#2923, #2885) > pages detail: full to one tool result, every field kept and every entry reached",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "testing.testcasesketch.changeset-verify-against-the-code-when-most-elements-cant-be-checked-2458-pages-detail-full-alone-248259ae::tests::application.applicationfunction.compact-json",
+    "testing.testcasesketch.changeset-verify-answers-on-a-plan-of-ordinary-size-2923-2885-gives-fixed-text-up-before-list-4e6f6304::tests::application.applicationfunction.compact-json",
+    "testing.testcasesketch.changeset-verify-answers-on-a-plan-of-ordinary-size-2923-2885-gives-fixed-text-up-before-list-4e6f6304::tests::application.applicationservice.changeset-create-handler",
+    "testing.testcasesketch.changeset-verify-answers-on-a-plan-of-ordinary-size-2923-2885-gives-fixed-text-up-before-list-4e6f6304::tests::application.applicationservice.changeset-deactivate-handler",
+    "testing.testcasesketch.changeset-verify-answers-on-a-plan-of-ordinary-size-2923-2885-gives-fixed-text-up-before-list-4e6f6304::tests::application.applicationservice.model-add-handler",
+    "testing.testcasesketch.changeset-verify-answers-on-a-plan-of-ordinary-size-2923-2885-gives-fixed-text-up-before-list-4e6f6304::tests::application.applicationservice.relationship-add-handler",
+    "testing.testcasesketch.changeset-verify-answers-on-a-plan-of-ordinary-size-2923-2885-pages-detail-full-to-one-tool-result-681bc1aa::tests::application.applicationfunction.compact-json",
+    "testing.testcasesketch.changeset-verify-answers-on-a-plan-of-ordinary-size-2923-2885-pages-detail-full-to-one-tool-result-681bc1aa::tests::application.applicationservice.changeset-create-handler",
+    "testing.testcasesketch.changeset-verify-answers-on-a-plan-of-ordinary-size-2923-2885-pages-detail-full-to-one-tool-result-681bc1aa::tests::application.applicationservice.changeset-deactivate-handler",
+    "testing.testcasesketch.changeset-verify-answers-on-a-plan-of-ordinary-size-2923-2885-pages-detail-full-to-one-tool-result-681bc1aa::tests::application.applicationservice.model-add-handler",
+    "testing.testcasesketch.changeset-verify-answers-on-a-plan-of-ordinary-size-2923-2885-pages-detail-full-to-one-tool-result-681bc1aa::tests::application.applicationservice.relationship-add-handler",
+    "testing.testcasesketch.changeset-verify-compact-pages-to-15-kb::tests::application.applicationservice.changeset-create-handler",
+    "testing.testcasesketch.changeset-verify-compact-pages-to-15-kb::tests::application.applicationservice.changeset-deactivate-handler",
+    "testing.testcasesketch.changeset-verify-compact-pages-to-15-kb::tests::application.applicationservice.model-add-handler",
+    "testing.testcasesketch.changeset-verify-compact-pages-to-15-kb::tests::application.applicationservice.relationship-add-handler"
+  ],
+  "suggestedDeletes": []
+}
