@@ -2,11 +2,11 @@
   "version": 1,
   "changesetId": "changeset-1798595585956-orc7o197p",
   "changesetName": "verify-answers-fit-as-built",
-  "gitHead": "61f7282a877b982d5bf2535cb0f28849fcce8854",
+  "gitHead": "bdc73ddd355351a7dd65e8b25d8d9c5349c92f18",
   "since": "origin/main",
-  "base": "8ae0c691c2904830839d6710cf1d95f7b2e59db6",
+  "base": "02ba30a94c8827af2eda00d191f90bb5178c6d28",
   "layers": null,
-  "writtenAt": "2026-12-30T01:59:06.404Z",
+  "writtenAt": "2026-12-30T02:40:02.749Z",
   "staged": [
     {
       "id": "application.applicationfunction.follow-up-answer",
@@ -70,18 +70,39 @@
       "origin": {
         "by": "agent"
       }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-verify-says-when-it-caps-a-list-below-limit-2197-names-the-limit-asked-for-the-one-used-e3a8f3be",
+      "file": "cli/tests/unit/mcp/codebase-verify-size-budget.test.ts",
+      "symbol": "codebase_verify says when it caps a list below limit (#2197) > names the limit asked for, the one used, what bounds it, the longest lists and the call that reads one at the limit asked",
+      "name": "codebase_verify says when it caps a list below limit (#2197) > names the limit asked for, the one used, what bounds it, the longest lists and the call that reads one at the limit asked",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.briefened",
+      "file": "cli/src/core/changeset-verify.ts",
+      "symbol": "briefened",
+      "name": "briefened",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-sized-pages-1350-a-changeset-verify-default-answer-on-a-big-record-counts-the-7cfc27f6",
+      "file": "cli/tests/unit/mcp/changeset-verify-tool.test.ts",
+      "symbol": "changeset_verify sized pages (#1350) > a changeset_verify default answer on a big record counts the leads to keep a useful page",
+      "name": "changeset_verify sized pages (#1350) > a changeset_verify default answer on a big record counts the leads to keep a useful page",
+      "origin": {
+        "by": "agent"
+      }
     }
   ],
   "updated": [],
   "candidateDeletes": [
     "testing.testcasesketch.codebase-verify-says-when-it-caps-a-list-below-limit-2197-names-the-limit-asked-for-the-one-used-3180c00a"
   ],
-  "suggestedLinks": [
-    "application.applicationfunction.compact-code-evidence::depends-on::application.applicationfunction.code-evidence-interpret",
-    "application.applicationfunction.compact-code-evidence::depends-on::application.applicationfunction.stale-items-of",
-    "application.applicationfunction.header-of::accesses::data-model.schemadefinition.verify-section"
-  ],
-  "suggestedDeletes": [
-    "testing.testcasesketch.codebase-verify-says-when-it-caps-a-list-below-limit-2197-names-the-limit-asked-for-the-one-used-3180c00a"
-  ]
+  "suggestedLinks": [],
+  "suggestedDeletes": []
 }
