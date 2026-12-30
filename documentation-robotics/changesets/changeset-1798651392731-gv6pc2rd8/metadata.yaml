@@ -2,8 +2,8 @@ id: changeset-1798651392731-gv6pc2rd8
 name: extract-90bfeee..7af0dd6
 description: As-built extraction of the code at 7af0dd6
 created: 2026-12-30T17:23:12.845Z
-modified: 2026-12-30T19:06:33.676Z
-status: staged
+modified: 2026-12-30T19:32:43.183Z
+status: recorded
 baseSnapshot: v2:sha256:e850dfd254239517b926280664507fb623b6993cca0915064de10c77eee6c381
 origin:
   kind: extract

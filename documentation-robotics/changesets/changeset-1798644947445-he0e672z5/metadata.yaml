@@ -12,7 +12,8 @@ description: |-
 
   **Done when:** a made-up large run fits in 15 KB and fails without the change, and the before and after sizes on this repository are in the pull request.
 created: 2026-12-30T15:35:47.572Z
-status: staged
+modified: 2026-12-30T19:32:42.646Z
+status: committed
 baseSnapshot: v2:sha256:cae63ff9ff58a189bb3fa0a239ae038896b32dc423887f4d7dfea91afaeaee0a
 origin:
   kind: plan

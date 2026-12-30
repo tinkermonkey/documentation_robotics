@@ -18244,6 +18244,7 @@ data-model.objectschema.plan-options:
   type: objectschema
   layer_id: data-model
   name: PlanOptions
+  description: "What a caller of planElements sets: among them apart, which says a neighbour in the card's file is surely another element than the card, so it is not offered beside it (#2774)."
   attributes:
     type: object
   source_reference:
@@ -18253,8 +18254,8 @@ data-model.objectschema.plan-options:
         symbol: PlanOptions
   metadata:
     created_at: 2026-11-20T15:05:52.455Z
-    updated_at: 2026-11-20T15:05:52.455Z
-    version: 1
+    updated_at: 2026-12-30T19:32:27.373Z
+    version: 2
 data-model.objectschema.plan-reach:
   id: 5b3cefe1-5c18-4c6c-baf6-684195a87c7c
   path: data-model.objectschema.plan-reach
@@ -25067,7 +25068,7 @@ data-model.objectschema.stored-cards:
   type: objectschema
   layer_id: data-model
   name: StoredCards
-  description: "The last run on a changeset: its range, files limit, plan, purpose, cards and what it staged, and the saved run a decision on it is planned from. It names none when saving failed, or when a pass over some files read code the saved run doesn't hold; a decision then reads the code (#2670). A preview's record also keeps what the preview call named and whether it decided, so a read of it can say so (#2826). A record kept after its plan landed keeps the rest and drops the saved run, written whole or not at all (#2904)."
+  description: "The last run on a changeset: its range, files limit, plan, purpose, cards and what it staged, and the saved run a decision on it is planned from. It names none when saving failed, or when a pass over some files read code the saved run doesn't hold; a decision then reads the code (#2670). A preview's record also keeps what the preview call named and whether it decided, so a read of it can say so (#2826). A record kept after its plan landed keeps the rest and drops the saved run, written whole or not at all (#2904). A renamed record keeps the names it had, so a codebase_extract call that names one still finds it (#2774)."
   attributes:
     type: object
   source_reference:
@@ -25077,8 +25078,8 @@ data-model.objectschema.stored-cards:
         symbol: StoredCards
   metadata:
     created_at: 2026-11-20T15:05:47.923Z
-    updated_at: 2026-12-30T12:54:43.341Z
-    version: 6
+    updated_at: 2026-12-30T19:32:27.373Z
+    version: 7
 data-model.objectschema.structure-component:
   id: facc47ab-fb7f-4f73-afcd-97327b95cfe9
   path: data-model.objectschema.structure-component
