@@ -239,8 +239,8 @@ export interface CandidateDelete {
    * `symbol-missing`: the file no longer has the symbol (with `since`, it had it at the base, or the range added the file and another declares it now).
    * `reference-never-matched`: with `since`, the file didn't have it at the base either, so the
    * range didn't remove it; the model's reference was wrong before the range.
-   * The same evidence is said of a file the range added when no file declares the symbol: its start
-   * can't show which, and `detail` says so.
+   * The same evidence is said of a file the range added when no file the range changed newly declares
+   * the symbol: its start can't show which, and `detail` says so.
    */
   /** `symbol-missing` only: the file had the symbol at the start of the range, so the range removed it (not a reference that was wrong before). */
   baseChecked?: boolean;
@@ -2608,7 +2608,7 @@ function judgeLocation(
     }
     const before = changes.fileAtBase(oldPath ?? loc.file);
     // A file that only names the symbol now moved it when it declared it at the base (#2381).
-    // The range added the file, so its start can't show the reference was wrong: a symbol another file declares now left this one within the range (#2797).
+    // The range added the file, so its start can't show the reference was wrong: a symbol another file newly declares left this one within the range (#2797).
     if (before === null && movedTo?.(loc.symbol, loc.file).length) {
       return {
         ...base,
@@ -2630,7 +2630,7 @@ function judgeLocation(
         detail:
           `The model's reference to ${loc.symbol} matches nothing in ${loc.file}, ` +
           (before === null
-            ? "and no file declares it now. The range added the file, so its start can't show whether the reference was ever right"
+            ? "and no file the range changed newly declares it. The range added the file, so its start can't show whether the reference was ever right"
             : "and the file didn't have it either at the start of the range: the range didn't remove it, the reference was wrong before it"),
       };
     }

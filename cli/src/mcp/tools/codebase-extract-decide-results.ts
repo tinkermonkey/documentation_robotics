@@ -370,7 +370,7 @@ export function decideResultsOf(outcome: DecideOutcome) {
       continue;
     }
     // A none item whose only effect was to unstage an element another also names (#2761): applied, not a miss.
-    // Not the cards another item took: what it unstaged is its own result's to say.
+    // Not the cards another item took: this one unstaged nothing for them.
     const its = [...applied.skips.filter((x) => x.rule === r.name && !ANOTHERS.has(x.reason)).map((x) => x.card), ...[...applied.resolved].filter(([, x]) => x.wonBy === r.name && !x.held).map(([card]) => card)];
     const took = [...new Set(its)].flatMap((id) => {
       const s = symbolAt.get(id);

@@ -306,6 +306,15 @@ describe("a function that moved (#2797)", () => {
     expect(gone.detail).toContain("can't show whether the reference was ever right");
   });
 
+  it("does not say no file declares a symbol that an added file's reference names elsewhere", async () => {
+    await setCode({ "src/new.ts": { real: "1" } });
+    await deactivate();
+    await add("alpha-here", "src/new.ts", "alpha");
+    await commit("added");
+    const [gone] = (await run()).candidateDeletes.items;
+    expect(gone.detail).toContain("no file the range changed newly declares it");
+  });
+
   /** An element of another type than the card's suggestion, sourced to a function the range moves to a file with another element. */
   const movedAcross = async (now: string) => {
     await setCode({ "src/status.ts": { fileKind: CODE, other: "0" }, "src/shared.ts": { boom: "1" } });
