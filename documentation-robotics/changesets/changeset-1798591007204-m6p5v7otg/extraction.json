@@ -2,11 +2,11 @@
   "version": 1,
   "changesetId": "changeset-1798591007204-m6p5v7otg",
   "changesetName": "compact-decide-answers-as-built",
-  "gitHead": "d70f0ae6abcb3ff5f575451167a7df9f6b9bda05",
+  "gitHead": "167d05268872b5934019a89f9ced91af826ad5ad",
   "since": "origin/main",
-  "base": "1b97e4335be164b756a53ac3b45948dcb9b745d6",
+  "base": "8ae0c691c2904830839d6710cf1d95f7b2e59db6",
   "layers": null,
-  "writtenAt": "2026-12-30T00:39:22.725Z",
+  "writtenAt": "2026-12-30T01:44:28.753Z",
   "staged": [
     {
       "id": "application.applicationfunction.same-file-by-file",
@@ -124,6 +124,42 @@
       "origin": {
         "by": "agent"
       }
+    },
+    {
+      "id": "testing.testcasesketch.triage-views-offers-first-the-symbol-that-holds-the-planned-name-when-the-code-doesnt-have-it-under-2d5dc9ff",
+      "file": "cli/tests/unit/analyzers/triage-rules.test.ts",
+      "symbol": "triage views > offers first the symbol that holds the planned name, when the code doesn't have it under that name (#2720)",
+      "name": "triage views > offers first the symbol that holds the planned name, when the code doesn't have it under that name (#2720)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-answers-keep-to-the-one-15-kb-budget-2589-keeps-a-row-of-same-file-neighbours-46a7630b",
+      "file": "cli/tests/unit/mcp/codebase-extract-answers.test.ts",
+      "symbol": "codebase_extract answers keep to the one 15 KB budget (#2589) > keeps a row of same-file neighbours small however many cases one file has, and folds the rows of a large answer to their total (#2705)",
+      "name": "codebase_extract answers keep to the one 15 KB budget (#2589) > keeps a row of same-file neighbours small however many cases one file has, and folds the rows of a large answer to their total (#2705)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-a-decision-is-planned-from-the-saved-run-2670-reads-the-code-again-after-a-re-eab0ab3f",
+      "file": "cli/tests/unit/mcp/codebase-extract-saved-run.test.ts",
+      "symbol": "codebase_extract: a decision is planned from the saved run (#2670) > reads the code again after a re-index though a file the run didn't read was edited (#2856)",
+      "name": "codebase_extract: a decision is planned from the saved run (#2670) > reads the code again after a re-index though a file the run didn't read was edited (#2856)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-a-decision-is-planned-from-the-saved-run-2670-waits-on-an-edited-file-of-a-whole-e1388d92",
+      "file": "cli/tests/unit/mcp/codebase-extract-saved-run.test.ts",
+      "symbol": "codebase_extract: a decision is planned from the saved run (#2670) > waits on an edited file of a whole-codebase run, re-indexed or not (#2856, #2670)",
+      "name": "codebase_extract: a decision is planned from the saved run (#2670) > waits on an edited file of a whole-codebase run, re-indexed or not (#2856, #2670)",
+      "origin": {
+        "by": "agent"
+      }
     }
   ],
   "updated": [],
@@ -132,8 +168,6 @@
     "testing.testcasesketch.codebase-extract-answers-keep-to-the-one-15-kb-budget-2589-says-a-set-of-same-file-neighbours-once-f9ea6cbc"
   ],
   "suggestedLinks": [
-    "application.applicationfunction.plan-coverage::accesses::data-model.objectschema.code-changes-result",
-    "application.applicationfunction.plan-coverage::accesses::data-model.objectschema.extracted-symbol",
     "product.feature.extraction-to-a-changeset::depends-on::product.feature.changed-files-accounted-for",
     "product.feature.extraction-to-a-changeset::depends-on::product.feature.moved-and-deleted-code-is-flagged",
     "testing.testcasesketch.a-card-with-no-visibility-is-addressed-as-none-2182-decides-where-takes-visibility-none-and-refuses-8c602f34::tests::product.feature.changed-files-accounted-for",
@@ -142,9 +176,11 @@
     "testing.testcasesketch.a-missing-or-older-saved-run-asks-for-a-new-run::tests::product.feature.changed-files-accounted-for",
     "testing.testcasesketch.a-saved-run-no-record-names-is-removed-after-an-hour::tests::product.feature.changed-files-accounted-for",
     "testing.testcasesketch.an-element-whose-file-the-saved-run-did-not-read-is-unjudged::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.codebase-extract-a-decision-is-planned-from-the-saved-run-2670-reads-the-code-again-after-a-re-eab0ab3f::tests::product.feature.changed-files-accounted-for",
     "testing.testcasesketch.codebase-extract-a-decision-is-planned-from-the-saved-run-2670-reads-the-code-again-when-it-was-1a8a5af0::tests::product.feature.changed-files-accounted-for",
     "testing.testcasesketch.codebase-extract-a-decision-is-planned-from-the-saved-run-2670-reads-the-code-for-a-saved-run-that-d6e5a920::tests::product.feature.changed-files-accounted-for",
     "testing.testcasesketch.codebase-extract-a-decision-is-planned-from-the-saved-run-2670-says-in-plan-coverage-when-a-66d8492b::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.codebase-extract-a-decision-is-planned-from-the-saved-run-2670-waits-on-an-edited-file-of-a-whole-e1388d92::tests::product.feature.changed-files-accounted-for",
     "testing.testcasesketch.codebase-extract-takes-the-shapes-it-documents-1973-accept-deletes-with-an-item-reaches-the-handler-cb7ab622::tests::product.feature.changed-files-accounted-for",
     "testing.testcasesketch.decided-rules-say-whether-they-were-saved-1940-a-kept-item-is-a-rule-whatever-it-matched-one-that-cc4a6f49::tests::product.feature.changed-files-accounted-for",
     "testing.testcasesketch.decided-rules-say-whether-they-were-saved-1940-a-kept-item-is-saved-to-the-rules-file-one-not-kept-d67cf0d1::tests::product.feature.changed-files-accounted-for",
@@ -152,7 +188,8 @@
     "testing.testcasesketch.decision-link-and-preview-are-planned-without-reading-code::tests::product.feature.changed-files-accounted-for",
     "testing.testcasesketch.rules-plan-model-and-rejections-are-read-fresh::tests::product.feature.changed-files-accounted-for",
     "testing.testcasesketch.suggested-updates-is-a-list-even-when-empty-1992-a-run-says-suggested-updates-total-0-and-list-fd7dd2e7::tests::product.feature.changed-files-accounted-for",
-    "testing.testcasesketch.suggested-updates-is-a-list-even-when-empty-1992-list-rule-decided-without-a-rule-is-still-refused::tests::product.feature.changed-files-accounted-for"
+    "testing.testcasesketch.suggested-updates-is-a-list-even-when-empty-1992-list-rule-decided-without-a-rule-is-still-refused::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.triage-views-offers-first-the-symbol-that-holds-the-planned-name-when-the-code-doesnt-have-it-under-2d5dc9ff::tests::application.applicationfunction.plan-coverage"
   ],
   "suggestedDeletes": []
 }
