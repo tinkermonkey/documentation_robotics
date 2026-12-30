@@ -68,6 +68,27 @@ describe("dr changeset commit --on-conflict keep-base (#2337)", () => {
     expect((await baseThing()).description).toBe("base text");
   });
 
+  it("names the plan and the project in every keep-base command the refusal prints", async () => {
+    await ok("changeset", "deactivate");
+    const refused = await runDr(["changeset", "commit", "plan", "--force", "--model", root], { cwd: tmpdir() });
+    const commands = (refused.stderr + refused.stdout).match(/dr changeset commit [^;,()]*--on-conflict keep-base[^;,() ]*(?: --model \S+)?/g);
+    expect(commands?.length).toBeGreaterThan(1);
+    for (const command of commands!) expect(command).toStartWith(`dr changeset commit "plan" --on-conflict keep-base --model ${root}`);
+  });
+
+  it("writes a plan's name with a $ in it into the command as it is", async () => {
+    await ok("changeset", "deactivate");
+    await ok("changeset", "create", "US$$ plan");
+    await ok("changeset", "activate", "US$$ plan");
+    await ok("update", THING, "--description", "priced");
+    await ok("changeset", "deactivate");
+    await ok("update", THING, "--description", "base again");
+    const refused = await dr("changeset", "commit", "US$$ plan", "--force");
+    const said = refused.stderr + refused.stdout;
+    expect(said).toContain("dr changeset commit 'US$$ plan' --on-conflict keep-base");
+    expect(said).not.toContain("'US$ plan'");
+  });
+
   it("keeps the base's value and lands the rest of the plan, saying what it kept", async () => {
     // The plan is active, so this is staged into it: something only the plan has.
     await ok("add", "product", "feature", "other", "--attributes", '{"priority":"high","status":"planned"}');

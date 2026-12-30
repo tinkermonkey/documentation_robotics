@@ -4,9 +4,10 @@
  *
  * It runs the tool's own handler (`projectStatusHandler`) and prints what it returns: one
  * implementation, with the tool's `task`, `list`, `limit` and `offset` and the project root from
- * `--model`. The one addition is on the CLI side: the status's `nextStep` names MCP tools, and an
+ * `--model`. The additions are on the CLI side: the status's `nextStep` names MCP tools, and an
  * agent that has only the CLI needs to know what to run, so `nextStep.cli` says, for each tool the
- * step names, the command that does the same thing, or that none does.
+ * step names, the command that does the same thing (with the step's arguments, where the command
+ * takes them all), or that none does; and a structured `next` call carries its command as `cli`.
  */
 
 import { Command, InvalidArgumentError } from "commander";
@@ -17,7 +18,21 @@ import { COMPACT_MORE, COMPACT_MORE_CLI, projectStatusHandler, projectStatusTool
 import type { ProjectStatusArgs } from "../mcp/tools/project-status.js";
 import { isJson } from "../utils/globals.js";
 import { setServingCli } from "../utils/serving-mode.js";
-import { CLI_COMMAND_OF_TOOL, NO_CLI_COMMAND, parseInteger, rootPathOf, runChangesetAnalysis, runChecked, withoutUndefined } from "./mcp-command.js";
+import {
+  cliCommandFor,
+  CLI_COMMAND_OF_TOOL,
+  NO_CLI_COMMAND,
+  parseInteger,
+  rootPathOf,
+  runChangesetAnalysis,
+  runChecked,
+  atProject,
+  toolCallBeside,
+  runsBare,
+  withoutUndefined,
+  type CliContext,
+} from "./mcp-command.js";
+import { shellWord } from "./cli-call.js";
 
 /** The options of `dr project status`, as commander hands them over. */
 export interface ProjectStatusOptions {
@@ -47,11 +62,12 @@ export const CLI_COMMAND_NOTES: Readonly<Record<string, string>> = {
   spec_type: "prints one type's attributes; dr schema types <layer> lists a layer's types and dr schema relationship <source_type> [predicate] the relationships",
 };
 
-/** What `nextStep.cli.options` says: the answer is written in the tools' arguments, and a command takes them as options. */
+/** What `nextStep.cli.options` says: how a command in `commands` relates to the step's arguments. */
 export const CLI_OPTIONS_NOTE =
-  "The answer names arguments as the MCP tools take them. Where a command has the option, it is the argument in kebab-case " +
-  "(sections is --sections; rootPath is --model on dr project status and dr changeset). Not every command has every option: " +
-  "most take the project from the working directory, so run them from the project root, and an argument a command lacks " +
+  "A command in commands has the step's arguments as its options where it takes all of them. A bare command doesn't: " +
+  "the answer names arguments as the MCP tools take them, and where the command has the option it is the argument in " +
+  "kebab-case (sections is --sections; rootPath is --model on dr project status and dr changeset). Most other commands " +
+  "take the project from the working directory, so run them from the project root, and an argument a command lacks " +
   "(wait, status) does not apply. Check dr <command> --help, and see notes for what differs.";
 
 /** The tools a nextStep names: its tool, then and also, and every tool name its sentences mention. */
@@ -77,30 +93,85 @@ function toolsNamedBy(step: Record<string, unknown>): string[] {
   return [...named];
 }
 
+/** The call a step, its `then` or its `also` makes of a tool, when one does so with arguments. */
+function argumentsOfCall(step: Record<string, unknown>, tool: string): Record<string, unknown> | undefined {
+  for (const part of [step, step.then, step.also]) {
+    const call = part as { tool?: unknown; args?: Record<string, unknown> } | undefined;
+    if (call?.tool === tool && call.args && Object.keys(call.args).length > 0) return call.args;
+  }
+  return undefined;
+}
+
 /**
- * Adds `nextStep.cli` to a project_status answer: `commands` has, for every dr MCP tool the step names, the
- * CLI command that does the same thing, or that none does; `options` says how the tools' arguments are
- * written here. The text is returned as it is when it is
- * not a status (a list, an error) or names no tool.
+ * What `commands` says for one tool: the command with the step's arguments where it takes them all,
+ * else the command without them, unless that one can't run so (then it is named as one to fill in).
+ * Each names the project `--model` gave the status: by the command's own option, or by running from
+ * its folder.
  */
-export function withCliCommands(text: string): string {
+function commandOfStep(step: Record<string, unknown>, tool: string, context: CliContext): string {
+  const bare = CLI_COMMAND_OF_TOOL[tool];
+  if (!bare) return NO_CLI_COMMAND;
+  const args = argumentsOfCall(step, tool);
+  const line = cliCommandFor(tool, args ?? {}, context);
+  if (!line && args && !runsBare(tool, context)) return toolCallBeside(atProject(bare, context));
+  return atProject(line ?? cliCommandFor(tool, {}, context) ?? bare, context);
+}
+
+/** Gives each structured `next` call in the answer its command, as `cli`; true when one got it. */
+function addNextCommands(value: unknown, context: CliContext): boolean {
+  if (value === null || typeof value !== "object") return false;
+  let added = false;
+  for (const [key, inner] of Object.entries(value)) {
+    added = addNextCommands(inner, context) || added;
+    const call = inner as { tool?: unknown; args?: Record<string, unknown>; cli?: string } | null;
+    if (key !== "next" || typeof call?.tool !== "string") continue;
+    const line = cliCommandFor(call.tool, call.args ?? {}, context);
+    if (!line) continue;
+    call.cli = line;
+    added = true;
+  }
+  return added;
+}
+
+/** `checkout.register.call` writes its folder unquoted: quoted here, so a shell reads one path. */
+function quoteRegisterCall(answer: unknown): boolean {
+  const register = (answer as { checkout?: { register?: { call?: unknown } } } | null)?.checkout?.register;
+  if (!register || typeof register.call !== "string") return false;
+  const [, start, folder] = /^(dr farm add \S+ --codebase )(.+)$/.exec(register.call) ?? [];
+  const quoted = folder ? shellWord(folder) : undefined;
+  if (!quoted || quoted === folder) return false;
+  register.call = start + quoted;
+  return true;
+}
+
+/**
+ * Adds the CLI's commands to a project_status answer: `nextStep.cli`, whose `commands` has, for every dr MCP tool
+ * the step names, the CLI command that does the same thing (with the step's arguments where it takes them), or that
+ * none does, and `options` says how the tools' arguments are written here; and `cli` on each `next` call. `context`
+ * has the project root the status was asked for by `--model`. The text is returned as it is when there is nothing to
+ * add (an error, a list with no `next`).
+ */
+export function withCliCommands(text: string, context: CliContext = {}): string {
   let answer: { nextStep?: Record<string, unknown> };
   try {
     answer = JSON.parse(text) as typeof answer;
   } catch {
     return text;
   }
+  let added = addNextCommands(answer, context);
+  added = quoteRegisterCall(answer) || added;
   const step = answer?.nextStep;
-  if (step === undefined || step === null || typeof step !== "object") return text;
-  const tools = toolsNamedBy(step);
-  if (tools.length === 0) return text;
-  const notes = Object.fromEntries(tools.filter((tool) => tool in CLI_COMMAND_NOTES).map((tool) => [tool, CLI_COMMAND_NOTES[tool]]));
-  step.cli = {
-    commands: Object.fromEntries(tools.map((tool) => [tool, CLI_COMMAND_OF_TOOL[tool] ?? NO_CLI_COMMAND])),
-    ...(Object.keys(notes).length > 0 ? { notes } : {}),
-    options: CLI_OPTIONS_NOTE,
-  };
-  return compactJson(answer);
+  const tools = step !== null && typeof step === "object" ? toolsNamedBy(step) : [];
+  if (step && tools.length > 0) {
+    const notes = Object.fromEntries(tools.filter((tool) => tool in CLI_COMMAND_NOTES).map((tool) => [tool, CLI_COMMAND_NOTES[tool]]));
+    step.cli = {
+      commands: Object.fromEntries(tools.map((tool) => [tool, commandOfStep(step, tool, context)])),
+      ...(Object.keys(notes).length > 0 ? { notes } : {}),
+      options: CLI_OPTIONS_NOTE,
+    };
+    added = true;
+  }
+  return added ? compactJson(answer) : text;
 }
 
 /** A refusal in the shape the tools answer with, so it is reported as every other one is. */
@@ -130,6 +201,9 @@ export async function projectStatusCommand(options: ProjectStatusOptions = {}): 
     detail: options.detail,
     sections: options.sections,
   };
+  // A command names the project when this one did: one run from the project's folder is run from there again.
+  const root = options.model === undefined ? undefined : args.rootPath;
+  const context: CliContext = { args: root === undefined ? {} : { rootPath: root } };
   await runChangesetAnalysis(async () => {
     if (options.list === undefined && (options.limit !== undefined || options.offset !== undefined)) {
       return refusal("--limit and --offset page one of the status's lists, so they need --list", [
@@ -145,8 +219,8 @@ export async function projectStatusCommand(options: ProjectStatusOptions = {}): 
     }
     const result: CallToolResult = await runChecked(projectStatusTool.inputSchema, withoutUndefined(args), projectStatusHandler);
     if (result.isError) return result;
-    return { ...result, content: result.content.map((part) => (part.type === "text" ? { ...part, text: withCliCommands(part.text).split(JSON.stringify(COMPACT_MORE)).join(JSON.stringify(COMPACT_MORE_CLI)) } : part)) };
-  }, json);
+    return { ...result, content: result.content.map((part) => (part.type === "text" ? { ...part, text: withCliCommands(part.text, context).split(JSON.stringify(COMPACT_MORE)).join(JSON.stringify(COMPACT_MORE_CLI)) } : part)) };
+  }, json, context);
 }
 
 /** Registers `status` under `dr project`. */
@@ -181,8 +255,7 @@ export function registerProjectCommands(program: Command): void {
       `
 The answer is the project_status tool's JSON. nextStep names an MCP tool; its cli
 object says which command does the same thing (or that none does). Where the
-answer names the next call (page.nextOffset, "more"), pass the same arguments
-as options here.
+answer names a next call ("more", a next with a cli), it is the command to run.
 
 Examples:
   $ dr project status                       # Where the project stands, and what to do next

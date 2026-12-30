@@ -426,6 +426,22 @@ motivation.requirement.a-model-holds-only-what-its-declared-spec-defines:
     created_at: 2026-11-25T16:09:15.076Z
     updated_at: 2026-11-25T16:09:15.076Z
     version: 1
+motivation.requirement.a-next-call-a-cli-answer-names-runs-as-printed:
+  id: cf0fe27a-1dbe-4400-a09b-f481ba1a8bfc
+  path: motivation.requirement.a-next-call-a-cli-answer-names-runs-as-printed
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: A next call a CLI answer names runs as printed
+  description: Where the answer of `dr project status`, or of `dr changeset brief`, `impact`, `verify`, `commit` or `show`, names a next call with arguments (more, note, a summary, a warning, a suggestion, nextStep.cli, next.cli), it names a command a POSIX shell runs as printed, built from the command's own options and quoted, for the project the command was pointed at. A call whose tool has no command, or whose argument no option takes, stays the tool call, whole, with its rootPath. What someone wrote (a quoted name, an element's attributes) is not rewritten. The MCP tools' answers do not change. (#2902)
+  attributes:
+    requirementType: functional
+    priority: medium
+    obligation: must
+  metadata:
+    created_at: 2026-12-30T09:21:07.216Z
+    updated_at: 2026-12-30T09:21:07.216Z
+    version: 1
 motivation.requirement.a-paged-code-graph-read-comes-from-one-index:
   id: f4f9accf-3601-48a4-a660-69c84d211b13
   path: motivation.requirement.a-paged-code-graph-read-comes-from-one-index

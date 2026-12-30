@@ -8,6 +8,8 @@
  */
 
 import { describe, it, expect, afterEach, spyOn } from "bun:test";
+import { Command } from "commander";
+import { registerProjectCommands } from "../../../src/commands/project.js";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -40,6 +42,9 @@ import {
   ErrorCategory,
   ModelNotFoundError
 } from "../../../src/utils/errors.js";
+
+const program = new Command("dr");
+registerProjectCommands(program);
 
 describe("inCliTerms", () => {
   it("names the command for each MCP tool in the text, from the one table", () => {
@@ -82,6 +87,13 @@ describe("inCliTerms", () => {
   });
 });
 
+/**
+ * The `[mcp]` lines a spy on console.error saw. Test files share a process, so work another file
+ * left running can write to the same console (#2888).
+ */
+const mcpLines = (spy: ReturnType<typeof spyOn>): string[] =>
+  spy.mock.calls.map((call) => String(call[0])).filter((line) => line.startsWith("[mcp]"));
+
 describe("runAsCli", () => {
   let logged: ReturnType<typeof spyOn> | undefined;
   afterEach(() => {
@@ -101,12 +113,9 @@ describe("runAsCli", () => {
     async () => {
       logged = spyOn(console, "error").mockImplementation(() => undefined);
       const cli = await runAsCli(refuse);
-      expect(logged).not.toHaveBeenCalled();
+      expect(mcpLines(logged)).toEqual([]);
       const mcp = await refuse();
-      expect(logged).toHaveBeenCalledTimes(1);
-      expect(String(logged.mock.calls[0][0])).toContain(
-        "[mcp] tool error: Changeset x not found"
-      );
+      expect(mcpLines(logged)).toEqual([expect.stringContaining("[mcp] tool error: Changeset x not found")]);
       expect(cli).toEqual(mcp);
       expect(
         JSON.parse((mcp.content[0] as { text: string }).text).suggestions
@@ -148,9 +157,9 @@ describe("runAsCli", () => {
         return refuse();
       });
       await refuse();
-      expect(logged).toHaveBeenCalledTimes(1);
+      expect(mcpLines(logged)).toHaveLength(1);
       await inside;
-      expect(logged).toHaveBeenCalledTimes(1);
+      expect(mcpLines(logged)).toHaveLength(1);
     }
   );
 });
@@ -304,11 +313,11 @@ describe("a successful answer reads in CLI terms (#2150)", () => {
 
   it("maps model.fix, nextStep.summary, more and note, and leaves tool, args and data alone", () => {
     for (const text of [JSON.stringify(status), JSON.stringify(status, null, 2)]) {
-      const out = JSON.parse(answerInCliTerms(text));
+      const out = JSON.parse(answerInCliTerms(text, { program }));
       expect(out.model.fix).toBe("Pass --model with the checkout you are working in.");
       expect(out.nextStep.summary).toBe("Only if it should hold a model, create one with dr init.");
       expect(out.nextStep.then.summary).toBe("Then run dr project status again.");
-      expect(out.more).toBe('dr project status with list: "stagedChangesets", offset: 10, --model: "/work" returns the rest.');
+      expect(out.more).toBe("`dr project status --list stagedChangesets --offset 10 --model /work` returns the rest.");
       expect(out.note).toBe("Call dr changeset brief for the plan.");
       expect(out.nextStep.tool).toBe("project_init");
       expect(out.nextStep.args).toEqual({ rootPath: "/work" });
@@ -358,9 +367,7 @@ describe("MCP answers are unchanged", () => {
         expect(body.suggestions).toContain(
           "Or call project_status without them for the status itself"
         );
-        expect(String(log.mock.calls[0][0])).toContain(
-          "[mcp] tool error: limit and offset"
-        );
+        expect(mcpLines(log)).toEqual([expect.stringContaining("[mcp] tool error: limit and offset")]);
       } finally {
         log.mockRestore();
       }
