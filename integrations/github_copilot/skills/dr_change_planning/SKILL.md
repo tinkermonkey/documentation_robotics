@@ -86,7 +86,8 @@ graph checks the plan for you. The full design is `docs/CHANGE_MODELING.md` in t
   (`git add -f .cbmignore`: DR's local exclude hides it until it is tracked), so every checkout
   and clone indexes the same files; DR never edits a tracked `.cbmignore`. When a `since` run reports `range` (it
   reaches far back), check the range with the developer before working through its cards;
-  `preview: true` counts a narrower `since` without staging anything.
+  `preview: true` counts a narrower `since` without staging anything, and `preview: true` with
+  `view: {}` reads the cards that run would leave.
 - `codebase_extract` cards come from the declarations the code index reports (classes, interfaces,
   functions, methods, routes, types). A file is never a card: it is where an element was found,
   recorded as its source reference. So no card arrives for what has no declaration: an entry point
