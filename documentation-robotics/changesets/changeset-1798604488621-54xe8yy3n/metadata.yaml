@@ -1,0 +1,13 @@
+id: changeset-1798604488621-54xe8yy3n
+name: extract-reviewed-0e31d02..e14a639
+description: "As-built record of the reviewed build: atomic model file writes (#2869) and the reconcile calls (#2876)."
+created: 2026-12-30T04:21:28.706Z
+status: staged
+baseSnapshot: v2:sha256:5c941f8ed5f54c8777408b9a835730a532c0849a7b34fbb5772b6b347e12c7df
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798601191664-u0wpuentq
+scope:
+  since: origin/main
+  codeCommit: e14a6398222b3ad2680a6e6a3a494a3ff9b760af
