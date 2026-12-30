@@ -7,32 +7,79 @@ import { requiredAttributesFor } from "../../utils/required-attributes.js";
 import { type SkipReason } from "../../analyzers/decision-rules.js";
 import { type ExtractedSymbol } from "../../analyzers/cards/extract.js";
 import { suggestionFor } from "../../analyzers/suggestion.js";
-import { decisionKey, sameFileNote, sourceSymbolOf, type ElementPlan } from "../../analyzers/extraction-plan.js";
+import { decisionKey, sourceSymbolOf, type ElementPlan } from "../../analyzers/extraction-plan.js";
 import { PROJECT_RULES_FILE, type CompiledRule } from "../../analyzers/project-rules.js";
 import { normFile } from "../../analyzers/triage.js";
 import { type AppliedDecisions } from "./codebase-extract-apply.js";
 import { heldMessage, ruleNameNote, cardsBeyondView, cardRuleName, type CompiledDecide, type DecideResult, type RuleReport, type RuleSaved, type SkippedCards } from "./codebase-extract-decide.js";
 
+/** One file's added elements that sit beside the same elements of their type: `added` by this call, `beside` in the model or changeset. */
+export interface SameFileRow {
+  file: string;
+  beside: string[];
+  added: Array<{ id: string; symbol: string }>;
+}
+
+/** How many ids a same-file row names on each side in an answer; `list: "sameFile"` has them all. */
+const SAME_FILE_IDS = 3;
+
+/** How many added elements one row holds, so that a page of `list: "sameFile"` has a bounded size however large the file is. */
+const SAME_FILE_ROW_ADDED = 10;
+
+/** What to do about an element this call staged beside one of its type. */
+const SAME_FILE_NEXT =
+  "Of the elements this call's items stage: each added one is in a file where the model already has the beside ones, of its type (the only one there, or one whose name extends its own, or the other way round). " +
+  "If an added one is another location of a beside one, not a second element, model_update the beside one with addSourceLocation: {file: the row's file, symbol: the added one's symbol} and unstage the add " +
+  "(sourceFile and sourceSymbol would replace the locations it has). Two elements in one file are legitimate.";
+
 /**
- * The staged elements that sit beside one of their type in the same file, each set of neighbours said once (#2589): elements
- * beside the same ones are listed together, five groups at most, and a group names its first three neighbours and counts the rest.
+ * The elements the call's items stage beside one of their type in the same file (#2089), each file said once with its neighbours
+ * however many cards the call decided there (#2589, #2705): the most added first. A file with more than {@link SAME_FILE_ROW_ADDED}
+ * of them has a row for each such run of them, and one with two sets of neighbours a row for each.
  */
-export function besideWarning(adds: ReadonlyArray<{ id: string; sameFile?: ReadonlyArray<{ id: string }> }>): string {
-  const groups = new Map<string, { ids: string[]; beside: string[] }>();
-  for (const a of adds) {
-    const beside = (a.sameFile ?? []).map((n) => n.id);
-    const key = beside.join("\n");
-    const group = groups.get(key) ?? groups.set(key, { ids: [], beside }).get(key)!;
-    group.ids.push(a.id);
+export function sameFileByFile(decided: CompiledDecide, plan: Pick<ElementPlan, "adds" | "byRule">): SameFileRow[] {
+  const rules = [...decided.rules.map((d) => d.compiled.rule.name), ...[...decided.byCard.values()].map((d) => cardRuleName(d.index))];
+  const staged = new Set(rules.flatMap((name) => plan.byRule.get(name)?.staged ?? []));
+  const rows = new Map<string, SameFileRow>();
+  for (const a of plan.adds) {
+    const file = a.symbol.card.file_path;
+    if (!file || !a.sameFile?.length || !staged.has(a.id)) continue;
+    const beside = a.sameFile.map((n) => n.id);
+    const key = [file, ...beside].join("\n");
+    (rows.get(key) ?? rows.set(key, { file, beside, added: [] }).get(key)!).added.push({ id: a.id, symbol: sourceSymbolOf(a.symbol) });
   }
-  const all = [...groups.values()];
-  const named = (ids: string[], at: number) => (ids.length > at ? `${ids.slice(0, at).join(", ")} and ${ids.length - at} more` : ids.join(", "));
-  return (
-    all
-      .slice(0, 5)
-      .map((g) => `${named(g.ids, 5)} (beside ${named(g.beside, 3)})`)
-      .join("; ") + (all.length > 5 ? `; and ${all.length - 5} more set(s) of neighbours` : "")
-  );
+  return [...rows.values()]
+    .sort((a, b) => b.added.length - a.added.length || a.file.localeCompare(b.file))
+    .flatMap(({ file, beside, added }) => Array.from({ length: Math.ceil(added.length / SAME_FILE_ROW_ADDED) }, (_, i) => ({ file, beside, added: added.slice(i * SAME_FILE_ROW_ADDED, (i + 1) * SAME_FILE_ROW_ADDED) })));
+}
+
+/** A row as an answer lists it: its first ids, the rest counted. */
+export function shortSameFileRow({ file, beside, added }: SameFileRow) {
+  return {
+    file,
+    beside: beside.slice(0, SAME_FILE_IDS),
+    ...(beside.length > SAME_FILE_IDS ? { besideMore: beside.length - SAME_FILE_IDS } : {}),
+    added: added.slice(0, SAME_FILE_IDS),
+    ...(added.length > SAME_FILE_IDS ? { addedMore: added.length - SAME_FILE_IDS } : {}),
+  };
+}
+
+/** The `sameFile` part of a call's decide section, given the rows as the answer's length shows them. */
+export function sameFileSection<L extends object>(rows: readonly SameFileRow[], listed: L, preview: boolean) {
+  if (!rows.length) return {};
+  const cut = rows.some((r) => r.added.length > SAME_FILE_IDS || r.beside.length > SAME_FILE_IDS);
+  // A list call that names a range or a changeset previews again, without the decide items these rows are of.
+  const all = preview
+    ? ` For every id, call codebase_extract with preview: true, list: "sameFile" and no since or changeset (either one previews again, without these decide items).`
+    : ` Call codebase_extract with list: "sameFile" for every id (the list is this call's: a later run replaces it).`;
+  return {
+    sameFile: {
+      elements: rows.reduce((n, r) => n + r.added.length, 0),
+      ...listed,
+      // Not a note, which a compact answer leaves out: it is what to check.
+      next: cut ? `${SAME_FILE_NEXT}${all}` : SAME_FILE_NEXT,
+    },
+  };
 }
 
 /** What {@link decideResultsOf} reads: the call's compiled items, the plan they made, and what the rules did in it. */
@@ -255,12 +302,6 @@ export function decideResultsOf(outcome: DecideOutcome) {
       });
       continue;
     }
-    const stagedHere = new Set(plan.byRule.get(r.name)?.staged ?? []);
-    const besideOthers = plan.adds.filter((a) => stagedHere.has(a.id) && a.sameFile?.length);
-    const sameFileWarn = besideOthers.length
-      ? `${besideOthers.length} element(s) it staged sit beside an element of their type in the same file: ${besideWarning(besideOthers)}. ` +
-        "If one is another location of that element, model_update it with the symbol (sourceFile, sourceSymbol) and unstage the add; two elements in one file are legitimate."
-      : null;
     const nameNote = d.named ? ruleNameNote(d.named, found ? (plan.byRule.get(r.name)?.staged ?? []) : []) : null;
     // An item that matched only symbols the range did not touch stages and records nothing: not "applied" (#2097, #2183).
     const matchedNow = (report?.notElements ?? 0) + (report?.staged ?? 0) + (report?.updated ?? 0);
@@ -292,10 +333,9 @@ export function decideResultsOf(outcome: DecideOutcome) {
       ...(retired ? { retired } : {}),
       sample: report?.sample ?? [],
       ...(skipped.length ? { skipped } : {}),
-      ...(needs || overrodeKept || nameNote || sameFileWarn
+      ...(needs || overrodeKept || nameNote
         ? {
             warnings: [
-              ...(sameFileWarn ? [sameFileWarn] : []),
               ...(needs ? [NEEDS(needs, r.as)] : []),
               ...(overrodeKept ? [overrodeKept] : []),
               ...(nameNote ? [nameNote] : []),
@@ -320,8 +360,6 @@ export function decideResultsOf(outcome: DecideOutcome) {
     // Staged beside the element the plan has for the symbol: said, with the item that stages that one (#2534).
     const inPlan = d.card.planned ?? outcome.plannedAt.get(decisionKey(normFile(d.card.file), d.card.symbol));
     const planned = inPlan && got?.staged.length && got.staged[0] !== inPlan ? inPlan : undefined;
-    // An add beside an element of its type in the same file: said on the result, with the update that would add it there (#2089).
-    const sameFileAdd = plan.adds.find((a) => a.id === got?.staged[0] && a.sameFile?.length && a.symbol.card.file_path);
     // A card for a symbol that probably moved, decided without element: held, with the element the model has offered (#2381).
     const movedFrom = !done && !d.element && d.decision.kind !== "none" ? stillUndecided.get(d.card.cardId)?.movedFrom : undefined;
     decideResults.push({
@@ -330,14 +368,12 @@ export function decideResultsOf(outcome: DecideOutcome) {
       ...(movedFrom ? { hold: "moved-symbol" as const } : {}),
       as: d.decision.kind === "type" ? `${d.decision.layer}.${d.decision.type}` : d.decision.kind,
       ...(got?.staged.length ? { id: got.staged[0], staged: 1 } : got?.updated.length ? { id: got.updated[0], updated: 1 } : {}),
-      ...(sameFileAdd ? { sameFile: sameFileAdd.sameFile } : {}),
       ...(got?.none.length ? { notElements: 1 } : {}),
-      ...(done && (applied.overrodeNone.get(cardRuleName(d.index)) || sameFileAdd || planned)
+      ...(done && (applied.overrodeNone.get(cardRuleName(d.index)) || planned)
         ? {
             warnings: [
               ...(applied.overrodeNone.get(cardRuleName(d.index)) ? [overrodeNoneNote(applied.overrodeNone.get(cardRuleName(d.index)))!] : []),
               ...(planned ? [`the plan's element for ${d.card.symbol} is ${planned}, and this staged another: if it is the planned one, unstage this add and decide the card with element: "${planned}"`] : []),
-              ...(sameFileAdd ? [sameFileNote(sourceSymbolOf(sameFileAdd.symbol), sameFileAdd.symbol.card.file_path!, sameFileAdd.sameFile!)] : []),
             ],
           }
         : {}),

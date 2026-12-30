@@ -657,4 +657,11 @@ describe("triage views", () => {
     const staged = planCoverage(planned, new Map([["application.applicationcomponent.change-inspector", { built: "application.applicationcomponent.change-inspector", match: "exact" as const }]]), run);
     expect(staged[0]).toEqual({ planned: "application.applicationcomponent.change-inspector", type: "application.applicationcomponent", status: "staged", asBuilt: "application.applicationcomponent.change-inspector" });
   });
+
+  it("offers first the symbol that holds the planned name, when the code doesn't have it under that name (#2720)", () => {
+    const planned = [{ id: "application.applicationfunction.difference-at-base", layer: "application", type: "applicationfunction", name: "differenceAtBase", locations: [{ file: "src/diff.ts", symbol: "differenceAtBase" }] }];
+    const cards = ["parseBase", "readText", "sortRows", "readDifferenceAtBase"].map((name) => undecided(name, "src/diff.ts", "Function"));
+    const [item] = planCoverage(planned, new Map(), cards);
+    expect(item.candidates!.map((c) => c.symbol)).toEqual(["readDifferenceAtBase", "parseBase", "readText", "sortRows"]);
+  });
 });
