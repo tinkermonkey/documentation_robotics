@@ -11,14 +11,15 @@
  *
  * Renaming to an id the changeset has deleted, which is what undoing a rename does (#2563), restores
  * that element instead: its delete and the deletes of its relationships are unstaged, and it keeps
- * its stored id. Only what really differs from the model stays staged, as an update.
+ * its stored id. Only what really differs from the model stays staged, as an update. When another
+ * element takes the id, the update replaces the one there (`takerOf`, #2775).
  */
 
 import { ChangesetGraph } from "../../core/changeset-graph.js";
 import { changedFields } from "../../core/changeset-summary.js";
 import type { Changeset, StagedChange } from "../../core/changeset.js";
 import { Element } from "../../core/element.js";
-import { isElementRecord, landingConflicts, readLandingMerges, unsentFields } from "../../core/landing-merge.js";
+import { asItLands, landedId, createdAt, fieldsOf, isElementRecord, landingConflicts, mergeStagedChange, takeFields, readLandingMerges, unsentFields, isUnclear, UNCLEAR_HINT, takerOf } from "../../core/landing-merge.js";
 import { Layer } from "../../core/layer.js";
 import type { Model } from "../../core/model.js";
 import { MutationHandler } from "../../core/mutation-handler.js";
@@ -90,34 +91,39 @@ async function mentionsOf(model: Model, oldId: string, own: Element): Promise<st
 /**
  * The update that turns the model's element into `renamed`, or nothing when they say the same (a
  * rename undone with nothing else changed). `renamed` takes the model element's stored id. `before`
- * is the element as the changeset deleted it, so what the base changed since stays (#2732); when
- * another element takes the id, the model's element as it is now, so none of that lands on it (#2771).
+ * is the element as the changeset found it, so what the base changed since stays (#2732). When another
+ * element takes the id, `madeOn` is that one as the plan found it, and the update is staged even when the
+ * two read alike: it says the element is replaced, so none of the base's edits land on it (#2771, #2775).
  */
-function restoringUpdate(base: Element, before: Record<string, unknown>, renamed: Element, layerName: string): Array<Omit<StagedChange, "sequenceNumber">> {
+function restoringUpdate(base: Element, before: Record<string, unknown>, renamed: Element, layerName: string, madeOn?: Record<string, unknown>): Array<Omit<StagedChange, "sequenceNumber">> {
   const after = {
     ...(renamed.toJSON() as unknown as Record<string, unknown>),
     id: base.id,
   };
   // The rename's own timestamp is not a change.
-  if (changedFields(before, after).every((field) => field === "metadata.updated_at")) return [];
+  if (!madeOn && changedFields(before, after).every((field) => field === "metadata.updated_at")) return [];
   // A snapshot that says nothing about the source reference keeps the model's at landing.
   if (readStagedSourceReference(before).value && !("source_reference" in after)) setStagedSourceReference(after, undefined);
-  return [{ type: "update", elementId: base.path || base.id, layerName, before, after }];
-}
-
-/** When the element in a snapshot was created. */
-function createdAt(snapshot: Record<string, unknown> | undefined): unknown {
-  return (snapshot?.metadata as { created_at?: unknown } | undefined)?.created_at;
+  return [{ type: "update", elementId: base.path || base.id, layerName, before, after, ...(madeOn ? { madeOn } : {}) }];
 }
 
 /**
- * Whether a rename onto a deleted id is certainly another element taking it, not a rename undone
- * (#2771): the changeset stages nothing for the element (`held`), so it is the model's own; or its
- * creation time, which a rename keeps, isn't the deleted one's. False when the changeset can't say,
- * as for two elements made in the same millisecond, one of them edited here.
+ * The element whose content the changeset holds under an id, as the plan found it: what a rename recorded
+ * (`madeOn`), else the model's own element there (`base`, which `held` edits), with the values the base
+ * gave it since: the view the rename copies has them, and they are no change of the plan's. Undefined when the
+ * changeset can't say: an add with none is an element the plan makes, or one an older version renamed, and
+ * an update whose two sides were created at different times is an older version's, of an element that took the id.
  */
-function isAnotherElement(held: Record<string, unknown> | undefined, deleted: Record<string, unknown>): boolean {
-  return !held || createdAt(held) !== createdAt(deleted);
+function sourceOf(held: StagedChange | undefined, base: Record<string, unknown> | undefined): Record<string, unknown> | undefined {
+  if (!held) return base;
+  const landing = asItLands(held, base);
+  if (landing.type !== "update") return landing.madeOn;
+  if (takerOf(landing)) return takerOf(landing);
+  const found = isElementRecord(landing.before) ? landing.before : base;
+  const made = createdAt(landing.after);
+  if (made !== undefined && made !== createdAt(found)) return undefined;
+  if (!found || !base || found === base) return found;
+  return takeFields(found, fieldsOf(base), mergeStagedChange(landing, base).base);
 }
 
 /**
@@ -125,14 +131,14 @@ function isAnotherElement(held: Record<string, unknown> | undefined, deleted: Re
  * a new element, which has no base to conflict with, so the changeset's value would land unsaid (#2732).
  */
 async function assertNoConflict(base: Parameters<typeof readLandingMerges>[0], active: Changeset, ids: ReadonlySet<string>, id: string, newId: string): Promise<void> {
-  const conflicts = landingConflicts(await readLandingMerges(base, active)).filter((c) => ids.has(c.elementId));
+  const conflicts = landingConflicts(await readLandingMerges(base, active)).filter((c) => ids.has(c.elementId) && !c.moves);
   if (conflicts.length === 0) return;
   const fields = [...new Set(conflicts.flatMap((c) => c.conflicts))];
   throw new CLIError(
-    `${id} was not renamed: the changeset and the base both changed ${fields.map((f) => `'${f}'`).join(", ")}. ` +
+    `${id} was not renamed: ${conflicts.find(isUnclear)?.unclear ?? `the changeset and the base both changed ${fields.map((f) => `'${f}'`).join(", ")}`}. ` +
       "Anything else this call set is staged.",
     ErrorCategory.USER,
-    [
+    conflicts.every(isUnclear) ? [`First ${UNCLEAR_HINT}.`] : [
       `Read the base's value (model_show with base: true; changeset_show, when a changeset this one depends on changed it), send the value that should stand again whole (model_update), then send newId: "${newId}".${unsentFields(fields)}`,
     ]
   );
@@ -156,12 +162,13 @@ export async function renameElementId(model: Model, layerName: string, element: 
   const own = ((active?.changes ?? []) as StagedChange[]).filter((c) => !c.type.startsWith("relationship-") && ids.has(c.elementId));
   // The element as the changeset holds it. On an id it took, only this has its own metadata: the view
   // shows that of the element whose id it was (#2771).
-  const held = own.filter((c) => c.after).at(-1)?.after;
+  const held = own.filter((c) => c.after).at(-1);
   const renamed = new Element({
     ...element.toJSON(),
-    id: generateUUID(),
+    // One the plan makes keeps its stored id: a plan that depends on this one edits it by that (#2775).
+    id: held?.type === "add" && !held.madeOn ? String(held.after!.id) : generateUUID(),
     path: newId,
-    metadata: { ...((held?.metadata as Element["metadata"]) ?? element.metadata ?? {}), updated_at: new Date().toISOString() } as Element["metadata"],
+    metadata: { ...((held?.after?.metadata as Element["metadata"]) ?? element.metadata ?? {}), updated_at: new Date().toISOString() } as Element["metadata"],
   });
   const row = (rel: (typeof touching)[number], source: string, target: string) => ({
     source,
@@ -190,20 +197,46 @@ export async function renameElementId(model: Model, layerName: string, element: 
     restored = !!deletedTarget;
     if (deletion) removals.push(deletion.elementId);
     const changes: Array<Omit<StagedChange, "sequenceNumber">> = [];
-    if (baseElement) {
-      changes.push({ type: "delete", elementId: oldId, layerName, before: baseElement.toJSON() as unknown as Record<string, unknown> });
+    const baseRecord = baseElement?.toJSON() as unknown as Record<string, unknown> | undefined;
+    if (baseRecord) {
+      // On an id another element took, the element to delete is the one it replaced, as the plan found it:
+      // the view never showed the base's edits to it (#2775).
+      // Once the base has the one that took it, that is the element there (#2775).
+      const replacing = own.find((c) => takerOf(asItLands(c, baseRecord)) && isElementRecord(c.before));
+      changes.push({
+        type: "delete",
+        elementId: oldId,
+        layerName,
+        before: replacing?.before ?? baseRecord,
+      });
     }
-    let restoredFrom: Record<string, unknown> = {};
+    const source = sourceOf(held, baseRecord);
+    const adds: typeof changes = [];
     if (deletedTarget) {
       const now = deletedTarget.toJSON() as unknown as Record<string, unknown>;
-      const deleted = isElementRecord(deletion!.before) ? deletion!.before : now;
-      restoredFrom = isAnotherElement(held, deleted) ? now : deleted;
-      const changed = new Set(changedFields(restoredFrom, renamed.toJSON() as unknown as Record<string, unknown>));
-      keptFromBase = changedFields(restoredFrom, now).filter((field) => !changed.has(field) && !field.startsWith("metadata"));
+      // The element as the plan first found it: an update staged before the delete has it.
+      const first = staged.find((c) => (c.type === "update" || c === deletion) && targetIds.has(c.elementId) && isElementRecord(c.before));
+      const found = (first && asItLands(first, now).before) ?? now;
+      const isAnother = source ? source.id !== found.id && source.id !== deletedTarget.id : createdAt(held?.after) !== createdAt(found);
+      if (isAnother) {
+        // An element the plan makes is known by the stored id its add gives it; an older version's update has
+        // that of the element it replaced, so the one it holds gets its own.
+        const from = source ?? (held!.type === "add" ? held!.after! : { ...held!.after!, id: renamed.id });
+        adds.push(...restoringUpdate(deletedTarget, found, renamed, layerName, from));
+      } else {
+        const changed = new Set(changedFields(found, renamed.toJSON() as unknown as Record<string, unknown>));
+        keptFromBase = changedFields(found, now).filter((field) => !changed.has(field) && !field.startsWith("metadata"));
+        adds.push(...restoringUpdate(deletedTarget, found, renamed, layerName));
+      }
+    } else {
+      adds.push({
+        type: "add",
+        elementId: newId,
+        layerName,
+        after: renamed.toJSON() as unknown as Record<string, unknown>,
+        ...(source ? { madeOn: source } : {}),
+      });
     }
-    const adds: typeof changes = deletedTarget
-      ? restoringUpdate(deletedTarget, restoredFrom, renamed, layerName)
-      : [{ type: "add", elementId: newId, layerName, after: renamed.toJSON() as unknown as Record<string, unknown> }];
     for (const rel of touching) {
       // Who staged the link goes with it under its new ids: an accepted suggestion doesn't become the agent's own edit.
       let origin: (typeof staged)[number]["origin"];
@@ -249,7 +282,11 @@ export async function renameElementId(model: Model, layerName: string, element: 
     await new MutationHandler(model, newId, layerName).executeAdd(renamed, (e) => {
       layer.addElement(e);
     });
+    const own = landedId(element.toJSON() as unknown as Record<string, unknown>, newId);
     await new MutationHandler(model, oldId, layerName).executeDelete(element);
+    // As a landed rename does: the element keeps its own stored id (#2775).
+    (await model.getLayer(layerName))!.settleStoredIds(new Map([[newId, [own]]]));
+    await model.saveLayer(layerName);
     for (const rel of touching) {
       model.relationships.add({ ...row(rel, moved(rel.source), moved(rel.target)), category: "structural" } as unknown as Relationship);
     }

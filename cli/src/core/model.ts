@@ -29,6 +29,7 @@ import { loadDependencyChain, changesWithDependencies } from "./changeset-depend
 import path from "node:path";
 import fs from "node:fs/promises";
 import crypto from "node:crypto";
+import { deterministicUUID } from "../utils/id-generator.js";
 import { isDeepStrictEqual } from "node:util";
 
 /**
@@ -151,21 +152,6 @@ export function planLayerFiles(
     }
   }
   return { renames, stale };
-}
-
-/**
- * Derive a deterministic UUID from a path string using SHA-256.
- * Produces a stable UUID4-like value so migration doesn't regenerate UUIDs on every load.
- */
-function deterministicUUID(path: string): string {
-  const hash = crypto.createHash("sha256").update(path).digest("hex");
-  return [
-    hash.slice(0, 8),
-    hash.slice(8, 12),
-    "4" + hash.slice(13, 16), // version 4 marker
-    ((parseInt(hash.slice(16, 18), 16) & 0x3f) | 0x80).toString(16) + hash.slice(18, 20), // variant
-    hash.slice(20, 32),
-  ].join("-");
 }
 
 /**

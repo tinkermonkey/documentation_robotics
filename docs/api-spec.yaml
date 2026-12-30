@@ -264,7 +264,9 @@ components:
                       the current base is not one); removed-in-base: a staged
                       update or recreate of one the base removed;
                       linked-in-base: a staged delete of one the base has since
-                      linked, whose new relationship the delete would remove"
+                      linked, whose new relationship the delete would remove, or
+                      a staged update that gives the element's id to another,
+                      which then keeps that relationship"
                   consequence:
                     type: string
                     description:
@@ -297,8 +299,10 @@ components:
                         description:
                           "Fields both changed to different values: a commit is refused (409)
                           until the plan's change to them is restaged on the
-                          base's. Fields are the element's top-level keys, and
-                          each key of attributes as attributes.<key>"
+                          base's. With unclear, the base's edits at stake, or
+                          the fields where its element differs from the plan's.
+                          Fields are the element's top-level keys, and each key
+                          of attributes as attributes.<key>"
                       kept:
                         type: array
                         items:
@@ -346,6 +350,14 @@ components:
                             - base
                             - plan
                         description: Each field of conflicts with both values, shortened, null when none
+                      unclear:
+                        type: string
+                        description:
+                          "Only when elements were moved or replaced and landing would put an
+                          edit on one it was not made to, or lose one: which, in
+                          words. A commit is refused (409), with onConflict:
+                          keep-base too, until the changes to them are unstaged
+                          and staged again"
                     required:
                       - plan
                       - base
@@ -4675,6 +4687,17 @@ paths:
                             after: {}
                             origin:
                               $ref: "#/components/schemas/ChangeOrigin"
+                            madeOn:
+                              type: object
+                              additionalProperties: {}
+                              description:
+                                "The element the change was made on, as the plan found it, where
+                                before does not say it: on the add or update a
+                                rename stages, the element whose content it
+                                carries. On an update where it is another
+                                element than before (another stored id), that
+                                element takes the id and replaces the one there.
+                                Absent in older changesets"
                           required:
                             - type
                             - elementId
@@ -4749,6 +4772,16 @@ paths:
                           description: New element state (for add/update operations)
                         origin:
                           $ref: "#/components/schemas/ChangeOrigin"
+                        madeOn:
+                          type: object
+                          additionalProperties: {}
+                          description:
+                            "The element the change was made on, as the plan found it, where
+                            before does not say it: on the add or update a
+                            rename stages, the element whose content it carries.
+                            On an update where it is another element than before
+                            (another stored id), that element takes the id and
+                            replaces the one there. Absent in older changesets"
                         blockers:
                           type: array
                           items:
@@ -5944,7 +5977,9 @@ paths:
                                     recreate of one the base removed;
                                     linked-in-base: a staged delete of one the
                                     base has since linked, whose new
-                                    relationship the delete would remove"
+                                    relationship the delete would remove, or a
+                                    staged update that gives the element's id to
+                                    another, which then keeps that relationship"
                                 consequence:
                                   type: string
                                   description:
@@ -5977,9 +6012,12 @@ paths:
                                       description:
                                         "Fields both changed to different values: a commit is refused (409)
                                         until the plan's change to them is
-                                        restaged on the base's. Fields are the
-                                        element's top-level keys, and each key
-                                        of attributes as attributes.<key>"
+                                        restaged on the base's. With unclear,
+                                        the base's edits at stake, or the fields
+                                        where its element differs from the
+                                        plan's. Fields are the element's
+                                        top-level keys, and each key of
+                                        attributes as attributes.<key>"
                                     kept:
                                       type: array
                                       items:
@@ -6027,6 +6065,15 @@ paths:
                                           - base
                                           - plan
                                       description: Each field of conflicts with both values, shortened, null when none
+                                    unclear:
+                                      type: string
+                                      description:
+                                        "Only when elements were moved or replaced and landing would put an
+                                        edit on one it was not made to, or lose
+                                        one: which, in words. A commit is
+                                        refused (409), with onConflict:
+                                        keep-base too, until the changes to them
+                                        are unstaged and staged again"
                                   required:
                                     - plan
                                     - base
@@ -6115,7 +6162,7 @@ paths:
                           type: array
                           items:
                             type: string
-                          description: "The fields only the plan changed: the plan's value landed"
+                          description: "The fields only the plan changed: the plan's value landed."
                         keptFromBase:
                           type: array
                           items:
@@ -6398,7 +6445,9 @@ paths:
                                     recreate of one the base removed;
                                     linked-in-base: a staged delete of one the
                                     base has since linked, whose new
-                                    relationship the delete would remove"
+                                    relationship the delete would remove, or a
+                                    staged update that gives the element's id to
+                                    another, which then keeps that relationship"
                                 consequence:
                                   type: string
                                   description:
@@ -6431,9 +6480,12 @@ paths:
                                       description:
                                         "Fields both changed to different values: a commit is refused (409)
                                         until the plan's change to them is
-                                        restaged on the base's. Fields are the
-                                        element's top-level keys, and each key
-                                        of attributes as attributes.<key>"
+                                        restaged on the base's. With unclear,
+                                        the base's edits at stake, or the fields
+                                        where its element differs from the
+                                        plan's. Fields are the element's
+                                        top-level keys, and each key of
+                                        attributes as attributes.<key>"
                                     kept:
                                       type: array
                                       items:
@@ -6481,6 +6533,15 @@ paths:
                                           - base
                                           - plan
                                       description: Each field of conflicts with both values, shortened, null when none
+                                    unclear:
+                                      type: string
+                                      description:
+                                        "Only when elements were moved or replaced and landing would put an
+                                        edit on one it was not made to, or lose
+                                        one: which, in words. A commit is
+                                        refused (409), with onConflict:
+                                        keep-base too, until the changes to them
+                                        are unstaged and staged again"
                                   required:
                                     - plan
                                     - base
@@ -6569,7 +6630,7 @@ paths:
                           type: array
                           items:
                             type: string
-                          description: "The fields only the plan changed: the plan's value landed"
+                          description: "The fields only the plan changed: the plan's value landed."
                         keptFromBase:
                           type: array
                           items:

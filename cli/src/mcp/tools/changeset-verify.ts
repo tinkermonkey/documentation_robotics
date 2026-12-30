@@ -41,7 +41,7 @@ import { detailField, compactJson, jsonResult, loadModel, reloadModel, rootPathS
 import { verifyWithCodeGraph } from "./verify-code-graph.js";
 import { assertChangesetsExist, callsInto, closedPlanNote, CHANGESET_ALIAS_DESCRIPTION, changesetArg, milestoneArgs, milestoneField, missingChangesets, resolveChangeset } from "./changeset-shared.js";
 import { ChangesetGraph } from "../../core/changeset-graph.js";
-import { COMPACT_ANSWER_BYTES } from "../../core/paging.js";
+import { COMPACT_ANSWER_BYTES, USEFUL_PAGE } from "../../core/paging.js";
 import { milestoneScope, scopeViewOfGraph } from "../../core/milestone-scope.js";
 
 /**
@@ -364,7 +364,12 @@ export function fitVerifyReport(
   report: Parameters<typeof compactVerifyReport>[0],
   options: Parameters<typeof compactVerifyReport>[1] & {}
 ): ReturnType<typeof compactVerifyReport> | (ReturnType<typeof compactVerifyReport> & { sized: string }) {
-  return fitPages((limit) => compactVerifyReport(report, { ...options, ...(limit !== undefined ? { limit } : {}) }), options);
+  const at = (brief: boolean) =>
+    fitPages((limit) => compactVerifyReport(report, { ...options, ...(brief ? { brief } : {}), ...(limit !== undefined ? { limit } : {}) }), options);
+  const answer = at(false);
+  // A default answer on a big record, cut under a useful page: the leads are counted instead of listed (#2673, #2739).
+  const limit = "sized" in answer && !options.sections?.length ? (answer as { page?: { limit: number } }).page?.limit : undefined;
+  return limit !== undefined && limit < USEFUL_PAGE ? at(true) : answer;
 }
 
 /**
@@ -669,9 +674,9 @@ export const changesetVerifyTool: McpToolDefinition<typeof inputSchema> = {
     "onChangedFiles lists model elements sourced to files the as-built range changed that neither the plan nor the as-built record touches, read against the lines the range changed (needs the code indexed): " +
     "changed (a symbol the element names holds a changed line, or it names the whole file) and unplaced (its symbol can't be placed) first, the header showing the first few, each with its reading, with counts per reading and the call for the rest, " +
     "unchanged (the file changed, the element's symbols didn't) last; sections: [\"onChangedFiles\"] lists them all, a page at a time. Leads to check in the code, never drift or missing. unreferencedChangedFiles lists files the range changed that no element references: leads too, each read as new (added whole), changed (edited; its changed lines are counted for source files) or unplaced (git could not say which), new first (sections: [\"unreferencedChangedFiles\"] lists them all). " +
-    "testsWithoutSketch counts, by file, the test cases in changed test files that no test case sketch names, the ones the range added apart from older ones (sections: [\"testsWithoutSketch\"] names each): never missing, and a landing warns of the new ones. " +
+    "A sections answer follows the first one: it keeps the counts and the calls, not the leads and the explanation again. A default answer cut under 5 entries a list counts those leads too (more says so). testsWithoutSketch counts, by file, the test cases in changed test files that no test case sketch names, the ones the range added apart from older ones (sections: [\"testsWithoutSketch\"] names each): never missing, and a landing warns of the new ones. " +
     "Sketch the ones that matter, or keep a rule that a file's tests are not modelled (codebase_extract decide, as: none, keep: true, with files and label TestCase). " +
-    "Reads the model fresh from disk, so a commit made outside MCP is seen. It changes no element. It notes what a staged plan was compared with and found in the plan's folder (last-verify.yaml, commit it with the plan), which its landing reads: a plan with no verify on record lands with a warning (a read-only chat notes nothing). " +
+    "Reads the model fresh from disk, so a commit made outside MCP is seen. It changes no element. It notes what a staged plan was compared with and found in the plan's folder (last-verify.yaml, commit it with the plan; written only when the result differs), which its landing reads: a plan with no verify on record lands with a warning (a read-only chat notes nothing). " +
     "An as-built record that names no plan is tied to this one when something of the plan is in it.",
   inputSchema,
   // It notes the verify in the plan's folder (core/verify-note.ts), except against a base with no landed extraction.

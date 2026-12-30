@@ -195,25 +195,25 @@ describe("landingMerges", () => {
     expect(landingMerges(changes, () => element({ description: "base" }))).toEqual([]);
   });
 
-  it("reads several updates to one element in order, each against what the one before leaves", () => {
+  it("reads several updates an older version stacked on one element as the one they amount to", () => {
     // The first update changes the description; the second changes it again from there.
     const first = update(element(), element({ description: "one" }), 0);
     const second = update(element({ description: "one" }), element({ description: "two" }), 1);
-    // The base edited the name only: no conflict, and the second update is read against the first's result.
+    // The base edited the name only: no conflict.
     const merges = landingMerges([first, second], () => element({ name: "base" }));
     expect(landingConflicts(merges)).toEqual([]);
-    expect(merges).toHaveLength(2);
+    expect(merges).toMatchObject([{ plan: ["description"], base: ["name"], sequence: 0 }]);
     // The base edited the description: the first conflicts.
     expect(landingConflicts(landingMerges([first, second], () => element({ description: "base" })))).toMatchObject([
       { conflicts: ["description"] },
     ]);
   });
 
-  it("says a field lands from the plan when a later stacked update changes it over the base's", () => {
+  it("refuses a field a later stacked update changes over the base's, as it does once the two are folded (#2765)", () => {
     const first = update(element(), element({ name: "plan" }), 0);
     const second = update(element({ name: "plan", description: "base" }), element({ name: "plan", description: "plan" }), 1);
     const merges = landingMerges([first, second], () => element({ description: "base" }));
-    expect(merges).toMatchObject([{ plan: ["description", "name"], base: [], kept: [] }]);
+    expect(merges).toMatchObject([{ plan: ["name"], conflicts: ["description"] }]);
   });
 
   it("reads an update after an add the base already has against the base's element, and after a new add against nothing", () => {
@@ -225,6 +225,16 @@ describe("landingMerges", () => {
     ]);
     // The base has no such element: the add creates it, and there is nothing to merge against.
     expect(landingMerges([add, change], () => undefined)).toEqual([]);
+  });
+
+  it("refuses an older version's update whose two sides are different elements, once the base edited the one there (#2775)", () => {
+    const made = (day: number) => ({ metadata: { created_at: `2026-01-0${day}T00:00:00Z` } });
+    const replaces = update(element(made(1)), element({ ...made(2), name: "taker" }), 0);
+    const [merge] = landingConflicts(landingMerges([replaces], () => element({ ...made(1), description: "base" }), "keep-base"));
+    expect(merge.conflicts).toEqual(["description", "name"]);
+    expect(merge.unclear).toContain('with "taker"');
+    // Nothing of the base's to lose: it lands.
+    expect(landingMerges([replaces], () => element(made(1)))).toEqual([]);
   });
 
   it("names every element and field in the refusal", () => {
@@ -239,7 +249,7 @@ describe("landingMerges", () => {
 });
 
 describe("keeping the base across several updates of one element (#2337)", () => {
-  it("leaves no earlier value in a later update's record", () => {
+  it("records the updates an older version stacked as one, without the plan's value", () => {
     const element = (description: string, size: string) => ({ id: "x", type: "feature", name: "X", description, attributes: { size } });
     const { changes } = changesKeepingBase(
       [
@@ -249,7 +259,6 @@ describe("keeping the base across several updates of one element (#2337)", () =>
       () => element("built", "s")
     );
     expect(changes.map((c: any) => [c.before.description, c.after.description, c.after.attributes.size])).toEqual([
-      ["built", "built", "s"],
       ["built", "built", "m"],
     ]);
   });

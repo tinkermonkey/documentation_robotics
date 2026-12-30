@@ -431,13 +431,15 @@ describe("codebase_verify review fixes (#2545)", () => {
       ignored: [{ id: "src/a.ts#GET /x", reason: "r" }, { id: "src/c.ts#GET /y", reason: "r" }],
       not_checked: [{ reason: "r", ids: ["application.applicationfunction.fa", "application.applicationfunction.fc"] }],
     };
-    const answer = ok(await verify({ since: "origin/main" }, deps(testingLayer(), range(), buckets as any)));
+    // ignored is listed when asked (#2811), so every list is named.
+    const sections = ["matched", "in_graph_only", "ignored", "not_checked"];
+    const answer = ok(await verify({ since: "origin/main", sections }, deps(testingLayer(), range(), buckets as any)));
     expect(answer.buckets.matched.map((e: any) => [e.id, e.in_range])).toEqual([["m-in", true]]);
     expect(answer.buckets.in_graph_only.map((e: any) => e.id)).toEqual(["g-in"]);
     expect(answer.buckets.ignored.map((e: any) => e.id)).toEqual(["src/a.ts#GET /x"]);
     expect(answer.buckets.not_checked[0].ids).toEqual(["application.applicationfunction.fa"]);
     expect(answer.range.lists["api.matched"]).toMatchObject({ in_range: 1, outside_range: 1 });
-    const filtered = ok(await verify({ files: "src/c.ts" }, deps(testingLayer(), range(), buckets as any)));
+    const filtered = ok(await verify({ files: "src/c.ts", sections }, deps(testingLayer(), range(), buckets as any)));
     expect(filtered.buckets.matched.map((e: any) => e.id)).toEqual(["m-out"]);
     expect(filtered.buckets.ignored.map((e: any) => e.id)).toEqual(["src/c.ts#GET /y"]);
     expect(filtered.filter.lists["api.matched"]).toEqual({ left_out: 1, kept: 1 });
