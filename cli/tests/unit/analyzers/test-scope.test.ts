@@ -565,12 +565,24 @@ describe("ScopedBody.instances (#2774)", () => {
     ]);
   });
 
+  const some: Record<string, [string, string[]]> = {
+    "another case stubs the method": ['it("x", () => { const s = new Storage(); s.load(); });\nit("y", () => { const s = new Storage(); vi.spyOn(s, "load").mockReturnValue(1); s.load(); });', ["s.load"]],
+    "the method is only spied on": ['it("x", () => { const s = new Storage(); vi.spyOn(s, "load"); s.load(); });', ["s.load"]],
+    "another object or a global gets a property of the name": ['const fake = { load: 1 };\nit("x", () => { fake.load = 2; globalThis.load = 3; new Storage().load(); });', ["load"]],
+    "two functions each declare a var of the name": ['it("x", function () { var s = new Storage(); s.load(); });\nit("y", function () { var s = new Storage(); s.load(); });', ["s.load", "s.load"]],
+    "a case makes the shared one again": ['let s;\nbeforeEach(() => { s = new Storage(); });\nafterEach(() => { s = undefined; });\nconst use = () => s.load();\nit("x", () => { use(); });\nit("reopens", () => { s = new Storage(); use(); });', ["s.load", "s.load"]],
+  };
+  for (const [when, [text, calls]] of Object.entries(some)) it(`still says it when ${when}`, async () => expect((await read(text)).map((c) => c.split(" of ")[0])).toEqual(calls));
+
   const none: Record<string, string> = {
     "a suite's hook replaces what a helper above the suites uses": 'let s = new Storage();\nfunction use() { s.load(); }\ndescribe("fake", () => { beforeEach(() => { s = new FakeStorage(); }); it("x", () => { use(); }); });',
     "a property is assigned another": 'const ctx = { s: new Storage() };\nbeforeEach(() => { ctx.s = new FakeStorage(); });\nit("x", () => { ctx.s.load(); });',
     "the method is replaced": 'it("x", () => { const s = new Storage(); s.load = () => 1; s.load(); });',
     "the method is mocked": 'it("x", () => { const s = new Storage(); vi.spyOn(s, "load").mockReturnValue(1); s.load(); });',
-    "the module is mocked": 'vi.mock("../src/storage.js");\nit("x", () => { new Storage().load(); });',
+    "a spy held in a variable is given a value": 'it("x", () => { const s = new Storage(); const spy = vi.spyOn(s, "load"); spy.mockReturnValue(1); s.load(); });',
+    "sinon stubs the method": 'it("x", () => { const s = new Storage(); sinon.stub(s, "load").returns(1); s.load(); });',
+    "Object.assign replaces the method": 'it("x", () => { const s = new Storage(); Object.assign(s, { load: () => 1 }); s.load(); });',
+    "a case stubs it before a helper calls it": 'const s = new Storage();\nfunction use() { s.load(); }\nit("x", () => { s.load = () => 1; use(); });',
     "a pattern assigns it": 'let s = new Storage();\nit("x", () => { ({ s } = fakes()); s.load(); });',
     "&&= assigns it": 'let s = new Storage();\nit("x", () => { s &&= new FakeStorage(); s.load(); });',
     "a second var gives it a value": 'it("x", () => { var s = new Storage(); if (1) { var s = new FakeStorage(); } s.load(); });',

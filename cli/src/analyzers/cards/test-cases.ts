@@ -340,8 +340,8 @@ function callKey(callee: string): string {
 }
 
 /** Whether a module specifier written in `from` names `file`: by its path, or by the end of it for an alias (`@/core/storage`). */
-function names(specifier: string, from: string, file: string): boolean {
-  const bare = (f: string) => f.replace(/\.[cm]?[jt]sx?$/, "").replace(/(^|\/)index$/, "");
+function specifies(specifier: string, from: string, file: string): boolean {
+  const bare = (f: string) => f.replace(/\/$/, "").replace(/\.[cm]?[jt]sx?$/, "").replace(/(^|\/)index$/, "");
   if (specifier.startsWith(".")) return bare(path.posix.join(path.posix.dirname(from), specifier)) === (bare(file) || ".");
   const end = bare(specifier.replace(/^(@\/|~\/|#\/?)/, ""));
   return !!end && `/${bare(file)}`.endsWith(`/${end}`);
@@ -515,7 +515,7 @@ export async function collectJsTestCases(
         const name = aliases.get(local);
         return name === "default" ? undefined : name && name !== "*" ? name : local;
       },
-      at: (specifier) => [...(imports.get(file) ?? [])].filter((f) => names(specifier, file, f)),
+      at: (specifier) => [...(imports.get(file) ?? [])].filter((f) => specifies(specifier, file, f)),
       reaches: (callee) =>
         (rowsIn.get(file) ?? [])
           .filter((r) => r.type === "CALLS" && !!r.callee && callKey(r.callee) === callKey(callee) && production(r) && !unimported(r) && !misbound(r))
@@ -692,6 +692,9 @@ export async function collectJsTestCases(
         for (const p of out) link(p, hit.symbol, way, byName.includes(hit) ? "byName" : byLine.includes(hit) ? "byLine" : "byFile");
       }
     }
+    /** Whether the file mocks the module a class is imported from, or the one it is in. */
+    const mocked = (from: string, classFile: string): boolean =>
+      scopes.mocks().some((m) => m === from || [classFile, ...callers.get(file)!.at(from)].some((f) => specifies(m, file, f)));
     const unread = ({ by }: MadeCall): string | undefined => {
       const ours = by.find((m) => m.ofProject);
       if (!ours) return undefined;
@@ -708,7 +711,7 @@ export async function collectJsTestCases(
       }
       for (const called of scopes.bodyOf(call)?.instances() ?? []) {
         const method = methodCalled.get(called);
-        if (!method) continue;
+        if (!method || mocked(called.of.from, method.file)) continue;
         // The class is one the file imports, or that a factory it calls is declared to return: no name was guessed.
         const p: CallRow = { type: "CALLS", callerQn: symbol.qualifiedName, callerLabel: TEST_CASE_LABEL, callerFile: file, calleeQn: method.qualifiedName, calleeLabel: "Method", calleeName: method.name, calleeFile: method.file, callee: called.callee, line: null, strategy: "import_map" };
         if (production(p)) link(p, symbol, "byName", "byName");

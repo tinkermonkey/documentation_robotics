@@ -85,6 +85,8 @@ export interface TestScopes {
   members(name: string): number;
   /** Whether the file imports this name at its top. */
   imports(name: string): boolean;
+  /** The specifiers of the modules it mocks (`vi.mock("../src/storage.js")`): what it imports from one is a stand-in. */
+  mocks(): string[];
 }
 
 /** How deep a helper, an alias or a factory in the file is followed. */
@@ -103,6 +105,8 @@ interface Bound {
   built: TS.NewExpression[];
   /** It can also hold something else than {@link fns}, {@link made} and {@link built}, or something the text doesn't show. */
   other?: true;
+  /** What a case or suite below the use also gives it: code above the suites runs for them. */
+  below?: TS.Expression[];
   /** The module specifier it is imported from. */
   imported?: string;
   value?: true;
@@ -125,6 +129,7 @@ export function readTestScopes(ts: typeof TS, fileName: string, text: string, sf
     ) e = e.expression;
     return e;
   };
+  const isNothing = (e: TS.Expression): boolean => e.kind === ts.SyntaxKind.NullKeyword || (ts.isIdentifier(e) && e.text === "undefined");
   const binds = (b: TS.BindingName, name: string): boolean =>
     ts.isIdentifier(b) ? b.text === name : b.elements.some((el) => !ts.isOmittedExpression(el) && binds(el.name, name));
 
@@ -249,6 +254,7 @@ export function readTestScopes(ts: typeof TS, fileName: string, text: string, sf
     if (from.elsewhere) into.elsewhere = true;
     if (from.value || from.unseen) into.value = true;
     if (from.other || from.unseen) into.other = true;
+    if (from.below) into.below = [...(into.below ?? []), ...from.below];
   };
 
   /** The object literals a value can be: written there, held by a name, or returned by a function of the file. */
@@ -418,8 +424,8 @@ export function readTestScopes(ts: typeof TS, fileName: string, text: string, sf
       if (decl.initializer && !here.some((a) => a.resets)) take(bound, decl.initializer, depth);
       if (reassigned) {
         for (const { value } of here) take(bound, value, depth);
-        // Code above the suites runs for a case whose own hooks give it another value.
-        if (all.some((a) => !here.includes(a) && runsFor(at, a.value))) bound.other = true;
+        const later = all.filter((a) => !here.includes(a) && runsFor(at, a.value) && !isNothing(unwrap(a.value)));
+        if (later.length) bound.below = later.map((a) => a.value);
         if (!here.length && all.length && !bound.fns.length && !bound.made.length && bound.imported === undefined && !bound.value) {
           // A helper written above the suites runs for the case that calls it. Its value is known when every
           // case of the file is in the one suite that sets it, or when every suite sets it from one module.
@@ -430,7 +436,7 @@ export function readTestScopes(ts: typeof TS, fileName: string, text: string, sf
           const [module] = modules;
           // With no suite below it setting it (an earlier case did), the value stays one the text doesn't identify.
           if (only) {
-            delete bound.other;
+            delete bound.below;
             for (const { value } of below) take(bound, value, depth);
           }
           else if (modules.size === 1 && module !== undefined) bound.imported = module;
@@ -513,53 +519,88 @@ export function readTestScopes(ts: typeof TS, fileName: string, text: string, sf
     const keys = new Set(origins.map((o) => o && JSON.stringify(o)));
     return keys.size === 1 ? origins[0] : undefined;
   };
-  const isNothing = (e: TS.Expression): boolean => e.kind === ts.SyntaxKind.NullKeyword || (ts.isIdentifier(e) && e.text === "undefined");
   /**
-   * What the file changes where a name's own declaration doesn't show it: the names a pattern, a loop or a second `var`
-   * gives a value, the properties it assigns or mocks, the modules it mocks.
+   * What the file changes where a name's own declaration doesn't show it: a name that a pattern, a loop or a second `var`
+   * gives a value, a property it assigns or stubs. A property is changed for the suite or case that does it.
    */
-  let changed: { names: Set<string>; properties: Set<string>; modules: Set<string> } | undefined;
+  type Change = { owner: TS.Node | undefined; on: "global" | "object" | undefined };
+  let changed: { names: Set<TS.Node>; properties: Map<string, Change[]> } | undefined;
   const changes = () => {
     if (changed) return changed;
-    const found = (changed = { names: new Set<string>(), properties: new Set<string>(), modules: new Set<string>() });
-    const vars = new Set<string>();
+    const found = (changed = { names: new Set<TS.Node>(), properties: new Map<string, Change[]>() });
+    const property = (name: string, receiver: TS.Expression, at: TS.Node): void => {
+      const e = unwrap(receiver);
+      const on = !ts.isIdentifier(e) ? undefined : !declarationOf(e, e.text) ? "global" : objectsOf(e, 0).length ? "object" : undefined;
+      (found.properties.get(name) ?? found.properties.set(name, []).get(name)!).push({ owner: testScopeOf(at), on });
+    };
+    const rename = (n: TS.Identifier): void => {
+      const decl = declarationOf(n, n.text)?.decl;
+      if (decl) found.names.add(decl);
+    };
     const target = (n: TS.Node): void => {
-      if (ts.isIdentifier(n)) found.names.add(n.text);
-      else if (ts.isPropertyAccessExpression(n)) found.properties.add(n.name.text);
+      if (ts.isIdentifier(n)) rename(n);
+      else if (ts.isPropertyAccessExpression(n)) property(n.name.text, n.expression, n);
       else ts.forEachChild(n, target);
     };
+    const vars = new Map<TS.Node | undefined, Map<string, TS.VariableDeclaration[]>>();
+    /** `vi.spyOn(storage, "load")`, by the name it is held under: the method still runs until the spy is given another. */
+    const spies: Array<{ held: TS.Node; name: string; on: TS.Expression }> = [];
+    const mocks = (n: TS.Node): boolean => ts.isPropertyAccessExpression(n) && /^mock(Return|Resolved|Rejected|Implementation)/.test(n.name.text);
     const visit = (n: TS.Node): void => {
       if (ts.isBinaryExpression(n) && n.operatorToken.kind >= ts.SyntaxKind.FirstAssignment && n.operatorToken.kind <= ts.SyntaxKind.LastAssignment) {
         const left = unwrap(n.left);
         const read = n.operatorToken.kind === ts.SyntaxKind.EqualsToken || n.operatorToken.kind === ts.SyntaxKind.QuestionQuestionEqualsToken || n.operatorToken.kind === ts.SyntaxKind.BarBarEqualsToken;
         if (ts.isElementAccessExpression(left)) {
-          if (ts.isStringLiteralLike(left.argumentExpression)) found.properties.add(left.argumentExpression.text);
+          if (ts.isStringLiteralLike(left.argumentExpression)) property(left.argumentExpression.text, left.expression, n);
         } else if (!ts.isIdentifier(left) || !read) target(left);
       } else if ((ts.isForOfStatement(n) || ts.isForInStatement(n)) && !ts.isVariableDeclarationList(n.initializer)) target(n.initializer);
       else if (ts.isVariableDeclarationList(n) && !(n.flags & ts.NodeFlags.BlockScoped)) {
-        for (const { name } of n.declarations) if (ts.isIdentifier(name)) (vars.has(name.text) ? found.names : vars).add(name.text);
+        let fn: TS.Node | undefined = n;
+        while (fn && !ts.isFunctionLike(fn)) fn = fn.parent;
+        const own = vars.get(fn) ?? vars.set(fn, new Map()).get(fn)!;
+        for (const d of n.declarations) if (ts.isIdentifier(d.name)) (own.get(d.name.text) ?? own.set(d.name.text, []).get(d.name.text)!).push(d);
       } else if (ts.isCallExpression(n)) {
-        const callee = n.expression;
-        const called = ts.isPropertyAccessExpression(callee) ? callee.name.text : "";
-        const [first, second] = n.arguments;
-        // `vi.mock("../src/storage.js")`: what the file imports from it is a stand-in.
-        if (/^(mock|doMock|module)$/.test(called) && first && ts.isStringLiteralLike(first)) found.modules.add(first.text);
-        // `vi.spyOn(storage, "load").mockReturnValue(1)`: the method itself doesn't run.
-        const chained = ts.isPropertyAccessExpression(n.parent) && n.parent.name.text.startsWith("mock");
-        if (chained && second && ts.isStringLiteralLike(second) && nameOfCallee(ts, callee) === "spyOn") found.properties.add(second.text);
+        const called = memberOf(ts, n.expression) ?? nameOfCallee(ts, n.expression) ?? "";
+        const [on, what] = n.arguments;
+        if (on && what && ts.isStringLiteralLike(what)) {
+          let at: TS.Node = n;
+          while (ts.isParenthesizedExpression(at.parent) || ts.isAsExpression(at.parent) || ts.isNonNullExpression(at.parent)) at = at.parent;
+          // `vi.spyOn(storage, "load").mockReturnValue(1)`, sinon's `stub`, node:test's `mock.method`.
+          if (/(^|\.)stub$|^mock\.method$|^Object\.defineProperty$/.test(called) || (/(^|\.)spyOn$/.test(called) && mocks(at.parent))) property(what.text, on, n);
+          else if (/(^|\.)spyOn$/.test(called)) {
+            const held = ts.isVariableDeclaration(at.parent) ? at.parent : ts.isBinaryExpression(at.parent) && ts.isIdentifier(at.parent.left) ? declarationOf(at.parent.left, at.parent.left.text)?.decl : undefined;
+            if (held) spies.push({ held, name: what.text, on });
+          }
+        } else if (called === "Object.assign" && on) {
+          for (const from of n.arguments.slice(1)) if (ts.isObjectLiteralExpression(from)) for (const m of from.properties) if (m.name && nameOf(m.name)) property(nameOf(m.name)!, on, n);
+        }
       }
       ts.forEachChild(n, visit);
     };
     const [first] = codeOf.values();
-    if (first) visit(first.getSourceFile());
+    const file = first?.getSourceFile();
+    if (file) visit(file);
+    for (const own of vars.values()) for (const decls of own.values()) if (decls.length > 1) for (const d of decls) found.names.add(d);
+    const given = (n: TS.Node): void => {
+      if (mocks(n)) {
+        const spy = unwrap((n as TS.PropertyAccessExpression).expression);
+        const decl = ts.isIdentifier(spy) ? declarationOf(spy, spy.text)?.decl : undefined;
+        for (const s of spies) if (s.held === decl) property(s.name, s.on, n);
+      }
+      ts.forEachChild(n, given);
+    };
+    if (file && spies.length) given(file);
     return found;
   };
+  /** Whether the file gives a property of this name another value for the code at `at`; a helper's code runs for the cases below it too. */
+  const replaced = (name: string, at: TS.Node, stubs: (c: Change) => boolean): boolean =>
+    (changes().properties.get(name) ?? []).some((c) => stubs(c) && (runsFor(c.owner, at) || runsFor(testScopeOf(at), c.owner!)));
   const originOfBound = (b: Bound, depth: number): Origin | undefined =>
-    b.other || b.fns.length || b.imported !== undefined || b.parameter || b.elsewhere || b.unseen ? undefined : agreed([...b.built, ...b.made].map((e) => originOf(e, depth + 1)));
-  /** The module of the project a name is imported from, where `e` uses it; undefined for one the file mocks. */
+    b.other || b.fns.length || b.imported !== undefined || b.parameter || b.elsewhere || b.unseen ? undefined : agreed([...b.built, ...b.made, ...(b.below ?? [])].map((e) => originOf(e, depth + 1)));
+  /** The module of the project a name is imported from, where `e` uses it. */
   const projectModule = (e: TS.Identifier): string | undefined => {
     const module = boundAt(e, e.text).imported;
-    return module !== undefined && PROJECT_SPECIFIER.test(module) && !changes().modules.has(module) ? module : undefined;
+    return module !== undefined && PROJECT_SPECIFIER.test(module) ? module : undefined;
   };
   // What a package gives is no instance of the project's: most calls of a test start with its runner's `expect`.
   const foreign = new Set<string>();
@@ -597,7 +638,7 @@ export function readTestScopes(ts: typeof TS, fileName: string, text: string, sf
     const maker = heldBy(callee);
     const fns = maker?.fns ?? [];
     // One that can also be something else (`let make = () => ...; make = other`) returns what the text doesn't say.
-    if (fns.length && (maker!.other || maker!.made.length || maker!.built.length || maker!.imported !== undefined || maker!.parameter || maker!.elsewhere)) return undefined;
+    if (fns.length && (maker!.other || maker!.below || maker!.made.length || maker!.built.length || maker!.imported !== undefined || maker!.parameter || maker!.elsewhere)) return undefined;
     if (fns.length) return agreed(fns.flatMap((fn) => returned(fn)).filter((r) => !isNothing(unwrap(r))).map((r) => originOf(r, depth + 1)));
     // `load()` and `Model.load()`: what they are declared to return is for the code graph to say.
     const root = ts.isPropertyAccessExpression(callee) ? unwrap(callee.expression) : callee;
@@ -606,7 +647,7 @@ export function readTestScopes(ts: typeof TS, fileName: string, text: string, sf
   };
   /** Whether the file changes a name or a property out of sight of its declaration. */
   const isChanged = (e: TS.Expression): boolean =>
-    ts.isIdentifier(e) ? changes().names.has(e.text) : ts.isPropertyAccessExpression(e) && changes().properties.has(e.name.text);
+    ts.isIdentifier(e) ? changes().names.has(declarationOf(e, e.text)?.decl as TS.Node) : ts.isPropertyAccessExpression(e) && replaced(e.name.text, e, (c) => c.on !== "global");
   /** What a name or a property holds; undefined when the text doesn't show it. */
   const heldBy = (e: TS.Expression): Bound | undefined => {
     if (isChanged(e)) return undefined;
@@ -682,7 +723,7 @@ export function readTestScopes(ts: typeof TS, fileName: string, text: string, sf
           } else if (ts.isPropertyAccessExpression(callee)) {
             const root = rootOf(callee.expression);
             const method = callee.name.text;
-            const of = (root !== undefined && foreign.has(root)) || changes().properties.has(method) ? undefined : originOf(callee.expression, 0);
+            const of = (root !== undefined && foreign.has(root)) || replaced(method, n, (c) => !c.on) ? undefined : originOf(callee.expression, 0);
             if (of) out.instances.push({ method, callee: memberOf(ts, callee) ?? method, of });
           }
         }
@@ -728,8 +769,25 @@ export function readTestScopes(ts: typeof TS, fileName: string, text: string, sf
   const definitions = (name: string): number => read().named.get(name)?.size ?? 0;
   const members = (name: string): number => definitions(name) + (read().held.get(name)?.size ?? 0);
 
+  const mocked = (): string[] => {
+    const out = new Set<string>();
+    const visit = (n: TS.Node): void => {
+      const [module] = ts.isCallExpression(n) ? n.arguments : [];
+      if (module && /\.(mock|doMock|unstable_mockModule|module)$/.test(memberOf(ts, (n as TS.CallExpression).expression) ?? "")) {
+        const specifier = ts.isStringLiteralLike(module) ? module.text : loads(module, "direct");
+        if (specifier) out.add(specifier);
+      }
+      ts.forEachChild(n, visit);
+    };
+    const [first] = codeOf.values();
+    if (first) visit(first.getSourceFile());
+    return [...out];
+  };
+  let mocks: string[] | undefined;
+
   return {
     calls,
+    mocks: () => (mocks ??= mocked()),
     bodyOf: (call) => {
       const code = codeOf.get(call);
       return code ? bodyFor(code) : undefined;

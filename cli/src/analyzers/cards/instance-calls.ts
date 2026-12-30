@@ -13,8 +13,8 @@ export interface InstanceMethod {
   qualifiedName: string;
   name: string;
   file: string;
-  /** The files the tests import its class, or the factory that returns one, by. */
-  importedBy: Set<string>;
+  /** The files the tests import its class, or the factory that returns one, from; with the names they import there. */
+  importedFrom: Map<string, Set<string>>;
 }
 
 /** What a test file says of the names its calls use. */
@@ -64,7 +64,7 @@ export async function instanceMethods(graph: CardGraph, callers: ReadonlyMap<str
   for (const [qualifiedName, name, file, parent] of await rowsFor(graph, all.map((c) => c.method), (names) => `MATCH (m:Method) WHERE m.name IN ${names} RETURN m.qualified_name, m.name, m.file_path, m.parent_class`)) {
     if (typeof qualifiedName !== "string" || typeof name !== "string" || typeof file !== "string" || typeof parent !== "string") continue;
     const key = `${parent.slice(parent.lastIndexOf(".") + 1)}.${name}`;
-    (methods.get(key) ?? methods.set(key, new Map()).get(key)!).set(qualifiedName, { qualifiedName, name, file, importedBy: new Set() });
+    (methods.get(key) ?? methods.set(key, new Map()).get(key)!).set(qualifiedName, { qualifiedName, name, file, importedFrom: new Map() });
   }
   const methodOf = (cls: string, method: string, files: ReadonlySet<string>): InstanceMethod | undefined => {
     const fit = [...(methods.get(`${cls}.${method}`)?.values() ?? [])].filter((m) => files.has(m.file));
@@ -108,7 +108,8 @@ export async function instanceMethods(graph: CardGraph, callers: ReadonlyMap<str
       const method = methodOfCall(call, caller);
       if (!method) continue;
       out.set(call, method);
-      for (const file of caller.at(call.of.from)) method.importedBy.add(file);
+      const name = "class" in call.of ? (caller.exported(call.of.class) ?? call.of.class) : call.of.factory.split(".")[0];
+      for (const file of caller.at(call.of.from)) (method.importedFrom.get(file) ?? method.importedFrom.set(file, new Set()).get(file)!).add(name);
     }
   }
   return out;
@@ -130,12 +131,15 @@ export async function testFilesCalling(
 ): Promise<Map<string, number>> {
   const all = [...new Map([...methods].map((m) => [m.qualifiedName, m])).values()];
   const importers = new Map<string, Set<string>>();
-  for (const [from, to] of await rowsFor(graph, all.flatMap((m) => [m.file, ...m.importedBy]), (files) => `MATCH (a)-[:IMPORTS]->(b) WHERE b.file_path IN ${files} RETURN a.file_path, b.file_path`)) {
+  for (const [from, to] of await rowsFor(graph, all.flatMap((m) => [m.file, ...m.importedFrom.keys()]), (files) => `MATCH (a)-[:IMPORTS]->(b) WHERE b.file_path IN ${files} RETURN a.file_path, b.file_path`)) {
     if (typeof from === "string" && typeof to === "string" && tests.isTest(from)) (importers.get(to) ?? importers.set(to, new Set()).get(to)!).add(from);
   }
   const texts = new Map(await Promise.all([...new Set([...importers.values()].flatMap((f) => [...f]))].map(async (f) => [f, await tests.text(f)] as const)));
   return new Map(all.map((m) => {
     const called = callOf(m.name);
-    return [m.qualifiedName, [...new Set([m.file, ...m.importedBy].flatMap((file) => [...(importers.get(file) ?? [])]))].filter((f) => called.test(texts.get(f) ?? "")).length];
+    const calling = (file: string) => [...(importers.get(file) ?? [])].filter((f) => called.test(texts.get(f) ?? ""));
+    // An index file exports other classes too: what imports it counts when it names this one.
+    const through = [...m.importedFrom].flatMap(([file, names]) => calling(file).filter((f) => (texts.get(f) ?? "").split(/[^\w$]+/).some((word) => names.has(word))));
+    return [m.qualifiedName, new Set([...calling(m.file), ...through]).size];
   }));
 }

@@ -525,6 +525,15 @@ describe("an instance's method called in a test (#2774)", () => {
     const { calls, testFiles } = await linked(index, users, undefined, { imports, calls: [constructed("Storage", CORE)] });
     expect(calls).toEqual({ a: [LOAD] });
     expect(testFiles.get(`${P}.${LOAD}`)).toBe(4);
+    // One that takes another class from the same index file calls another `load`.
+    const config = Object.fromEntries(Object.keys(users).map((f) => [f, index.replaceAll("Storage", "Config")]));
+    expect((await linked(index, config, undefined, { imports, calls: [constructed("Storage", CORE)] })).testFiles.get(`${P}.${LOAD}`)).toBe(1);
+  });
+
+  it("links nothing for a class of a module the file mocks", async () => {
+    const call = 'it("a", () => { new Storage().load(); });\n';
+    for (const mock of ['vi.mock("../src/core/storage.js")', 'jest.mock("../src/core/storage")', 'vi.mock(import("../src/core/storage.js"))']) expect((await linked(`${mock};\n${IMPORTS}${call}`)).calls).toEqual({});
+    expect((await linked(`vi.mock("../src/core/open.js");\n${IMPORTS}${call}`)).calls).toEqual({ a: [LOAD] });
   });
 
   it("counts the project's test files that call the method, and asks nothing of the graph for a file that calls none", async () => {
