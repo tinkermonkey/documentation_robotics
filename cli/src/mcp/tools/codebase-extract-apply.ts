@@ -4,7 +4,7 @@
  * waits; every other decision of the call applies.
  */
 
-import { type ExtractedSymbol, type ExtractionGraph } from "../../analyzers/cards/extract.js";
+import { type ExtractionGraph } from "../../analyzers/cards/extract.js";
 import { PROJECT_RULE_PREFIX, applyProjectRules, type AppliedRules, type ApplyRulesContext, type CompiledRule } from "../../analyzers/project-rules.js";
 import { cardRuleName, cardsBeyondView, withCardDecisions, type CompiledDecide } from "./codebase-extract-decide.js";
 
@@ -27,11 +27,11 @@ export function applyDecisions(
   rules: readonly CompiledRule[],
   options: Pick<ApplyRulesContext, "ownerTypeOf" | "changed" | "waits"> & {
     shown?: ReadonlySet<string>;
-    /** Whether a symbol is a card of the run: not one an element names, nor one recorded as not an element. */
-    isCard: (s: ExtractedSymbol) => boolean;
+    isCard: NonNullable<ApplyRulesContext["isCard"]>;
   }
 ): AppliedDecisions {
-  const { shown, isCard, ...context } = options;
+  const { shown, ...context } = options;
+  const { isCard } = context;
   // A card an item names is that item's, refused items included: no group takes what the agent meant to decide by name.
   const named = new Set([...decided.byCard.keys(), ...decided.refusedCards]);
   const held = new Set<string>();
