@@ -329,9 +329,11 @@ export function codebaseVerifyInterpret(report: CodebaseVerifyInterpretInput = {
         .map((name) => name.replace(/^relationships\./, "").replace(/_groups$/, ""))
         .map((n) => (["not_checked", "not_indexed", "ignored", "tests_to_check", "inferred_to_check"].includes(n) ? "not_checked, not_indexed, ignored, tests_to_check" : n))
     );
+    // With links asked, a section that has no entry of its own brings no element entry in beside them.
+    const own = links.length ? evidence.filter((e) => wanted.has(e.what)) : wanted.size ? evidenceFor(evidence, wanted) : evidence;
     return {
       rule: "You judge; DR lists differences as evidence, never a ruling. suggested_to_check is never a gap or drift.",
-      evidence: [...links, ...(wanted.size ? evidenceFor(evidence, wanted) : links.length ? [] : evidence)],
+      evidence: [...links, ...own],
       start: [...stale, "Read the code behind each entry before you change the model.", FIRST_ANSWER],
     };
   }

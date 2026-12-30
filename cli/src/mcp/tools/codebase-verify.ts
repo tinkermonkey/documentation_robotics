@@ -954,7 +954,7 @@ export function createCodebaseVerifyHandler(deps: CodebaseToolDeps = defaultCode
             : []),
           ...(counted.length > 0 ? [`Counted, not listed: call with sections: ${JSON.stringify(counted)} to read them, alone or with others.`] : []),
           // Said whenever it applies: a reason in brief must not read as drift.
-          ...(brief() && (buckets.not_checked?.length || paged.some((p) => p.layer.not_checked?.length))
+          ...(brief() && !form.followUp && (buckets.not_checked?.length || paged.some((p) => p.layer.not_checked?.length))
             ? [`No not_checked entry is drift: its reasons here are headlines, without to_check; sections: ["not_checked"] has why and how to check.`]
             : []),
         ].filter(Boolean);

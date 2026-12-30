@@ -195,6 +195,8 @@ describe("a codebase_verify answer spends its size budget on the entries", () =>
     const layer = largeLayer();
     const { evidence } = codebaseVerifyInterpret({ layers: [layer], followUp: { sections: ["relationships.in_graph_only"] } });
     expect(evidence).toEqual([expect.objectContaining({ what: "relationships.in_graph_only", count: 300 })]);
+    const mixed = codebaseVerifyInterpret({ layers: [layer], followUp: { sections: ["relationships.in_graph_only", "test_files"] } });
+    expect(mixed.evidence.map((e) => e.what)).toEqual(["relationships.in_graph_only"]);
   });
 
   it("keeps the API caveat when what was not checked, or a later page, is asked for", () => {
