@@ -10607,6 +10607,7 @@ data-model.objectschema.extracted-edge:
   type: objectschema
   layer_id: data-model
   name: ExtractedEdge
+  description: "One mapped edge of the code graph between two symbols: its ends, how the index resolved a call, whether the graph's imports tie its two ends, whether a write is an assignment to a bare name, and the call's line."
   attributes:
     type: object
   source_reference:
@@ -10616,8 +10617,8 @@ data-model.objectschema.extracted-edge:
         symbol: ExtractedEdge
   metadata:
     created_at: 2026-11-20T15:04:09.767Z
-    updated_at: 2026-11-20T15:04:09.767Z
-    version: 1
+    updated_at: 2026-12-30T14:54:04.598Z
+    version: 2
 data-model.objectschema.extracted-symbol:
   id: 6e216dcd-038f-4c09-adb8-0c7f92b9f532
   path: data-model.objectschema.extracted-symbol
@@ -10847,6 +10848,7 @@ data-model.objectschema.facts-index:
   type: objectschema
   layer_id: data-model
   name: FactsIndex
+  description: "The per-symbol facts read once from the graph: decorators, importers, method counts, the files that use each symbol (tied to it, or by name only), and the import tie itself (reaches), which collectExtraction asks for its edges."
   attributes:
     type: object
   source_reference:
@@ -10856,8 +10858,8 @@ data-model.objectschema.facts-index:
         symbol: FactsIndex
   metadata:
     created_at: 2026-11-20T15:04:09.767Z
-    updated_at: 2026-11-20T15:04:09.767Z
-    version: 1
+    updated_at: 2026-12-30T14:54:04.659Z
+    version: 2
 data-model.objectschema.farm-location:
   id: 5534c18e-e5fd-4820-8757-4aead246fca0
   path: data-model.objectschema.farm-location

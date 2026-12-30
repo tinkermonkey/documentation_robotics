@@ -99,6 +99,7 @@ export function fakeGraph(project: FakeProject): CardGraph {
           const a = byQn.get(e.from);
           const b = byQn.get(e.to);
           const row = [e.from, a?.file_path ?? "", a?.name ?? e.from, e.to, b?.file_path ?? "", b?.name ?? e.to];
+          if (/a\.start_line, a\.end_line$/.test(cypher)) return [...row, a?.start_line ?? "", a?.end_line ?? ""];
           if (!withEvidence) return row;
           const ev = e.evidence;
           return [...row, ev?.strategy ?? "", ev ? String(ev.confidence) : "", ev ? String(ev.candidates) : "", ev?.callee ?? "", ev?.importance !== undefined ? String(ev.importance) : "", e.line !== undefined ? String(e.line) : ""];
@@ -131,6 +132,9 @@ export function fakeGraph(project: FakeProject): CardGraph {
       // Stored names of an infrastructure label (search_graph gives the end of the qualified name).
       const stored = /^MATCH \(n:(\w+)\) RETURN n\.qualified_name, n\.name$/.exec(cypher);
       if (stored) return project.nodes.filter((n) => n.label === stored[1]).map((n) => [n.qualified_name, n.cbm_name ?? n.name]);
+      // Who uses and who calls each symbol, as the facts read them (facts.ts).
+      const facts = /^MATCH \(a\)-\[r:(USAGE|CALLS)\]->\(b\) RETURN a\.file_path, b\.qualified_name, b\.file_path, a\.qualified_name/.exec(cypher);
+      if (facts) return edgesOf(facts[1]).map((e) => [byQn.get(e.from)?.file_path ?? "", e.to, byQn.get(e.to)?.file_path ?? "", e.from, e.evidence?.strategy ?? ""]);
       if (/CALLS\]->/.test(cypher)) return edgesOf("CALLS").map((e) => [e.from, e.to]);
       if (/HANDLES\]->\(x:Route\)/.test(cypher)) return edgesOf("HANDLES").map((e) => [e.from, e.to]);
       if (cypher === "MATCH (a)-[r]->(x:Route) RETURN a.file_path, x.file_path, x.qualified_name") {

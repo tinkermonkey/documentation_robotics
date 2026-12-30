@@ -51,6 +51,13 @@ describe("a member of a class the caller's file never refers to (Python, cabinet
     ...(evidence ? { evidence } : {}),
   });
 
+  it("#2823: suggests nothing for an assignment to a local variable, from a module that does import Xform", () => {
+    const imports: ExtractedEdge = { type: "IMPORTS", from: end("p.sheets.normalize.py", "sheets/normalize.py"), to: end("p.sheets.assembly.Xform", "sheets/assembly.py") };
+    const r = plan([imports, { ...writes(), bareName: true }], elementOf, elements);
+    expect(r.relationships).toEqual([]);
+    expect(r.weakCallPairs).toEqual([expect.objectContaining({ source: PANEL, target: XFORM, edge: "WRITES", reason: "name-matched" })]);
+  });
+
   it("stages nothing for a WRITES onto Xform.pts from a module that never imports Xform, and lists it", () => {
     const r = plan([writes()], elementOf, elements);
     expect(r.relationships).toEqual([]);

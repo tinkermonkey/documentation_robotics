@@ -65,7 +65,7 @@ function fakeGraph(overrides: Partial<{ handles: boolean }> = {}): CardGraph & {
     ]],
     [/CALLS\]->/, [[`${OWNER}.showOwner`, `${P}.src.main.java.owner.OwnerRepository.findById`]]],
     [/IMPORTS\]->\(b\) RETURN a\.file_path, b\.qualified_name/, [[FILE, `${P}.src.main.java.owner.Owner`, "src/main/java/owner/Owner.java"]]],
-    [/IMPORTS\]->\(b\) RETURN a\.file_path, b\.file_path/, [["src/main/java/other/A.java", FILE], ["src/main/java/other/B.java", FILE], [FILE, FILE], ["src/main/java/other/A.java", "src/main/java/owner/Owner.java"]]],
+    [/IMPORTS\]->\(b\) RETURN a\.file_path, r\.local_name, b\.file_path/, [["src/main/java/other/A.java", "OwnerController", FILE], ["src/main/java/other/B.java", "OwnerController", FILE], [FILE, "OwnerController", FILE], ["src/main/java/other/A.java", "Owner", "src/main/java/owner/Owner.java"]]],
     [/HANDLES\]->/, handles ? [[`${OWNER}.showOwner`, "__route__GET__/owners/{}"]] : []],
     [/-\[r\]->\(x:Route\)/, [[`${OWNER}.showOwner`, FILE, "__route__GET__/owners/{}"]]],
     [/MATCH \(a:Function\)/, []],
@@ -187,21 +187,22 @@ describe("edge and facts indexes", () => {
       ...fakeGraph(),
       async rows(cypher: string) {
         if (/USAGE/.test(cypher)) {
-          return ["src/a.ts", "src/b.ts", "src/barrel-user.ts", "src/caller.ts", "tests/one.test.ts", "tests/two.test.ts"].map((f) => [f, symbol, def, `${P}.${f}.run`]);
+          return ["src/a.ts", "src/b.ts", "src/barrel-user.ts", "src/caller.ts", "src/other-name.ts", "tests/one.test.ts", "tests/two.test.ts"].map((f) => [f, symbol, def, `${P}.${f}.run`]);
         }
         if (/IMPORTS/.test(cypher) && /b\.file_path$/.test(cypher)) {
-          return [["src/a.ts", def], ["src/b.ts", def], ["src/barrel-user.ts", "src"], ["src/index.ts", "src/util"], ["src/util/index.ts", def], ["tests/one.test.ts", "tests/helpers.ts"]];
+          return [["src/a.ts", "setup", def], ["src/b.ts", "setup", def], ["src/barrel-user.ts", "setup", "src"], ["src/index.ts", "js", "src/util"], ["src/util/index.ts", "js", def], ["src/other-name.ts", "teardown", def], ["tests/one.test.ts", "helper", "tests/helpers.ts"]];
         }
         // caller.ts has no import edge, but a call from it was resolved to the definition.
-        if (/CALLS/.test(cypher)) return [["src/caller.ts", symbol, def, `${P}.src.caller.run`, "lsp_ts_method"], ["tests/two.test.ts", symbol, def, `${P}.tests.two.run`, "suffix_match"]];
+        if (/CALLS/.test(cypher)) return [["src/caller.ts", symbol, def, `${P}.src.caller.run`, "lsp_ts_method"], ["tests/two.test.ts", symbol, def, `${P}.tests.two.run`, "suffix_match"], ["src/z.ts", `${P}.src.util.dom.teardown`, def, `${P}.src.z.run`, "lsp_ts_import"]];
         return [];
       },
     };
     const facts = factsFor(await buildFactsIndex(graph), symbol, def);
     expect(facts.used_by?.map((u) => u.file)).toEqual(["src/a.ts", "src/b.ts", "src/barrel-user.ts", "src/caller.ts"]);
     expect(facts.usage_files).toBe(4);
-    expect(facts.name_only_files).toBe(2);
-    expect(facts.name_only_by?.map((u) => u.file)).toEqual(["tests/one.test.ts", "tests/two.test.ts"]);
+    // other-name.ts imports the file for another name (#2714).
+    expect(facts.name_only_files).toBe(3);
+    expect(facts.name_only_by?.map((u) => u.file)).toEqual(["src/other-name.ts", "tests/one.test.ts", "tests/two.test.ts"]);
   });
 
   it("decoratorName strips the @, arguments and comments", () => {

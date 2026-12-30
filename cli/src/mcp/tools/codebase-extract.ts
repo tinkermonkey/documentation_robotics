@@ -8116,7 +8116,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                     weakCalls,
                     weakCallPairs: capped(planned.weakCallPairs, fit.compact ? 0 : Math.min(fit.listLimit ?? 20, 20), "weakCalls"),
                     weakCallsNote:
-                      "Call-graph links left out because the index matched them by name: reason name-matched is a low-confidence call nothing corroborates; " +
+                      "Call-graph links left out because the index matched them by name: reason name-matched is a low-confidence call nothing corroborates, or an assignment to a local variable of that name; " +
                       "member-of-unreferenced-class is a read, write or call of a class member (Xform.pts) from a file that never imports, calls or names the class. " +
                       "They are hints, not drift: read the code, and wire a real one with relationship_add.",
                   }

@@ -20,8 +20,9 @@ import type { CardGraph, GraphNode, SymbolCard } from "./types.js";
  * 2: callers, callees and imports sorted before they are capped.
  * 3: exported JS/TS Variables (consts holding handlers, forwardRef and memo components) are cards.
  * 4: a use counts only when the graph ties it to the definition; other uses of the name are kept apart.
+ * 5: a JS or TS use is tied by the name it imports, not by the file alone.
  */
-export const CARD_VERSION = 4;
+export const CARD_VERSION = 5;
 
 /** CBM labels that become cards in the harness's card sets (classify adds the rules' labels). */
 export const CARD_LABELS: readonly string[] = Object.freeze(["Class", "Interface", "Function", "Method", "Route", "Variable", "Channel"]);

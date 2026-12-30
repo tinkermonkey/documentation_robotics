@@ -10,7 +10,7 @@
  */
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { bareCallee, fileReach, type CallEvidence, type CallGate } from "../call-evidence.js";
+import { assignsBareName, bareCallee, isMember, type CallEvidence, type CallGate } from "../call-evidence.js";
 import type { Tier0Outcome, Tier0Rule } from "../tier0-rules.js";
 import type { AnalyzerEdgeMapping, AnalyzerNodeMapping } from "../types.js";
 import { parseRouteName } from "../../core/code-matcher.js";
@@ -285,8 +285,10 @@ export interface ExtractedEdge {
   to: EdgeEnd;
   /** For an edge type the call gate covers: what CBM recorded about how it resolved the call. */
   evidence?: CallEvidence;
-  /** The graph's imports tie the two files ({@link fileReach}): the caller's file imports the callee's, or they are one package. */
+  /** The graph's imports tie the caller's file to the callee ({@link fileReach}): it imports it (by its name, in JS and TS), or they are one package. */
   imported?: true;
+  /** For a WRITES edge: the code assigns the bare name and never names a member so ({@link assignsBareName}): the write is to its own variable. */
+  bareName?: true;
   /** The line of the caller's file the call is on, for an edge type the call gate covers (one of them, when it makes several). */
   line?: number;
 }
@@ -890,19 +892,20 @@ export async function collectExtraction(
   // For the call gate: the files each file imports each name from (one query for the project).
   const importsOf = new Map<string, string[]>();
   const importKey = (file: string, name: string) => `${file}\u0000${name}`;
-  // And the files each file's names can come from, for every edge (#2430): the same read.
-  const imports: Array<[from: string, to: string]> = [];
   checkDeadline("reading imports");
   for (const [af, name, bf] of await graph.rows("MATCH (a)-[r:IMPORTS]->(b) RETURN a.file_path, r.local_name, b.file_path")) {
     if (typeof af !== "string" || typeof bf !== "string" || !af || !bf) continue;
-    imports.push([af, bf]);
     if (typeof name !== "string" || !name) continue;
     const list = importsOf.get(importKey(af, name));
     if (!list) importsOf.set(importKey(af, name), [bf]);
     else if (!list.includes(bf)) list.push(bf);
   }
-  const files = (await graph.rows("MATCH (f:File) RETURN f.file_path")).map((r) => r[0]).filter((f): f is string => typeof f === "string");
-  const reaches = fileReach(imports, files);
+  /** Whether an assignment the index matched to a member, or to a symbol of another file, sets a variable of the caller's own (#2823). */
+  const writesBareName = (file: string, toFile: string, qualifiedName: string, name: string, start?: number, end?: number): boolean => {
+    if (file === toFile && !isMember(graph.project, toFile, qualifiedName)) return false;
+    const text = sourceText?.(file);
+    return typeof text === "string" && assignsBareName(file, start ? text.split("\n").slice(start - 1, end ?? start).join("\n") : text, name);
+  };
   // Who calls what the changed files call: a helper called from everywhere is a weaker lead (#2721).
   const callersOf = new Map<string, Set<string>>();
   const calledByChanged = new Set<string>();
@@ -912,10 +915,11 @@ export async function collectExtraction(
     const withEvidence = gated.has(type);
     const rows = await graph.rows(
       `MATCH (a)-[r:${type}]->(b) RETURN a.qualified_name, a.file_path, a.name, b.qualified_name, b.file_path, b.name` +
-        (withEvidence ? ", r.strategy, r.confidence, r.candidates, r.callee, b.importance, r.line" : "")
+        (withEvidence ? ", r.strategy, r.confidence, r.candidates, r.callee, b.importance, r.line" : type === "WRITES" ? ", a.start_line, a.end_line" : "")
     );
     const fileJoined = FILE_JOINED_EDGES.has(type);
-    for (const [aq, af, an, bq, bf, bn, strategy, confidence, candidates, callee, importance, at] of rows) {
+    for (const row of rows) {
+      const [aq, af, an, bq, bf, bn, strategy, confidence, candidates, callee, importance, at] = row;
       if (typeof aq !== "string" || typeof bq !== "string" || aq === bq) continue;
       const from = { qualifiedName: aq, name: str(an) ?? aq, file: str(af) };
       const to = { qualifiedName: bq, name: str(bn) ?? bq, file: str(bf) };
@@ -938,13 +942,18 @@ export async function collectExtraction(
       const key = `${type}|${aq}|${bq}`;
       if (edgeSeen.has(key)) continue;
       edgeSeen.add(key);
-      const tie = from.file && to.file && reaches(from.file, to.file) ? { imported: true as const } : {};
+      const tie = from.file && to.file && factsIndex.reaches(from.file, to.file, bq) ? { imported: true as const } : {};
       const conf = withEvidence ? cellNumber(confidence) : undefined;
       if (conf === undefined) {
-        edges.push({ type, from, to, ...tie, ...(line.line ? { line: line.line } : {}) });
+        const bareName = type === "WRITES" && from.file !== null && to.file !== null && writesBareName(from.file, to.file, bq, to.name, cellNumber(row[6]), cellNumber(row[7]));
+        edges.push({ type, from, to, ...tie, ...(bareName ? { bareName: true as const } : {}), ...(line.line ? { line: line.line } : {}) });
         continue;
       }
       const name = bareCallee(str(callee) ?? undefined);
+      const importedFrom = name && from.file ? importsOf.get(importKey(from.file, name)) ?? [] : [];
+      // A name imported through a file that passes it on comes from the callee's file as well (#2714).
+      const passedOn =
+        !!from.file && !!to.file && importedFrom.length > 0 && name === to.name && !isMember(graph.project, to.file, bq) && factsIndex.reaches(from.file, to.file, bq, true);
       const evidence: CallEvidence = {
         confidence: conf,
         ...(str(strategy) ? { strategy: str(strategy)! } : {}),
@@ -953,7 +962,7 @@ export async function collectExtraction(
         ...(cellNumber(importance) !== undefined ? { calleeImportance: cellNumber(importance) } : {}),
         callerFile: from.file,
         calleeFile: to.file,
-        importedFrom: name && from.file ? importsOf.get(importKey(from.file, name)) ?? [] : [],
+        importedFrom: passedOn && !importedFrom.includes(to.file!) ? [...importedFrom, to.file!] : importedFrom,
       };
       edges.push({ type, from, to, evidence, ...tie, ...(line.line ? { line: line.line } : {}) });
     }

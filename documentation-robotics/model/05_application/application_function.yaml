@@ -2273,6 +2273,23 @@ application.applicationfunction.assess-selected-index:
     created_at: 2026-11-25T17:00:03.724Z
     updated_at: 2026-11-25T17:00:03.724Z
     version: 1
+application.applicationfunction.assigns-bare-name:
+  id: 1d926cc8-1f25-47e1-a1fe-1dde039830bd
+  path: application.applicationfunction.assigns-bare-name
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: assignsBareName
+  description: Whether code never names a symbol as a member of something (`x.runs`, `x["runs"]`), so an assignment the index matched to it is one to a variable of the same name. Asked of JS, TS and Python only, where a member is never written by its bare name.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/call-evidence.ts
+        symbol: assignsBareName
+  metadata:
+    created_at: 2026-12-30T13:31:04.793Z
+    updated_at: 2026-12-30T13:31:04.793Z
+    version: 1
 application.applicationfunction.atomic-copy:
   id: ace8e3a5-ea87-490e-91ad-511153b055ea
   path: application.applicationfunction.atomic-copy
@@ -3592,7 +3609,7 @@ application.applicationfunction.build-facts-index:
   type: applicationfunction
   layer_id: application
   name: buildFactsIndex
-  description: "Structural facts for Tier 0 and cards: decorators, importers, method counts, and the other files that use each symbol, split into those the graph ties to that definition (fileReach, or a type- or scope-resolved call) and those that match by name alone (#2430)."
+  description: "Structural facts for Tier 0 and cards: decorators, importers, method counts, and the other files that use each symbol, split into those the graph ties to that definition (fileReach, by the imported name in JS and TS, or a type- or scope-resolved call) and those that match by name alone (#2430, #2714). It keeps the tie it built, for the edges an extraction reads."
   source_reference:
     provenance: extracted
     locations:
@@ -3600,8 +3617,8 @@ application.applicationfunction.build-facts-index:
         symbol: buildFactsIndex
   metadata:
     created_at: 2026-11-20T15:06:35.166Z
-    updated_at: 2026-12-28T20:04:10.351Z
-    version: 2
+    updated_at: 2026-12-30T14:54:04.598Z
+    version: 3
 application.applicationfunction.build-judge-prompt:
   id: 8f8a88d8-9a1d-4e1b-8438-4c8a68d1234e
   path: application.applicationfunction.build-judge-prompt
@@ -8683,7 +8700,7 @@ application.applicationfunction.collect-extraction:
   type: applicationfunction
   layer_id: application
   name: collectExtraction
-  description: "Read a project for extraction: every candidate symbol's card with its Tier-0 outcome, each Route card with its reach (#2062), and every graph route's served evidence. With a small file scope (a narrowed or incremental re-run), the symbols of labels that need a file are searched file by file instead of across the project (#2565). An incremental re-run also gives it the unchanged files' symbols from the saved run (carried): the edges are read for all of them, so the graph it returns is the whole range's (#2670). A run over some of the files also reads the files outside it that call into it (callerFiles), and keeps the calls the index leaves on a file or a variable in scope, each with its line, so planRelationships can tell whose a call is (#2387). Given the files a range changed, it also reads their symbols' lines and how many symbols outside test files call what they call, for the leads a since run names (#2835, #2721)."
+  description: "Read a project for extraction: every candidate symbol's card with its Tier-0 outcome, each Route card with its reach (#2062), and every graph route's served evidence. With a small file scope (a narrowed or incremental re-run), the symbols of labels that need a file are searched file by file instead of across the project (#2565). An incremental re-run also gives it the unchanged files' symbols from the saved run (carried): the edges are read for all of them, so the graph it returns is the whole range's (#2670). A run over some of the files also reads the files outside it that call into it (callerFiles), and keeps the calls the index leaves on a file or a variable in scope, each with its line, so planRelationships can tell whose a call is (#2387). Given the files a range changed, it also reads their symbols' lines and how many symbols outside test files call what they call, for the leads a since run names (#2835, #2721). Each edge says whether the graph's imports tie its two ends, by the imported name in JS and TS (the tie buildFactsIndex keeps), and a call's evidence counts a name imported through a file that passes it on as coming from the callee's file (#2714). A write the index matched to a member, or to another file's symbol, is marked when the caller's own lines never name it on an owner (#2823); with no source to read, nothing is marked."
   source_reference:
     provenance: extracted
     locations:
@@ -8691,8 +8708,8 @@ application.applicationfunction.collect-extraction:
         symbol: collectExtraction
   metadata:
     created_at: 2026-11-20T15:06:35.166Z
-    updated_at: 2026-12-30T08:58:03.274Z
-    version: 5
+    updated_at: 2026-12-30T14:54:04.659Z
+    version: 6
 application.applicationfunction.collect-hand-routes:
   id: 648374cf-a186-402a-a086-8df00cd5dde5
   path: application.applicationfunction.collect-hand-routes
@@ -16492,7 +16509,7 @@ application.applicationfunction.file-reach:
   type: applicationfunction
   layer_id: application
   name: fileReach
-  description: "Whether the graph's imports tie a use in one file to a definition in another: the same file; the file imports it, directly, through index files, or by a folder (a JS or TS folder with an index passes on only what the index imports); the two share a Go, C# or JVM package (across JVM source sets); or, in C# and the JVM, the file imports another file of the definer's package. An import that ends at a stylesheet also reaches the code file of the same name. File-level evidence, used to leave out uses that only share a name (#2430)."
+  description: "Whether the graph's imports tie a use in one file to a definition in another. The same file always does. A JS or TS use of a top-level name is tied by that name: the file imports it, or another file passes it on, whatever that file is called, up to a file that defines the name itself; an import of another name of the definer's file ties nothing (#2714). Where the graph can't say which name an import brings (default, namespace and renamed imports, require, a bare import, an import named like its file), the import of the file ties it, also through a file that exports the namespace again; a member of a class is tied by its file or by its class's name. Asked for the imported name alone (namedOnly), only an import of that name counts. In other languages the tie is by file: the file imports it, directly, through index files, or by a folder (a JS or TS folder with an index passes on only what the index imports, which also holds for a member); the two share a Go, C# or JVM package (across JVM source sets); or, in C# and the JVM, the file imports another file of the definer's package. An import that ends at a stylesheet also reaches the code file of the same name."
   source_reference:
     provenance: extracted
     locations:
@@ -16500,8 +16517,8 @@ application.applicationfunction.file-reach:
         symbol: fileReach
   metadata:
     created_at: 2026-12-28T18:21:41.765Z
-    updated_at: 2026-12-28T18:21:41.765Z
-    version: 1
+    updated_at: 2026-12-30T14:54:04.598Z
+    version: 2
 application.applicationfunction.files-argument:
   id: 403e9432-1b5f-4dcd-a637-ef46108e4eae
   path: application.applicationfunction.files-argument
@@ -21690,6 +21707,23 @@ application.applicationfunction.is-lifecycle-move:
   metadata:
     created_at: 2026-11-20T15:07:43.622Z
     updated_at: 2026-11-20T15:07:43.622Z
+    version: 1
+application.applicationfunction.is-member:
+  id: 3f6b0bdf-451d-4d4e-84ca-e2f2df9088ae
+  path: application.applicationfunction.is-member
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: isMember
+  description: Whether a symbol is a member of a class or type of its file, read from its qualified name.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/call-evidence.ts
+        symbol: isMember
+  metadata:
+    created_at: 2026-12-30T14:17:31.654Z
+    updated_at: 2026-12-30T14:17:31.654Z
     version: 1
 application.applicationfunction.is-older-viewer:
   id: d341876d-40b3-460e-85b4-64b261885895
@@ -31139,7 +31173,7 @@ application.applicationfunction.plan-relationships:
   type: applicationfunction
   layer_id: application
   name: planRelationships
-  description: "The relationships the edge mapping gives the mapped CBM edges between two elements, at least one of them a symbol in scope or a call in a file in scope. A symbol counts as the element whose source names it (the implementing one when several do), else as the element of the function a closure is written in, of its class or module, or of an element sourced to its whole file, never as one whose code is in another file or as another function or class that shares the file. Who makes a call is read from its line. A call through a private helper rejected as not an element counts as its modelled caller's (CALL_VIA_HELPER); what a helper too widely shared or too many steps away calls is listed in helperCallsLeftOut. An edge onto a member (field or method) of a class the caller's file never refers to, resolved by name only (WRITES, USAGE, unique_name or suffix_match calls), is a name collision: it is listed in weakCallPairs for the agent to check, not staged. A call to a symbol no element names is listed in unmodelledCalls for the agent to decide, with how many of the calls only a name matched, builtins left out, and reads, writes and one- or two-letter names that only a name matched counted instead of listed. With the changed symbols of a range (seeds), or, when the analyzer names none, the symbols its changed lines say it changed (rangeSymbols), the callees no changed symbol calls or is are named in unmodelledUntouched and sort after the rest (#2726). A suggested link's evidence names each end it rolled up and to what."
+  description: "The relationships the edge mapping gives the mapped CBM edges between two elements, at least one of them a symbol in scope or a call in a file in scope. A symbol counts as the element whose source names it (the implementing one when several do), else as the element of the function a closure is written in, of its class or module, or of an element sourced to its whole file, never as one whose code is in another file or as another function or class that shares the file. Who makes a call is read from its line. A call through a private helper rejected as not an element counts as its modelled caller's (CALL_VIA_HELPER); what a helper too widely shared or too many steps away calls is listed in helperCallsLeftOut. An edge onto a member (field or method) of a class the caller's file never refers to, resolved by name only (WRITES, USAGE, unique_name or suffix_match calls), is a name collision: it is listed in weakCallPairs for the agent to check, not staged. So is a write marked as an assignment to a bare name, even where the file imports the class, with the reason name-matched (#2823). A call to a symbol no element names is listed in unmodelledCalls for the agent to decide, with how many of the calls only a name matched, builtins left out, and reads, writes and one- or two-letter names that only a name matched counted instead of listed. With the changed symbols of a range (seeds), or, when the analyzer names none, the symbols its changed lines say it changed (rangeSymbols), the callees no changed symbol calls or is are named in unmodelledUntouched and sort after the rest (#2726). A suggested link's evidence names each end it rolled up and to what."
   source_reference:
     provenance: extracted
     locations:
@@ -31147,8 +31181,8 @@ application.applicationfunction.plan-relationships:
         symbol: planRelationships
   metadata:
     created_at: 2026-11-20T15:04:45.123Z
-    updated_at: 2026-12-30T12:54:43.308Z
-    version: 4
+    updated_at: 2026-12-30T14:54:04.659Z
+    version: 5
 application.applicationfunction.plan-to-proposal-document:
   id: 5ac4bdb9-aee1-4f62-b4b9-0a65a9d26708
   path: application.applicationfunction.plan-to-proposal-document
@@ -46613,7 +46647,7 @@ application.applicationfunction.unconfirmed-use-of:
   type: applicationfunction
   layer_id: application
   name: unconfirmedUseOf
-  description: "The card evidence for a symbol that would read as shared only if name matches counted (fewer than two files tied to this definition, two or more with the name-only ones): how many files are name-only, a sample of who, and why they don't count. It is not asked for a nested, local or private declaration. It says the graph can't tell; it decides nothing."
+  description: "The card evidence for a symbol that would read as shared only if name matches counted (fewer than two files tied to this definition, two or more with the name-only ones): how many files are name-only, a sample of who, why they don't count, and what the graph records no import for (a dynamic import, an unresolved package). It is not asked for a nested, local or private declaration. It says the graph can't tell; it decides nothing."
   source_reference:
     provenance: extracted
     locations:
@@ -46621,8 +46655,8 @@ application.applicationfunction.unconfirmed-use-of:
         symbol: unconfirmedUseOf
   metadata:
     created_at: 2026-12-28T18:21:41.766Z
-    updated_at: 2026-12-28T18:21:41.766Z
-    version: 1
+    updated_at: 2026-12-30T14:54:04.598Z
+    version: 2
 application.applicationfunction.uncounted-new-file-adds:
   id: b78d2687-9228-479d-b5f5-c45c5114f116
   path: application.applicationfunction.uncounted-new-file-adds

@@ -2757,7 +2757,8 @@ export const MAX_UNMODELLED_CALLERS = 5;
 
 /**
  * Why a call-graph link is a hint and not staged: `name-matched` is a call the index resolved by
- * name with low confidence and nothing corroborating it; `member-of-unreferenced-class` is a
+ * name with low confidence and nothing corroborating it, or an assignment to a variable of the caller's own that the index
+ * read as a write to a member, or to another file's symbol, of that name (#2823); `member-of-unreferenced-class` is a
  * name-resolved edge onto a member of a class the caller's file never imports, calls or names (a
  * local `P()` or a dict key `"pts"` read as `Xform.pts`).
  */
@@ -3008,7 +3009,7 @@ export function planRelationships(
   const nameResolved = (e: ExtractedEdge) => (e.evidence ? !SCOPE_RESOLVED.test(e.evidence.strategy ?? "") : !gate?.edges.includes(e.type));
   const nestedHere = nestedCallees(extraction.symbols);
   const weak = (e: ExtractedEdge) =>
-    callsNestedFromOutside(e, nestedHere) || (!!gate && !!e.evidence && gate.edges.includes(e.type) && !callEdgeVerdict(e.evidence, gate).keep);
+    !!e.bareName || callsNestedFromOutside(e, nestedHere) || (!!gate && !!e.evidence && gate.edges.includes(e.type) && !callEdgeVerdict(e.evidence, gate).keep);
   const referencedIn = new Map<string, Set<string>>();
   // The files each file imports (IMPORTS joins two files: in TypeScript its end is the module, not
   // the class), so a file that imports the class's file is in scope of the class.
