@@ -1,0 +1,13 @@
+id: changeset-1798621333586-dnqw77gru
+name: sketch-the-tests-the-range-leads-review-added
+description: |-
+  Add the 14 test cases the review of the changed-code leads (#2835, #2721) added after the plan `extraction-names-what-the-range-changed` was landed, each with its `tests` link.
+
+  **Done when:** `codebase_extract since=origin/main` leaves no test case card without a sketch.
+created: 2026-12-30T09:02:13.681Z
+modified: 2026-12-30T09:03:30.618Z
+status: committed
+baseSnapshot: v2:sha256:48aed81f5f47ca54559bc1c2f12f06759cd2d64606c37fd06e07564930a8260c
+origin:
+  kind: plan
+purpose: plan

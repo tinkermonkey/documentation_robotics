@@ -1077,6 +1077,21 @@ motivation.requirement.extraction-decisions-are-made-by-rule-and-kept-with-the-m
     created_at: 2026-11-20T16:56:25.745Z
     updated_at: 2026-11-20T16:56:25.745Z
     version: 1
+motivation.requirement.extraction-names-the-elements-a-range-changed:
+  id: 41da4b37-5cc2-44b0-8b94-37d9a636556e
+  path: motivation.requirement.extraction-names-the-elements-a-range-changed
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: Extraction names the elements a range changed
+  description: A since extraction names, not only counts, the elements whose code its range changed and the elements the changed code uses differently though their own code is unchanged. Each is a lead for the agent to read, never a change to make.
+  attributes:
+    requirementType: functional
+    priority: high
+  metadata:
+    created_at: 2026-12-30T05:19:44.121Z
+    updated_at: 2026-12-30T05:19:44.121Z
+    version: 1
 motivation.requirement.extraction-never-replaces-an-active-plan:
   id: accb5d0c-2e07-4648-bfeb-ee1b90626dbf
   path: motivation.requirement.extraction-never-replaces-an-active-plan

@@ -1246,6 +1246,22 @@ plan (or the plan an active verification record verifies), or with the one `plan
 `since` as it does with no plan (the reconciled commit makes a reconcile, any other `since` a verification
 record naming the plan).
 
+A `since` run also names what the range changed, by git's changed lines, with or without
+`detect_changes`. `onChangedFiles` lists the model's elements sourced to a changed file, each with its
+`reading` as `changeset_verify` gives it: `changed` (a symbol it names holds a changed line, or it names
+the whole file), `unplaced` (its symbol could not be placed, as in a file the index is behind on) and
+`unchanged` (its file changed elsewhere). The run's own adds and deletes are left out; unlike
+`changeset_verify`'s list, elements a plan covers are kept. `usedByChanged` lists elements whose own code
+didn't change but that the changed code calls or runs. `why: "condition"` says when the call happens may
+differ: a condition around it changed, or, for a call made for what it does, an earlier `if` that leaves
+before it changed, or a condition reads what a changed function returns. `why: "changedLine"` says it is
+called, or run as a program, on a changed line. A program is tied to the `technology.systemsoftware` element named for it. A
+callee that more than 8 symbols outside test files call is listed last with `callers`. Calls the index
+matched by name alone are left out, test files are not read, a removed condition leaves nothing to read,
+and outside JavaScript and TypeScript only calls on changed lines are found. A run answer shows up to 10
+of each list, and the counts alone when they would take room from the cards; `list:` reads them all. Both
+lists are leads to read, never staged: most need no edit.
+
 Decisions stay with their as-built changeset
 ([#2454](https://github.com/tinkermonkey/documentation_robotics/issues/2454)). Each is recorded with a
 hash of the code it was made on, so a later run compares the symbol itself, not its lines: moving it, or
