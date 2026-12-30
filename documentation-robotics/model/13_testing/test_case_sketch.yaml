@@ -22219,7 +22219,7 @@ testing.testcasesketch.changeset-brief-compact-sections-page-to-15-kb:
   type: testcasesketch
   layer_id: testing
   name: changeset_brief compact sections page to 15 KB
-  description: A plan of 110 changes read with sections [changes] comes in pages of at most 15 KB, each naming the exact next call; following the calls reads every change once, and layers narrows to one layer's pages. detail full keeps the whole section.
+  description: A plan of 110 changes read with sections [changes] comes in pages of at most 15 KB, each naming the exact next call; following the calls reads every change once, and layers narrows to one layer's pages. detail full is paged past 40 KB, and targetBytes sets another size.
   attributes:
     status: automated
     implementationFormat: automated
@@ -22230,8 +22230,8 @@ testing.testcasesketch.changeset-brief-compact-sections-page-to-15-kb:
         symbol: "changeset_brief sections: long lists page, nothing is dropped (#1183, #1232) > changeset_brief compact sections page to the 15 KB compact budget (#2541): the build reads page by page, or layer by layer"
   metadata:
     created_at: 2026-12-23T18:10:18.555Z
-    updated_at: 2026-12-23T18:10:18.555Z
-    version: 1
+    updated_at: 2026-12-30T08:32:50.467Z
+    version: 2
 testing.testcasesketch.changeset-brief-delta-after-an-unstage-is-not-empty-when-an-unstage-and-a-stage-leave-the-change-23800628:
   id: 5c881caa-d17f-4808-8fcc-d7fe202cd169
   path: testing.testcasesketch.changeset-brief-delta-after-an-unstage-is-not-empty-when-an-unstage-and-a-stage-leave-the-change-23800628
@@ -23041,6 +23041,96 @@ testing.testcasesketch.changeset-brief-intent-what-counts-as-untraced-1231-1221-
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.changeset-brief-keeps-to-its-budget-on-a-large-plan-2699-counts-the-elements-per-type-when-listing-18fd4b54:
+  id: b8e2eefa-48c8-41a6-ab49-2db34a7009fd
+  path: testing.testcasesketch.changeset-brief-keeps-to-its-budget-on-a-large-plan-2699-counts-the-elements-per-type-when-listing-18fd4b54
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_brief keeps to its budget on a large plan (#2699) > counts the elements per type when listing them would pass it, and names the call that lists them
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-reads-budget.test.ts
+        symbol: changeset_brief keeps to its budget on a large plan (#2699) > counts the elements per type when listing them would pass it, and names the call that lists them
+  metadata:
+    created_at: 2026-12-30T06:07:15.697Z
+    updated_at: 2026-12-30T06:07:15.697Z
+    version: 1
+testing.testcasesketch.changeset-brief-keeps-to-its-budget-on-a-large-plan-2699-cuts-its-lists-under-a-smaller-target-8eaa02ab:
+  id: a2ed5d8a-ee70-43ac-bd1f-4c23c82bb2b7
+  path: testing.testcasesketch.changeset-brief-keeps-to-its-budget-on-a-large-plan-2699-cuts-its-lists-under-a-smaller-target-8eaa02ab
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_brief keeps to its budget on a large plan (#2699) > cuts its lists under a smaller targetBytes, with true totals, and the named calls read them whole
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-reads-budget.test.ts
+        symbol: changeset_brief keeps to its budget on a large plan (#2699) > cuts its lists under a smaller targetBytes, with true totals, and the named calls read them whole
+  metadata:
+    created_at: 2026-12-30T06:07:15.697Z
+    updated_at: 2026-12-30T06:07:15.697Z
+    version: 1
+testing.testcasesketch.changeset-brief-keeps-to-its-budget-on-a-large-plan-2699-cuts-long-reviewer-verdicts-visibly-the-cb437a39:
+  id: 41865408-5697-4bfa-8b98-cdd2a6e9a12c
+  path: testing.testcasesketch.changeset-brief-keeps-to-its-budget-on-a-large-plan-2699-cuts-long-reviewer-verdicts-visibly-the-cb437a39
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_brief keeps to its budget on a large plan (#2699) > cuts long reviewer verdicts visibly, the drop ones first, and sections review pages them all
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-reads-budget.test.ts
+        symbol: changeset_brief keeps to its budget on a large plan (#2699) > cuts long reviewer verdicts visibly, the drop ones first, and sections review pages them all
+  metadata:
+    created_at: 2026-12-30T06:07:15.697Z
+    updated_at: 2026-12-30T06:07:15.697Z
+    version: 1
+testing.testcasesketch.changeset-brief-keeps-to-its-budget-on-a-large-plan-2699-pages-a-full-answer-past-one-tool-result-3bb0a999:
+  id: 2a5017ba-4b79-400e-8cf3-e117a06e53bf
+  path: testing.testcasesketch.changeset-brief-keeps-to-its-budget-on-a-large-plan-2699-pages-a-full-answer-past-one-tool-result-3bb0a999
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_brief keeps to its budget on a large plan (#2699) > pages a full answer past one tool result, and only an in-process caller gets it whole
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-reads-budget.test.ts
+        symbol: changeset_brief keeps to its budget on a large plan (#2699) > pages a full answer past one tool result, and only an in-process caller gets it whole
+  metadata:
+    created_at: 2026-12-30T06:07:15.697Z
+    updated_at: 2026-12-30T06:07:15.697Z
+    version: 1
+testing.testcasesketch.changeset-brief-keeps-to-its-budget-on-a-large-plan-2699-pages-one-elements-connections-when-they-45661d0b:
+  id: 39a5c228-4546-473b-a39f-fa4fc4df2c8f
+  path: testing.testcasesketch.changeset-brief-keeps-to-its-budget-on-a-large-plan-2699-pages-one-elements-connections-when-they-45661d0b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_brief keeps to its budget on a large plan (#2699) > pages one element's connections when they alone pass the budget
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-reads-budget.test.ts
+        symbol: changeset_brief keeps to its budget on a large plan (#2699) > pages one element's connections when they alone pass the budget
+  metadata:
+    created_at: 2026-12-30T06:07:15.697Z
+    updated_at: 2026-12-30T06:07:15.697Z
     version: 1
 testing.testcasesketch.changeset-brief-lays-out-the-change-by-layer-its-reach-intent-trace-and-touched-code:
   id: efda9dde-2fbf-438f-b252-b31fa8c157c6
@@ -26111,6 +26201,78 @@ testing.testcasesketch.changeset-review-api-restores-the-dropped-changes-when-th
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.changeset-show-and-changeset-impact-size-their-pages-by-bytes-2699-changeset-impact-counts-a-long-a359cec0:
+  id: 38c20d95-3e67-4e74-a7e6-816a93eac19a
+  path: testing.testcasesketch.changeset-show-and-changeset-impact-size-their-pages-by-bytes-2699-changeset-impact-counts-a-long-a359cec0
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_show and changeset_impact size their pages by bytes (#2699) > changeset_impact counts a long from instead of reading it back, and lists the unknown ids when asked
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-reads-budget.test.ts
+        symbol: changeset_show and changeset_impact size their pages by bytes (#2699) > changeset_impact counts a long from instead of reading it back, and lists the unknown ids when asked
+  metadata:
+    created_at: 2026-12-30T07:52:59.310Z
+    updated_at: 2026-12-30T07:52:59.310Z
+    version: 1
+testing.testcasesketch.changeset-show-and-changeset-impact-size-their-pages-by-bytes-2699-changeset-impact-cuts-a-long-05e886e9:
+  id: 6b33f46c-d65b-45b1-b732-cff3c4768412
+  path: testing.testcasesketch.changeset-show-and-changeset-impact-size-their-pages-by-bytes-2699-changeset-impact-cuts-a-long-05e886e9
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: 'changeset_show and changeset_impact size their pages by bytes (#2699) > changeset_impact cuts a long hubs list, and list: "hubs" reads on to every hub'
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-reads-budget.test.ts
+        symbol: 'changeset_show and changeset_impact size their pages by bytes (#2699) > changeset_impact cuts a long hubs list, and list: "hubs" reads on to every hub'
+  metadata:
+    created_at: 2026-12-30T07:52:59.310Z
+    updated_at: 2026-12-30T07:52:59.310Z
+    version: 1
+testing.testcasesketch.changeset-show-and-changeset-impact-size-their-pages-by-bytes-2699-changeset-impact-reads-on-from-a-944f16c0:
+  id: 99a14d73-638d-4158-a9f2-32fcb5b41a5a
+  path: testing.testcasesketch.changeset-show-and-changeset-impact-size-their-pages-by-bytes-2699-changeset-impact-reads-on-from-a-944f16c0
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_show and changeset_impact size their pages by bytes (#2699) > changeset_impact reads on from a page sized to the budget
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-reads-budget.test.ts
+        symbol: changeset_show and changeset_impact size their pages by bytes (#2699) > changeset_impact reads on from a page sized to the budget
+  metadata:
+    created_at: 2026-12-30T06:07:15.697Z
+    updated_at: 2026-12-30T06:07:15.697Z
+    version: 1
+testing.testcasesketch.changeset-show-and-changeset-impact-size-their-pages-by-bytes-2699-changeset-show-holds-fewer-2ae7e303:
+  id: afe9bb62-c1fd-417c-b837-40fc49ce2005
+  path: testing.testcasesketch.changeset-show-and-changeset-impact-size-their-pages-by-bytes-2699-changeset-show-holds-fewer-2ae7e303
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_show and changeset_impact size their pages by bytes (#2699) > changeset_show holds fewer changes than its count, unless a limit is given
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-reads-budget.test.ts
+        symbol: changeset_show and changeset_impact size their pages by bytes (#2699) > changeset_show holds fewer changes than its count, unless a limit is given
+  metadata:
+    created_at: 2026-12-30T06:07:15.697Z
+    updated_at: 2026-12-30T06:07:15.697Z
     version: 1
 testing.testcasesketch.changeset-show-detail-summary-gives-one-entry-per-change-with-totals-changed-fields-and-no-snapshots:
   id: a17f619c-13d2-4241-883b-5b61a7169cf0
@@ -98973,6 +99135,222 @@ testing.testcasesketch.the-c4-mapping-keeps-the-first-match-order-of-guarded-ele
   metadata:
     created_at: 2026-12-03T19:22:58.804Z
     updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.the-calls-a-cut-changeset-brief-names-keep-to-what-the-caller-asked-2699-counts-the-unknown-ids-of-713ca4ee:
+  id: 693d219f-e557-4cfe-835f-2cc122ecdd0c
+  path: testing.testcasesketch.the-calls-a-cut-changeset-brief-names-keep-to-what-the-caller-asked-2699-counts-the-unknown-ids-of-713ca4ee
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the calls a cut changeset_brief names keep to what the caller asked (#2699) > counts the unknown ids of a long filter instead of naming them all
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-reads-budget.test.ts
+        symbol: the calls a cut changeset_brief names keep to what the caller asked (#2699) > counts the unknown ids of a long filter instead of naming them all
+  metadata:
+    created_at: 2026-12-30T07:52:59.310Z
+    updated_at: 2026-12-30T07:52:59.310Z
+    version: 1
+testing.testcasesketch.the-calls-a-cut-changeset-brief-names-keep-to-what-the-caller-asked-2699-drops-the-entries-of-as-ba090e63:
+  id: fe5ef175-0176-494b-bf97-7c3338a3450c
+  path: testing.testcasesketch.the-calls-a-cut-changeset-brief-names-keep-to-what-the-caller-asked-2699-drops-the-entries-of-as-ba090e63
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the calls a cut changeset_brief names keep to what the caller asked (#2699) > drops the entries of as many lists as it takes to keep a small size, before saying it cannot
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-reads-budget.test.ts
+        symbol: the calls a cut changeset_brief names keep to what the caller asked (#2699) > drops the entries of as many lists as it takes to keep a small size, before saying it cannot
+  metadata:
+    created_at: 2026-12-30T07:52:59.310Z
+    updated_at: 2026-12-30T07:52:59.310Z
+    version: 1
+testing.testcasesketch.the-calls-a-cut-changeset-brief-names-keep-to-what-the-caller-asked-2699-gives-the-call-that-reads-fea23e37:
+  id: 7088eef7-6051-489e-bfc5-93c24f1c7915
+  path: testing.testcasesketch.the-calls-a-cut-changeset-brief-names-keep-to-what-the-caller-asked-2699-gives-the-call-that-reads-fea23e37
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the calls a cut changeset_brief names keep to what the caller asked (#2699) > gives the call that reads a cut delta the arguments its trace depends on
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-reads-budget.test.ts
+        symbol: the calls a cut changeset_brief names keep to what the caller asked (#2699) > gives the call that reads a cut delta the arguments its trace depends on
+  metadata:
+    created_at: 2026-12-30T07:52:59.310Z
+    updated_at: 2026-12-30T07:52:59.310Z
+    version: 1
+testing.testcasesketch.the-calls-a-cut-changeset-brief-names-keep-to-what-the-caller-asked-2699-holds-none-of-a-list-whose-6da5d2f7:
+  id: 1c583aeb-8853-4add-8658-754261358561
+  path: testing.testcasesketch.the-calls-a-cut-changeset-brief-names-keep-to-what-the-caller-asked-2699-holds-none-of-a-list-whose-6da5d2f7
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the calls a cut changeset_brief names keep to what the caller asked (#2699) > holds none of a list whose one entry would pass the budget, and names the call that reads it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-reads-budget.test.ts
+        symbol: the calls a cut changeset_brief names keep to what the caller asked (#2699) > holds none of a list whose one entry would pass the budget, and names the call that reads it
+  metadata:
+    created_at: 2026-12-30T07:52:59.310Z
+    updated_at: 2026-12-30T07:52:59.310Z
+    version: 1
+testing.testcasesketch.the-calls-a-cut-changeset-brief-names-keep-to-what-the-caller-asked-2699-keeps-a-long-ids-filter-to-979129c1:
+  id: d5c3f3c3-c9d1-4e4e-b7de-685454a45d46
+  path: testing.testcasesketch.the-calls-a-cut-changeset-brief-names-keep-to-what-the-caller-asked-2699-keeps-a-long-ids-filter-to-979129c1
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "the calls a cut changeset_brief names keep to what the caller asked (#2699) > keeps a long ids filter to the budget: counted in filter, and not repeated in the next call"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-reads-budget.test.ts
+        symbol: "the calls a cut changeset_brief names keep to what the caller asked (#2699) > keeps a long ids filter to the budget: counted in filter, and not repeated in the next call"
+  metadata:
+    created_at: 2026-12-30T07:52:59.310Z
+    updated_at: 2026-12-30T07:52:59.310Z
+    version: 1
+testing.testcasesketch.the-calls-a-cut-changeset-brief-names-keep-to-what-the-caller-asked-2699-keeps-a-sections-answer-04aacbe4:
+  id: 44e23632-d714-427d-9e02-b2c90b0e7cd6
+  path: testing.testcasesketch.the-calls-a-cut-changeset-brief-names-keep-to-what-the-caller-asked-2699-keeps-a-sections-answer-04aacbe4
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the calls a cut changeset_brief names keep to what the caller asked (#2699) > keeps a sections answer with since to its budget, the delta on the first page and named after it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-reads-budget.test.ts
+        symbol: the calls a cut changeset_brief names keep to what the caller asked (#2699) > keeps a sections answer with since to its budget, the delta on the first page and named after it
+  metadata:
+    created_at: 2026-12-30T07:52:59.310Z
+    updated_at: 2026-12-30T07:52:59.310Z
+    version: 1
+testing.testcasesketch.the-calls-a-cut-changeset-brief-names-keep-to-what-the-caller-asked-2699-names-a-call-on-in-one-7b9a5f38:
+  id: baf258b2-2f78-408e-ba31-e1eb20ab5212
+  path: testing.testcasesketch.the-calls-a-cut-changeset-brief-names-keep-to-what-the-caller-asked-2699-names-a-call-on-in-one-7b9a5f38
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the calls a cut changeset_brief names keep to what the caller asked (#2699) > names a call on in one element's connections with that element's id, never as the same ids
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-reads-budget.test.ts
+        symbol: the calls a cut changeset_brief names keep to what the caller asked (#2699) > names a call on in one element's connections with that element's id, never as the same ids
+  metadata:
+    created_at: 2026-12-30T07:52:59.311Z
+    updated_at: 2026-12-30T07:52:59.311Z
+    version: 1
+testing.testcasesketch.the-calls-a-cut-changeset-brief-names-keep-to-what-the-caller-asked-2699-names-the-call-for-each-8367b958:
+  id: e348bc44-93ab-4dee-aceb-0d75e027fe65
+  path: testing.testcasesketch.the-calls-a-cut-changeset-brief-names-keep-to-what-the-caller-asked-2699-names-the-call-for-each-8367b958
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the calls a cut changeset_brief names keep to what the caller asked (#2699) > names the call for each element's unwired connections when byType leaves them out
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-reads-budget.test.ts
+        symbol: the calls a cut changeset_brief names keep to what the caller asked (#2699) > names the call for each element's unwired connections when byType leaves them out
+  metadata:
+    created_at: 2026-12-30T07:52:59.311Z
+    updated_at: 2026-12-30T07:52:59.311Z
+    version: 1
+testing.testcasesketch.the-calls-a-cut-changeset-brief-names-keep-to-what-the-caller-asked-2699-pages-the-full-deltas-40f763fa:
+  id: 4c2c3108-ea28-44b9-8aa5-7c73ffa2c9b8
+  path: testing.testcasesketch.the-calls-a-cut-changeset-brief-names-keep-to-what-the-caller-asked-2699-pages-the-full-deltas-40f763fa
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the calls a cut changeset_brief names keep to what the caller asked (#2699) > pages the full delta's unwired lists with its other lists
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-reads-budget.test.ts
+        symbol: the calls a cut changeset_brief names keep to what the caller asked (#2699) > pages the full delta's unwired lists with its other lists
+  metadata:
+    created_at: 2026-12-30T07:52:59.311Z
+    updated_at: 2026-12-30T07:52:59.311Z
+    version: 1
+testing.testcasesketch.the-calls-a-cut-changeset-brief-names-keep-to-what-the-caller-asked-2699-repeats-neither-a-from-nor-84ae9fbf:
+  id: 29b9e468-4e05-4c47-92db-bbee4eee8993
+  path: testing.testcasesketch.the-calls-a-cut-changeset-brief-names-keep-to-what-the-caller-asked-2699-repeats-neither-a-from-nor-84ae9fbf
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the calls a cut changeset_brief names keep to what the caller asked (#2699) > repeats neither a from nor an ids list of a few dozen in the calls it names
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-reads-budget.test.ts
+        symbol: the calls a cut changeset_brief names keep to what the caller asked (#2699) > repeats neither a from nor an ids list of a few dozen in the calls it names
+  metadata:
+    created_at: 2026-12-30T07:52:59.311Z
+    updated_at: 2026-12-30T07:52:59.311Z
+    version: 1
+testing.testcasesketch.the-calls-a-cut-changeset-brief-names-keep-to-what-the-caller-asked-2699-repeats-unwired-unwired-882e3ac6:
+  id: 68040901-14b2-4ee7-900f-ad3dd8863f12
+  path: testing.testcasesketch.the-calls-a-cut-changeset-brief-names-keep-to-what-the-caller-asked-2699-repeats-unwired-unwired-882e3ac6
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the calls a cut changeset_brief names keep to what the caller asked (#2699) > repeats unwired, unwiredLayers, hubThreshold and maxHops in the calls they shape, and only there
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-reads-budget.test.ts
+        symbol: the calls a cut changeset_brief names keep to what the caller asked (#2699) > repeats unwired, unwiredLayers, hubThreshold and maxHops in the calls they shape, and only there
+  metadata:
+    created_at: 2026-12-30T07:52:59.311Z
+    updated_at: 2026-12-30T07:52:59.311Z
+    version: 1
+testing.testcasesketch.the-calls-a-cut-changeset-brief-names-keep-to-what-the-caller-asked-2699-sizes-the-other-lists-fa80e7d7:
+  id: 2c584ecc-9f80-4121-b1d4-6df9a4fd339a
+  path: testing.testcasesketch.the-calls-a-cut-changeset-brief-names-keep-to-what-the-caller-asked-2699-sizes-the-other-lists-fa80e7d7
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the calls a cut changeset_brief names keep to what the caller asked (#2699) > sizes the other lists again when one entry is too heavy to hold, and does not claim a size it passes
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-reads-budget.test.ts
+        symbol: the calls a cut changeset_brief names keep to what the caller asked (#2699) > sizes the other lists again when one entry is too heavy to hold, and does not claim a size it passes
+  metadata:
+    created_at: 2026-12-30T07:52:59.311Z
+    updated_at: 2026-12-30T07:52:59.311Z
     version: 1
 testing.testcasesketch.the-cards-the-agent-was-shown-outlive-a-commit-that-leaves-their-files-alone-and-writes-are-not-2432c5dd:
   id: 7fe690ea-87a8-4402-9712-cf99e759e13c

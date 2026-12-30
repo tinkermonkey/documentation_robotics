@@ -17,7 +17,7 @@ import { limitArgument } from "../argument-vocabulary.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { StagingAreaManager } from "../../core/staging-area.js";
 import { changesetShowView, SHOW_LIMITS } from "../../core/changeset-show-view.js";
-import { detailField, jsonResult, loadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
+import { compactJson, detailField, jsonResult, loadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
 import { assertChangesetsExist, changesetArg, changesetArgFields, resolveChangeset } from "./changeset-shared.js";
 
 export { SHOW_LIMITS };
@@ -61,7 +61,8 @@ const inputSchema = {
     ),
   limit: limitArgument(
       `The most changes to list in one call (default ${SHOW_LIMITS.compact} compact, ${SHOW_LIMITS.ids} ids, ${SHOW_LIMITS.summary} summary, ` +
-        `${SHOW_LIMITS.full} full). A page size, not a cut-off: page.total is the true count and page.nextOffset the next page.`
+        `${SHOW_LIMITS.full} full; fewer where the answer would pass 15 KB compact, 40 KB otherwise). A page size, not a cut-off: ` +
+        "page.total is the true count and page.nextOffset the next page."
     ),
   offset: z
     .number()
@@ -84,8 +85,11 @@ export async function changesetShowHandler(args: ChangesetShowArgs): Promise<Cal
     const manager = new StagingAreaManager(model.rootPath, model);
     const changeset = await resolveChangeset(manager, named, "changeset");
 
-    const view = await changesetShowView(manager, changeset, args);
-    return jsonResult(view, { compact: (args.detail ?? "compact") === "compact" || args.detail === "ids" });
+    const compact = (args.detail ?? "compact") === "compact" || args.detail === "ids";
+    const view = await changesetShowView(manager, changeset, args, (value) =>
+      Buffer.byteLength(compact ? compactJson(value) : JSON.stringify(value, null, 2), "utf-8")
+    );
+    return jsonResult(view, { compact });
   });
 }
 
@@ -104,7 +108,7 @@ export const changesetShowTool: McpToolDefinition<typeof inputSchema> = {
     "retired type and change record in origin; its description lists the types the catalog still has between the " +
     "same element types. Includes the revision and, when the reviewer has given verdicts in the viewer, " +
     "review.decisions: per change (sequence) keep, drop or ask with the reviewer's note; current is false when the " +
-    "change was rewritten or unstaged since the verdict.",
+    "change was rewritten or unstaged since the verdict (long ones are cut, counted: changeset_brief sections: [\"review\"] pages them).",
   inputSchema,
   writes: () => false,
   handler: changesetShowHandler,

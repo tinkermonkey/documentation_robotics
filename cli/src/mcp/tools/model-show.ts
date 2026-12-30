@@ -28,7 +28,14 @@ import { acceptedGapsWithEvidence } from "../../core/accepted-gaps.js";
 import type { Changeset } from "../../core/changeset.js";
 import { ChangesetGraph } from "../../core/changeset-graph.js";
 import type { Model } from "../../core/model.js";
-import { DEFAULT_ANSWER_BYTES, listsPager, nextPageCall, nextPageHint, type Page } from "../../core/paging.js";
+import {
+  DEFAULT_ANSWER_BYTES,
+  largestFitting,
+  listsPager,
+  nextPageCall,
+  nextPageHint,
+  type Page,
+} from "../../core/paging.js";
 import { normalizeNodeType } from "../../generated/node-types.js";
 import { StagingAreaManager } from "../../core/staging-area.js";
 import { findElementLayer } from "../../utils/element-utils.js";
@@ -262,20 +269,6 @@ type Fits = (shown: Record<string, unknown>) => boolean;
 
 /** An element's answer: whole when it fits `fits`, else cut to fit. Without `fits`, as asked. */
 type Shown = (fits?: Fits) => Record<string, unknown>;
-
-/** The largest n from `min` to `max` that `fits`, or `min` when none does; `fits` holds up to some n and not past it. */
-function largestFitting(min: number, max: number, fits: (n: number) => boolean): number {
-  if (max <= min) return min;
-  if (fits(max)) return max;
-  let low = min;
-  let high = max - 1;
-  while (low < high) {
-    const middle = Math.ceil((low + high) / 2);
-    if (fits(middle)) low = middle;
-    else high = middle - 1;
-  }
-  return low;
-}
 
 /** The relationships section: both directions, capped at `max` per predicate, with how many were left out. */
 function relationshipsOf(read: ReadElement, asked: Asked, max?: number) {

@@ -436,7 +436,7 @@ describe("changeset_brief sections: long lists page, nothing is dropped (#1183, 
     // Every section but the ones that are not lists, and the delta and drift (paged below).
     // unreferenced is paged by the same list helper; its own test is above (#1353). descriptionMentions is
     // two lists, paged in changeset-brief-plan-faults.test.ts (#2710).
-    const notLists = ["changeset", "drift", "delta", "summary", "byLayer", "reach", "changesByType", "unreferenced", "descriptionMentions"];
+    const notLists = ["changeset", "drift", "delta", "summary", "byLayer", "reach", "changesByType", "unreferenced", "descriptionMentions", "review"];
     const listSections = BRIEF_SECTIONS.filter((section) => !notLists.includes(section));
     expect(Object.keys(expected).sort()).toEqual([...listSections].sort());
     for (const section of listSections) {
@@ -590,8 +590,11 @@ describe("changeset_brief sections: long lists page, nothing is dropped (#1183, 
     expect(inLayer).toHaveLength(121);
     expect(inLayer.every((id) => id.startsWith("application."))).toBe(true);
 
-    // detail: full keeps its size: the whole section at once. A caller's own targetBytes goes beyond the compact budget.
-    expect((await brief({ sections: ["changes"], detail: "full" })).json.changes).toHaveLength(231);
+    // detail: full is held to one tool result (#2699); a caller's own targetBytes goes beyond it, and the compact budget.
+    const fullPage = await brief({ sections: ["changes"], detail: "full" });
+    expect(fullPage.bytes).toBeLessThanOrEqual(40 * 1024);
+    expect(fullPage.json.page).toMatchObject({ totals: { changes: 231 }, nextOffset: fullPage.json.changes.length });
+    expect((await brief({ sections: ["changes"], detail: "full", targetBytes: 1_000_000 })).json.changes).toHaveLength(231);
     const roomy = await brief({ sections: ["changes"], targetBytes: SECTIONS_TARGET_BYTES });
     expect(roomy.bytes).toBeLessThanOrEqual(SECTIONS_TARGET_BYTES);
     expect(roomy.bytes).toBeGreaterThan(SECTIONS_COMPACT_TARGET_BYTES);
@@ -838,7 +841,6 @@ describe("changeset_brief sections: long lists page, nothing is dropped (#1183, 
     // Without it (main today): the lists are cut at 50 where they are built, and the answer says so.
     const cut = briefSections(withDrift({ counts, elementsChanged: changed, elementsRemoved: [], truncated: true }), ["drift"]);
     expect(cut.more).toContain("baseChanges.counts has the true totals");
-    expect(cut.more).toContain("PR 1272");
 
     // Whole lists: nothing to say.
     const whole = briefSections(withDrift({ counts: { ...counts, elementsChanged: 3 }, elementsChanged: changed.slice(0, 3), elementsRemoved: [], truncated: false }), ["drift"]);

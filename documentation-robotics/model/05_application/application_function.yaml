@@ -3423,7 +3423,7 @@ application.applicationfunction.brief-sections:
   type: applicationfunction
   layer_id: application
   name: briefSections
-  description: "Only the named sections under a small header, each in its compact form. A list too long for the size target comes a page at a time: 15 KB for compact (the compact budget every tool keeps), the caller's targetBytes otherwise, each page naming the exact next call, and, for the build view (changes), how to read the rest layer by layer."
+  description: "Only the named sections under a small header, each in its compact form. A list too long for the size target comes a page at a time: 15 KB for compact (the compact budget every tool keeps), 40 KB for a full answer, the caller's targetBytes otherwise, each page naming the exact next call, and, for the build view (changes), how to read the rest layer by layer. It also pages the full brief when that is past its budget, and one element's connections when they alone pass it."
   source_reference:
     provenance: extracted
     locations:
@@ -3431,8 +3431,8 @@ application.applicationfunction.brief-sections:
         symbol: briefSections
   metadata:
     created_at: 2026-11-20T15:07:07.581Z
-    updated_at: 2026-12-23T18:39:22.238Z
-    version: 2
+    updated_at: 2026-12-30T08:32:50.451Z
+    version: 3
 application.applicationfunction.briefened:
   id: d68861f0-9122-4634-9230-932cea6c24ce
   path: application.applicationfunction.briefened
@@ -6456,7 +6456,7 @@ application.applicationfunction.changeset-show-view:
   type: applicationfunction
   layer_id: application
   name: changesetShowView
-  description: "One changeset as changeset_show answers it: its head, purpose and review, the revision changeset_brief also reports, counts of the distinct elements and links it changes per operation and per layer, and a page of the staged changes (narrowed by layers, types, operations and sourceFile) as lines, objects, whole changes or just element ids. changeset_show and dr changeset show --json both return it."
+  description: "One changeset as changeset_show answers it: its head, purpose and review, the revision changeset_brief also reports, counts of the distinct elements and links it changes per operation and per layer, and a page of the staged changes (narrowed by layers, types, operations and sourceFile) as lines, objects, whole changes or just element ids. Without a limit the page is also held to 15 KB compact or 40 KB, and long reviewer verdicts are cut. changeset_show and dr changeset show --json both return it."
   source_reference:
     provenance: manual
     locations:
@@ -6464,8 +6464,8 @@ application.applicationfunction.changeset-show-view:
         symbol: changesetShowView
   metadata:
     created_at: 2026-11-25T17:31:11.426Z
-    updated_at: 2026-12-28T19:39:21.218Z
-    version: 2
+    updated_at: 2026-12-30T08:32:50.451Z
+    version: 3
 application.applicationfunction.changeset-status:
   id: 21c53317-0a56-49b1-a21e-08b860381564
   path: application.applicationfunction.changeset-status
@@ -9690,6 +9690,23 @@ application.applicationfunction.conflicts-of-overlaps:
     created_at: 2026-12-22T21:07:45.183Z
     updated_at: 2026-12-22T21:07:45.183Z
     version: 1
+application.applicationfunction.connection-window:
+  id: 9cbd11bb-432c-4e5d-89e8-56cf9d6e5741
+  path: application.applicationfunction.connection-window
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: connectionWindow
+  description: A page of one element's connections, the staged ones first, with how many it has, for an element too connected to list in one answer.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/changeset-brief-cuts.ts
+        symbol: connectionWindow
+  metadata:
+    created_at: 2026-12-30T05:50:59.425Z
+    updated_at: 2026-12-30T05:50:59.425Z
+    version: 1
 application.applicationfunction.connections-all-accepted:
   id: 3dc719d2-cfb7-4d55-a94d-ea21dbff0d68
   path: application.applicationfunction.connections-all-accepted
@@ -11165,6 +11182,23 @@ application.applicationfunction.cut-instruction:
     created_at: 2026-12-28T14:52:58.078Z
     updated_at: 2026-12-29T11:46:54.391Z
     version: 2
+application.applicationfunction.cut-review:
+  id: 8a0bf36e-e34d-4425-8bce-5c4d91fda5cc
+  path: application.applicationfunction.cut-review
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: cutReview
+  description: "The reviewer's verdicts cut to a share of an answer: drop and ask first, with a count of each verdict and the page shown."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/changeset-brief-cuts.ts
+        symbol: cutReview
+  metadata:
+    created_at: 2026-12-30T05:50:59.425Z
+    updated_at: 2026-12-30T05:50:59.425Z
+    version: 1
 application.applicationfunction.dangling-relationship-adds:
   id: ad9f3917-cec7-4ede-b8fa-9dfa843c3cc3
   path: application.applicationfunction.dangling-relationship-adds
@@ -11851,7 +11885,7 @@ application.applicationfunction.delta-lists:
   type: applicationfunction
   layer_id: application
   name: deltaLists
-  description: The delta's lists that page (elements, relationships, accepted gaps, intent), by the name the page totals and the delta's counts give them.
+  description: The delta's lists that page (elements, relationships, gaps opened and closed, accepted gaps, intent, unstaged changes), by the name the page totals and the delta's counts give them.
   source_reference:
     provenance: manual
     locations:
@@ -11859,8 +11893,8 @@ application.applicationfunction.delta-lists:
         symbol: deltaLists
   metadata:
     created_at: 2026-11-20T17:44:47.569Z
-    updated_at: 2026-11-20T17:44:47.569Z
-    version: 1
+    updated_at: 2026-12-30T08:32:50.467Z
+    version: 2
 application.applicationfunction.dependency-ends:
   id: cedd5dca-e496-424d-ab00-62042b7f049f
   path: application.applicationfunction.dependency-ends
@@ -17333,6 +17367,23 @@ application.applicationfunction.fit-code-evidence:
     created_at: 2026-12-23T03:08:26.483Z
     updated_at: 2026-12-23T18:39:22.238Z
     version: 2
+application.applicationfunction.fit-compact-brief:
+  id: fd5f97dd-9844-4b05-944e-0cdbd571523c
+  path: application.applicationfunction.fit-compact-brief
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: fitCompactBrief
+  description: "Holds the default compact brief to its budget (#2699): reviewer verdicts keep a share, connection lines are cut or the changed elements counted per type, and the other lists share what is left, with page totals and the calls that read them."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/changeset-brief-budget.ts
+        symbol: fitCompactBrief
+  metadata:
+    created_at: 2026-12-30T05:50:59.425Z
+    updated_at: 2026-12-30T05:50:59.425Z
+    version: 1
 application.applicationfunction.fit-verify-report:
   id: 52abaa68-055a-426b-9013-c0f1d7759374
   path: application.applicationfunction.fit-verify-report
@@ -22876,6 +22927,23 @@ application.applicationfunction.large-file-hook-note:
   metadata:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-11-24T21:42:21.516Z
+    version: 1
+application.applicationfunction.largest-fitting:
+  id: 5bc2c93c-867a-4a10-9a9d-59373315a0dc
+  path: application.applicationfunction.largest-fitting
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: largestFitting
+  description: The largest page size whose answer fits, by binary search; model_show and the changeset reads size their pages with it.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/paging.ts
+        symbol: largestFitting
+  metadata:
+    created_at: 2026-12-30T05:50:59.425Z
+    updated_at: 2026-12-30T05:50:59.425Z
     version: 1
 application.applicationfunction.last-non-migration-commit:
   id: 4cf4e68c-6bb1-46cd-b8af-0ead3633417a
@@ -40082,6 +40150,23 @@ application.applicationfunction.shapes-of:
   metadata:
     created_at: 2026-11-20T15:08:20.626Z
     updated_at: 2026-11-20T15:08:20.626Z
+    version: 1
+application.applicationfunction.share-budget:
+  id: a93f72da-1cc5-43fa-b79b-b678f55c6a6a
+  path: application.applicationfunction.share-budget
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: shareBudget
+  description: Shares a byte budget among several lists so short ones stay whole and each keeps at least one item.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/changeset-brief-cuts.ts
+        symbol: shareBudget
+  metadata:
+    created_at: 2026-12-30T05:50:59.425Z
+    updated_at: 2026-12-30T05:50:59.425Z
     version: 1
 application.applicationfunction.shared-candidate-lists:
   id: bf6c6020-8a19-4103-9e5a-9db8cf79ad37

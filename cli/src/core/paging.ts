@@ -57,6 +57,20 @@ export const COMPACT_ANSWER_BYTES = 15 * 1024;
  */
 export const USEFUL_PAGE = 5;
 
+/** The largest n from `min` to `max` that `fits`, or `min` when none does; `fits` holds up to some n and not past it. */
+export function largestFitting(min: number, max: number, fits: (n: number) => boolean): number {
+  if (max <= min) return min;
+  if (fits(max)) return max;
+  let low = min;
+  let high = max - 1;
+  while (low < high) {
+    const middle = Math.ceil((low + high) / 2);
+    if (fits(middle)) low = middle;
+    else high = middle - 1;
+  }
+  return low;
+}
+
 /** Where a page sits in its list. `nextOffset` is absent when nothing is left. */
 export interface Page {
   /** How many items the whole list has. */
