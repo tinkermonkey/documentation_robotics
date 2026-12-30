@@ -5,7 +5,9 @@
 
 import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import type { StagedChange } from "../../../src/core/changeset.js";
+import { Model } from "../../../src/core/model.js";
 import { StagedChangesetStorage } from "../../../src/core/staged-changeset-storage.js";
+import { clearModelCache } from "../../../src/mcp/tools/shared.js";
 import { MovingElements } from "../../helpers/moving-elements.js";
 
 const [THING, OTHER, THIRD, SPARE] = ["thing", "other", "third", "spare"].map((name) => `product.feature.${name}`);
@@ -32,7 +34,7 @@ const base = async (change: () => Promise<unknown>) => {
   const name = `base-${++w.clock}`;
   await w.ok("changeset_create", { name, description: "The base" });
   await change();
-  await w.ok("changeset_commit", { changeset: name });
+  if ((await new StagedChangesetStorage(w.rootPath).list()).some((c) => c.name === name && c.changes.length > 0)) await w.ok("changeset_commit", { changeset: name });
   await w.ok("changeset_activate", { changeset: "plan" });
 };
 const land = (args: Record<string, unknown> = {}) => w.call("changeset_commit", { changeset: "plan", ...args });
@@ -152,6 +154,36 @@ describe("a landing puts a link between its own elements, or names them", () => 
     await w.ok("model_update", { id: SPARE, newId: OTHER });
     await w.ok("changeset_unstage", { changeset: "plan", elementId: THING });
     expect(await refusal()).toContain("it would be there twice");
+  });
+
+  it("refuses what is left when two of three elements turned round are unstaged", async () => {
+    for (const [from, to] of [[THING, SPARE], [THIRD, THING], [OTHER, THIRD], [SPARE, OTHER]]) await w.ok("model_update", { id: from, newId: to });
+    await w.ok("changeset_unstage", { changeset: "plan", ids: [OTHER, THIRD] });
+    expect(await refusal()).toContain("it would be there twice");
+  });
+
+  it("refuses to drop the base's edit to an element both renamed, which the plan then deletes there", async () => {
+    await w.ok("model_update", { id: OTHER, newId: SPARE });
+    await base(async () => {
+      await take(OTHER, THING);
+      await w.ok("model_update", { id: THING, description: "base-other-1" });
+    });
+    await take(SPARE, THING);
+    expect(await refusal()).toContain('the plan deletes "other" (product.feature.other), and the base has moved it to product.feature.thing');
+    expect((await w.places("base"))[THING].description).toBe("base-other-1");
+  });
+
+  it("refuses to delete a link the base made by stored id on an element the plan renames", async () => {
+    await w.ok("model_update", { id: OTHER, newId: SPARE });
+    await base(async () => {
+      const model = await Model.load(w.rootPath);
+      await w.ok("changeset_deactivate");
+      model.relationships.add({ source: model.getElementById(OTHER)!.id, predicate: "serves", target: SELLER, layer: "product", category: "structural" });
+      await model.saveRelationships();
+      clearModelCache();
+      await w.ok("model_update", { id: THIRD, description: "base-third-1" });
+    });
+    expect(await refusal()).toContain('"other"');
   });
 
   it("lands a part that gives an id to one element and then to another", async () => {
