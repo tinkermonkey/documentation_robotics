@@ -449,6 +449,21 @@ motivation.requirement.a-plan-landing-after-its-slices-keeps-what-they-landed:
     created_at: 2026-12-29T03:05:46.988Z
     updated_at: 2026-12-29T03:05:46.988Z
     version: 1
+motivation.requirement.a-plans-own-faults-show-in-its-brief:
+  id: 8aefe0fd-0958-4f24-84b5-2ac8720fc477
+  path: motivation.requirement.a-plans-own-faults-show-in-its-brief
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: A plan's own faults show in its brief
+  description: changeset_brief names, before the build, the elements a plan's description mentions that the plan changes nothing for (those the model does not have listed apart), worded to inform, since a description often names an element as context (#2710); and it reports a peer-pattern gap for a connection the elements of the same type from the same source file have, not only the ones sharing a neighbour (#2814).
+  attributes:
+    requirementType: functional
+    priority: high
+  metadata:
+    created_at: 2026-12-30T01:42:57.311Z
+    updated_at: 2026-12-30T01:42:57.311Z
+    version: 1
 motivation.requirement.a-pr-is-gated-only-on-drift-it-can-clear:
   id: 0a3ed57c-29a5-42d1-82f1-4514abdd6150
   path: motivation.requirement.a-pr-is-gated-only-on-drift-it-can-clear
@@ -1386,6 +1401,21 @@ motivation.requirement.the-dr-mcp-tools-share-one-argument-vocabulary:
     created_at: 2026-12-22T21:26:19.125Z
     updated_at: 2026-12-22T22:26:51.129Z
     version: 2
+motivation.requirement.the-site-names-a-release-once-it-is-published:
+  id: 2451d1b1-8e9b-4aec-aafe-72dbffb2ec8f
+  path: motivation.requirement.the-site-names-a-release-once-it-is-published
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: The site names a release once it is published
+  description: The overview site shows the versions of the latest published releases. Merging a release pull request changes no version it shows; publishing the release does. A version that can't be looked up stops the deploy, so the site keeps what it showed and never shows an empty one, and the release check finds a stale version (#2825).
+  attributes:
+    priority: medium
+    requirementType: functional
+  metadata:
+    created_at: 2026-12-30T02:18:58.202Z
+    updated_at: 2026-12-30T02:18:58.202Z
+    version: 1
 motivation.requirement.the-suggested-landing-order-accounts-for-what-the-base-holds:
   id: cebab696-2c95-4546-993d-a264babdb97e
   path: motivation.requirement.the-suggested-landing-order-accounts-for-what-the-base-holds

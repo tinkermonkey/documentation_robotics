@@ -40,6 +40,10 @@ plugin's `plugin.json`, the README badges, the versions in `CLAUDE.md`, `spec/VE
 baseline's `spec_version`). The changelogs and, on a spec bump, the migration entry in
 `cli/src/core/migration-registry.ts` are edited by hand.
 
+The overview site (`site/index.html`) is not one of them. It holds placeholders that its deploy fills
+from the published GitHub releases (`scripts/site-versions.mjs`), so merging a release pull request
+changes no version it shows, and publishing the release does.
+
 ## Steps
 
 1. **Branch.** From an up-to-date, clean `main`, create `release/cli-<version>[-spec-<version>]`.

@@ -990,13 +990,16 @@ function codeDriftSentence(codeDrift: CodeDrift): string {
 
 /**
  * On a branch (#2379): which part of the drift is the branch's own, which its PR's verify covers, and
- * which came before its base, which only one reconcile on the base branch clears, with its size.
+ * which came before its base, which only one reconcile on the base branch clears, with its size. A
+ * change the model doesn't have to follow has no plan to land, so it says how those files clear (#2828).
  */
 function branchSentence(codeDrift: CodeDrift): string {
   const branch = codeDrift.branch;
   if (!branch) return "";
   const at = branch.mergeBase.slice(0, 7);
-  const from = (codeDrift.countedFrom ?? codeDrift.modelCommit).sha.slice(0, 7);
+  // The purpose is said: a since run alone reconciles only from the very commit the base's model was last reconciled with,
+  // which a model without one has not, and which the base may have moved past.
+  const read = `with since "${(codeDrift.countedFrom ?? codeDrift.modelCommit).sha.slice(0, 7)}" and purpose: "reconcile"`;
   const own = branch.sinceBase;
   const files = (n: number) => `${n} referenced file${n === 1 ? "" : "s"}`;
   const commits = (n: number) => `${n} code commit${n === 1 ? "" : "s"}`;
@@ -1004,14 +1007,17 @@ function branchSentence(codeDrift: CodeDrift): string {
     own.referencedFilesChanged + own.referencedFilesUncommitted > 0
       ? `This branch's own part (since it left ${branch.base} at ${at}) is ${files(own.referencedFilesChanged)} in ${commits(own.commits)}` +
         `${own.referencedFilesUncommitted > 0 ? `, plus ${own.referencedFilesUncommitted} with uncommitted edits` : ""}: ` +
-        `its PR clears that (codebase_extract since "${at}", read the cards, changeset_verify, land the plan).`
+        `its PR clears that (codebase_extract since "${at}", read the cards, changeset_verify, land the plan). ` +
+        "With no plan, when that extract gives 0 cards and the diff changes no element, no model change may be needed and there " +
+        `is nothing to land: the files then stay counted as drift until a reconcile on ${branch.base} ` +
+        `(codebase_extract there ${read}, an intent and no plan active; an empty one lands too).`
       : `None of it is this branch's own (it left ${branch.base} at ${at}).`;
   const before = branch.beforeBase;
   const beforePart =
     before.referencedFilesChanged > 0
       ? ` The other ${files(before.referencedFilesChanged)} (${commits(before.commits)}) changed before the branch left ${branch.base}: ` +
-        `no PR's verify clears them, only one reconcile on ${branch.base} (codebase_extract since "${from}" with no plan active, ` +
-        "landed as the as-built changeset it makes), a session of its own."
+        `no PR's verify clears them, only one reconcile on ${branch.base} (codebase_extract ${read}, an intent and no plan active, ` +
+        "landed as the as-built changeset it makes, empty or not), a session of its own."
       : "";
   return ` ${ownPart}${beforePart}${branch.sinceWarning ? ` ${branch.sinceWarning}` : ""}`;
 }

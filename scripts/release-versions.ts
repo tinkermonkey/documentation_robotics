@@ -13,11 +13,13 @@
  * Without --cli/--spec the targets are cli/package.json's version and spec/VERSION.
  *
  * --set writes only the locations a person edits: cli/package.json and its lockfile (through
- * `npm version`), the plugin manifest, the README badges, CLAUDE.md, spec/VERSION, the test
- * baseline's manifest, and the versions and release links on the overview site (site/index.html).
- * The site's viewer version follows VIEWER_VERSION and is checked, not set. Generated locations (spec/dist, the CLI's bundled schemas,
+ * `npm version`), the plugin manifest, the README badges, CLAUDE.md, spec/VERSION and the test
+ * baseline's manifest. Generated locations (spec/dist, the CLI's bundled schemas,
  * BUNDLED_SPEC_VERSION) come from `npm run build:spec` and `npm run build` in cli/. Changelog
  * sections and migration-registry entries are written by hand. The check reports all of them.
+ *
+ * The overview site (site/index.html) names a release once it is published (#2825), so nothing sets its versions:
+ * the check is that it holds placeholders, and with --remote that the live page shows the published ones.
  *
  * It also checks that this repo's DR model (documentation-robotics/model/manifest.yaml) is on the release's spec
  * version, and with --remote that the viewer's is too (#2229). Neither is written here: a model behind the spec is
@@ -26,11 +28,12 @@
  *
  * Exit code 1 when any check fails.
  */
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { modelCurrencyRows } from "./release-model-currency.mjs";
+import { KINDS, SITE_RELEASE, SITE_VERSION, placeholder, viewerPin } from "./site-versions.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SEMVER = /^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/;
@@ -131,14 +134,6 @@ function allMatches(path: string, pattern: RegExp): string | undefined {
   return distinct.length === 1 ? distinct[0] : distinct.join(", ");
 }
 
-/** The overview site marks each version as <span data-version="cli|spec|viewer"> and links releases by tag. */
-const SITE_VERSION = (kind: "cli" | "spec" | "viewer") => new RegExp(`data-version="${kind}">([^<]+)<`, "g");
-const SITE_RELEASE = {
-  cli: /documentation_robotics\/releases\/tag\/cli-v([^"]+)"/g,
-  spec: /documentation_robotics\/releases\/tag\/spec-v([^"]+)"/g,
-  viewer: /documentation_robotics_viewer\/releases\/tag\/v([^"]+)"/g,
-} as const;
-
 function compareVersions(a: string, b: string): number {
   const pa = a.split(/[.-]/).map((p) => Number.parseInt(p, 10) || 0);
   const pb = b.split(/[.-]/).map((p) => Number.parseInt(p, 10) || 0);
@@ -206,8 +201,6 @@ function checkCli(cli: string, spec: string): void {
   expect(`${PATHS.pluginManifest} (version)`, plugin.version, cli, "--set writes it");
   expect(`${PATHS.readme} (CLI badge)`, match(PATHS.readme, /badge\/CLI-v([^-]+)-/), cli, "--set writes it");
   expect(`${PATHS.claudeMd} (Current Versions, CLI)`, match(PATHS.claudeMd, /\*\*Current Versions:\*\* CLI v(\S+?),/), cli, "--set writes it");
-  expect(`${PATHS.site} (CLI versions)`, allMatches(PATHS.site, SITE_VERSION("cli")), cli, "--set writes it");
-  expect(`${PATHS.site} (CLI release link)`, allMatches(PATHS.site, SITE_RELEASE.cli), cli, "--set writes it");
 
   const section = changelogSection(PATHS.cliChangelog, cli);
   check(`${PATHS.cliChangelog} ## [${cli}]`, section !== undefined, section ? "present" : "(missing)", "move [Unreleased] entries into a dated section");
@@ -246,8 +239,6 @@ function checkSpec(spec: string): void {
   expect(`${PATHS.claudeMd} (Current Versions, Spec)`, match(PATHS.claudeMd, /\*\*Current Versions:\*\* CLI v\S+, Spec v(\S+)/), spec, "--set writes it");
   expect(`${PATHS.baselineManifest} (spec_version)`, match(PATHS.baselineManifest, /^spec_version:\s*"?([^"\s]+)"?/m), spec, "--set writes it");
   expect(`${PATHS.migrationRegistry} (latest toVersion)`, latestMigrationTarget(), spec, "add a migration entry to the new spec version");
-  expect(`${PATHS.site} (spec versions)`, allMatches(PATHS.site, SITE_VERSION("spec")), spec, "--set writes it");
-  expect(`${PATHS.site} (spec release link)`, allMatches(PATHS.site, SITE_RELEASE.spec), spec, "--set writes it");
 
   const section = changelogSection(PATHS.specChangelog, spec);
   check(`${PATHS.specChangelog} ## [${spec}]`, section !== undefined, section ? "present" : "(missing)", "move [Unreleased] entries into a dated section");
@@ -257,15 +248,16 @@ function checkSpec(spec: string): void {
   }
 }
 
-function checkSiteViewer(): void {
-  const pinned = match(PATHS.viewerScript, /VIEWER_VERSION="([^"]+)"/);
-  if (pinned === undefined) {
-    check(`${PATHS.viewerScript} (VIEWER_VERSION)`, false, "(missing)");
-    return;
+/** The site's page names no version: a written one would show on merge, before the release is published. */
+function checkSite(): void {
+  for (const kind of KINDS) {
+    const fix = `write ${placeholder(kind)} in ${PATHS.site}: the Pages deploy fills it in once published`;
+    expect(`${PATHS.site} (${kind} versions)`, allMatches(PATHS.site, SITE_VERSION(kind)), placeholder(kind), fix);
+    expect(`${PATHS.site} (${kind} release link)`, allMatches(PATHS.site, SITE_RELEASE[kind]), placeholder(kind), fix);
   }
-  const fix = `edit ${PATHS.site} to match VIEWER_VERSION`;
-  expect(`${PATHS.site} (viewer versions)`, allMatches(PATHS.site, SITE_VERSION("viewer")), pinned, fix);
-  expect(`${PATHS.site} (viewer release link)`, allMatches(PATHS.site, SITE_RELEASE.viewer), pinned, fix);
+  // The deploy reads the pin at the release's tag, so one it can't read would fail every deploy until the next release.
+  const pin = viewerPin(read(PATHS.viewerScript));
+  check(`${PATHS.viewerScript} (VIEWER_VERSION)`, pin !== undefined, pin ?? "(not read)", 'write it as VIEWER_VERSION="X.Y.Z": the site deploy reads it');
 }
 
 /** This repo's DR model: its manifest must say the release's spec version (#2229). */
@@ -306,6 +298,9 @@ function checkRemote(cli: string, spec: string): void {
   if (published === undefined) check("npm @documentation-robotics/cli", false, "(could not reach npm)");
   else check("npm @documentation-robotics/cli", compareVersions(cli, published) > 0, `published ${published}`, `${cli} must be newer than what is published`);
 
+  const live = spawnSync(process.execPath, [join(root, "scripts/site-versions.mjs"), "check-live"], { cwd: root, encoding: "utf-8" });
+  check("live overview site", live.status === 0, (live.status === 0 ? live.stdout : live.stderr).trim());
+
   // The viewer's DR model, read where it lives (its default branch) (#2229).
   const viewerManifest = run("gh", ["api", `repos/${VIEWER_REPO}/contents/${PATHS.modelManifest}`, "-H", "Accept: application/vnd.github.raw+json"]);
   rows.push(
@@ -318,7 +313,7 @@ function checkRemote(cli: string, spec: string): void {
     })
   );
 
-  const viewer = match(PATHS.viewerScript, /VIEWER_VERSION="([^"]+)"/);
+  const viewer = viewerPin(read(PATHS.viewerScript));
   const latestViewer = run("gh", ["release", "view", "--repo", "tinkermonkey/documentation_robotics_viewer", "--json", "tagName", "-q", ".tagName"]);
   notes.push(
     `Bundled viewer ${viewer ?? "(unknown)"}; latest viewer release ${latestViewer ?? "(could not read)"}.` +
@@ -336,15 +331,6 @@ function replaceIn(path: string, pattern: RegExp, replacement: string): void {
   write(path, before.replace(pattern, replacement));
 }
 
-/** Rewrite every captured version in the site for one kind, keeping the text around it. */
-function setSiteVersions(kind: "cli" | "spec", version: string): void {
-  for (const pattern of [SITE_VERSION(kind), SITE_RELEASE[kind]]) {
-    const before = read(PATHS.site);
-    if (!new RegExp(pattern.source).test(before)) fail(`${PATHS.site}: pattern ${pattern} not found; edit it by hand`);
-    write(PATHS.site, before.replace(pattern, (whole: string, old: string) => whole.replace(old, version)));
-  }
-}
-
 function setVersions(cli?: string, spec?: string): void {
   if (cli) {
     execFileSync("npm", ["version", cli, "--no-git-tag-version", "--allow-same-version"], { cwd: join(root, "cli"), stdio: "ignore" });
@@ -354,14 +340,12 @@ function setVersions(cli?: string, spec?: string): void {
     else replaceIn(PATHS.pluginManifest, /^(\s*)("name":\s*"[^"]*",)$/m, `$1$2\n$1"version": "${cli}",`);
     replaceIn(PATHS.readme, /badge\/CLI-v[^-]+-/, `badge/CLI-v${cli}-`);
     replaceIn(PATHS.claudeMd, /(\*\*Current Versions:\*\* CLI v)\S+?,/, `$1${cli},`);
-    setSiteVersions("cli", cli);
   }
   if (spec) {
     write(PATHS.specVersion, spec + "\n");
     replaceIn(PATHS.readme, /badge\/Specification-v[^-]+-/, `badge/Specification-v${spec}-`);
     replaceIn(PATHS.claudeMd, /(\*\*Current Versions:\*\* CLI v\S+, Spec v)\S+/, `$1${spec}`);
     replaceIn(PATHS.baselineManifest, /^spec_version:.*$/m, `spec_version: ${spec}`);
-    setSiteVersions("spec", spec);
   }
   console.log(`Set${cli ? ` CLI ${cli}` : ""}${spec ? ` spec ${spec}` : ""}. Still to do by hand or by build:`);
   if (spec) console.log("  - npm run build:spec (root), then npm run build (cli/)");
@@ -381,7 +365,7 @@ if (!existsSync(join(root, PATHS.pluginManifest))) fail(`${PATHS.pluginManifest}
 
 checkCli(cliTarget, specTarget);
 checkSpec(specTarget);
-checkSiteViewer();
+checkSite();
 checkModel(specTarget);
 checkUnreleased();
 if (args.remote) checkRemote(cliTarget, specTarget);

@@ -8087,6 +8087,24 @@ testing.testcasesketch.a-refused-call-is-the-shared-error-shape-2590-registered-
     created_at: 2026-12-26T23:20:01.661Z
     updated_at: 2026-12-26T23:20:01.661Z
     version: 1
+testing.testcasesketch.a-release-or-viewer-version-that-cant-be-read-is-an-error:
+  id: c8f21402-6702-46b7-9c78-7b3b817392d2
+  path: testing.testcasesketch.a-release-or-viewer-version-that-cant-be-read-is-an-error
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a release or viewer version that can't be read is an error
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: scripts/site-versions.test.mjs
+        symbol: a release or viewer version that can't be read is an error
+  metadata:
+    created_at: 2026-12-30T02:22:22.124Z
+    updated_at: 2026-12-30T02:22:22.124Z
+    version: 1
 testing.testcasesketch.a-release-pr-with-the-plugin-bump-and-another-source-edit-still-wants-the-check-for-the-edit-2285:
   id: 876079a2-53b2-4a37-8d3e-8c4b7c649e3e
   path: testing.testcasesketch.a-release-pr-with-the-plugin-bump-and-another-source-edit-still-wants-the-check-for-the-edit-2285
@@ -20522,6 +20540,132 @@ testing.testcasesketch.changeset-brief-deltas-warns-once-when-a-tokens-revision-
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.changeset-brief-description-mentions-2710-is-a-section-of-its-own-paged-with-a-true-total:
+  id: 15cefe62-ad0b-44e7-9b1d-1e8eec00d18a
+  path: testing.testcasesketch.changeset-brief-description-mentions-2710-is-a-section-of-its-own-paged-with-a-true-total
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_brief descriptionMentions (#2710) > is a section of its own, paged with a true total
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-brief-plan-faults.test.ts
+        symbol: changeset_brief descriptionMentions (#2710) > is a section of its own, paged with a true total
+  metadata:
+    created_at: 2026-12-30T02:07:44.561Z
+    updated_at: 2026-12-30T02:07:44.561Z
+    version: 1
+testing.testcasesketch.changeset-brief-description-mentions-2710-is-absent-when-everything-named-is-staged-an-end-of-a-e96d5a7e:
+  id: 8fba5b49-77a3-482d-a852-a3d933fe357e
+  path: testing.testcasesketch.changeset-brief-description-mentions-2710-is-absent-when-everything-named-is-staged-an-end-of-a-e96d5a7e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_brief descriptionMentions (#2710) > is absent when everything named is staged, an end of a staged relationship, or deleted
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-brief-plan-faults.test.ts
+        symbol: changeset_brief descriptionMentions (#2710) > is absent when everything named is staged, an end of a staged relationship, or deleted
+  metadata:
+    created_at: 2026-12-30T02:07:44.562Z
+    updated_at: 2026-12-30T02:07:44.562Z
+    version: 1
+testing.testcasesketch.changeset-brief-description-mentions-2710-is-not-narrowed-by-layers-or-ids-which-pick-changed-4ca405d9:
+  id: ce316fa7-2a36-44b8-b485-1f5aabf95f09
+  path: testing.testcasesketch.changeset-brief-description-mentions-2710-is-not-narrowed-by-layers-or-ids-which-pick-changed-4ca405d9
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_brief descriptionMentions (#2710) > is not narrowed by layers or ids, which pick changed elements
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-brief-plan-faults.test.ts
+        symbol: changeset_brief descriptionMentions (#2710) > is not narrowed by layers or ids, which pick changed elements
+  metadata:
+    created_at: 2026-12-30T02:55:05.695Z
+    updated_at: 2026-12-30T02:55:05.695Z
+    version: 1
+testing.testcasesketch.changeset-brief-description-mentions-2710-lists-the-named-elements-the-plan-changes-nothing-for-d29f8624:
+  id: 47f0b3b1-7562-406e-a490-a8151f01d875
+  path: testing.testcasesketch.changeset-brief-description-mentions-2710-lists-the-named-elements-the-plan-changes-nothing-for-d29f8624
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_brief descriptionMentions (#2710) > lists the named elements the plan changes nothing for, apart from ids the model does not have
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-brief-plan-faults.test.ts
+        symbol: changeset_brief descriptionMentions (#2710) > lists the named elements the plan changes nothing for, apart from ids the model does not have
+  metadata:
+    created_at: 2026-12-30T02:07:44.562Z
+    updated_at: 2026-12-30T02:07:44.562Z
+    version: 1
+testing.testcasesketch.changeset-brief-description-mentions-2710-matches-whole-element-ids-only:
+  id: 4be4ad0c-6992-4e4e-b5ac-300bc4e7f65d
+  path: testing.testcasesketch.changeset-brief-description-mentions-2710-matches-whole-element-ids-only
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_brief descriptionMentions (#2710) > matches whole element ids only
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-brief-plan-faults.test.ts
+        symbol: changeset_brief descriptionMentions (#2710) > matches whole element ids only
+  metadata:
+    created_at: 2026-12-30T02:07:44.562Z
+    updated_at: 2026-12-30T02:07:44.562Z
+    version: 1
+testing.testcasesketch.changeset-brief-description-mentions-2710-reads-an-id-that-closes-a-bold-phrase:
+  id: 2dbf39bd-aa62-471a-84c4-a6e1f3f834e1
+  path: testing.testcasesketch.changeset-brief-description-mentions-2710-reads-an-id-that-closes-a-bold-phrase
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_brief descriptionMentions (#2710) > reads an id that closes a bold phrase
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-brief-plan-faults.test.ts
+        symbol: changeset_brief descriptionMentions (#2710) > reads an id that closes a bold phrase
+  metadata:
+    created_at: 2026-12-30T02:55:05.695Z
+    updated_at: 2026-12-30T02:55:05.695Z
+    version: 1
+testing.testcasesketch.changeset-brief-description-mentions-2710-reads-ids-written-in-markdown-and-against-an-arrow:
+  id: 70f3e523-47ff-45fb-961e-8c932839b249
+  path: testing.testcasesketch.changeset-brief-description-mentions-2710-reads-ids-written-in-markdown-and-against-an-arrow
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_brief descriptionMentions (#2710) > reads ids written in markdown and against an arrow
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-brief-plan-faults.test.ts
+        symbol: changeset_brief descriptionMentions (#2710) > reads ids written in markdown and against an arrow
+  metadata:
+    created_at: 2026-12-30T02:55:05.695Z
+    updated_at: 2026-12-30T02:55:05.695Z
+    version: 1
 testing.testcasesketch.changeset-brief-drift-plan-links-into-changed-base-elements-round-2-f7-lists-a-plan-relationship-444fee48:
   id: a31f7b9f-dd93-4763-a9f6-2bd36cd378de
   path: testing.testcasesketch.changeset-brief-drift-plan-links-into-changed-base-elements-round-2-f7-lists-a-plan-relationship-444fee48
@@ -20900,6 +21044,114 @@ testing.testcasesketch.changeset-brief-names-a-source-location-change-2192-lists
   metadata:
     created_at: 2026-12-14T21:41:40.632Z
     updated_at: 2026-12-14T21:41:40.632Z
+    version: 1
+testing.testcasesketch.changeset-brief-peer-gaps-from-one-source-file-2814-closes-a-same-file-gap-the-sketch-accepts:
+  id: 347be704-31b6-49f4-b1a9-2302a9ad7c6d
+  path: testing.testcasesketch.changeset-brief-peer-gaps-from-one-source-file-2814-closes-a-same-file-gap-the-sketch-accepts
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_brief peer gaps from one source file (#2814) > closes a same-file gap the sketch accepts
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-brief-plan-faults.test.ts
+        symbol: changeset_brief peer gaps from one source file (#2814) > closes a same-file gap the sketch accepts
+  metadata:
+    created_at: 2026-12-30T02:55:05.695Z
+    updated_at: 2026-12-30T02:55:05.695Z
+    version: 1
+testing.testcasesketch.changeset-brief-peer-gaps-from-one-source-file-2814-counts-the-two-kinds-of-peer-apart-so-one-does-8a8b5fde:
+  id: 2abe5875-36b6-4fb6-9548-8abf9428df9c
+  path: testing.testcasesketch.changeset-brief-peer-gaps-from-one-source-file-2814-counts-the-two-kinds-of-peer-apart-so-one-does-8a8b5fde
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_brief peer gaps from one source file (#2814) > counts the two kinds of peer apart, so one does not dilute the other
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-brief-plan-faults.test.ts
+        symbol: changeset_brief peer gaps from one source file (#2814) > counts the two kinds of peer apart, so one does not dilute the other
+  metadata:
+    created_at: 2026-12-30T02:07:44.562Z
+    updated_at: 2026-12-30T02:07:44.562Z
+    version: 1
+testing.testcasesketch.changeset-brief-peer-gaps-from-one-source-file-2814-does-not-tell-a-sketch-to-test-a-second-type-d0fe408f:
+  id: 73f2bc2a-4c27-4942-acf9-e5f4babaa63a
+  path: testing.testcasesketch.changeset-brief-peer-gaps-from-one-source-file-2814-does-not-tell-a-sketch-to-test-a-second-type-d0fe408f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_brief peer gaps from one source file (#2814) > does not tell a sketch to test a second type because its file's others test that type
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-brief-plan-faults.test.ts
+        symbol: changeset_brief peer gaps from one source file (#2814) > does not tell a sketch to test a second type because its file's others test that type
+  metadata:
+    created_at: 2026-12-30T02:55:05.695Z
+    updated_at: 2026-12-30T02:55:05.695Z
+    version: 1
+testing.testcasesketch.changeset-brief-peer-gaps-from-one-source-file-2814-keeps-one-gap-in-a-delta-when-the-peers-that-9c80966c:
+  id: cc5dda99-a491-4273-80ea-d9df0b523c55
+  path: testing.testcasesketch.changeset-brief-peer-gaps-from-one-source-file-2814-keeps-one-gap-in-a-delta-when-the-peers-that-9c80966c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_brief peer gaps from one source file (#2814) > keeps one gap in a delta when the peers that show it change
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-brief-plan-faults.test.ts
+        symbol: changeset_brief peer gaps from one source file (#2814) > keeps one gap in a delta when the peers that show it change
+  metadata:
+    created_at: 2026-12-30T02:55:05.695Z
+    updated_at: 2026-12-30T02:55:05.695Z
+    version: 1
+testing.testcasesketch.changeset-brief-peer-gaps-from-one-source-file-2814-reports-a-test-sketch-left-out-of-the-coverage-596cd8e8:
+  id: ec3d9a3e-c380-4fb5-a1d5-1b25ae96289c
+  path: testing.testcasesketch.changeset-brief-peer-gaps-from-one-source-file-2814-reports-a-test-sketch-left-out-of-the-coverage-596cd8e8
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_brief peer gaps from one source file (#2814) > reports a test sketch left out of the coverage target its file's other sketches are in
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-brief-plan-faults.test.ts
+        symbol: changeset_brief peer gaps from one source file (#2814) > reports a test sketch left out of the coverage target its file's other sketches are in
+  metadata:
+    created_at: 2026-12-30T02:07:44.562Z
+    updated_at: 2026-12-30T02:07:44.562Z
+    version: 1
+testing.testcasesketch.changeset-brief-peer-gaps-from-one-source-file-2814-reports-nothing-for-a-sketch-in-a-file-whose-ff84a171:
+  id: 5896babb-5d65-44fc-b626-fe384ba9ca97
+  path: testing.testcasesketch.changeset-brief-peer-gaps-from-one-source-file-2814-reports-nothing-for-a-sketch-in-a-file-whose-ff84a171
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_brief peer gaps from one source file (#2814) > reports nothing for a sketch in a file whose others have no such connection
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-brief-plan-faults.test.ts
+        symbol: changeset_brief peer gaps from one source file (#2814) > reports nothing for a sketch in a file whose others have no such connection
+  metadata:
+    created_at: 2026-12-30T02:07:44.562Z
+    updated_at: 2026-12-30T02:07:44.562Z
     version: 1
 testing.testcasesketch.changeset-brief-peer-patterns-skip-an-external-element-and-learn-from-accepted-gaps-of-the-same-a1878606:
   id: 5c754fc9-4a88-472a-b3a9-7bfd578f9844
@@ -57079,6 +57331,42 @@ testing.testcasesketch.files-to-commit-1748-names-no-readme-or-report-file-even-
   metadata:
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
+    version: 1
+testing.testcasesketch.filling-fails-on-a-missing-version-a-written-one-or-an-unknown-placeholder-never-showing-an-empty-435eca7b:
+  id: ec23fe7d-b25b-46bd-afc8-02be2d26b797
+  path: testing.testcasesketch.filling-fails-on-a-missing-version-a-written-one-or-an-unknown-placeholder-never-showing-an-empty-435eca7b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: filling fails on a missing version, a written one or an unknown placeholder, never showing an empty one
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: scripts/site-versions.test.mjs
+        symbol: filling fails on a missing version, a written one or an unknown placeholder, never showing an empty one
+  metadata:
+    created_at: 2026-12-30T02:22:22.124Z
+    updated_at: 2026-12-30T02:22:22.124Z
+    version: 1
+testing.testcasesketch.filling-the-site-puts-the-published-versions-in-every-span-and-release-link:
+  id: bf095177-2f74-4b7f-81f8-efba7452f26f
+  path: testing.testcasesketch.filling-the-site-puts-the-published-versions-in-every-span-and-release-link
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: filling the site puts the published versions in every span and release link
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: scripts/site-versions.test.mjs
+        symbol: filling the site puts the published versions in every span and release link
+  metadata:
+    created_at: 2026-12-30T02:22:22.123Z
+    updated_at: 2026-12-30T02:22:22.123Z
     version: 1
 testing.testcasesketch.find-api-client-candidates-asks-which-api-a-generated-client-calls-when-no-description-can-be-chosen:
   id: 658e4459-3645-4bd7-be2b-f616c903a216
@@ -97967,6 +98255,24 @@ testing.testcasesketch.the-index-path-end-to-end-says-which-analyzer-built-the-i
     created_at: 2026-12-30T00:34:15.922Z
     updated_at: 2026-12-30T00:34:15.922Z
     version: 1
+testing.testcasesketch.the-latest-version-is-the-highest-by-number-of-its-own-prefix-releases-only:
+  id: 58f2a3da-3eb1-4a15-b664-0ae94366d373
+  path: testing.testcasesketch.the-latest-version-is-the-highest-by-number-of-its-own-prefix-releases-only
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the latest version is the highest by number, of its own prefix, releases only
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: scripts/site-versions.test.mjs
+        symbol: the latest version is the highest by number, of its own prefix, releases only
+  metadata:
+    created_at: 2026-12-30T02:22:22.124Z
+    updated_at: 2026-12-30T02:22:22.124Z
+    version: 1
 testing.testcasesketch.the-list-of-every-experiment-is-current-with-the-committed-registry-regenerate-it-with-bun-0d1b257b:
   id: 6dcae080-41a4-48d9-a462-9f4f3391de54
   path: testing.testcasesketch.the-list-of-every-experiment-is-current-with-the-committed-registry-regenerate-it-with-bun-0d1b257b
@@ -98111,6 +98417,24 @@ testing.testcasesketch.the-lists-of-what-changed-in-the-base-are-a-page-never-a-
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.the-live-check-finds-a-stale-version:
+  id: 5615fa7e-2e6c-49ef-b4a3-0c89fa59f131
+  path: testing.testcasesketch.the-live-check-finds-a-stale-version
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the live check finds a stale version
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: scripts/site-versions.test.mjs
+        symbol: the live check finds a stale version
+  metadata:
+    created_at: 2026-12-30T02:22:22.124Z
+    updated_at: 2026-12-30T02:22:22.124Z
+    version: 1
 testing.testcasesketch.the-no-model-refusal-1925-leads-with-the-root-path-fix-and-names-only-the-few-checkouts-nearest-the-ab3aa348:
   id: d493fb06-d1cf-42cb-92e3-9422422b3945
   path: testing.testcasesketch.the-no-model-refusal-1925-leads-with-the-root-path-fix-and-names-only-the-few-checkouts-nearest-the-ab3aa348
@@ -98146,6 +98470,24 @@ testing.testcasesketch.the-no-model-refusal-1925-ranks-checkouts-containing-the-
   metadata:
     created_at: 2026-12-12T12:40:50.036Z
     updated_at: 2026-12-12T12:40:50.036Z
+    version: 1
+testing.testcasesketch.the-pages-workflow-fills-the-page-and-deploys-again-after-the-release-workflow:
+  id: 34000fc3-6ce2-48d8-846a-5936639ca346
+  path: testing.testcasesketch.the-pages-workflow-fills-the-page-and-deploys-again-after-the-release-workflow
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the Pages workflow fills the page, and deploys again after the Release workflow
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: scripts/site-versions.test.mjs
+        symbol: the Pages workflow fills the page, and deploys again after the Release workflow
+  metadata:
+    created_at: 2026-12-30T02:39:45.658Z
+    updated_at: 2026-12-30T02:39:45.658Z
     version: 1
 testing.testcasesketch.the-plain-verdict-cant-tell-from-an-end-to-end-gain-on-only-some-of-the-held-out-corpora:
   id: bdf72e5f-946b-43fd-aed9-03d2e1637e38
@@ -98308,6 +98650,24 @@ testing.testcasesketch.the-pre-tool-use-hook-chat-permission-hook-decision-measu
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.the-published-viewer-is-the-one-the-latest-cli-release-bundles:
+  id: eb7fa59e-1a08-4f3f-ae4b-0029afdac3d6
+  path: testing.testcasesketch.the-published-viewer-is-the-one-the-latest-cli-release-bundles
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the published viewer is the one the latest CLI release bundles
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: scripts/site-versions.test.mjs
+        symbol: the published viewer is the one the latest CLI release bundles
+  metadata:
+    created_at: 2026-12-30T02:22:22.124Z
+    updated_at: 2026-12-30T02:22:22.124Z
     version: 1
 testing.testcasesketch.the-range-the-cases-are-read-from-is-the-same-through-a-symlink-to-the-project:
   id: e316777f-f40c-4300-9c16-06ab9ad80714
@@ -99118,6 +99478,24 @@ testing.testcasesketch.the-shared-option-helpers-root-path-of-parse-integer-and-
   metadata:
     created_at: 2026-12-14T02:34:25.716Z
     updated_at: 2026-12-14T02:34:25.716Z
+    version: 1
+testing.testcasesketch.the-site-names-no-version-in-writing-every-span-and-release-link-is-a-placeholder-2825:
+  id: 08ea3f21-89b9-4b1d-ae18-042c7c30234d
+  path: testing.testcasesketch.the-site-names-no-version-in-writing-every-span-and-release-link-is-a-placeholder-2825
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "the site names no version in writing: every span and release link is a placeholder (#2825)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: scripts/site-versions.test.mjs
+        symbol: "the site names no version in writing: every span and release link is a placeholder (#2825)"
+  metadata:
+    created_at: 2026-12-30T02:22:22.123Z
+    updated_at: 2026-12-30T02:22:22.123Z
     version: 1
 testing.testcasesketch.the-size-of-a-lists-answer-with-settled-conflicts-2863-keeps-a-value-whose-call-would-be-longer-ae1de6f9:
   id: 4e8ee0d6-3dc1-4ff4-8ddd-574312960c95
@@ -100054,6 +100432,24 @@ testing.testcasesketch.the-write-guard-refuses-with-both-versions-and-the-restar
   metadata:
     created_at: 2026-12-22T21:07:45.183Z
     updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
+testing.testcasesketch.this-checkouts-viewer-pin-is-one-the-site-deploy-can-read:
+  id: dc4bb921-bfa5-4bb0-9dae-6796ab18ad4a
+  path: testing.testcasesketch.this-checkouts-viewer-pin-is-one-the-site-deploy-can-read
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: this checkout's viewer pin is one the site deploy can read
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: scripts/site-versions.test.mjs
+        symbol: this checkout's viewer pin is one the site deploy can read
+  metadata:
+    created_at: 2026-12-30T02:39:45.657Z
+    updated_at: 2026-12-30T02:39:45.657Z
     version: 1
 testing.testcasesketch.thresholds-and-mode-clef-on-workers-ai-gets-them-through-its-canonical-model:
   id: ec9005cc-6057-49c3-8a1a-f06c6c9d23d6
@@ -111614,6 +112010,24 @@ testing.testcasesketch.what-this-process-serves-as-says-in-process-with-the-serv
   metadata:
     created_at: 2026-12-15T14:42:33.199Z
     updated_at: 2026-12-15T14:42:33.199Z
+    version: 1
+testing.testcasesketch.when-the-lookup-fails-fill-exits-1-and-writes-no-page:
+  id: ee201b6e-6875-4e29-acc6-2cb37effb7d2
+  path: testing.testcasesketch.when-the-lookup-fails-fill-exits-1-and-writes-no-page
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: when the lookup fails, fill exits 1 and writes no page
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: scripts/site-versions.test.mjs
+        symbol: when the lookup fails, fill exits 1 and writes no page
+  metadata:
+    created_at: 2026-12-30T02:22:22.124Z
+    updated_at: 2026-12-30T02:22:22.124Z
     version: 1
 testing.testcasesketch.where-a-moved-symbol-is-said-to-have-gone-2381-is-listed-when-the-old-file-only-passes-it-on-s:
   id: e4882bf9-abb3-4edf-9ea2-dcff05a5751b

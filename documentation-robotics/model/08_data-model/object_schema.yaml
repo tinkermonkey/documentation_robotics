@@ -3883,7 +3883,7 @@ data-model.objectschema.changeset-brief:
   type: objectschema
   layer_id: data-model
   name: ChangesetBrief
-  description: "The changeset brief: summary counts, changes by layer, reach, gaps, intent trace, code touched. netZero names elements the plan stages both an add and a delete of: the two cancel, so the element is in no count, and changeset_unstage takes the pair out (#2278)."
+  description: "The changeset brief: summary counts, changes by layer, reach, gaps, intent trace, code touched. netZero names elements the plan stages both an add and a delete of: the two cancel, so the element is in no count, and changeset_unstage takes the pair out (#2278). descriptionMentions names the elements the description mentions that the plan changes nothing for (#2710)."
   attributes:
     type: object
   source_reference:
@@ -3893,8 +3893,8 @@ data-model.objectschema.changeset-brief:
         symbol: ChangesetBrief
   metadata:
     created_at: 2026-11-20T15:07:38.103Z
-    updated_at: 2026-12-23T14:55:34.414Z
-    version: 2
+    updated_at: 2026-12-30T02:56:50.559Z
+    version: 3
 data-model.objectschema.changeset-brief-args:
   id: 482cbdc5-c570-41d5-bd9e-be3aac416a75
   path: data-model.objectschema.changeset-brief-args
@@ -6240,6 +6240,25 @@ data-model.objectschema.compact-delta:
     created_at: 2026-11-20T15:07:38.103Z
     updated_at: 2026-11-20T15:07:38.103Z
     version: 1
+data-model.objectschema.compact-description-mentions:
+  id: 5fbe15c6-ed51-4e0c-af10-8f002163eed5
+  path: data-model.objectschema.compact-description-mentions
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: CompactDescriptionMentions
+  description: "The elements the plan's description names that the plan changes nothing for (#2710), as the compact answers show them: each list counted, with a page of its ids."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/changeset-brief-compact.ts
+        symbol: CompactDescriptionMentions
+  metadata:
+    created_at: 2026-12-30T02:07:44.561Z
+    updated_at: 2026-12-30T02:07:44.561Z
+    version: 1
 data-model.objectschema.compact-drift:
   id: a7f10958-5e78-43ab-b717-ac4f7210b58f
   path: data-model.objectschema.compact-drift
@@ -8210,6 +8229,25 @@ data-model.objectschema.description-edit:
   metadata:
     created_at: 2026-12-28T15:58:12.462Z
     updated_at: 2026-12-28T15:58:12.462Z
+    version: 1
+data-model.objectschema.description-mentions:
+  id: 2d876ace-018d-40b1-b35c-0c950a45f40f
+  path: data-model.objectschema.description-mentions
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: DescriptionMentions
+  description: "changeset_brief's descriptionMentions: unchanged and notInModel, two disjoint lists of element ids the description names that the plan changes nothing for. The compact forms count each list and carry a note saying a context mention is expected."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/changeset-analysis.ts
+        symbol: DescriptionMentions
+  metadata:
+    created_at: 2026-12-30T01:42:57.312Z
+    updated_at: 2026-12-30T01:42:57.312Z
     version: 1
 data-model.objectschema.description-only-check:
   id: 65a19553-8016-4d9d-a7bd-3f330505a905

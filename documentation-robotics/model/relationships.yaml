@@ -6160,6 +6160,27 @@
   predicate: uses
   layer: application
   category: structural
+- source: application.applicationcomponent.site-versions
+  target: application.applicationfunction.fill-site
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.site-versions
+  target: application.applicationfunction.live-site-problems
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.site-versions
+  target: application.applicationfunction.published-versions
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.site-versions
+  target: motivation.requirement.the-site-names-a-release-once-it-is-published
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationcomponent.snapshot-storage
   target: data-model.objectschema.snapshot-storage-config
   predicate: accesses
@@ -11908,6 +11929,12 @@
   layer: application
   targetLayer: motivation
   category: structural
+- source: application.applicationfunction.branch-sentence
+  target: motivation.requirement.a-pr-is-gated-only-on-drift-it-can-clear
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.bridge-describe-busy
   target: data-model.objectschema.central-health
   predicate: accesses
@@ -12106,6 +12133,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.brief-sections
+  target: application.applicationfunction.compact-mentions
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.brief-sections
   target: application.applicationfunction.compact-net-zero
   predicate: depends-on
   layer: application
@@ -12297,6 +12329,16 @@
   layer: application
   category: structural
 - source: application.applicationfunction.build-brief
+  target: application.applicationfunction.description-mentions
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.build-brief
+  target: application.applicationfunction.existing-by-type-and-file
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.build-brief
   target: application.applicationfunction.has-catalog-route-to-intent
   predicate: depends-on
   layer: application
@@ -12308,6 +12350,11 @@
   category: structural
 - source: application.applicationfunction.build-brief
   target: application.applicationfunction.origin-label
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.build-brief
+  target: application.applicationfunction.peer-pattern-gaps
   predicate: depends-on
   layer: application
   category: structural
@@ -19112,6 +19159,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.compact-brief
+  target: application.applicationfunction.compact-mentions
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.compact-brief
   target: application.applicationfunction.compact-net-zero
   predicate: depends-on
   layer: application
@@ -19327,6 +19379,18 @@
   target: application.applicationservice.create-codebase-verify-handler
   predicate: realizes
   layer: application
+  category: structural
+- source: application.applicationfunction.compact-mentions
+  target: data-model.objectschema.changeset-brief
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.compact-mentions
+  target: data-model.objectschema.compact-description-mentions
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
   category: structural
 - source: application.applicationfunction.compact-net-zero
   target: data-model.objectschema.changeset-brief
@@ -22801,6 +22865,38 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.description-mentions
+  target: data-model.objectschema.description-mentions
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.description-mentions
+  target: application.applicationfunction.changeset-graph-already-in-base
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.description-mentions
+  target: application.applicationfunction.changeset-graph-changed-relationships
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.description-mentions
+  target: application.applicationfunction.changeset-graph-net-zero-elements
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.description-mentions
+  target: application.applicationfunction.changeset-graph-resolve
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.description-mentions
+  target: motivation.requirement.a-plans-own-faults-show-in-its-brief
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.detail-field
   target: application.applicationfunction.argument-vocabulary
   predicate: depends-on
@@ -23049,6 +23145,11 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.diff-briefs
+  target: application.applicationfunction.gap-key
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.diff-briefs
   target: application.applicationfunction.unwired-key
@@ -24933,6 +25034,12 @@
   predicate: satisfies
   layer: application
   targetLayer: motivation
+  category: structural
+- source: application.applicationfunction.existing-by-type-and-file
+  target: data-model.objectschema.graph-element
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
   category: structural
 - source: application.applicationfunction.existing-elements-in
   target: application.applicationfunction.compact-id
@@ -27418,6 +27525,12 @@
   target: application.applicationservice.gap-accept-handler
   predicate: realizes
   layer: application
+  category: structural
+- source: application.applicationfunction.gap-key
+  target: data-model.objectschema.brief-gap
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
   category: structural
 - source: application.applicationfunction.gap-lines
   target: data-model.objectschema.brief-gap
@@ -38982,6 +39095,39 @@
   target: application.applicationfunction.provider-display-name
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.peer-pattern-gaps
+  target: data-model.objectschema.brief-gap
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.peer-pattern-gaps
+  target: data-model.objectschema.graph-element
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.peer-pattern-gaps
+  target: application.applicationfunction.changeset-graph-neighbors
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.peer-pattern-gaps
+  target: application.applicationfunction.find-accepted-gap
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.peer-pattern-gaps
+  target: application.applicationfunction.gap-triple-key
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.peer-pattern-gaps
+  target: motivation.requirement.a-plans-own-faults-show-in-its-brief
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.pending-catalog-migrations
   target: application.applicationfunction.apply-catalog-migrations
@@ -65792,6 +65938,12 @@
   targetLayer: motivation
   category: structural
 - source: product.feature.changeset-brief
+  target: motivation.requirement.a-plans-own-faults-show-in-its-brief
+  predicate: satisfies
+  layer: product
+  targetLayer: motivation
+  category: structural
+- source: product.feature.changeset-brief
   target: product.persona.developer
   predicate: serves
   layer: product
@@ -68785,6 +68937,12 @@
   category: structural
 - source: technology.technologyprocess.cli-release
   target: motivation.requirement.a-release-publishes-the-package-its-gate-tested
+  predicate: satisfies
+  layer: technology
+  targetLayer: motivation
+  category: structural
+- source: technology.technologyprocess.overview-site-publication
+  target: motivation.requirement.the-site-names-a-release-once-it-is-published
   predicate: satisfies
   layer: technology
   targetLayer: motivation
@@ -73285,6 +73443,12 @@
   category: structural
 - source: testing.testcasesketch.a-refused-call-is-the-shared-error-shape-2590-registered-input-schema-still-fails-to-parse-and-d68b8ea3
   target: application.applicationfunction.input-refusal-of
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-release-or-viewer-version-that-cant-be-read-is-an-error
+  target: application.applicationfunction.published-versions
   predicate: tests
   layer: testing
   targetLayer: application
@@ -80075,6 +80239,48 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.changeset-brief-description-mentions-2710-is-a-section-of-its-own-paged-with-a-true-total
+  target: application.applicationfunction.compact-mentions
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-brief-description-mentions-2710-is-absent-when-everything-named-is-staged-an-end-of-a-e96d5a7e
+  target: application.applicationfunction.description-mentions
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-brief-description-mentions-2710-is-not-narrowed-by-layers-or-ids-which-pick-changed-4ca405d9
+  target: application.applicationfunction.compact-mentions
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-brief-description-mentions-2710-lists-the-named-elements-the-plan-changes-nothing-for-d29f8624
+  target: application.applicationfunction.description-mentions
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-brief-description-mentions-2710-matches-whole-element-ids-only
+  target: application.applicationfunction.description-mentions
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-brief-description-mentions-2710-reads-an-id-that-closes-a-bold-phrase
+  target: application.applicationfunction.description-mentions
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-brief-description-mentions-2710-reads-ids-written-in-markdown-and-against-an-arrow
+  target: application.applicationfunction.description-mentions
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.changeset-brief-drift-plan-links-into-changed-base-elements-round-2-f7-lists-a-plan-relationship-444fee48
   target: application.applicationservice.changeset-brief-handler
   predicate: tests
@@ -80533,6 +80739,42 @@
   category: structural
 - source: testing.testcasesketch.changeset-brief-names-a-source-location-change-2192-lists-source-reference-in-changed-fields-with-a4bfc7a5
   target: application.applicationservice.changeset-brief-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-brief-peer-gaps-from-one-source-file-2814-closes-a-same-file-gap-the-sketch-accepts
+  target: application.applicationfunction.peer-pattern-gaps
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-brief-peer-gaps-from-one-source-file-2814-counts-the-two-kinds-of-peer-apart-so-one-does-8a8b5fde
+  target: application.applicationfunction.peer-pattern-gaps
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-brief-peer-gaps-from-one-source-file-2814-does-not-tell-a-sketch-to-test-a-second-type-d0fe408f
+  target: application.applicationfunction.peer-pattern-gaps
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-brief-peer-gaps-from-one-source-file-2814-keeps-one-gap-in-a-delta-when-the-peers-that-9c80966c
+  target: application.applicationfunction.gap-key
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-brief-peer-gaps-from-one-source-file-2814-reports-a-test-sketch-left-out-of-the-coverage-596cd8e8
+  target: application.applicationfunction.peer-pattern-gaps
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-brief-peer-gaps-from-one-source-file-2814-reports-nothing-for-a-sketch-in-a-file-whose-ff84a171
+  target: application.applicationfunction.peer-pattern-gaps
   predicate: tests
   layer: testing
   targetLayer: application
@@ -106403,6 +106645,18 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.filling-fails-on-a-missing-version-a-written-one-or-an-unknown-placeholder-never-showing-an-empty-435eca7b
+  target: application.applicationfunction.fill-site
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.filling-the-site-puts-the-published-versions-in-every-span-and-release-link
+  target: application.applicationfunction.fill-site
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.find-api-client-candidates-asks-which-api-a-generated-client-calls-when-no-description-can-be-chosen
   target: application.applicationfunction.find-api-client-candidates
   predicate: tests
@@ -119232,6 +119486,12 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-da667225
+  target: application.applicationfunction.branch-sentence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-da667225
   target: application.applicationservice.project-status-handler
   predicate: tests
   layer: testing
@@ -129413,6 +129673,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.the-latest-version-is-the-highest-by-number-of-its-own-prefix-releases-only
+  target: application.applicationfunction.published-versions
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.the-list-of-every-experiment-is-current-with-the-committed-registry-regenerate-it-with-bun-0d1b257b
   target: application.applicationfunction.experiment-list
   predicate: tests
@@ -129527,6 +129793,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.the-live-check-finds-a-stale-version
+  target: application.applicationfunction.live-site-problems
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.the-no-model-refusal-1925-leads-with-the-root-path-fix-and-names-only-the-few-checkouts-nearest-the-ab3aa348
   target: application.applicationfunction.no-model-at-root-message
   predicate: tests
@@ -129535,6 +129807,12 @@
   category: structural
 - source: testing.testcasesketch.the-no-model-refusal-1925-ranks-checkouts-containing-the-working-directory-first
   target: application.applicationfunction.nearest-checkouts
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-pages-workflow-fills-the-page-and-deploys-again-after-the-release-workflow
+  target: application.applicationcomponent.site-versions
   predicate: tests
   layer: testing
   targetLayer: application
@@ -129661,6 +129939,12 @@
   category: structural
 - source: testing.testcasesketch.the-pre-tool-use-hook-chat-permission-hook-decision-measures-inside-the-project-from-the-served-a69f0363
   target: application.applicationfunction.chat-project-root
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-published-viewer-is-the-one-the-latest-cli-release-bundles
+  target: application.applicationfunction.published-versions
   predicate: tests
   layer: testing
   targetLayer: application
@@ -130049,6 +130333,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.the-site-names-no-version-in-writing-every-span-and-release-link-is-a-placeholder-2825
+  target: application.applicationcomponent.site-versions
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.the-size-of-a-lists-answer-with-settled-conflicts-2863-keeps-a-value-whose-call-would-be-longer-ae1de6f9
   target: application.applicationfunction.carry-resolved-conflicts
   predicate: tests
@@ -130417,6 +130707,12 @@
   category: structural
 - source: testing.testcasesketch.the-write-guard-refuses-with-both-versions-and-the-restart-once-drift-is-found-and-keeps-refusing
   target: application.applicationfunction.assert-running-code-installed
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.this-checkouts-viewer-pin-is-one-the-site-deploy-can-read
+  target: application.applicationcomponent.site-versions
   predicate: tests
   layer: testing
   targetLayer: application
@@ -136897,6 +137193,12 @@
   category: structural
 - source: testing.testcasesketch.what-this-process-serves-as-says-in-process-with-the-serving-version-the-spec-it-bundles-and-why
   target: application.applicationfunction.serving-mode
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.when-the-lookup-fails-fill-exits-1-and-writes-no-page
+  target: application.applicationcomponent.site-versions
   predicate: tests
   layer: testing
   targetLayer: application
