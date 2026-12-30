@@ -593,6 +593,34 @@ describe("codebase_extract", () => {
     expect(result.changeset).toBeNull();
   });
 
+  it("lists only the folders and write calls the range touched, counting the rest with the list call that reads them (#2726)", async () => {
+    await indexed();
+    const h = harness();
+    const files: Record<string, string> = {
+      "a/one.json": "{}",
+      "b/two.json": "{}",
+      "src/a.ts": 'readFileSync("a/one.json");',
+      "src/b.ts": 'readFileSync("b/two.json");',
+      "src/log.ts": 'fs.writeFileSync(logFile, "x");',
+    };
+    h.deps.codebaseFiles = () => ({ files: Object.keys(files), read: (f) => files[f] });
+    const handler = createCodebaseExtractHandler(h.deps);
+    h.changes.value = { base: "abc123", changed: new Set(["b/two.json"]), deleted: new Map() };
+    const result = ok(await handler({ since: "main", rootPath }));
+    expect(result.storeCandidates).toMatchObject({ total: 1, outsideRange: { count: 1 }, unplacedWrites: { total: 0, outsideRange: { count: 1 } } });
+    expect(result.storeCandidates.items.map((c: any) => c.folder)).toEqual(["b"]);
+    expect(result.storeCandidates.outsideRange.more).toContain('list: "storeCandidates" and offset: 1');
+    expect(result.storeCandidates.unplacedWrites.outsideRange.more).toContain('list: "unplacedWrites" reads them');
+    // The record holds them all, the range's first.
+    expect(ok(await handler({ list: "storeCandidates", offset: 1, rootPath })).items.map((c: any) => c.folder)).toEqual(["a"]);
+    expect(ok(await handler({ list: "storeCandidates", rootPath })).items.map((c: any) => c.folder)).toEqual(["b", "a"]);
+    // A run with no since lists every one, as before.
+    const whole = ok(await handler({ changeset: "whole", rootPath }));
+    expect(whole.storeCandidates.items.map((c: any) => c.folder)).toEqual(["a", "b"]);
+    expect(whole.storeCandidates.outsideRange).toBeUndefined();
+    expect(whole.storeCandidates.unplacedWrites.total).toBe(1);
+  });
+
   it("puts a directory the code writes, its writer and its hashed key on a card, staging nothing (#1205)", async () => {
     await indexed();
     const h = harness();
@@ -2372,14 +2400,70 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
     expect(p1.undecided.detail).toBe("compact");
     expect(p1.undecided.detailNote).toContain("smaller pageSize");
 
-    const p2raw = await handler({ page: 2, pageSize: 100, rootPath });
+    // A cut page has no number to go on by: page: 2 would pass over the cards it left out, so it names the offset (#2879).
+    expect(p1.undecided.page).toBeUndefined();
+    expect(p1.undecided.pages).toBeUndefined();
+    expect(p1.undecided).toMatchObject({ offset: 0, nextOffset: shown });
+    expect(p1.next).toContain(`offset: ${shown} and pageSize: 100`);
+
+    const p2raw = await handler({ view: {}, offset: shown, pageSize: 100, rootPath });
     expect(Buffer.byteLength((p2raw.content[0] as any).text)).toBeLessThanOrEqual(15 * 1024);
-    expect(parse(p2raw).undecided.page).toBe(2);
+    const p2 = parse(p2raw).undecided;
+    expect(p2.offset).toBe(shown);
+    expect(p2.page).toBeUndefined();
+    expect(p2.nextOffset).toBe(shown + p2.items.length);
+    // Read on to the end: every card is seen once, and the last read says no more.
+    const seen = new Set<string>(p1.undecided.items.map((c: any) => c.cardId));
+    let offset: number | undefined = shown;
+    while (offset !== undefined) {
+      const read = ok(await handler({ view: {}, offset, pageSize: 100, rootPath })).undecided;
+      for (const c of read.items) {
+        expect(seen.has(c.cardId)).toBe(false);
+        seen.add(c.cardId);
+      }
+      offset = read.nextOffset;
+    }
+    expect(seen.size).toBe(123);
 
     // A small page is shown in full.
     const small = ok(await handler({ view: {}, pageSize: 5, rootPath }));
     expect(small.undecided.detail).toBeUndefined();
     expect(small.undecided.items.find((c: any) => c.symbol.startsWith("helper")).docstring).toContain("rather involved");
+  });
+
+  it("shortens the run's other lists before it cuts a page of cards (#2879)", async () => {
+    await indexed();
+    const h = harness();
+    const file = "src/big/Big.ts";
+    for (let i = 0; i < 18; i++) {
+      h.project.nodes.push({
+        label: "Function",
+        name: `helper${i}`,
+        qualified_name: `${P}.src.big.Big.helper${i}`,
+        file_path: file,
+        start_line: i * 10 + 1,
+        end_line: i * 10 + 9,
+        signature: `(input: ${"VeryLongTypeName".repeat(12)})`,
+        source: `export function helper${i}() {}`,
+      } as FakeNode);
+    }
+    // Forty folders, each named by several files: evidence lists far larger than the cards.
+    const files: Record<string, string> = {};
+    for (let i = 0; i < 40; i++) {
+      files[`content/folder-${i}/data.json`] = "{}";
+      for (let j = 0; j < 4; j++) files[`src/readers/reader-${i}-${j}.ts`] = `export const text${j} = readFileSync("content/folder-${i}/data.json", "utf-8");`;
+    }
+    h.deps.codebaseFiles = () => ({ files: Object.keys(files), read: (f) => files[f] });
+    const changed = [file, ...Object.keys(files).filter((f) => f.endsWith(".json"))];
+    h.changes.value = { base: "abc123", changed: new Set(changed), deleted: new Map(), hunks: allLines(...changed) };
+    const raw = await createRealCodebaseExtractHandler(h.deps)({ since: "main", rootPath });
+    expect(Buffer.byteLength((raw.content[0] as any).text)).toBeLessThanOrEqual(15 * 1024);
+    const run = ok(raw);
+    expect(run.undecided.total).toBe(18);
+    expect(run.undecided.items).toHaveLength(18);
+    expect(run.undecided.cut).toBeUndefined();
+    expect(run.storeCandidates.total).toBe(40);
+    expect(run.storeCandidates.items.length).toBeLessThan(20);
   });
 
   it("makes no card for a file's module node, whether the range edited the file or added it", async () => {
@@ -2851,6 +2935,25 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
     });
   });
 
+  it("names the changeset that holds the last run when no changeset is active, not that no run was made (#2904)", async () => {
+    await indexed();
+    const h = harness();
+    const handler = createCodebaseExtractHandler(h.deps);
+    const first = ok(await handler({ changeset: "as-built", rootPath }));
+    expect(first.changeset.name).toBe("as-built");
+    const manager = new StagingAreaManager(rootPath, await Model.load(rootPath));
+    await manager.clearActive();
+    // A commit later, indexed: no run at this commit, and none left waiting.
+    h.head.value = NEW_HEAD;
+    await writeIndexMeta({ ...META, git_head: NEW_HEAD }, rootPath, "cbm");
+    clearModelCache();
+    const refused = fail(await handler({ view: {}, rootPath }));
+    expect(refused.error).toContain("belongs to changeset 'as-built', which is not active");
+    expect(refused.error).not.toContain("No run has been made");
+    expect(JSON.stringify(refused)).toContain('changeset: \\"as-built\\" and the same view or list');
+    expect(ok(await handler({ view: {}, changeset: "as-built", rootPath })).undecided.total).toBeGreaterThan(0);
+  });
+
   it("verify mode: a run with nothing to stage or decide says so and gives the verify that still works", async () => {
     await indexed();
     const plan = ok(await changesetCreateHandler({ name: "owner-page", rootPath }));
@@ -2863,7 +2966,11 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
     expect(result.message).toContain("'owner-page' is still active");
     const next = result.next.join(" ");
     expect(next).toContain("no as-built changeset was created");
-    expect(next).toContain(`changeset_verify with changeset: "${plan.id}" and against: {base: true, extracted: true}`);
+    // Nothing was read, so no verify is offered: there is nothing for one to compare (#2808).
+    expect(next).toContain("Verify by reading");
+    expect(next).toContain(`changeset_brief with changeset: "${plan.id}", sections: ["changes"]`);
+    expect(next).not.toContain("changeset_verify");
+    expect(result.message).toContain("(by kind: 1 ts), so \"0 cards\" does not cover them");
     clearModelCache();
     const manager = new StagingAreaManager(rootPath, await Model.load(rootPath));
     expect(await manager.getActiveId()).toBe(plan.id);
@@ -2885,7 +2992,8 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
     expect(next).toContain(`Call codebase_extract again with changeset: "${name}", since: "HEAD" for their relationships`);
     expect(next).toContain(`changeset_verify with changeset: "${plan.id}" and against: {changeset: "${name}"}`);
     expect(next).toContain("'owner-page' is still active");
-    expect(next).toContain("against: {base: true, extracted: true}");
+    expect(next).toContain(`changeset_verify with changeset: "${plan.id}" and against: {code: true}`);
+    expect(next).not.toContain("extracted: true");
     expect(next).not.toContain("nothing to land and nothing to clean up");
   });
 

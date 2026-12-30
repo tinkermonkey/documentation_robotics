@@ -16,6 +16,7 @@
  *
  * Pure: it reads the file list and source text it is given. `codebase_extract` supplies them.
  */
+import { changedInRange, type LineRanges } from "../code-changes.js";
 import { INFRA_FILE, SOURCE_EXT, VENDOR_EXCLUDE } from "./build.js";
 import { TEST_PATH } from "./routes.js";
 
@@ -25,6 +26,28 @@ export interface StoreSources {
   files: readonly string[];
   /** A file's text; undefined when it can't be read. */
   read(file: string): string | undefined;
+}
+
+/** What a `since` range changed, to say what of the codebase it touched (#2726). */
+export interface RangeLines {
+  /** Files added or modified. */
+  changed: ReadonlySet<string>;
+  /** Files deleted or renamed away. */
+  deleted?: readonly string[];
+  /** The lines changed in each file. Absent when git couldn't give them: a changed file's every line then counts. */
+  hunks?: ReadonlyMap<string, LineRanges>;
+}
+
+const lineChanged = (range: RangeLines | undefined, file: string, line: number): boolean =>
+  !!range && range.changed.has(file) && (!range.hunks || changedInRange(range.hunks.get(file), line, line));
+
+/** The site marked when the range changed its line. */
+const marked = <T extends { file: string; line: number }>(site: T, range: RangeLines | undefined): T & { changedInRange?: true } =>
+  lineChanged(range, site.file, site.line) ? { ...site, changedInRange: true } : site;
+
+/** The items the range touched ahead of the rest, each half in its own order: a list cut short, and a `list:` read, give the range's first. */
+export function rangeFirst<T>(items: readonly T[], touched: (item: T) => boolean): T[] {
+  return [...items.filter(touched), ...items.filter((i) => !touched(i))];
 }
 
 /** A source file larger than this is not read (said under `check`). */
@@ -55,7 +78,21 @@ export interface FolderReference {
   /** The source line, trimmed. */
   text: string;
   test: boolean;
+  /** A `since` range changed this line. */
+  changedInRange?: true;
 }
+
+/** What one reference names, from the codebase root: which of a folder's files the code that names the folder covers (#2726). */
+export interface NamedPath {
+  /** The naming file, and whether it is a test. */
+  file: string;
+  test: boolean;
+  /** The path or glob the literal spells: the folder, a file in it, or a path that is not there (yet, or any more). */
+  target: string;
+}
+
+/** Each candidate folder's references, all of them: a candidate lists only the first few. */
+export type FolderNames = Record<string, NamedPath[]>;
 
 /** Kinds of file in a folder and how many of each. */
 export interface FileKinds {
@@ -130,6 +167,45 @@ function globFree(literal: string): string {
   return cut === -1 ? head : head.slice(0, head.lastIndexOf("/") + 1);
 }
 
+/**
+ * A string literal as a path, or null when it spells none: a newline or another escape is text, not a
+ * separator, and a path needs a name in it — `"/"`, `"."` and `".."` name no folder (#2726).
+ */
+function literalPath(literal: string): string | null {
+  const unescaped = literal.replace(/\\\\/g, "/");
+  if (/\\[ntrbfv0ux'"`]/.test(unescaped)) return null;
+  const path = unescaped.replace(/\\/g, "/");
+  return path.split("/").some((seg) => seg && seg !== "." && seg !== "..") ? path : null;
+}
+
+/** A glob as a pattern over a whole path: `*` and `{name}` stay inside a segment, `**` crosses them, `{a,b}` is either. */
+function globPattern(glob: string): RegExp {
+  const source = glob.replace(/\*\*\/|\*\*|\*|\?|\{[^{}]*\}|\[[^\]]*\]|[.+^$()|\\{}\[\]]/g, (t) => {
+    if (t === "**/") return "(?:.*/)?";
+    if (t === "**") return ".*";
+    if (t === "*") return "[^/]*";
+    if (t === "?") return "[^/]";
+    if (t.length > 1 && t[0] === "{") return t.includes(",") ? `(?:${t.slice(1, -1).split(",").map((a) => a.replace(/[.+^$()|\\*?]/g, "\\$&")).join("|")})` : "[^/]*";
+    if (t.length > 1 && t[0] === "[") return t;
+    return `\\${t}`;
+  });
+  try {
+    return new RegExp(`^${source}(?:/.*)?$`);
+  } catch {
+    return /(?!)/;
+  }
+}
+
+/** A folder's own documentation: naming its folder does not read it. */
+const README = /(^|\/)readme(\.[^/]*)?$/i;
+
+/** Whether what a reference names takes in this file: the file itself, a folder above it, or a glob that matches it. */
+function covers(named: NamedPath, file: string): boolean {
+  if (/[*?[{]/.test(named.target)) return globPattern(named.target).test(file);
+  if (named.target === file) return true;
+  return !README.test(file) && file.startsWith(named.target + "/");
+}
+
 /** Read access of a line: a write call wins (a script that writes also reads its own output). */
 export function accessOf(line: string): PathAccess {
   if (WRITE_CALL.test(line)) return "writes";
@@ -170,18 +246,22 @@ function pathSpellings(line: string): Spelling[] {
 /**
  * The content folder a path names, from the codebase root or from the naming file's folder: the
  * folder itself, the folder of a file in it, or, for a path with a slash that is not there yet (a
- * file the code will write), the deepest folder of it that exists.
+ * file the code will write), the deepest folder of it that exists. Taken from the naming file's folder,
+ * that must be a folder the path itself leads to: `"application/json"` does not name the folder it is
+ * written in (#2726). `base` is which of the two it was taken from.
  */
-function resolveFolder(bare: string, fileDir: string, filesByDir: Map<string, string[]>, fileSet: Set<string>, slash: boolean): string | null {
-  for (const target of [normalize(bare), normalize(fileDir ? `${fileDir}/${bare}` : bare)]) {
+function resolveFolder(bare: string, fileDir: string, filesByDir: Map<string, string[]>, fileSet: Set<string>, slash: boolean): { folder: string; base: string } | null {
+  for (const base of ["", fileDir]) {
+    const target = normalize(base ? `${base}/${bare}` : bare);
     if (!target) continue;
-    if (filesByDir.has(target)) return target;
-    if (fileSet.has(target) && target.includes("/")) return target.slice(0, target.lastIndexOf("/"));
+    if (filesByDir.has(target)) return { folder: target, base };
+    if (fileSet.has(target) && target.includes("/")) return { folder: target.slice(0, target.lastIndexOf("/")), base };
     if (slash) {
       let dir = target;
       while (dir.includes("/")) {
         dir = dir.slice(0, dir.lastIndexOf("/"));
-        if (filesByDir.has(dir)) return dir;
+        if (base && (base === dir || base.startsWith(dir + "/"))) break;
+        if (filesByDir.has(dir)) return { folder: dir, base };
       }
     }
   }
@@ -195,12 +275,15 @@ function resolveFolder(bare: string, fileDir: string, filesByDir: Map<string, st
  * under it. A one-word literal counts only on a line that does something with paths (a join, a
  * read, a glob), so `"test"` in a log message is not a reference. The folder is the evidence's
  * subject, never a verdict: whether it is a data store is the agent's call.
+ *
+ * With a `range`, a candidate says what of it the range touched: its files the range changed or
+ * deleted (`changedInRange`), and the naming lines the range changed, which come first (#2726).
  */
 export function findContentFolders(
   sources: StoreSources,
-  changedFiles?: ReadonlySet<string>,
+  range?: RangeLines,
   deadline?: number
-): { candidates: ContentFolderCandidate[]; unreadable: string[]; /** Source files left unread when the deadline passed. */ notReached: number } {
+): { candidates: ContentFolderCandidate[]; /** Every reference of each candidate, for {@link groupContentChanges}. */ named: FolderNames; unreadable: string[]; /** Source files left unread when the deadline passed. */ notReached: number } {
   const content = sources.files.filter(isContent);
   const filesByDir = new Map<string, string[]>();
   const fileSet = new Set(content);
@@ -213,6 +296,7 @@ export function findContentFolders(
     }
   }
   const byFolder = new Map<string, FolderReference[]>();
+  const named: FolderNames = {};
   const unreadable: string[] = [];
   let notReached = 0;
   for (const file of sources.files) {
@@ -242,12 +326,17 @@ export function findContentFolders(
       const consumed = new Set<string>();
       for (const spelling of pathSpellings(line)) {
         if (!spelling.parts && consumed.has(spelling.text)) continue;
-        const bare = globFree(spelling.text.replace(/\\/g, "/"));
+        const path = literalPath(spelling.text);
+        if (path === null) continue;
+        const bare = globFree(path);
         const slash = bare.includes("/");
         if (!slash && !pathy) continue;
-        const folder = resolveFolder(bare, fileDir, filesByDir, fileSet, slash);
-        if (!folder) continue;
+        const found = resolveFolder(bare, fileDir, filesByDir, fileSet, slash);
+        if (!found) continue;
+        const { folder } = found;
         for (const part of spelling.parts ?? []) consumed.add(part);
+        const target = normalize(found.base ? `${found.base}/${path}` : path) ?? folder;
+        (named[folder] ??= []).push({ file, test: TEST_PATH.test(file), target });
         if (seen.has(folder)) continue;
         seen.add(folder);
         (byFolder.get(folder) ?? byFolder.set(folder, []).get(folder)!).push({
@@ -264,12 +353,15 @@ export function findContentFolders(
   const candidates: ContentFolderCandidate[] = [];
   for (const [folder, refs] of byFolder) {
     const files = filesByDir.get(folder)!.slice().sort();
-    const changed = changedFiles ? files.filter((f) => changedFiles.has(f)) : [];
+    const changed = range
+      ? [...files.filter((f) => range.changed.has(f)), ...(range.deleted ?? []).filter((f) => f.startsWith(folder + "/") && isContent(f))].sort()
+      : [];
+    const referencedBy = rangeFirst(refs.map((r) => marked(r, range)), (r) => !!r.changedInRange);
     candidates.push({
       kind: "content-folder",
       folder,
       files: kindsOf(files),
-      referencedBy: refs.slice(0, MAX_REFERENCES),
+      referencedBy: referencedBy.slice(0, MAX_REFERENCES),
       referencedByTotal: refs.length,
       testsReferencing: new Set(refs.filter((r) => r.test).map((r) => r.file)).size,
       ...(changed.length ? { changedInRange: { files: changed.length, sample: changed.slice(0, MAX_SAMPLE) } } : {}),
@@ -289,7 +381,7 @@ export function findContentFolders(
     });
   }
   candidates.sort((a, b) => b.referencedByTotal - a.referencedByTotal || a.folder.localeCompare(b.folder));
-  return { candidates, unreadable: unreadable.sort(), notReached };
+  return { candidates, named, unreadable: unreadable.sort(), notReached };
 }
 
 /** Changed non-source files of a range, grouped under the folder the agent should check. */
@@ -307,21 +399,26 @@ export interface ContentChangeGroup {
 /**
  * The files a range changed that extraction reads no cards from (not source, not infrastructure,
  * not DR's own folders), grouped by the content folder they sit in (the deepest candidate folder
- * that holds them) or else by their own folder. They are listed for the agent to check: a content
- * change is never counted as drift, and a run that stages nothing says so with them in view
- * (#1196).
+ * that holds them and whose naming code covers them, #2726) or else by their own folder. A group's
+ * `referencedBy` counts only the references that cover one of its files. They are listed for the agent
+ * to check: a content change is never counted as drift, and a run that stages nothing says so with
+ * them in view (#1196).
  */
 export function groupContentChanges(
   changed: Iterable<string>,
   deleted: Iterable<string>,
-  candidates: readonly ContentFolderCandidate[] = []
+  candidates: readonly ContentFolderCandidate[],
+  named: FolderNames
 ): ContentChangeGroup[] {
   const folders = candidates.map((c) => c.folder).sort((a, b) => b.length - a.length);
   const groups = new Map<string, ContentChangeGroup>();
+  /** Per group folder, the references that cover one of its files. */
+  const covering = new Map<string, Set<NamedPath>>();
   const add = (file: string, key: "changed" | "deleted") => {
     if (!isContent(file)) return;
     const own = file.includes("/") ? file.slice(0, file.lastIndexOf("/")) : "";
-    const folder = folders.find((f) => file.startsWith(f + "/")) ?? own;
+    const folder = folders.find((f) => file.startsWith(f + "/") && named[f]?.some((n) => covers(n, file))) ?? own;
+    for (const n of named[folder] ?? []) if (covers(n, file)) (covering.get(folder) ?? covering.set(folder, new Set()).get(folder)!).add(n);
     const g = groups.get(folder) ?? { folder: folder || ".", changed: 0, deleted: 0, kinds: {}, sample: [] };
     g[key]++;
     g.kinds[fileKind(file)] = (g.kinds[fileKind(file)] ?? 0) + 1;
@@ -331,12 +428,12 @@ export function groupContentChanges(
   for (const f of changed) add(f, "changed");
   for (const f of deleted) add(f, "deleted");
   for (const [folder, g] of groups) {
-    const c = candidates.find((x) => x.folder === folder);
-    if (c) {
+    const refs = [...(covering.get(folder) ?? [])];
+    if (refs.length) {
       g.referencedBy = {
-        files: [...new Set(c.referencedBy.map((r) => r.file))],
-        total: c.referencedByTotal,
-        tests: c.testsReferencing,
+        files: [...new Set(refs.map((r) => r.file))].slice(0, MAX_REFERENCES),
+        total: refs.length,
+        tests: new Set(refs.filter((r) => r.test).map((r) => r.file)).size,
       };
     }
   }
@@ -352,6 +449,8 @@ export interface CodeSite {
   file: string;
   line: number;
   text: string;
+  /** A `since` range changed this line. */
+  changedInRange?: true;
 }
 
 /** A line that takes part in how an entry is named, with how near it is to the writer. */
@@ -526,10 +625,13 @@ interface WriteHit {
  * here is the code's own text, not a verdict: whether a directory is a store, and what its key is,
  * is for the agent to read. Writes whose directory the reader cannot place come back in `unplaced`,
  * and paths built at run time are named in each candidate's `check`.
+ *
+ * With a `range`, the lines it changed are marked and come first, and a directory's `changedInRange`
+ * names the files of those lines (#2726).
  */
 export function scanWrittenDirectories(
   sources: StoreSources,
-  changedFiles?: ReadonlySet<string>,
+  range?: RangeLines,
   deadline?: number
 ): { candidates: WrittenDirectoryCandidate[]; unplaced: CodeSite[]; notReached: number } {
   const writes = new Map<string, { hits: WriteHit[]; file: Map<string, string[]> }>();
@@ -609,20 +711,20 @@ export function scanWrittenDirectories(
       });
     }
     const os = OS_DIRECTORY.exec(key)?.[0];
-    const touched = [...new Set([...writers, ...readers].map((s) => s.file))];
-    const changed = changedFiles ? touched.filter((f) => changedFiles.has(f)) : [];
-    const keys = [...keyDerivation.values()];
+    const ranged = <T extends CodeSite>(sites: T[]): T[] => rangeFirst(sites.map((s) => marked(s, range)), (s) => !!s.changedInRange);
+    const [writing, reading, keys, evicting] = [ranged(writers), ranged(readers), ranged([...keyDerivation.values()]), ranged([...eviction.values()])];
+    const changed = [...new Set([...writing, ...reading, ...keys, ...evicting].filter((s) => s.changedInRange).map((s) => s.file))];
     const last = g.hits[0].directory[g.hits[0].directory.length - 1];
     candidates.push({
       kind: "written-directory",
       directory: key,
       ...(os ? { osDirectory: os } : {}),
-      writers: writers.slice(0, MAX_SITES),
+      writers: writing.slice(0, MAX_SITES),
       writersTotal: writers.length,
-      readers: readers.slice(0, MAX_SITES),
+      readers: reading.slice(0, MAX_SITES),
       readersTotal: readers.length,
       keyDerivation: keys.slice(0, MAX_SITES),
-      eviction: [...eviction.values()].slice(0, MAX_SITES),
+      eviction: evicting.slice(0, MAX_SITES),
       ...(changed.length ? { changedInRange: { files: changed.length, sample: changed.slice(0, MAX_SAMPLE) } } : {}),
       suggestion: {
         layer: "data-store",
@@ -646,7 +748,12 @@ export function scanWrittenDirectories(
     });
   }
   candidates.sort((a, b) => b.writersTotal + b.readersTotal - (a.writersTotal + a.readersTotal) || a.directory.localeCompare(b.directory));
-  return { candidates, unplaced, notReached };
+  return { candidates, unplaced: rangeFirst(unplaced.map((u) => marked(u, range)), (u) => !!u.changedInRange), notReached };
+}
+
+/** Whether a `since` range touched a candidate: its files, or a line that names, writes, reads or keys it (#2726). */
+export function touchedByRange(c: StoreCandidate): boolean {
+  return !!c.changedInRange || (c.kind === "content-folder" && c.referencedBy.some((r) => r.changedInRange));
 }
 
 /** The function that starts at line `def`, by indentation. */

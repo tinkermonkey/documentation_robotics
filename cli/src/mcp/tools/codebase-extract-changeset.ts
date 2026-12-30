@@ -69,6 +69,11 @@ async function asBuiltRuns(projectRoot: string, manager: StagingAreaManager): Pr
   return out.sort((a, b) => b.record.createdAt.localeCompare(a.record.createdAt));
 }
 
+/** The staged as-built record this worktree read last, at whatever commit. */
+export async function latestRun(projectRoot: string, manager: StagingAreaManager): Promise<AsBuiltRun | null> {
+  return (await asBuiltRuns(projectRoot, manager))[0] ?? null;
+}
+
 /** A ref that names another commit once HEAD moves (`HEAD~1`, `@^`): the same words are then another range. */
 const MOVES_WITH_HEAD = /(^|[^\w/-])(HEAD|@)(?![\w{/-])|^HEAD\b/;
 

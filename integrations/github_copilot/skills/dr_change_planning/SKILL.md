@@ -477,7 +477,8 @@ comes from such files, and that says nothing about whether the model matches the
 reason, `list: "rangeFiles"` has every file of the range, and their diffs are yours to read. Run
 `codebase_extract` with `since`: `contentChanges` lists the files it changed, by folder (its `total` counts the folders,
 its `files` the files in them), with the code and tests that name each folder, and `storeCandidates` offers the folders that code names as files it uses, each
-with a suggested FILE_STORE `database` and a `collection` per kind of file. These are evidence, not drift,
+with a suggested FILE_STORE `database` and a `collection` per kind of file (with `since`, only the folders the range touched:
+`outsideRange` counts the rest and names the `list:` call that reads them). These are evidence, not drift,
 and nothing is staged: read the code that names the folder, then `model_add` the database and collections
 you agree with and link the tests and scripts that access them, so `changeset_impact` shows what the change
 touches and a later content change starts from the model. When the folder is not worth modelling, the plan
