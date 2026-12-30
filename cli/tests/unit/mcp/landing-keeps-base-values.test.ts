@@ -8,6 +8,7 @@
  *
  * DR_LANDING_ORDERS=<n> tries more orders than the few a normal run does (about two seconds each), from
  * DR_LANDING_FROM=<n> on. DR_LANDING_LOG=<file> gets a line for each landing: the order so far and what it did.
+ * DR_LANDING_OLD=1 drops the records of the elements changes were made on before each landing, as dr 0.25.0 does.
  */
 
 import { describe, it, expect, afterEach } from "bun:test";
@@ -43,8 +44,6 @@ describe("a landing keeps each element's values its own, in any order of moves a
     /** When this side set the value, or undefined when it didn't. */
     const setBy = (side: string, value: string) => (value.startsWith(`${side}-`) ? set.get(value) : undefined);
     await ok("changeset_create", { name: "plan", description: "The plan" });
-    const start = await places("base");
-    const idOf = (held: Places, who: string) => Object.keys(held).find((id) => held[id].who === who);
 
     const edits = new Map<string, LinkEdits>();
     const editsOf = (changeset: string) => edits.get(changeset) ?? edits.set(changeset, { added: new Set(), removed: new Set() }).get(changeset)!;
@@ -92,9 +91,7 @@ describe("a landing keeps each element's values its own, in any order of moves a
       for (const who of NAMES) {
         const had = where(shown, who).length > 0 && (!ids || where(before, who).length > 0);
         if (had && where(after, who).length === 0) wrong.push(`${who} is gone, though the plan has it`);
-        // A rename to a free id with its delete unstaged is a copy, as the view shows, where the base hasn't moved the element.
-        const copied = where(shown, who).length > 1 && idOf(before, who) === idOf(start, who);
-        if (where(after, who).length > 1 && !copied) wrong.push(`${who} is there twice`);
+        if (where(after, who).length > 1) wrong.push(`${who} is there twice`);
       }
       for (const [id, { who, ...values }] of Object.entries(before)) {
         for (const value of Object.values(values)) {

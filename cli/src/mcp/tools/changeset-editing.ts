@@ -262,7 +262,8 @@ const keepRelationshipsField = z
   .describe(
     "With elementId: keep the staged relationship changes that depend on the element's change. By default, " +
       "unstaging an element's add also drops staged relationships to it (they would dangle), and unstaging its " +
-      "delete also drops the relationship removals its cascade staged (removals staged before the delete are kept)."
+      "delete also drops the relationship removals its cascade staged (removals staged before the delete are kept). " +
+      "Unstaging the update that gives an element this id also drops the links staged on it there."
   );
 
 const unstageItemSchema = strictItem("A changes[] item", {
@@ -398,6 +399,25 @@ function selectUnstage(
     target: spec.target || undefined,
     predicate: spec.predicate,
   });
+  // Two changes at one relationship are the removal of a link and one made there since (for the element that took the
+  // id, or with other properties). Naming the relationship takes back the last; what it was made over stays (#2866).
+  const bothNamed = !!spec.source && !!spec.target;
+  const over = new Set<StagedChange>();
+  if (bothNamed) {
+    const last = new Map<string, StagedChange>();
+    for (const change of matched) {
+      const triple = stagedRelationshipTriple(change)!;
+      const key = `${graph.resolve(triple.source)}::${triple.predicate}::${graph.resolve(triple.target)}`;
+      if (last.has(key)) over.add(last.get(key)!);
+      last.set(key, change);
+    }
+    if (over.size > 0) {
+      notes.push(
+        `Kept the removal staged before each of these relationships was made again (${[...over].map((c) => c.elementId).join(", ")}): ` +
+          "unstage it with a second call if it should go too"
+      );
+    }
+  }
   // A relationship removal staged after the delete of one of its ends is that delete's cascade:
   // without it the deleted element's relationship dangles and the changeset no longer commits.
   const seq = (c: StagedChange): number => c.sequenceNumber ?? changes.indexOf(c);
@@ -415,17 +435,16 @@ function selectUnstage(
       (end) => deleteSeq.has(end) && deleteSeq.get(end)! < seq(change)
     );
   };
-  const cascaded = matched.filter((c) => deletedEndOf(c) !== undefined);
+  const cascaded = matched.filter((c) => !over.has(c) && deletedEndOf(c) !== undefined);
   const deletedEnds = [...new Set(cascaded.map((c) => deletedEndOf(c)!))].join(", ");
   const cascadeList = cascaded.map((c) => c.elementId).join(", ");
   // One end sweeps every relationship there, so it leaves a delete's cascade alone. Naming both
   // ends asks for those relationships specifically, so they go, with a warning.
-  const bothEnds = !!spec.source && !!spec.target;
   for (const change of matched) {
-    if (!bothEnds && cascaded.includes(change)) continue;
+    if (over.has(change) || (!bothNamed && cascaded.includes(change))) continue;
     selected.add(change);
   }
-  if (cascaded.length > 0 && bothEnds) {
+  if (cascaded.length > 0 && bothNamed) {
     notes.push(
       `Unstaged ${cascaded.length} relationship removal(s) cascaded from the staged delete of ${deletedEnds} ` +
         `(${cascadeList}): those relationships now dangle, so the changeset will not commit until they are ` +

@@ -7,9 +7,9 @@
  * the base each did to the links with what applying the plan's changes would leave ({@link misplacedLinks}).
  */
 
-import { standInId } from "../utils/id-generator.js";
-import type { Change, StagedChange } from "./changeset.js";
-import { asItLands, landedId, type LandingMerge, madeAgain, takerOf } from "./landing-merge.js";
+import { sameStoredId } from "../utils/id-generator.js";
+import { type Change, isLinkChange, type StagedChange } from "./changeset.js";
+import { asItLands, landedId, type LandingMerge, sameField, takerOf } from "./landing-merge.js";
 import { foldStackedUpdates } from "./staged-snapshot-fold.js";
 
 /** The element at one end of a staged link, as the plan had it. */
@@ -35,9 +35,8 @@ interface Row {
   target: string;
   layer?: string;
   targetLayer?: string;
+  properties?: Record<string, unknown>;
 }
-
-export const isLinkChange = (change: Pick<Change, "type">): boolean => change.type === "relationship-add" || change.type === "relationship-delete";
 
 /** The link a staged change adds or deletes, as it names it. */
 function rowOf(change: Change): Row | undefined {
@@ -50,8 +49,7 @@ export const linkEnds = (change: Pick<Change, "madeOn">): LinkEnds => (change.ma
 
 /** Whether two records of a link's end are of one element. An end with no record can't be told from another. */
 function sameEnd(one: LinkEnd | undefined, other: LinkEnd | undefined, at: string): boolean {
-  if (!one?.id || !other?.id || one.id === other.id) return true;
-  return standInId(one.id, at) === other.id || standInId(other.id, at) === one.id;
+  return !one?.id || !other?.id || sameStoredId(one.id, other.id, at) || sameStoredId(other.id, one.id, at);
 }
 
 /** Whether `ends` are the elements a staged link was made on, for a link named `row`. */
@@ -74,6 +72,8 @@ type BaseLookup = (id: string) => ElementRecord | undefined;
 export class ElementsById {
   /** What the applied changes left at an id: null where they took the element away. */
   private readonly held = new Map<string, Held | null>();
+  /** The dotted ids an applied change left an element at, by its stored id. */
+  private readonly places = new Map<string, Set<string>>();
   /** The last element a change took from an id. */
   private readonly left = new Map<string, Held>();
   /** Stored ids of the plan's that stand for an element the base has already, under the base's. */
@@ -106,7 +106,7 @@ export class ElementsById {
 
   /** Where the element with this stored id is. */
   wherever(id: string): { path: string; held: Held } | undefined {
-    for (const [path, held] of this.held) if (held?.id === id) return { path, held };
+    for (const path of this.places.get(id) ?? []) return { path, held: this.held.get(path)! };
     const record = this.base(id);
     const path = record?.path as string | undefined;
     return record?.id === id && path && !this.held.has(path) ? { path, held: this.inBase(path)! } : undefined;
@@ -117,13 +117,20 @@ export class ElementsById {
     return [...this.held.keys()];
   }
 
+  private put(path: string, held: Held | null): void {
+    const was = this.held.get(path);
+    if (was) this.places.get(was.id)?.delete(path);
+    this.held.set(path, held);
+    if (held) (this.places.get(held.id) ?? this.places.set(held.id, new Set()).get(held.id)!).add(path);
+  }
+
   apply(change: Change): void {
     if (isLinkChange(change)) return;
     const path = this.pathOf(change.elementId);
     const now = this.at(path);
     if (change.type === "delete") {
       if (now) this.left.set(path, now);
-      this.held.set(path, null);
+      this.put(path, null);
       return;
     }
     if (!change.after) return;
@@ -136,15 +143,15 @@ export class ElementsById {
         else if (now.id === landedId(from, path)) this.aliases.set(String(from.id), now.id);
         return;
       }
-      this.held.set(path, from?.id ? movedFrom(from, path, name) : { id: String(change.after.id ?? path), name });
+      this.put(path, from?.id ? movedFrom(from, path, name) : { id: String(change.after.id ?? path), name });
       return;
     }
     const taker = takerOf(now?.record ? asItLands(change, now.record) : change);
-    if (taker) this.held.set(path, movedFrom(taker, path, name));
+    if (taker) this.put(path, movedFrom(taker, path, name));
     else if (now) {
       const landed = takerOf(change);
       if (landed) this.aliases.set(String(landed.id), now.id);
-      this.held.set(path, now);
+      this.put(path, now);
     }
   }
 
@@ -215,17 +222,25 @@ export async function stampLinkEnds<T extends Change>(changes: ReadonlyArray<T>,
 /** The links `changes` leave of `rows`, as a landing applies them. `pathOf` reads an end named by stored id. */
 export function applyLinkChanges<T extends Row>(rows: ReadonlyArray<T>, changes: ReadonlyArray<Change>, pathOf: (end: string) => string = (end) => end): Array<T | Row> {
   const key = (row: Row) => `${pathOf(row.source)}\u0000${row.predicate}\u0000${pathOf(row.target)}`;
-  const left = new Map<string, T | Row>(rows.map((row) => [key(row), row]));
+  const left = new Map<string, T | Row>();
+  /** The links that have been at each id, some gone since. */
+  const byEnd = new Map<string, Set<string>>();
+  const put = (row: T | Row) => {
+    left.set(key(row), row);
+    for (const end of [pathOf(row.source), pathOf(row.target)]) (byEnd.get(end) ?? byEnd.set(end, new Set()).get(end)!).add(key(row));
+  };
+  rows.forEach(put);
   for (const change of changes) {
     if (change.type === "delete") {
       const path = pathOf(change.elementId);
-      for (const [at, row] of left) if (pathOf(row.source) === path || pathOf(row.target) === path) left.delete(at);
+      for (const at of byEnd.get(path) ?? []) left.delete(at);
+      byEnd.delete(path);
       continue;
     }
     const row = isLinkChange(change) ? rowOf(change) : undefined;
     if (!row) continue;
     if (change.type === "relationship-delete") left.delete(key(row));
-    else if (!left.has(key(row))) left.set(key(row), row);
+    else if (!left.has(key(row))) put(row);
   }
   return [...left.values()];
 }
@@ -240,6 +255,10 @@ interface Link {
   moved?: boolean;
 }
 
+/** A link's properties, as a refusal shows them. */
+const properties = (link: Link): string => (sameField(link.row.properties, undefined) ? "no properties" : JSON.stringify(link.row.properties));
+const sameProperties = (one: Link, other: Link): boolean => sameField(one.row.properties, other.row.properties);
+
 const linkKey = (link: Pick<Link, "source" | "predicate" | "target">) => `${link.source}\u0000${link.predicate}\u0000${link.target}`;
 
 /** The base model whose links a landing reads. */
@@ -250,7 +269,8 @@ export type LinkedModel = LayerSource & { getBaseRelationships?(): ReadonlyArray
  * one, or bring back one the base removed. By the elements at their ends, the links after it should be the base's,
  * with those the plan adds and without those it removes; one the plan both removes and adds is carried along with
  * an element it moves. Only links at an id the plan changes or links are read, and only between elements that are
- * there afterwards: a deleted element takes its links with it.
+ * there afterwards: a deleted element takes its links with it. A link's properties go by the same rule: a removal
+ * or a rename staged on other ones than the base has now would drop the base's.
  *
  * A link staged before the ends were recorded, or by an older version since, is taken to be on the elements its
  * ids name now, so it lands as it did.
@@ -284,10 +304,10 @@ export async function misplacedLinks(model: LinkedModel, changes: ReadonlyArray<
     const held = (change.type === "relationship-add" ? after : before).at(at);
     if (!made?.id) return known(held?.id ?? at);
     names.set(made.id, made.name);
-    const there = before.at(at);
-    if (there && !aliases.has(made.id) && there.id !== made.id && !after.wherever(made.id) && !base(made.id)) {
-      const again = there.record && madeAgain(change, { name: made.name }, there.record);
-      if (sameEnd(made, there, at) || again) aliases.set(made.id, there.id);
+    // Gone from the base and the plan, it is the one made under its id and name instead, by the base or by the plan:
+    // there is no other the link could be of.
+    if (held && !aliases.has(made.id) && held.id !== made.id && !after.wherever(made.id) && !base(made.id)) {
+      if (sameEnd(made, held, at) || held.name === made.name) aliases.set(made.id, held.id);
     }
     return known(made.id);
   };
@@ -323,6 +343,7 @@ export async function misplacedLinks(model: LinkedModel, changes: ReadonlyArray<
   }
   /** The dotted id an element is at after the landing. */
   const place = (id: string): string | undefined => placed.get(id) ?? after.wherever(id)?.path;
+  const takenAway = new Set(plan.filter((change) => change.type === "delete").map((change) => before.pathOf(change.elementId)));
   const stands = (link: Link) => [link.source, link.target].every((id) => !!place(id));
   // Added and removed, a link goes along with an element the plan moves, if the base has it still. One put back
   // between elements that stay where they are is added, whatever the base did.
@@ -360,6 +381,13 @@ export async function misplacedLinks(model: LinkedModel, changes: ReadonlyArray<
     }).join("; ");
   const triple = (link: Link) => `${link.row.source} ${link.predicate} ${link.row.target}`;
 
+  // The base's properties, which a removal (or the rename that carries the link) was not staged on.
+  for (const [key, removed] of removes) {
+    const now = inBase.get(key);
+    if (!now || !stands(now) || sameProperties(removed, now) || (adds.has(key) && sameProperties(adds.get(key)!, now))) continue;
+    const what = carried(key) ? `the plan moves ${said(adds.get(key)!)} along with an element` : `the plan removes ${said(removed)}`;
+    refuse(adds.get(key) ?? removed, `${what}, and the base has given it other properties since`, { base: properties(now), plan: properties(adds.get(key) ?? removed) }, carried(key));
+  }
   for (const [key, link] of wanted) {
     if (lands.has(key) || !stands(link)) continue;
     const planned = adds.get(key);
@@ -368,6 +396,12 @@ export async function misplacedLinks(model: LinkedModel, changes: ReadonlyArray<
     if (planned) refuse(planned, `the plan makes ${said(planned)}, and ${whereabouts(planned) || "it would be lost"}`, { base: null, plan: triple(planned) }, false);
     else if (hit) refuse(hit, `the plan removes ${said(hit)}, and in the base that is ${said(link)} now`, { base: triple(link), plan: null }, false);
     else refuse(link, `the base has ${said(link)}, which the plan does not move along: ${whereabouts(link) || "it would be lost"}`, { base: triple(link), plan: null }, true);
+  }
+  // Made after the plan deleted an element at its end: the delete, applied first, does not take it along.
+  const landing = new Set([...lands.values()].map(triple));
+  for (const link of adds.values()) {
+    const end = landing.has(triple(link)) && ENDS.find((side) => !after.at(link.row[side]) && takenAway.has(before.pathOf(link.row[side])));
+    if (end) refuse(link, `the plan makes ${said(link)}, and deletes ${called(link[end])}`, { base: null, plan: triple(link) }, false);
   }
   // Removed where the plan first found it, and once more where the base has it now: a rename then carried it along.
   for (const key of again.keys()) {
@@ -378,10 +412,13 @@ export async function misplacedLinks(model: LinkedModel, changes: ReadonlyArray<
     if (wanted.has(key) || !stands(link)) continue;
     const [added, removed] = [adds.get(key), removes.get(key)];
     if (removed && added) refuse(added, `the plan moves ${said(added)} along with an element, and the base has removed it since`, { base: null, plan: triple(added) }, true);
-    else if (removed) refuse(removed, `the plan removes ${said(removed)}, and it would be left as ${triple(link)}: ${whereabouts(removed)}`, { base: triple(link), plan: null }, false);
+    else if (removed) refuse(removed, `the plan removes ${said(removed)}, and it would be left as ${triple(link)}: ${whereabouts(removed) || "the element is there twice"}`, { base: triple(link), plan: null }, false);
     else {
-      const was = [...adds.values(), ...removes.values(), ...inBase.values()].find((other) => triple(other) === triple(link) && linkKey(other) !== key);
-      refuse(was ?? link, was ? `${said(was)} would be that of another element: ${whereabouts(was)}` : `${said(link)} is one neither the plan nor the base made`, { base: triple(link), plan: null }, false);
+      const is = (other: Link) => triple(other) === triple(link) && linkKey(other) !== key;
+      const planned = [...adds.values()].find(is);
+      const was = planned ?? [...removes.values(), ...inBase.values()].find(is);
+      const values = planned ? { base: null, plan: triple(planned) } : { base: triple(link), plan: null };
+      refuse(was ?? link, was ? `${said(was)} would be that of another element: ${whereabouts(was)}` : `${said(link)} is one neither the plan nor the base made`, values, false);
     }
   }
   return [...refused.values()];

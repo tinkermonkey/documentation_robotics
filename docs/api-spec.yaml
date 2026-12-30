@@ -264,9 +264,10 @@ components:
                       the current base is not one); removed-in-base: a staged
                       update or recreate of one the base removed;
                       linked-in-base: a staged delete of one the base has since
-                      linked, whose new relationship the delete would remove, or
-                      a staged update that gives the element's id to another,
-                      which then keeps that relationship"
+                      linked, whose new relationship the delete would remove,
+                      or, in a changeset an older version staged, an update that
+                      gives the element's id to another, which then keeps that
+                      relationship"
                   consequence:
                     type: string
                     description:
@@ -5983,8 +5984,9 @@ paths:
                                     recreate of one the base removed;
                                     linked-in-base: a staged delete of one the
                                     base has since linked, whose new
-                                    relationship the delete would remove, or a
-                                    staged update that gives the element's id to
+                                    relationship the delete would remove, or, in
+                                    a changeset an older version staged, an
+                                    update that gives the element's id to
                                     another, which then keeps that relationship"
                                 consequence:
                                   type: string
@@ -6452,8 +6454,9 @@ paths:
                                     recreate of one the base removed;
                                     linked-in-base: a staged delete of one the
                                     base has since linked, whose new
-                                    relationship the delete would remove, or a
-                                    staged update that gives the element's id to
+                                    relationship the delete would remove, or, in
+                                    a changeset an older version staged, an
+                                    update that gives the element's id to
                                     another, which then keeps that relationship"
                                 consequence:
                                   type: string

@@ -498,3 +498,8 @@ export function deterministicUUID(path: string): string {
 export function standInId(id: string, path: string): string {
   return deterministicUUID(`${id}@${path}`);
 }
+
+/** Whether the element at `path` with the stored id `held` is the one known as `id`. */
+export function sameStoredId(id: string, held: unknown, path: string): boolean {
+  return held === id || held === standInId(id, path);
+}

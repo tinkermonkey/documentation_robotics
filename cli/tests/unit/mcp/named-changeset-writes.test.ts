@@ -271,6 +271,8 @@ describe("a write that names its changeset", () => {
 
   it("leaves both changesets as they were when the call's write fails", async () => {
     const before = await activeState();
+    const otherChanges = async () => (await new StagedChangesetStorage(rootPath).list()).find((c) => c.name === "other")!.changes;
+    const others = await otherChanges();
     const original = StagedChangesetStorage.prototype.addChanges;
     let writes = 0;
     // The delete and the removal of its relationship are one write.
@@ -287,6 +289,7 @@ describe("a write that names its changeset", () => {
     }
     expect(writes).toBe(1);
     expect(await activeState()).toBe(before);
+    expect(await otherChanges()).toEqual(others);
     expect((await ok("model_show", { id: BASE_SVC })).text).toContain(BASE_SVC);
     expect((await ok("model_add", goal("after"))).changeset).toBe("active");
   });

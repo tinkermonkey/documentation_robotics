@@ -30,7 +30,7 @@ import { BASE_INDEX_IGNORE, writeBaseIndexIgnore } from "./changeset-base-index-
 import { BaseSnapshotManager, CONTENT_SNAPSHOT_PREFIX, isContentSnapshot } from "./base-snapshot-manager.js";
 import { ChangesetGraph, elementFromRecord, relationshipKey, type GraphElement } from "./changeset-graph.js";
 import type { Model } from "./model.js";
-import { elementAt, isElementRecord, isUnclear, KEEP_BASE_HINT, keptHint, mergeSummary, readLandingMerges, unsentFields, type FieldMerge, type KeptField, type LandingMerge, type OnConflict, UNCLEAR_HINT, takerOf } from "./landing-merge.js";
+import { elementAt, isElementRecord, isUnclear, KEEP_BASE_HINT, keptHint, mergeSummary, readLandingMerges, unsentFields, type FieldMerge, type KeptField, type LandingMerge, type OnConflict, sameField, UNCLEAR_HINT, takerOf } from "./landing-merge.js";
 
 export const BASE_INDEX_FILE = "base-index.json";
 
@@ -170,7 +170,7 @@ export function overlapConsequence(
       if (lastOp === "update") {
         return {
           consequence:
-            "The base linked this element after the plan gave its id to another; landing leaves that relationship on the element that took the id.",
+            "The base linked this element after the plan gave its id to another; landing this plan, which an older dr staged, leaves that relationship on the element that took the id.",
           resolve: "Stage the relationship's delete if it was for the element replaced, or leave it.",
         };
       }
@@ -433,9 +433,10 @@ export interface ChangesetDrift {
    * - `linked-in-base`: a delete of an element the base has a relationship on that the plan stages
    *   no delete for (one the base gained after the delete was staged): landing the delete purges
    *   it. Read from the base as it is now, so a re-baseline does not clear it; staging the
-   *   relationship's delete, or unstaging the element's, does. Also an element whose id the plan
-   *   gives to another, when the base gained a relationship on it since the base index: landing
-   *   leaves it on the element that took the id. One listed for another reason says so there.
+   *   relationship's delete, or unstaging the element's, does. Also, in a plan whose changes don't
+   *   say which element they were made on, one whose id the plan gives to another, when the base
+   *   gained a relationship on it since the base index: landing leaves it on the element that took
+   *   the id. In any other plan the landing is refused (`changed-in-base`, `merge.unclear`, #2866).
    * - `endpoint-removed-in-base`: a relationship the plan adds or deletes with an end on a base
    *   element that was removed since (`endpoints` names those ends).
    *
@@ -676,6 +677,7 @@ export async function describeDrift(
   // `stagedOn` is the element as its first staged change found it (that change's `before`): what
   // the plan's change to the element was made on.
   const net = new Map<string, "add" | "delete">();
+  const linkProperties = new Map<string, unknown>();
   const elementOps = new Map<string, string>();
   const addedHere = new Set<string>();
   const staged = { adds: new Set<string>(), deletes: new Set<string>(), replaced: new Map<string, Changeset["changes"][number]>() };
@@ -693,6 +695,7 @@ export async function describeDrift(
       const key = relationshipKey({ source: graph.resolve(source), predicate, target: graph.resolve(target) });
       if (change.type === "relationship-add" && !net.has(key)) addedHere.add(key);
       net.set(key, change.type === "relationship-add" ? "add" : "delete");
+      if (change.type === "relationship-add" && change.after?.properties) linkProperties.set(key, change.after.properties);
     } else {
       const id = graph.resolve(change.elementId);
       if (!elementOps.has(id)) {
@@ -727,7 +730,14 @@ export async function describeDrift(
 
   const inBase = graph.alreadyInBase();
   for (const element of inBase.elements) flagElement(element.id, "already-in-base");
-  for (const rel of inBase.relationships) flagRelationship(relationshipKey(rel), "already-in-base");
+  for (const rel of inBase.relationships) {
+    const key = relationshipKey(rel);
+    flagRelationship(key, "already-in-base");
+    const own = linkProperties.get(key);
+    if (own && !sameField(own, rel.properties)) {
+      overlapping.relationships.at(-1)!.consequence += ` Its properties there are others than the plan's (${JSON.stringify(own)}), which don't land.`;
+    }
+  }
 
   // Staged deletes of what the base no longer has.
   for (const [key, op] of net) {
@@ -928,7 +938,7 @@ export async function describeDrift(
     if (now && elementAt(change, now.toJSON() as unknown as Record<string, unknown>) === "took") continue;
     const listed = overlapping.elements.find((entry) => entry.id === id);
     if (!listed) flagElement(id, "linked-in-base");
-    else listed.consequence += ` The base also linked it (${links.join(", ")}): landing leaves that on the element that took the id.`;
+    else if (!listed.merge?.unclear) listed.consequence += ` The base also linked it (${links.join(", ")}): landing leaves that on the element that took the id.`;
   }
 
   const baseChanged =

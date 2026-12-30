@@ -128,7 +128,8 @@ export type RelationshipAddPlan =
 export function planRelationshipAdd(
   graph: ChangesetGraph,
   changeset: Changeset,
-  triple: RelationshipTriple
+  triple: RelationshipTriple,
+  properties?: Record<string, unknown>
 ): RelationshipAddPlan {
   const existing = graph.getRelationship(triple.source, triple.predicate, triple.target);
   if (!existing) return { action: "stage" };
@@ -138,6 +139,8 @@ export function planRelationshipAdd(
   const own = deletes.filter((change) => madeOnEnds(change, ends, triple));
   // Every deletion is of another element's link, at an id it gave up: this one is new (#2866).
   if (deletes.length > 0 && own.length === 0) return { action: "stage" };
+  // Removed, then made with other properties: that is how a link's properties change.
+  if (properties !== undefined && stableJson(properties) !== stableJson(existing.properties ?? {})) return { action: "stage" };
   return { action: "restore", keys: own };
 }
 
@@ -782,7 +785,7 @@ export async function planRelationshipBatch(
 
     // Ends this batch adds are checked in the projection too: one the changeset deleted and the
     // batch re-adds may have relationships whose deletion is staged, which are restored.
-    const plan = planRelationshipAdd(graph, changeset, triple);
+    const plan = planRelationshipAdd(graph, changeset, triple, item.properties);
     if (plan.action === "duplicate") {
       // Already there: a no-op, unless it was sent with other properties, which an add never changes.
       const there = graph.getRelationship(triple.source, triple.predicate, triple.target);

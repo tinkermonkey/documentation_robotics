@@ -274,7 +274,7 @@ export async function addRelationship(
     // leave the changeset naming the element two ways (#2045).
     source = pathIdOf(graph, source, resolvedSourceElement);
     target = pathIdOf(graph, target, resolvedTargetElement);
-    const plan = planRelationshipAdd(graph, activeChangeset, { source, predicate, target });
+    const plan = planRelationshipAdd(graph, activeChangeset, { source, predicate, target }, properties);
     if (plan.action === "duplicate") {
       return "duplicate";
     }

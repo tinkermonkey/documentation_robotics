@@ -24,8 +24,7 @@ import path from "node:path";
 import { hasConflictMarkers } from "./model-merge-conflicts.js";
 import yaml from "yaml";
 import { atomicWrite, ensureDir } from "../utils/file-io.js";
-import type { LandedPart, StagedChange } from "./changeset.js";
-import { isLinkChange } from "./link-ends.js";
+import { isLinkChange, type LandedPart, type StagedChange } from "./changeset.js";
 
 /** The folder of a plan's landed-part records, inside the plan's changeset folder. */
 export const LANDED_DIR = "landed";

@@ -445,7 +445,8 @@ supposed to confirm it, and git already shows everything that changed.
 - A link names its ends by id, so a staged link says which elements it was made on: its `madeOn` holds, for each end (`source`, `target`) that is an
   element, the stored id, the name and, where the plan moves the element, the `path` it had (#2866). An added link has the elements the plan has at its
   ends once the call is staged, a removed one those it had before. When the plan removes a link of one element and then makes the same link for the
-  element that takes its id, both changes are staged, and `relationship_add` puts a removed link back only for the element it was removed from. The
+  element that takes its id, both changes are staged, and `relationship_add` puts a removed link back only for the element it was removed from, and
+  only with the properties it had: with others, both changes are staged too, which is how a link's properties change. The
   record is no part of what a landed part is recognized by. An older dr (0.25.0) reads such a plan without the record and lands links by id, in order;
   one that writes to the changeset drops the record from every link, and they then land as they did before 0.26.0.
 - A landing of element changes is refused, whatever `onConflict` says, and writes nothing, where it is seen to put an edit on an element it was not made to,
@@ -465,9 +466,11 @@ supposed to confirm it, and git already shows everything that changed.
 
   - a link would not end up between its own elements (#2866): one the plan adds or removes on an id the base has given to another element, one the
     base made on an element the plan moves or replaces, which the plan does not bring along, or one a rename carries that the base has removed since.
+    So is a link the plan carries or removes whose properties the base has changed since. A link both sides add stays as the base has it, and the drift
+    says when the plan's properties are others. One made on an element that is gone is taken to be on the element of the same id and name there now.
     A link goes with an element that is deleted, as ever, and one the base made on an element the plan only deletes is named, not refused.
-  - an element would be at two ids: the plan gives it another element's id and the change that took it from its old one is unstaged, or the plan moves it
-    from both the id it had and the one the base has moved it to. One renamed to a free id, with the delete at its old id unstaged, lands as a copy.
+  - an element would be at two ids: the plan renames it and the change that took it from its old id is unstaged, or the plan moves it
+    from both the id it had and the one the base has moved it to. For a copy, add a new element (`model_add`).
 
   The refusal, and `unclear` in the drift's `merge`, name both elements and the values at stake. `keep-base` can't settle it: a value of one element is
   not one to keep on another. Read them (`model_show` with `base: true`), unstage the plan's changes to those ids and the links a rename moved
@@ -1592,7 +1595,7 @@ The full brief:
   staged changes the base now overlaps (`overlapping`: adds the base already has, deletes of what
   it no longer has, any staged change of an element whose base content is not what that change was
   staged on (`changed-in-base`) or that the base removed, deletes of elements the base has since
-  linked, or whose id the plan gave to another element (`linked-in-base`), and relationships the plan adds or deletes with an end on a base
+  linked (`linked-in-base`), and relationships the plan adds or deletes with an end on a base
   element that was removed since, as `endpoint-removed-in-base` with the `endpoints`) and, when the
   changeset has a base index, what was added, removed or changed in the base (`baseChanges`). The
   overlaps are always all of them; the five `baseChanges` lists are a page of 50 entries each by

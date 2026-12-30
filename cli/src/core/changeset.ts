@@ -277,6 +277,8 @@ export function dedupeTombstones(unstaged: UnstagedChange[]): UnstagedChange[] {
   });
 }
 
+export const isLinkChange = (change: Pick<Change, "type">): boolean => change.type === "relationship-add" || change.type === "relationship-delete";
+
 /**
  * The changes without the copy of a staged link that lacks the elements it was made on (`madeOn`), where the copy that
  * has them is there too: an older version saved the plan on one branch, and a git merge kept both lines (#2866).
@@ -284,9 +286,8 @@ export function dedupeTombstones(unstaged: UnstagedChange[]): UnstagedChange[] {
 function withoutUnstampedCopies<T extends Change>(changes: T[]): T[] {
   const same = ({ type, elementId, before, after, timestamp, ...rest }: T) =>
     JSON.stringify([(rest as Partial<StagedChange>).sequenceNumber, type, elementId, timestamp, before ?? null, after ?? null]);
-  const isLink = (change: T) => change.type === "relationship-add" || change.type === "relationship-delete";
-  const stamped = new Set(changes.filter((change) => isLink(change) && change.madeOn).map(same));
-  return stamped.size === 0 ? changes : changes.filter((change) => !isLink(change) || change.madeOn || !stamped.has(same(change)));
+  const stamped = new Set(changes.filter((change) => isLinkChange(change) && change.madeOn).map(same));
+  return stamped.size === 0 ? changes : changes.filter((change) => !isLinkChange(change) || change.madeOn || !stamped.has(same(change)));
 }
 
 /**
@@ -297,7 +298,8 @@ function withoutUnstampedCopies<T extends Change>(changes: T[]): T[] {
  * in order, the first change with a number keeps it and a later one takes the next number not used
  * by any change (never below `floor`: pass `nextSequenceNumber(changeset)` so a number an unstaged
  * change used is not reused). The result depends only on the file's order, so both checkouts of a
- * merged changeset renumber it the same way. Changes with no number are left alone.
+ * merged changeset renumber it the same way. Changes with no number are left alone. Of a link both sides
+ * hold, one with the elements it was made on and one without, the first stays ({@link withoutUnstampedCopies}).
  */
 export function renumberDuplicateSequences<T extends Change>(all: T[], floor = 0): T[] {
   const changes = withoutUnstampedCopies(all);

@@ -102,6 +102,8 @@ describe("a landing puts a link between its own elements, or names them", () => 
       const said = await refusal({ onConflict });
       expect(said).toContain('"thing"');
       expect(said).toContain('"third"');
+      // The base has no such link: only the plan's value is one.
+      expect(said).toContain(`the plan "${THING} serves ${SELLER}"`);
     }
   });
 
@@ -131,10 +133,139 @@ describe("a landing puts a link between its own elements, or names them", () => 
     expect(await refusal()).toContain(`the base has moved it to ${SPARE}`);
   });
 
-  it("refuses to land an element twice when the base moved it too", async () => {
-    await take(OTHER, THIRD);
+  it.each([
+    ["other to its free id first", [[SPARE, OTHER], [THING, SPARE], [OTHER, THING]]],
+    ["thing first", [[THING, OTHER], [SPARE, THING], [OTHER, SPARE]]],
+  ])("refuses to land an element twice when both renamed it and the plan swaps the two, %s", async (_, moves) => {
+    await w.ok("model_update", { id: OTHER, newId: SPARE });
     await base(() => take(OTHER, THING));
-    await refusal();
+    for (const [id, newId] of moves) await w.call("model_update", { id, newId });
+    expect(await refusal()).toContain('"other"');
+  });
+
+  it("refuses to leave a renamed element at its old id as well", async () => {
+    await w.ok("model_update", { id: OTHER, newId: SPARE });
+    await w.ok("changeset_unstage", { changeset: "plan", elementId: OTHER });
+    expect(await refusal()).toContain(`no change of it takes it from ${OTHER}, so it would be there twice`);
+  });
+
+  it("leaves the link of a deleted element with it when the element at the other end is renamed", async () => {
+    await w.ok("model_delete", { id: OTHER });
+    await base(() => w.ok("relationship_add", { source: OTHER, predicate: "depends-on", target: THING }));
+    await w.ok("model_update", { id: THING, newId: SPARE });
+    expect((await land()).isError).toBeFalsy();
+    expect(await w.links("base")).toEqual(new Set([`thing serves ${BUYER}`]));
+  });
+
+  it("refuses a staged link to an element the plan deletes", async () => {
+    await w.ok("relationship_add", { source: THIRD, predicate: "depends-on", target: THING });
+    const storage = new StagedChangesetStorage(w.rootPath);
+    const link = (await links())[0];
+    await w.ok("relationship_delete", { source: THIRD, predicate: "depends-on", target: THING });
+    await w.ok("model_delete", { id: THING });
+    const older = await plan();
+    older.changes.push({ ...link, sequenceNumber: 90 } as StagedChange);
+    await storage.save(older);
+    clearModelCache();
+    expect(await refusal()).toContain("and deletes \"thing\"");
+  });
+
+  describe("with properties", () => {
+    const LINK = { source: THIRD, predicate: "serves", target: SELLER };
+    const add = (note: string) => w.ok("relationship_add", { ...LINK, properties: { note } });
+    const notes = async () => {
+      clearModelCache();
+      return (await Model.load(w.rootPath)).getBaseRelationships().filter((r) => r.target === SELLER).map((r) => [r.source, r.properties?.note]);
+    };
+    const again = async (note: string) => {
+      await base(() => w.ok("relationship_delete", LINK));
+      await base(() => add(note));
+    };
+    beforeEach(() => base(() => add("old")));
+
+    it("changes them by a delete and an add, and takes the add back alone", async () => {
+      await w.ok("relationship_delete", LINK);
+      await add("new");
+      expect((await links()).map((c) => c.type)).toEqual(["relationship-delete", "relationship-add"]);
+      await w.ok("changeset_unstage", { changeset: "plan", ...LINK });
+      expect((await links()).map((c) => c.type)).toEqual(["relationship-delete"]);
+      await add("new");
+      expect((await land()).isError).toBeFalsy();
+      expect(await notes()).toEqual([[THIRD, "new"]]);
+    });
+
+    it("says so when the base has added the link with others", async () => {
+      const [mine, theirs] = ["mine", "theirs"].map((note) => ({ source: OTHER, predicate: "serves", target: SELLER, properties: { note } }));
+      await w.ok("relationship_add", mine);
+      await base(() => w.ok("relationship_add", theirs));
+      const result = await land();
+      expect(result.isError).toBeFalsy();
+      expect(result.content[0].text).toContain("others than the plan's");
+      expect(await notes()).toContainEqual([OTHER, "theirs"]);
+    });
+
+    it("restores the link when they are the same", async () => {
+      await w.ok("relationship_delete", LINK);
+      await add("old");
+      expect(await links()).toEqual([]);
+    });
+
+    it("carries changed ones with a rename", async () => {
+      await w.ok("relationship_delete", LINK);
+      await add("new");
+      await w.ok("model_update", { id: THIRD, newId: SPARE });
+      expect((await land()).isError).toBeFalsy();
+      expect(await notes()).toEqual([[SPARE, "new"]]);
+    });
+
+    it("refuses a rename or a removal that would drop the ones the base gave it since", async () => {
+      await w.ok("model_update", { id: THIRD, newId: SPARE });
+      await again("newer");
+      expect(await refusal()).toContain("the base has given it other properties since");
+      await w.ok("changeset_unstage", { changeset: "plan", elementId: SPARE });
+      await w.ok("changeset_unstage", { changeset: "plan", elementId: THIRD });
+      await w.ok("relationship_delete", LINK);
+      await again("newest");
+      expect(await refusal()).toContain("the plan removes the link serves");
+      expect(await notes()).toEqual([[THIRD, "newest"]]);
+    });
+  });
+
+  describe("on an element made again under its id and name", () => {
+    const EXTRA = "product.feature.extra";
+    const feature = (description: string) =>
+      w.ok("model_add", { layer: "product", type: "feature", name: "extra", description, attributes: { priority: "high", status: "planned", size: "xl" } });
+    const link = () => w.ok("relationship_add", { source: EXTRA, predicate: "serves", target: SELLER });
+    const lands = async () => {
+      expect((await land()).isError).toBeFalsy();
+      clearModelCache();
+      expect((await Model.load(w.rootPath)).getBaseRelationships().some((r) => r.source === EXTRA && r.target === SELLER)).toBe(true);
+    };
+
+    it("lands when the plan stages the element again", async () => {
+      await feature("first");
+      await link();
+      await w.ok("changeset_unstage", { changeset: "plan", elementId: EXTRA, keepRelationships: true });
+      await feature("again");
+      await lands();
+    });
+
+    it("lands when another plan landed the element first", async () => {
+      await feature("planned");
+      await link();
+      await base(() => feature("built"));
+      await w.ok("changeset_unstage", { changeset: "plan", elementId: EXTRA, keepRelationships: true });
+      await lands();
+    });
+
+    it("lands the rest after the part with the element was skipped", async () => {
+      await feature("planned");
+      await link();
+      await base(() => feature("built"));
+      expect((await land({ ids: [EXTRA], crossing: "leave" })).isError).toBeFalsy();
+      await w.call("changeset_activate", { changeset: "plan" });
+      if ((await plan())?.status === "staged" && (await links()).length > 0) await lands();
+    });
   });
 
   it("lands links the base has already, and a delete over a link the base added", async () => {

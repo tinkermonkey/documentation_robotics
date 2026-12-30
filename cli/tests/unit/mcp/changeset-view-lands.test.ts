@@ -1390,11 +1390,10 @@ describe("a base edit made after another element took a deleted element's id (#2
     await ok("relationship_add", { source: THING, predicate: "serves", target: "product.persona.buyer" });
     const result = await ok("changeset_overlaps", { changesets: ["plan", "edit", "link"] });
     expect(result.suggestedOrder.indexOf("edit")).toBeLessThan(result.suggestedOrder.indexOf("plan"));
-    // The link ends on the element that takes the id whichever lands first.
     // The edit and the plan can't both land as they are: the second of the two is refused.
     expect(result.overlaps.filter((o: any) => o.severity === "conflict").map((o: any) => o.of).sort()).toEqual(["element", "relationship"]);
     expect(JSON.stringify(result)).toContain("'plan' is refused, naming it");
-    expect(JSON.stringify(result)).toContain("whichever lands first, the link ends on that one");
+    expect(JSON.stringify(result)).toContain("once one of the two has landed, the other is refused, naming it");
     expect(JSON.stringify(result)).toContain("gives this element's id to another element");
     expect(JSON.stringify(result)).not.toContain("adds it again");
   });
@@ -1676,27 +1675,15 @@ describe("a base edit made after another element took a deleted element's id (#2
       expect((await landsAsShown()).attributes.status).toBe("developing");
     });
 
-    it("stays with one of them when the plan leaves the element at its old id too, however often", async () => {
+    it("stays with one of them in the view when the plan leaves the element at its old id too, which doesn't land", async () => {
       await twins();
-      const copy = async () => {
-        await rename(OTHER, FRESH);
-        await ok("changeset_unstage", { changeset: "plan", ids: [OTHER] });
-      };
-      await inBase("copy", async () => {
-        await rename(OTHER, FRESH);
-        await ok("changeset_unstage", { changeset: "copy", ids: [OTHER] });
-      });
-      await inBase("on", () => rename(FRESH, THIRD));
-      await copy();
-      const ids = async (of: "base" | "view") => {
-        const model = await Model.load(rootPath);
-        const layer = of === "base" ? await model.getBaseLayer("product") : await model.getLayer("product");
-        return [THING, OTHER, THIRD, FRESH].map((id) => layer!.getElement(id)!.id);
-      };
-      const shown = await ids("view");
-      expect(new Set(shown).size).toBe(4);
-      await ok("changeset_commit", { changeset: "plan" });
-      expect(await ids("base")).toEqual(shown);
+      await rename(OTHER, FRESH);
+      await ok("changeset_unstage", { changeset: "plan", ids: [OTHER] });
+      const layer = (await (await Model.load(rootPath)).getLayer("product"))!;
+      expect(new Set([THING, OTHER, FRESH].map((id) => layer.getElement(id)!.id)).size).toBe(3);
+      const refused = await call("changeset_commit", { changeset: "plan" });
+      expect(refused.isError).toBe(true);
+      expect(refused.content[0].text).toContain("so it would be there twice");
     });
 
     it("is not deleted, with the links that name it, by a plan that deletes it at the id it has left", async () => {

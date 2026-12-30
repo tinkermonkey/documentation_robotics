@@ -35,7 +35,7 @@
  * so what it shows is what lands (#2732).
  */
 
-import { deterministicUUID, standInId } from "../utils/id-generator.js";
+import { deterministicUUID, sameStoredId, standInId } from "../utils/id-generator.js";
 import { readStagedSourceReference, setStagedSourceReference } from "./staged-source-reference.js";
 import { foldStackedUpdates } from "./staged-snapshot-fold.js";
 import { type LinkedModel, misplacedLinks } from "./link-ends.js";
@@ -344,7 +344,7 @@ export function takerOf(change: Pick<Change, "before" | "madeOn">): Record<strin
  * stands in for it there (`Layer.settleStoredIds`).
  */
 export function elementAt(change: Pick<Change, "before" | "after" | "madeOn">, base: Record<string, unknown>): "replaced" | "took" | "another" {
-  const has = (id: unknown): boolean => !!id && (base.id === id || base.id === standInId(String(id), String(base.path)));
+  const has = (id: unknown): boolean => !!id && sameStoredId(String(id), base.id, String(base.path));
   if (has(takerOf(change)?.id)) return "took";
   const replaced = recordedBefore(change)?.id ?? change.after?.id;
   return !base.id || !replaced || has(replaced) ? "replaced" : "another";
@@ -523,10 +523,9 @@ function misplacedEdits(folded: ReadonlyArray<Staged>, baseElement: BaseElement)
     const old = String(now.path);
     const leaves = first.get(old);
     if (!leaves || (leaves.type !== "delete" && !takerOf(asItLands(leaves, now)))) {
-      // Left where the plan found it as well, once the change that took it from there is unstaged. At a free id that
-      // is a copy, which loses nothing; at another element's, what is left of a swap would lose that one.
+      // Left where the plan found it as well, once the change that took it from there is unstaged, or gives that id back.
       if (old === from.path) {
-        if (takerOf(change)) {
+        if (change.madeOn) {
           refuse(change, path, {
             moves: true,
             ...unclearMerge(`the plan moves ${called(from)} to ${path}, and no change of it takes it from ${old}, so it would be there twice`, [{ field: "path", base: old, plan: path }]),
@@ -671,7 +670,9 @@ export const isUnclear = (merge: FieldMerge): boolean => !!merge.unclear;
 export const UNCLEAR_HINT =
   "read the elements named as the base has them now (model_show with base: true). Then changeset_unstage the plan's changes to those ids, " +
   "with the links a rename moved (each relationship change on either id: changeset_show lists them), and stage again what is still to do: " +
-  "the delete or the rename (model_delete, model_update with newId), or an edit of the element there now (model_update)";
+  "the delete or the rename (model_delete, model_update with newId), an edit of the element there now (model_update), or a link " +
+  "(changeset_unstage takes one by source and target, and relationship_add or relationship_delete stages it). " +
+  "When only a part is landing, adding the other element named to it can be enough";
 
 /**
  * A staged update whose `before` is no element (none, or a farm sync's source file), as the update it

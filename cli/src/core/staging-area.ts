@@ -28,7 +28,7 @@ import {
 import { changesetNotStagedError, LANDED_PLAN_NEXT_STEP, landedActiveChangesetError, landingLockOwner, refuseWhileLanding, ChangesetRemovalRefusedError } from "./changeset-write-refusal.js";
 import { BaseSnapshotManager } from "./base-snapshot-manager.js";
 import { assertRunningCodeInstalled } from "../utils/running-code.js";
-import { type Change, Changeset, StagedChange, withSequenceNumbers, type ChangesetStatus, type LandedPart } from "./changeset.js";
+import { type Change, Changeset, isLinkChange, StagedChange, withSequenceNumbers, type ChangesetStatus, type LandedPart } from "./changeset.js";
 import { ChangesetValidator } from "./changeset-validator.js";
 import { fileExists } from "../utils/file-io.js";
 import { AnnotationStore, STAGED_ANNOTATIONS_DIR } from "./annotation-store.js";
@@ -59,7 +59,7 @@ import {
   SeverityNumber,
 } from "../telemetry/index.js";
 import type { ChangesetOrigin } from "./changeset-review.js";
-import { isLinkChange, stampLinkEnds } from "./link-ends.js";
+import { stampLinkEnds } from "./link-ends.js";
 import { mergeConflictRefusal } from "./model-merge-conflicts.js";
 import {
   creationPurpose,

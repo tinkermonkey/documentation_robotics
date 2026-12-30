@@ -18,7 +18,7 @@ import { compactChange, nextSequenceNumber, sequenceOf } from "./changeset.js";
 import type { SourceReference } from "../types/source-reference.js";
 import { readStagedSourceReference, stagedSourceReference } from "./staged-source-reference.js";
 import { readAcceptedGaps, type AcceptedGap } from "./accepted-gaps.js";
-import { fieldsOf, mergeStagedChange, takeFields, takerOf } from "./landing-merge.js";
+import { fieldsOf, mergeStagedChange, sameField, takeFields, takerOf } from "./landing-merge.js";
 import { foldStackedUpdates } from "./staged-snapshot-fold.js";
 import { ElementsById, type LinkEnds, linkEnds, madeOnEnds } from "./link-ends.js";
 import { loadDependencyChain, type MissingDependency } from "./changeset-dependencies.js";
@@ -511,7 +511,8 @@ export class ChangesetGraph {
         }
         // Of another element than the one whose link this changeset deleted here: a link of its own (#2866).
         const deletion = existing?.status === "deleted" ? this.deletedBy.get(key) : undefined;
-        const another = !!deletion && !madeOnEnds(deletion, linkEnds(change), rel);
+        // So is one made again with other properties than it had.
+        const another = !!deletion && (!madeOnEnds(deletion, linkEnds(change), rel) || !sameField(data.properties, existing?.properties));
         if (another) this.covered.set(key, existing!);
         this.relationshipsByKey.set(key, {
           ...rel,

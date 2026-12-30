@@ -107,7 +107,7 @@ interface ElementTouch {
   afterRecord?: Record<string, unknown>;
   /** The changeset deletes the element and adds it again: it lands whole, merged with nothing. */
   replaced?: boolean;
-  /** The element the changeset gives this one's id to, as it found that one (`takerOf`): it lands whole, and keeps the links on the id. */
+  /** The element the changeset gives this one's id to, as it found that one (`takerOf`): it lands whole. */
   taken?: Record<string, unknown>;
 }
 
@@ -789,8 +789,8 @@ function describeLink(
     return {
       reason: "endpoint-changed-elsewhere",
       severity: "conflict",
-      consequence: `${prefix}The link ends on ${end}, whose id '${taker}' gives to another element: whichever lands first, the link ends on that one.`,
-      resolve: `Nothing, if the link is right for the element that takes the id. Otherwise unstage it in '${linker}'.`,
+      consequence: `${prefix}The link ends on ${end}, whose id '${taker}' gives to another element: once one of the two has landed, the other is refused, naming it.`,
+      resolve: `Unstage the link in '${linker}'. If the element that takes the id should have it, add it again once '${taker}' has landed.`,
     };
   }
   if (raw.kind === "link-to-added") {

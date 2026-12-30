@@ -2,9 +2,9 @@
  * Whatever two branches move, replace, edit, link and delete, merging one into the other puts no value or link on
  * another element than its own, and drops none without naming the element (#2866, #2851): by `changeset_merge`,
  * staged and landed, with this branch sometimes changed again in between, and by `git merge` through the model
- * merge driver. The orders are generated (see tests/helpers/moving-elements.ts, and its DR_LANDING_* settings).
+ * merge driver. The orders are generated (see tests/helpers/moving-elements.ts, and its DR_LANDING_* settings, which choose the orders).
  *
- * Neither holds yet, so both run only when DR_LANDING_ORDERS asks for them: a merge compares the branches by dotted
+ * Neither holds yet, so both run only with DR_MERGE_ORDERS=1: a merge compares the branches by dotted
  * id, and has to by stored id (#2866 for `changeset_merge`, #2851 for the driver).
  */
 import { describe, it, expect, afterEach } from "bun:test";
@@ -116,7 +116,7 @@ async function land(w: MovingElements, side: string, name: string): Promise<void
   clearModelCache();
 }
 
-const ASKED = !!process.env.DR_LANDING_ORDERS;
+const ASKED = !!process.env.DR_MERGE_ORDERS;
 
 describe.skipIf(!ASKED)("a merge keeps each element's values and links its own, in any order of moves and edits (#2866)", () => {
   it.each(ordersToTry([...Array(6).keys()]))("changeset_merge, order %i", async (seed) => {
