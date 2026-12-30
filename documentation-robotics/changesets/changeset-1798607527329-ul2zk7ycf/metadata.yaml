@@ -1,0 +1,17 @@
+id: changeset-1798607527329-ul2zk7ycf
+name: changeset-reads-fit-their-budget
+description: |-
+  Keep the changeset reads within their size budget on a large plan, still showing a useful page, with every cut naming the call that reads the rest (#2699).
+
+  **In scope:**
+  - `changeset_brief`: the default compact answer (15 KB or `targetBytes`), `sections` answers, and `detail: "full"` (40 KB or `targetBytes`) are paged by bytes; one element with many connections has them paged.
+  - `changeset_impact` and `changeset_show`: default pages sized by bytes.
+
+  **Done when:** every answer of these reads fits its budget on this repository's large changesets, and following the calls an answer names reaches everything.
+created: 2026-12-30T05:12:07.706Z
+modified: 2026-12-30T08:33:01.641Z
+status: committed
+baseSnapshot: v2:sha256:6bd365aaa701d94b3ad1248debda61b9983eadc33a135a4624f56323ae6c9896
+origin:
+  kind: plan
+purpose: plan

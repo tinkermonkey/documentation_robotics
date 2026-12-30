@@ -12114,6 +12114,12 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.brief-sections
+  target: data-model.objectschema.brief-gap
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.brief-sections
   target: data-model.objectschema.changeset-brief
   predicate: accesses
   layer: application
@@ -12127,6 +12133,12 @@
   category: structural
 - source: application.applicationfunction.brief-sections
   target: data-model.objectschema.compact-layer-change
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.brief-sections
+  target: data-model.objectschema.page
   predicate: accesses
   layer: application
   targetLayer: data-model
@@ -12193,6 +12205,16 @@
   layer: application
   category: structural
 - source: application.applicationfunction.brief-sections
+  target: application.applicationfunction.connection-window
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.brief-sections
+  target: application.applicationfunction.cut-review
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.brief-sections
   target: application.applicationfunction.delta-lists
   predicate: depends-on
   layer: application
@@ -12209,6 +12231,11 @@
   category: structural
 - source: application.applicationfunction.brief-sections
   target: application.applicationfunction.gap-section-line
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.brief-sections
+  target: application.applicationfunction.largest-fitting
   predicate: depends-on
   layer: application
   category: structural
@@ -12236,6 +12263,12 @@
   target: application.applicationservice.changeset-brief-handler
   predicate: realizes
   layer: application
+  category: structural
+- source: application.applicationfunction.brief-sections
+  target: motivation.requirement.model-reads-fit-one-result-and-agree
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.briefened
   target: data-model.objectschema.changeset-verify-verify-report
@@ -15943,7 +15976,17 @@
   layer: application
   category: structural
 - source: application.applicationfunction.changeset-show-view
+  target: application.applicationfunction.cut-review
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.changeset-show-view
   target: application.applicationfunction.element-filter
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.changeset-show-view
+  target: application.applicationfunction.largest-fitting
   predicate: depends-on
   layer: application
   category: structural
@@ -15989,6 +16032,12 @@
   category: structural
 - source: application.applicationfunction.changeset-show-view
   target: motivation.requirement.a-staged-edit-reads-back-as-written
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
+- source: application.applicationfunction.changeset-show-view
+  target: motivation.requirement.model-reads-fit-one-result-and-agree
   predicate: satisfies
   layer: application
   targetLayer: motivation
@@ -20416,6 +20465,16 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.connection-window
+  target: application.applicationfunction.page-of
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.connection-window
+  target: application.applicationservice.changeset-brief-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.connections-all-accepted
   target: data-model.objectschema.element-unwired
   predicate: accesses
@@ -21781,6 +21840,16 @@
   layer: application
   targetLayer: motivation
   category: structural
+- source: application.applicationfunction.cut-review
+  target: application.applicationfunction.largest-fitting
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.cut-review
+  target: application.applicationservice.changeset-brief-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.dangling-relationship-adds
   target: data-model.objectschema.staged-change
   predicate: accesses
@@ -22600,6 +22669,11 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.delta-lists
+  target: application.applicationfunction.gap-lines
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.delta-lists
   target: application.applicationservice.changeset-brief-handler
@@ -27170,6 +27244,38 @@
   target: application.applicationservice.changeset-verify-handler
   predicate: realizes
   layer: application
+  category: structural
+- source: application.applicationfunction.fit-compact-brief
+  target: data-model.objectschema.compact-brief
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.fit-compact-brief
+  target: application.applicationfunction.cut-review
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.fit-compact-brief
+  target: application.applicationfunction.largest-fitting
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.fit-compact-brief
+  target: application.applicationfunction.share-budget
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.fit-compact-brief
+  target: application.applicationservice.changeset-brief-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.fit-compact-brief
+  target: motivation.requirement.model-reads-fit-one-result-and-agree
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.fit-verify-report
   target: application.applicationfunction.compact-verify-report
@@ -32306,6 +32412,16 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.largest-fitting
+  target: application.applicationservice.changeset-impact-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.largest-fitting
+  target: application.applicationservice.model-show-handler
+  predicate: realizes
+  layer: application
   category: structural
 - source: application.applicationfunction.last-non-migration-commit
   target: data-model.objectschema.commit-info
@@ -51428,6 +51544,16 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.share-budget
+  target: application.applicationfunction.largest-fitting
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.share-budget
+  target: application.applicationservice.changeset-brief-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.shared-candidate-lists
   target: data-model.objectschema.undecided-card
   predicate: accesses
@@ -61699,6 +61825,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.with-relationships
+  target: application.applicationfunction.largest-fitting
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.with-relationships
   target: application.applicationfunction.relationship-page
   predicate: depends-on
   layer: application
@@ -67170,6 +67301,12 @@
   targetLayer: motivation
   category: structural
 - source: product.feature.changeset-brief
+  target: motivation.requirement.model-reads-fit-one-result-and-agree
+  predicate: satisfies
+  layer: product
+  targetLayer: motivation
+  category: structural
+- source: product.feature.changeset-brief
   target: product.persona.developer
   predicate: serves
   layer: product
@@ -67269,6 +67406,12 @@
   target: product.softwarecapability.change-modeling
   predicate: realizes
   layer: product
+  category: structural
+- source: product.feature.changeset-impact
+  target: motivation.requirement.model-reads-fit-one-result-and-agree
+  predicate: satisfies
+  layer: product
+  targetLayer: motivation
   category: structural
 - source: product.feature.changeset-impact
   target: product.persona.developer
@@ -82605,6 +82748,36 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.changeset-brief-keeps-to-its-budget-on-a-large-plan-2699-counts-the-elements-per-type-when-listing-18fd4b54
+  target: application.applicationservice.changeset-brief-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-brief-keeps-to-its-budget-on-a-large-plan-2699-cuts-its-lists-under-a-smaller-target-8eaa02ab
+  target: application.applicationservice.changeset-brief-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-brief-keeps-to-its-budget-on-a-large-plan-2699-cuts-long-reviewer-verdicts-visibly-the-cb437a39
+  target: application.applicationservice.changeset-brief-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-brief-keeps-to-its-budget-on-a-large-plan-2699-pages-a-full-answer-past-one-tool-result-3bb0a999
+  target: application.applicationservice.changeset-brief-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-brief-keeps-to-its-budget-on-a-large-plan-2699-pages-one-elements-connections-when-they-45661d0b
+  target: application.applicationservice.changeset-brief-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.changeset-brief-lays-out-the-change-by-layer-its-reach-intent-trace-and-touched-code
   target: application.applicationservice.changeset-brief-handler
   predicate: tests
@@ -85679,6 +85852,30 @@
   category: structural
 - source: testing.testcasesketch.changeset-review-api-restores-the-dropped-changes-when-the-commit-then-fails-validation
   target: application.applicationfunction.model-load
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-show-and-changeset-impact-size-their-pages-by-bytes-2699-changeset-impact-counts-a-long-a359cec0
+  target: application.applicationservice.changeset-impact-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-show-and-changeset-impact-size-their-pages-by-bytes-2699-changeset-impact-cuts-a-long-05e886e9
+  target: application.applicationservice.changeset-impact-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-show-and-changeset-impact-size-their-pages-by-bytes-2699-changeset-impact-reads-on-from-a-944f16c0
+  target: application.applicationservice.changeset-impact-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-show-and-changeset-impact-size-their-pages-by-bytes-2699-changeset-show-holds-fewer-2ae7e303
+  target: application.applicationservice.changeset-show-handler
   predicate: tests
   layer: testing
   targetLayer: application
@@ -131075,6 +131272,84 @@
   category: structural
 - source: testing.testcasesketch.the-c4-mapping-keeps-the-first-match-order-of-guarded-element-rules-before-the-unguarded-one-for-ef4a1446
   target: application.applicationfunction.check-mapping-conformance
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-calls-a-cut-changeset-brief-names-keep-to-what-the-caller-asked-2699-counts-the-unknown-ids-of-713ca4ee
+  target: application.applicationservice.changeset-brief-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-calls-a-cut-changeset-brief-names-keep-to-what-the-caller-asked-2699-drops-the-entries-of-as-ba090e63
+  target: application.applicationservice.changeset-brief-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-calls-a-cut-changeset-brief-names-keep-to-what-the-caller-asked-2699-gives-the-call-that-reads-fea23e37
+  target: application.applicationservice.changeset-brief-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-calls-a-cut-changeset-brief-names-keep-to-what-the-caller-asked-2699-holds-none-of-a-list-whose-6da5d2f7
+  target: application.applicationservice.changeset-brief-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-calls-a-cut-changeset-brief-names-keep-to-what-the-caller-asked-2699-keeps-a-long-ids-filter-to-979129c1
+  target: application.applicationservice.changeset-brief-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-calls-a-cut-changeset-brief-names-keep-to-what-the-caller-asked-2699-keeps-a-sections-answer-04aacbe4
+  target: application.applicationservice.changeset-brief-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-calls-a-cut-changeset-brief-names-keep-to-what-the-caller-asked-2699-names-a-call-on-in-one-7b9a5f38
+  target: application.applicationservice.changeset-brief-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-calls-a-cut-changeset-brief-names-keep-to-what-the-caller-asked-2699-names-the-call-for-each-8367b958
+  target: application.applicationservice.changeset-brief-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-calls-a-cut-changeset-brief-names-keep-to-what-the-caller-asked-2699-pages-the-full-deltas-40f763fa
+  target: application.applicationservice.changeset-brief-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-calls-a-cut-changeset-brief-names-keep-to-what-the-caller-asked-2699-repeats-neither-a-from-nor-84ae9fbf
+  target: application.applicationservice.changeset-brief-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-calls-a-cut-changeset-brief-names-keep-to-what-the-caller-asked-2699-repeats-neither-a-from-nor-84ae9fbf
+  target: application.applicationservice.changeset-impact-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-calls-a-cut-changeset-brief-names-keep-to-what-the-caller-asked-2699-repeats-unwired-unwired-882e3ac6
+  target: application.applicationservice.changeset-brief-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-calls-a-cut-changeset-brief-names-keep-to-what-the-caller-asked-2699-sizes-the-other-lists-fa80e7d7
+  target: application.applicationservice.changeset-brief-handler
   predicate: tests
   layer: testing
   targetLayer: application

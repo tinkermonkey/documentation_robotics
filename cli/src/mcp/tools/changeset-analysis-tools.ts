@@ -25,8 +25,10 @@ import {
   LIST_LIMIT,
   SECTIONS_COMPACT_TARGET_BYTES,
   SECTIONS_TARGET_BYTES,
+  WHOLE_BRIEF_SECTIONS,
 } from "../../core/changeset-brief-compact.js";
-import { captureBaseIndex, describeDrift } from "../../core/changeset-base-index.js";
+import { fitCompactBrief } from "../../core/changeset-brief-budget.js";
+import { captureBaseIndex, describeDrift, DRIFT_LIST_LIMIT } from "../../core/changeset-base-index.js";
 import { CLIError, ErrorCategory, getErrorMessage } from "../../utils/errors.js";
 import { milestoneLabel, milestoneScope, scopeViewOfGraph } from "../../core/milestone-scope.js";
 import { baseElements } from "../../core/landing-merge.js";
@@ -38,9 +40,10 @@ import { RECORD_PURPOSES } from "../../core/sibling-plans.js";
 import { collectSiblingChangesets, findSiblingPlan, type SiblingChangesets } from "./sibling-plans.js";
 import type { Changeset } from "../../core/changeset.js";
 import { reviewForAgent } from "../../core/changeset-review.js";
-import { COMPACT_ANSWER_BYTES, nextPageCall, pageOf, pageWithinBytes } from "../../core/paging.js";
+import { COMPACT_ANSWER_BYTES, DEFAULT_ANSWER_BYTES, largestFitting, nextPageCall, pageOf, pageWithinBytes } from "../../core/paging.js";
 import { emptyPlanFields } from "../../core/empty-plan.js";
-import { detailField, compactJson, jsonResult, loadModel, rootPathSchema, runTool, writeLockRoot, type McpToolDefinition } from "./shared.js";
+import { FILTER_IDS_ECHOED } from "../../core/changeset-brief-cuts.js";
+import { detailField, compactJson, jsonResult, loadModel, rootPathSchema, runTool, writeLockRoot, type McpToolContext, type McpToolDefinition } from "./shared.js";
 import { elementCard, graphConnections } from "./element-card.js";
 import { assertChangesetsExist, changesetArg, changesetArgFields, changesetNotFound, loadChangesetGraph, milestoneArgs, milestoneField, missingChangesets } from "./changeset-shared.js";
 
@@ -53,6 +56,9 @@ const changesetFields = changesetArgFields("Changeset ID or name. Defaults to th
 /** Reached elements listed per page by default: ids alone (compact), or each with how it was reached (full). */
 export const IMPACT_LIMITS = { compact: 200, full: 50 } as const;
 
+/** A changeset_impact page sized by bytes holds at least this many reached elements. */
+const FEWEST_REACHED = 25;
+
 /** Reached test sketches a compact changeset_impact lists; the rest are counted (#2494). */
 export const IMPACT_TEST_SKETCHES = 5;
 
@@ -63,11 +69,11 @@ const impactInputSchema = {
     .describe(
       `"compact" (default): byLayer lists the reached elements' ids, nearest first, ${IMPACT_LIMITS.compact} a page ` +
         `(an id the changeset itself changes is marked). "full": each with its name, type, hop, the relationship ` +
-        `that reached it and its source files, ${IMPACT_LIMITS.full} a page.`
+        `that reached it and its source files, ${IMPACT_LIMITS.full} a page. Fewer where the answer would pass 15 KB compact, 40 KB full.`
     ),
   limit: limitArgument(
       `How many reached elements to list, nearest first (default ${IMPACT_LIMITS.compact} compact, ${IMPACT_LIMITS.full} full). ` +
-        "A page size: reached, reachedByLayer, perHop and hubs always count everything the walk reaches, and page has " +
+        "A page size: reached, reachedByLayer and perHop always count everything the walk reaches, and page has " +
         "total, returned, offset and, when more are left, nextOffset. maxElements is the older name."
     ),
   maxElements: z
@@ -88,7 +94,7 @@ const impactInputSchema = {
     .describe(
       "List only the reached elements in these layers (canonical names): layers: [\"testing\"] lists every reached test " +
         "sketch, which the compact answer otherwise counts and lists " +
-        `${IMPACT_TEST_SKETCHES} of. reached, reachedByLayer, perHop and hubs still count everything.`
+        `${IMPACT_TEST_SKETCHES} of. reached, reachedByLayer and perHop still count everything.`
     ),
   from: z
     .array(z.string())
@@ -107,6 +113,10 @@ const impactInputSchema = {
         `through (default ${DEFAULT_HUB_THRESHOLD}).`
     ),
   expandHubs: z.boolean().optional().describe("Walk through hubs too (default false)."),
+  list: z
+    .enum(["hubs", "unknownFrom"])
+    .optional()
+    .describe("Read this list alone, a page at a time (limit, offset): a long one is cut in the answer."),
   rootPath: rootPathSchema,
 };
 
@@ -123,47 +133,118 @@ export async function changesetImpactHandler(args: ChangesetImpactArgs): Promise
         throw new CLIError(`Unknown layer "${layer}"`, ErrorCategory.USER, [`Use a valid layer name: ${getAllLayerIds().join(", ")}`]);
       }
     }
-    const report = computeImpact(graph, {
+    const walk = (maxElements: number, offset = args.offset) => computeImpact(graph, {
       depth: args.depth,
-      maxElements: args.limit ?? args.maxElements ?? IMPACT_LIMITS[detail],
-      offset: args.offset,
+      maxElements,
+      offset,
       from: args.from,
       hubThreshold: args.hubThreshold,
       expandHubs: args.expandHubs,
       layers: args.layers,
       ...(detail === "compact" ? { testSketchExamples: IMPACT_TEST_SKETCHES } : {}),
     });
-    // When the page is not the whole list, say so and name the call that continues it.
-    const { page } = report;
-    const notes: string[] = [];
-    if (page.nextOffset !== undefined) {
-      notes.push(
-        `byLayer lists ${page.returned} of the ${page.total} elements ${page.total === report.reached ? "reached" : "it can list"}` +
-          `${page.offset ? ` (from ${page.offset})` : ""}; reached, reachedByLayer, perHop and hubs count them all. ` +
-          `Next page: ${nextPageCall("changeset_impact", { ...args }, page.nextOffset)}.`
-      );
-    }
     // A plan that stages nothing has nothing to walk from: say what the check is instead (#2516). A walk from chosen elements is about those.
     const empty = args.from?.length ? {} : await emptyPlanFields(model.rootPath, changeset, { rootPath: args.rootPath });
     const head = { changeset: { id: changeset.id, name: changeset.name }, ...empty };
-    if (detail === "full") {
-      return jsonResult({ ...head, ...report, ...(notes.length > 0 ? { more: notes.join(" ") } : {}) });
+    const budget = detail === "compact" ? COMPACT_ANSWER_BYTES : DEFAULT_ANSWER_BYTES;
+    const size = (result: CallToolResult) => Buffer.byteLength((result.content[0] as { text: string }).text, "utf-8");
+    /** A call as the answer names it: a long `from`, which an answer can name three times, is not repeated (#2699). */
+    const named = (call: Record<string, unknown>): string => {
+      const text = `changeset_impact ${JSON.stringify(call)}`;
+      const from = call.from as string[] | undefined;
+      if (!from || (from.length <= FILTER_IDS_ECHOED && text.length <= budget / 4)) return text;
+      const { from: _from, ...rest } = call;
+      return `changeset_impact ${JSON.stringify(rest)} with the same from`;
+    };
+    // The arguments that shape the walk: what a call for one of its lists repeats.
+    const { offset: _offset, limit: _limit, maxElements: _maxElements, list: _list, ...own } = args;
+    const explicit = args.limit ?? args.maxElements;
+    // One list of the walk, read alone.
+    if (args.list) {
+      const name = args.list;
+      const walked = walk(1, 0);
+      const all: unknown[] = walked[name] ?? [];
+      const listed = (limit: number): CallToolResult => {
+        const { items, page } = pageOf(all, { limit, offset: args.offset }, limit);
+        const next = page.nextOffset === undefined ? {} : { more: `Next page: ${named({ ...args, offset: page.nextOffset })}.` };
+        return jsonResult(
+          { ...head, detail, list: name, hubThreshold: walked.hubThreshold, items, page, ...next },
+          { compact: detail === "compact" }
+        );
+      };
+      const left = Math.max(1, all.length - (args.offset ?? 0));
+      return listed(explicit ?? largestFitting(1, left, (n) => size(listed(n)) <= budget));
     }
-    // Compact: the ids alone, an element the changeset itself changes marked (only a walk from chosen elements reaches one).
-    const byLayer = Object.fromEntries(
-      Object.entries(report.byLayer).map(([layer, list]) => [layer, list.map((e) => (e.status ? `${e.id} (${e.status})` : e.id))])
-    );
-    if (report.testSketches) {
-      notes.push(
-        `${report.testSketches.total} test sketches are reached and ${report.testSketches.listed} are listed (reachedByLayer.testing counts them): ` +
-          'layers: ["testing"] lists every one.'
+    const hubsThatFit = (all: unknown[]) =>
+      largestFitting(0, all.length, (n) => size(jsonResult(all.slice(0, n), { compact: detail === "compact" })) <= budget / 4);
+    // The answer with a page of `maxElements`; `sized` says the budget set it, not the caller or the default.
+    // With `fewerHubs`, hubs are held to a quarter of the answer, nearest first: on a large walk they outweigh the elements (#2699).
+    const answer = (maxElements: number, sized = false, fewerHubs = sized): CallToolResult => {
+      const walked = walk(maxElements);
+      const hubs = fewerHubs ? walked.hubs.slice(0, hubsThatFit(walked.hubs)) : walked.hubs;
+      const hubsCut = hubs.length < walked.hubs.length;
+      // The caller's own start ids are not read back whole; the unknown ones are a list to read.
+      const { from, unknownFrom } = walked;
+      const report = {
+        ...walked,
+        hubs,
+        ...(hubsCut ? { hubTotal: walked.hubs.length } : {}),
+        ...(from && from.length > FILTER_IDS_ECHOED
+          ? { from: from.slice(0, FILTER_IDS_ECHOED), fromTotal: from.length }
+          : {}),
+        ...(unknownFrom && unknownFrom.length > FILTER_IDS_ECHOED
+          ? { unknownFrom: unknownFrom.slice(0, FILTER_IDS_ECHOED), unknownFromTotal: unknownFrom.length }
+          : {}),
+      };
+      // When the page is not the whole list, say so and name the call that continues it.
+      const { page } = report;
+      const notes: string[] = [];
+      if (page.nextOffset !== undefined) {
+        notes.push(
+          `byLayer lists ${page.returned} of the ${page.total} elements ${page.total === report.reached ? "reached" : "it can list"}` +
+            `${page.offset ? ` (from ${page.offset})` : ""}; reached, reachedByLayer and perHop count them all. ` +
+            `Next page: ${named({ ...args, offset: page.nextOffset })}.` +
+            (sized ? ` The page is sized to keep the answer near ${Math.round(budget / 1024)} KB: pass limit for more at once.` : "")
+        );
+      }
+      if (hubsCut) {
+        notes.push(
+          `hubs lists ${hubs.length} of the ${walked.hubs.length} hubs, nearest first` +
+            `${args.expandHubs ? ". " : "; the walk did not go through the others either. "}` +
+            `The rest: ${named({ ...own, list: "hubs", offset: hubs.length })}.`
+        );
+      }
+      if (report.unknownFromTotal) {
+        notes.push(`Every unknown id: ${named({ ...own, list: "unknownFrom" })}.`);
+      }
+      if (detail === "full") {
+        return jsonResult({ ...head, ...report, ...(notes.length > 0 ? { more: notes.join(" ") } : {}) });
+      }
+      // Compact: the ids alone, an element the changeset itself changes marked (only a walk from chosen elements reaches one).
+      const byLayer = Object.fromEntries(
+        Object.entries(report.byLayer).map(([layer, list]) => [layer, list.map((e) => (e.status ? `${e.id} (${e.status})` : e.id))])
       );
+      if (report.testSketches) {
+        notes.push(
+          `${report.testSketches.total} test sketches are reached and ${report.testSketches.listed} are listed (reachedByLayer.testing counts them): ` +
+            'layers: ["testing"] lists every one.'
+        );
+      }
+      notes.push(
+        'byLayer lists ids, nearest first; detail: "full" gives each with its name, the relationship that reached it ' +
+          "and its source files. from: [...] walks from chosen elements only."
+      );
+      return jsonResult({ ...head, detail, ...report, byLayer, more: notes.join(" ") }, { compact: true });
+    };
+    if (explicit !== undefined) {
+      const asked = answer(explicit);
+      return size(asked) <= budget ? asked : answer(explicit, false, true);
     }
-    notes.push(
-      'byLayer lists ids, nearest first; detail: "full" gives each with its name, the relationship that reached it ' +
-        "and its source files. from: [...] walks from chosen elements only."
-    );
-    return jsonResult({ ...head, detail, ...report, byLayer, more: notes.join(" ") }, { compact: true });
+    const whole = answer(IMPACT_LIMITS[detail]);
+    if (size(whole) <= budget) return whole;
+    // Fewer elements at once, but never so few that a page is mostly the counts around them.
+    const fewest = Math.min(FEWEST_REACHED, IMPACT_LIMITS[detail]);
+    return answer(largestFitting(fewest, IMPACT_LIMITS[detail], (n) => size(answer(n, true)) <= budget), true);
   });
 }
 
@@ -175,7 +256,7 @@ export const changesetImpactTool: McpToolDefinition<typeof impactInputSchema> = 
     "hop reached (perHop). These are what the change can break " +
     "or must update. Compact by default: byLayer lists the reached elements' ids, nearest first; detail: \"full\" " +
     "lists each with how it was reached and its source files. The walk is never cut short: reached, reachedByLayer " +
-    "(per layer and type), perHop and hubs count everything, byLayer lists a page (limit: default " +
+    "(per layer and type) and perHop count everything, hubs is cut when long (hubTotal; list: \"hubs\"), byLayer lists a page (limit: default " +
     `${IMPACT_LIMITS.compact} ids, ${IMPACT_LIMITS.full} in full), page says where that list sits (total, returned, offset, nextOffset when ` +
     "more are left), and more names the call for the next page. Hubs (elements with more than hubThreshold relationships) are listed with their degree and " +
     "not walked through unless expandHubs is set. A plan that stages no change has nothing to walk: the answer says so " +
@@ -211,8 +292,8 @@ const briefInputSchema = {
     .describe(
       "compact (default): counts by layer, reach, gaps one line each, intent as counts and the untraced ids, drift, " +
         "unwired counts per layer, and each changed element with its connections as `predicate → id` lines. full: " +
-        "the whole brief (attributes, connection names and layers, unwired listing, code per element), far past one " +
-        "tool result on a large plan; with sections, only those sections, in full."
+        "the whole brief (attributes, connection names and layers, unwired listing, code per element); with sections, " +
+        "only those sections, in full. Past 40 KB (targetBytes) it comes a page at a time."
     ),
   sections: sectionsArgument(BRIEF_SECTIONS, "Return only these sections, with a small header (revision, the changeset's id, name and status, summary " +
         "counts), each in a compact form. Every list in the answer is the same page (limit items from offset): page " +
@@ -232,8 +313,8 @@ const briefInputSchema = {
         "(maxConnections per predicate and layer) and the rest counted. [\"unwired\"]: per element. " +
         "[\"codeTouched\"]: files with their changed ids. [\"unreferenced\"]: added and updated code elements (outside motivation, business, product, testing) with no source reference, paged with a true total, no as-built changeset needed. Others: reach, changesByType, neighborFiles, alreadyInBase, " +
         "acceptedGaps, relationshipChanges, feedback, changeset. With since, the delta comes too, its lists paged with the others " +
-        "when delta is named. detail: \"full\" returns the named sections as the full brief has them, all at once, " +
-        "whatever their size."),
+        "when delta is named. detail: \"full\" returns the named sections as the full brief has them, a page at " +
+        "a time past 40 KB."),
   layers: z
     .array(z.string())
     .optional()
@@ -272,7 +353,7 @@ const briefInputSchema = {
     .optional()
     .describe(
       "The most entries of each of the drift's base-change lists (elements added, removed and changed, " +
-        "relationships added and removed) in one answer (default 50). baseChanges.counts always has the true totals."
+        "relationships added and removed) in one answer (default 50, fewer in a large detail full answer). baseChanges.counts always has the true totals."
     ),
   driftOffset: z
     .number()
@@ -281,7 +362,7 @@ const briefInputSchema = {
     .optional()
     .describe(
       "Skip this many entries of each drift base-change list: pass the previous answer's " +
-        "drift.baseChanges.page.nextOffset. The overlapping list is always whole."
+        "drift.baseChanges.page.nextOffset. The overlapping list pages with offset."
     ),
   offset: z
     .number()
@@ -289,7 +370,7 @@ const briefInputSchema = {
     .min(0)
     .optional()
     .describe(
-      "With sections: skip this many items of every list in the answer (elements, gaps, untraced ids, files). " +
+      "With sections or detail full: skip this many items of every list in the answer (elements, gaps, untraced ids, files). " +
         "Repeat the call with the same arguments and the previous answer's page.nextOffset for the next page."
     ),
   limit: limitArgument(
@@ -336,9 +417,15 @@ const briefInputSchema = {
     .min(2000)
     .optional()
     .describe(
-      `With sections: the size the answer aims for, limit or not (default ${SECTIONS_COMPACT_TARGET_BYTES}, about ${SECTIONS_COMPACT_TARGET_BYTES / 1024} KB, the compact budget; ` +
-        `up to about ${SECTIONS_TARGET_BYTES / 1024} KB fits one tool result). A target, not a cut-off: a page always holds at least one item. Pass a larger one for larger pages.`
+      `The size the answer keeps to (default ${SECTIONS_COMPACT_TARGET_BYTES}, about ${SECTIONS_COMPACT_TARGET_BYTES / 1024} KB; with detail full, ` +
+        `${SECTIONS_TARGET_BYTES}, what one tool result holds). Past it, lists come a page at a time, at least one item each. Pass a larger one for more at once.`
     ),
+  connectionOffset: z
+    .number()
+    .int()
+    .min(0)
+    .optional()
+    .describe("With sections changes or layers: skip this many connections of each element (connectionPage.nextOffset)."),
   maxConnections: z
     .number()
     .int()
@@ -363,7 +450,17 @@ const briefInputSchema = {
 
 export type ChangesetBriefArgs = z.infer<z.ZodObject<typeof briefInputSchema>>;
 
-export async function changesetBriefHandler(args: ChangesetBriefArgs): Promise<CallToolResult> {
+/** What only a caller in this process may ask: `dr changeset brief --detail full`, which has no result limit. */
+export interface BriefHandlerOptions {
+  /** With detail full: the whole answer, whatever its size. */
+  unbounded?: boolean;
+}
+
+export async function changesetBriefHandler(
+  args: ChangesetBriefArgs,
+  _context?: McpToolContext,
+  options: BriefHandlerOptions = {}
+): Promise<CallToolResult> {
   return runTool(async () => {
     await assertChangesetsExist(args.rootPath, [changesetArg(args)]);
     const model = await loadModel(args.rootPath);
@@ -400,13 +497,16 @@ export async function changesetBriefHandler(args: ChangesetBriefArgs): Promise<C
     const review = reviewForAgent(changeset, changeset.review);
     // A plan that stages nothing says what the check is, whichever form the brief takes (#2516).
     const empty = await emptyPlanFields(model.rootPath, changeset, { rootPath: args.rootPath });
-    const withReview = <T extends object>(result: T): T => ({ ...result, ...empty, ...(review ? { review } : {}) });
+    const measure = (value: unknown) => Buffer.byteLength(compactJson(value), "utf-8");
+    // The caller's own arguments, repeated in the calls the answer names.
+    const { sections: _sections, offset: _offset, ...own } = args;
+    const callArgs: Record<string, unknown> = Object.fromEntries(Object.entries(own).filter(([, value]) => value !== undefined));
 
     const sections = args.sections ?? [];
     // With the drift section in the compact form, its base-change lists come whole and page with the
     // answer's other lists, unless the caller pages them apart with driftLimit or driftOffset (#1373).
-    const driftWhole =
-      sections.includes("drift") && args.detail !== "full" && args.driftLimit === undefined && args.driftOffset === undefined;
+    const full = args.detail === "full";
+    const driftWhole = sections.includes("drift") && !full && args.driftLimit === undefined && args.driftOffset === undefined;
     let drift: BriefDrift | undefined;
     if (changeset.status === "staged") {
       // Each part is reported on failure and the brief goes on: the hash check, then the structured view.
@@ -425,6 +525,13 @@ export async function changesetBriefHandler(args: ChangesetBriefArgs): Promise<C
           ...(driftWhole ? { limit: Number.MAX_SAFE_INTEGER } : {}),
         };
         drift = await describeDrift(model, graph, hash, driftPage);
+        // A full answer held to its budget lists fewer of each when they would take over an eighth of it (#2699); driftOffset reads on.
+        const room = (args.targetBytes ?? DEFAULT_ANSWER_BYTES) / 8;
+        const weight = drift.baseChanges ? measure(drift.baseChanges) : 0;
+        if (full && !options.unbounded && args.driftLimit === undefined && weight > room) {
+          const limit = Math.max(1, Math.floor((DRIFT_LIST_LIMIT * room) / weight));
+          drift = await describeDrift(model, graph, hash, { ...driftPage, limit } as typeof driftPage);
+        }
       } catch (error) {
         drift = {
           isDrifted: hash.isDrifted,
@@ -438,11 +545,30 @@ export async function changesetBriefHandler(args: ChangesetBriefArgs): Promise<C
       ...(args.hubThreshold !== undefined ? { hubThreshold: args.hubThreshold } : {}),
       ...(args.maxHops !== undefined ? { maxHops: args.maxHops } : {}),
     };
-    if (args.detail === "full" && sections.length === 0) {
+    if (full && sections.length === 0) {
       const brief = buildBrief({ graph, annotations, drift, unwired: args.unwired, unwiredLayers: args.unwiredLayers, ...walk });
+      const delta = args.since === undefined ? undefined : await briefDelta(model, { graph, brief }, args.since, walk);
+      const whole = { ...brief, ...(delta ? { delta } : {}), ...empty, ...(review ? { review } : {}) };
       // The full brief is the largest result: same JSON, short objects kept on one line.
-      if (args.since === undefined) return jsonResult(withReview(brief), { compact: true });
-      return jsonResult(withReview({ ...brief, delta: await briefDelta(model, { graph, brief }, args.since, walk) }), { compact: true });
+      const paged = args.offset || args.limit !== undefined || args.connectionOffset;
+      if (options.unbounded || (!paged && measure(whole) <= (args.targetBytes ?? DEFAULT_ANSWER_BYTES))) {
+        return jsonResult(whole, { compact: true });
+      }
+      const result = briefSections(brief, delta ? [...WHOLE_BRIEF_SECTIONS, "delta"] : WHOLE_BRIEF_SECTIONS, {
+        delta,
+        full: true,
+        wholeBrief: true,
+        driftWhole,
+        offset: args.offset,
+        limit: args.limit,
+        targetBytes: args.targetBytes,
+        connectionOffset: args.connectionOffset,
+        review,
+        extra: empty,
+        measure,
+        callArgs,
+      });
+      return jsonResult(result, { compact: true });
     }
 
     // The unwired listing only when asked for; otherwise (compact) counted per layer.
@@ -459,18 +585,29 @@ export async function changesetBriefHandler(args: ChangesetBriefArgs): Promise<C
     if (sections.length > 0) {
       // Only what was asked for; an unwired listing asked for by its own arguments counts as asked.
       const named = listUnwired && !sections.includes("unwired") && args.unwired !== "none" ? [...sections, "unwired" as const] : sections;
-      const measure = (value: unknown) => Buffer.byteLength(compactJson(value), "utf-8");
-      // The caller's own arguments, repeated in the next call the answer names (with the next offset).
-      const { sections: _sections, offset: _offset, ...own } = args;
-      const callArgs = Object.fromEntries(Object.entries(own).filter(([, value]) => value !== undefined));
       const result = briefSections(brief, named, {
         delta,
         filter: { layers: args.layers, types: args.types, ids: ids.length > 0 ? ids : args.ids, otherLayers: args.otherLayers },
-        full: args.detail === "full",
+        full,
+        unbounded: options.unbounded,
         offset: args.offset,
         limit: args.limit,
-        // The reviewer's verdicts ride along: they come out of the same target.
-        targetBytes: (args.targetBytes ?? SECTIONS_COMPACT_TARGET_BYTES) - (review ? measure({ review }) : 0),
+        targetBytes: args.targetBytes,
+        connectionOffset: args.connectionOffset,
+        review,
+        extra: {
+          ...empty,
+          ...(scope
+            ? {
+                milestone: {
+                  milestones: scope.milestones.map((m) => m.id),
+                  inScope: scope.elements.length,
+                  changedInScope: scoped!.length,
+                  note: "The sections cover the changed elements in the milestone's scope (scheduled-for it, and what the plan has that realizes, serves or composes them); model_search with milestone lists the whole set.",
+                },
+              }
+            : {}),
+        },
         maxConnections: args.maxConnections,
         traced: args.traced,
         driftWhole,
@@ -490,33 +627,42 @@ export async function changesetBriefHandler(args: ChangesetBriefArgs): Promise<C
           return { cards, missing };
         },
       });
-      const shown = scope
-        ? {
-            ...result,
-            milestone: {
-              milestones: scope.milestones.map((m) => m.id),
-              inScope: scope.elements.length,
-              changedInScope: scoped!.length,
-              note: "The sections cover the changed elements in the milestone's scope (scheduled-for it, and what the plan has that realizes, serves or composes them); model_search with milestone lists the whole set.",
-            },
-          }
-        : result;
-      return jsonResult(withReview(shown), { compact: true });
+      return jsonResult(result, { compact: true });
     }
-    const compact = compactBrief(brief, {
+    const compactOptions = {
       unwired: listUnwired ? undefined : computeUnwired(graph),
       delta,
       limit: args.limit,
       idsPerType: args.idsPerType,
-    });
-    const sectionOnly = [args.otherLayers?.length, args.offset, args.targetBytes, args.maxConnections, args.traced];
+    };
+    const compact = compactBrief(brief, compactOptions);
+    const sectionOnly = [args.otherLayers?.length, args.offset, args.maxConnections, args.traced, args.connectionOffset];
     const narrows = args.layers?.length || args.types?.length || args.ids?.length || scope;
-    if (narrows || sectionOnly.some((value) => value !== undefined && value !== 0 && value !== false)) {
-      compact.note =
-        "layers, types, ids, milestone, otherLayers, offset, targetBytes, maxConnections and traced shape sections output only, so the whole compact brief is returned. Pass sections too, " +
-        'e.g. sections: ["changes"] with them for those elements\' build view.';
-    }
-    return jsonResult(withReview(compact), { compact: true });
+    const note =
+      narrows || sectionOnly.some((value) => value !== undefined && value !== 0 && value !== false)
+        ? "layers, types, ids, milestone, otherLayers, offset, maxConnections, traced and connectionOffset shape sections output only, so the whole compact brief is returned. Pass sections too, " +
+          'e.g. sections: ["changes"] with them for those elements\' build view.'
+        : undefined;
+    const fitted = fitCompactBrief(compact, {
+      budget: args.targetBytes ?? COMPACT_ANSWER_BYTES,
+      measure,
+      callArgs: {
+        ...(args.changeset !== undefined ? { changeset: args.changeset } : {}),
+        ...(args.changesetId !== undefined ? { changesetId: args.changesetId } : {}),
+        ...(args.targetBytes !== undefined ? { targetBytes: args.targetBytes } : {}),
+        ...(args.since !== undefined ? { since: args.since } : {}),
+        ...(args.unwired !== undefined ? { unwired: args.unwired } : {}),
+        ...(args.unwiredLayers !== undefined ? { unwiredLayers: args.unwiredLayers } : {}),
+        ...walk,
+        ...(args.rootPath !== undefined ? { rootPath: args.rootPath } : {}),
+      },
+      summarised: () => compactBrief(brief, { ...compactOptions, summarise: true }),
+      brief,
+      delta,
+      review,
+      extra: { ...empty, ...(note ? { note } : {}) },
+    });
+    return jsonResult(fitted, { compact: true });
   });
 }
 
@@ -547,16 +693,18 @@ export const changesetBriefTool: McpToolDefinition<typeof briefInputSchema> = {
     "the changeset was created; unwired connections (catalog connections an added or updated element has no " +
     "relationship for) counted per layer, only the links an element of its type is expected to have (required, high-strength, or carried by existing elements of the type), with the optional catalog triples and the pre-existing ones of updated elements counted apart; the files of the changed elements; open review annotations; and each " +
     "changed element with its type, operation and connections as `predicate → id` lines (for a plan of more " +
-    "than 60 elements, counts per type with the first ids of each, and long id lists counted per type). " +
+    "than 60 elements, or one too large to list, counts per type with the first ids of each, and long id lists counted per type). " +
+    "The answer keeps to 15 KB (targetBytes changes it): page gives each cut list's true total, and more names the call that reads it. " +
     "sections: [...] returns only the sections named, with a small header, in compact forms. Long lists come a " +
-    "page at a time, sized to the 15 KB compact budget (targetBytes changes it): page gives each list's true total and how many items the " +
+    "page at a time, sized the same way: page gives each list's true total and how many items the " +
     "answer holds, with nextOffset while any has more, and more names the exact next call (offset, limit), so no " +
     "answer reads as complete when it is not. Narrow with layers, types or ids (ids the plan does not change " +
     'come back in unchanged, a card each). detail: "full" returns the whole brief (attributes, connection names, ' +
     "the unwired listing, code per " +
-    "element), or with sections those sections in full. It returns a revision and a revisionToken: pass the token back as since on the " +
+    "element), or with sections those sections in full, a page at a time past 40 KB. It returns a revision and a revisionToken: pass the token back as since on the " +
     "next pass to get what changed. Use it to pressure-test a plan and, at the start of a build, as its spec. When the " +
-    "reviewer has given verdicts in the viewer, review lists them (keep / drop / ask per change sequence, with notes). " +
+    "reviewer has given verdicts in the viewer, review lists them (keep / drop / ask per change sequence, with notes; " +
+    'cut when long, sections: ["review"] pages them all). ' +
     "A plan that stages no change has nothing to show: the answer says so (emptyPlan) and names the check, codebase_extract with since=<the PR's base>, " +
     "where 0 cards means the change adds nothing to the model that extraction can read (the files scope.notRead names are yours to read in the diff). " +
     "milestone (one or several) narrows the sections to the changed elements scheduled for it and what the plan has that realizes, serves or composes them (not descriptionMentions).",

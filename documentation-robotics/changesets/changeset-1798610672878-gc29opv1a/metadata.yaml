@@ -1,0 +1,14 @@
+id: changeset-1798610672878-gc29opv1a
+name: extract-4eabbab..ceb0ec4
+description: As-built record of the changeset reads fitting their size budget (#2699)
+created: 2026-12-30T06:04:32.982Z
+modified: 2026-12-30T08:33:01.723Z
+status: recorded
+baseSnapshot: v2:sha256:a263665049b1f6806cd3f2dc19fb2fca420eb66f7dc294572b7e6558303929f1
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798607527329-ul2zk7ycf
+scope:
+  since: origin/main
+  codeCommit: ceb0ec4b3655d630c0862e2764ad3bc445170eaf
