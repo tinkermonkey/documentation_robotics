@@ -9995,6 +9995,58 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.apply-direct-calls
+  target: data-model.objectschema.built-side
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.apply-direct-calls
+  target: data-model.objectschema.changeset-verify-verify-report
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.apply-direct-calls
+  target: data-model.objectschema.code-ref
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.apply-direct-calls
+  target: data-model.objectschema.direct-call
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.apply-direct-calls
+  target: data-model.objectschema.link-reader
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.apply-direct-calls
+  target: data-model.objectschema.plan
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.apply-direct-calls
+  target: data-model.objectschema.relationship-match
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.apply-direct-calls
+  target: application.applicationfunction.create-link-reader
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.apply-direct-calls
+  target: application.applicationservice.changeset-verify-command
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.apply-judgment
   target: data-model.objectschema.judgment
   predicate: accesses
@@ -21005,6 +21057,12 @@
   category: structural
 - source: application.applicationfunction.create-link-reader
   target: data-model.objectschema.code-ref
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.create-link-reader
+  target: data-model.objectschema.direct-call
   predicate: accesses
   layer: application
   targetLayer: data-model
@@ -33509,6 +33567,58 @@
   category: structural
 - source: application.applicationfunction.mark-planned
   target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.mark-unbacked-links
+  target: data-model.objectschema.built-side
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.mark-unbacked-links
+  target: data-model.objectschema.changeset-verify-verify-report
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.mark-unbacked-links
+  target: data-model.objectschema.link-reader
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.mark-unbacked-links
+  target: data-model.objectschema.plan
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.mark-unbacked-links
+  target: data-model.objectschema.relationship-match
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.mark-unbacked-links
+  target: data-model.objectschema.staged-change
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.mark-unbacked-links
+  target: data-model.objectschema.use-reading
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.mark-unbacked-links
+  target: application.applicationfunction.create-link-reader
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.mark-unbacked-links
+  target: application.applicationservice.changeset-verify-command
   predicate: realizes
   layer: application
   category: structural
@@ -56358,6 +56468,29 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.undecided-suggestions-note
+  target: data-model.objectschema.built-side
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.undecided-suggestions-note
+  target: data-model.objectschema.changeset-verify-verify-report
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.undecided-suggestions-note
+  target: data-model.objectschema.plan
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.undecided-suggestions-note
+  target: application.applicationservice.changeset-verify-command
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.undeclared-targets-warning
   target: application.applicationservice.create-codebase-extract-handler
   predicate: realizes
@@ -57996,6 +58129,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.verify-changeset-in-model
+  target: application.applicationfunction.apply-direct-calls
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.verify-changeset-in-model
   target: application.applicationfunction.apply-link-evidence
   predicate: depends-on
   layer: application
@@ -58092,6 +58230,11 @@
   category: structural
 - source: application.applicationfunction.verify-changeset-in-model
   target: application.applicationfunction.load-dependency-chain
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.verify-changeset-in-model
+  target: application.applicationfunction.mark-unbacked-links
   predicate: depends-on
   layer: application
   category: structural
@@ -58202,6 +58345,11 @@
   category: structural
 - source: application.applicationfunction.verify-changeset-in-model
   target: application.applicationfunction.try-read-base-index
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.verify-changeset-in-model
+  target: application.applicationfunction.undecided-suggestions-note
   predicate: depends-on
   layer: application
   category: structural
@@ -63560,6 +63708,11 @@
   category: structural
 - source: data-model.objectschema.carried-edits
   target: data-model.objectschema.staged-by-symbol
+  predicate: references
+  layer: data-model
+  category: structural
+- source: data-model.objectschema.changeset-verify-verify-report
+  target: data-model.objectschema.category-counts
   predicate: references
   layer: data-model
   category: structural
@@ -70278,6 +70431,48 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.a-link-only-the-agents-own-as-built-edit-holds-2806-marks-a-hand-staged-delete-the-code-still-calls-e0671cf4
+  target: application.applicationfunction.mark-unbacked-links
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-link-only-the-agents-own-as-built-edit-holds-2806-marks-only-the-hand-added-link-nothing-backs-3933f383
+  target: application.applicationfunction.confidence-of
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-link-only-the-agents-own-as-built-edit-holds-2806-marks-only-the-hand-added-link-nothing-backs-3933f383
+  target: application.applicationfunction.mark-unbacked-links
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-link-only-the-agents-own-as-built-edit-holds-2806-reads-a-tests-links-case-a-hand-added-one-by-a3e37df9
+  target: application.applicationfunction.mark-unbacked-links
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-link-only-the-agents-own-as-built-edit-holds-2806-says-nothing-of-a-build-with-no-hand-added-link
+  target: application.applicationfunction.mark-unbacked-links
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-link-only-the-agents-own-as-built-edit-holds-2806-says-the-code-couldnt-show-a-link-to-an-element-3166451c
+  target: application.applicationfunction.mark-unbacked-links
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-link-only-the-agents-own-as-built-edit-holds-2806-takes-a-factorys-result-as-reaching-the-target-7d604fc3
+  target: application.applicationfunction.mark-unbacked-links
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.a-link-to-software-the-project-runs-2722-applies-to-software-services-and-external-components-alike
   target: application.applicationfunction.software-without-code
   predicate: tests
@@ -71726,6 +71921,84 @@
   category: structural
 - source: testing.testcasesketch.a-planned-link-the-build-doesnt-show-and-what-the-code-says-of-it-2803-reads-the-code-of-a-link-eddc15fa
   target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-planned-link-the-sources-code-calls-2709-leaves-a-call-a-hook-holds-under-another-elements-name-7ce6f874
+  target: application.applicationfunction.apply-direct-calls
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-planned-link-the-sources-code-calls-2709-leaves-a-call-of-code-that-both-ends-name
+  target: application.applicationfunction.apply-direct-calls
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-planned-link-the-sources-code-calls-2709-leaves-a-call-written-in-a-function-another-element-48b5d373
+  target: application.applicationfunction.apply-direct-calls
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-planned-link-the-sources-code-calls-2709-leaves-a-link-between-the-same-code-or-a-class-and-its-28955d6e
+  target: application.applicationfunction.apply-direct-calls
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-planned-link-the-sources-code-calls-2709-leaves-a-link-no-call-shows-a-function-passed-or-named-27270fe8
+  target: application.applicationfunction.apply-direct-calls
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-planned-link-the-sources-code-calls-2709-leaves-a-link-outside-a-limited-record
+  target: application.applicationfunction.apply-direct-calls
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-planned-link-the-sources-code-calls-2709-leaves-a-link-recorded-as-not-in-the-code-and-gives-the-7dcbd0e6
+  target: application.applicationfunction.apply-direct-calls
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-planned-link-the-sources-code-calls-2709-leaves-a-link-the-build-changed-to-another-predicate-and-c7b7a02c
+  target: application.applicationfunction.apply-direct-calls
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-planned-link-the-sources-code-calls-2709-leaves-a-link-whose-symbol-two-declarations-share-and-a-4340d80d
+  target: application.applicationfunction.apply-direct-calls
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-planned-link-the-sources-code-calls-2709-leaves-a-link-whose-target-the-build-doesnt-have
+  target: application.applicationfunction.apply-direct-calls
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-planned-link-the-sources-code-calls-2709-matches-a-call-written-in-the-sources-own-closures-a-99a569be
+  target: application.applicationfunction.apply-direct-calls
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-planned-link-the-sources-code-calls-2709-reads-only-the-code-the-build-names-never-the-code-the-c9945186
+  target: application.applicationfunction.apply-direct-calls
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-planned-link-the-sources-code-calls-2709-takes-a-link-extraction-suggested-off-suggested-to-check-f3bad93d
+  target: application.applicationfunction.apply-direct-calls
   predicate: tests
   layer: testing
   targetLayer: application
@@ -73442,6 +73715,18 @@
   category: structural
 - source: testing.testcasesketch.a-successful-answer-reads-in-cli-terms-2150-run-changeset-analysis-prints-it-so-while-the-handlers-6ccbade8
   target: application.applicationfunction.run-changeset-analysis
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-suggested-link-nobody-decided-2813-is-said-when-it-names-an-element-the-build-adds-and-no-list-071cf4dd
+  target: application.applicationfunction.undecided-suggestions-note
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-suggested-link-nobody-decided-2813-names-the-first-five-and-counts-the-rest
+  target: application.applicationfunction.undecided-suggestions-note
   predicate: tests
   layer: testing
   targetLayer: application
@@ -128826,6 +129111,24 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.through-changeset-verify-keeps-who-staged-a-link-when-model-rename-moves-it-so-an-accepted-9dbd4f46
+  target: application.applicationfunction.rename-element-id
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.through-changeset-verify-leaves-a-link-the-repository-records-as-not-in-the-code
+  target: application.applicationfunction.verify-changeset-in-model
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.through-changeset-verify-matches-a-call-against-an-as-built-changeset-and-not-against-the-base-and-f76a0829
+  target: application.applicationfunction.verify-changeset-in-model
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.through-open-router-the-real-adapter-over-a-fake-fetch-codebase-extracts-tier1-block-carries-the-e92ad5d2
   target: application.applicationfunction.clear-model-cache
   predicate: tests
@@ -137295,6 +137598,144 @@
   category: structural
 - source: testing.testcoveragetarget.taking-a-deleted-elements-id
   target: application.applicationfunction.update-element
+  predicate: covers
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcoveragetarget.verify-link-lists-that-match-the-code
+  target: testing.testcasesketch.a-link-only-the-agents-own-as-built-edit-holds-2806-marks-a-hand-staged-delete-the-code-still-calls-e0671cf4
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.verify-link-lists-that-match-the-code
+  target: testing.testcasesketch.a-link-only-the-agents-own-as-built-edit-holds-2806-marks-only-the-hand-added-link-nothing-backs-3933f383
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.verify-link-lists-that-match-the-code
+  target: testing.testcasesketch.a-link-only-the-agents-own-as-built-edit-holds-2806-reads-a-tests-links-case-a-hand-added-one-by-a3e37df9
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.verify-link-lists-that-match-the-code
+  target: testing.testcasesketch.a-link-only-the-agents-own-as-built-edit-holds-2806-says-nothing-of-a-build-with-no-hand-added-link
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.verify-link-lists-that-match-the-code
+  target: testing.testcasesketch.a-link-only-the-agents-own-as-built-edit-holds-2806-says-the-code-couldnt-show-a-link-to-an-element-3166451c
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.verify-link-lists-that-match-the-code
+  target: testing.testcasesketch.a-link-only-the-agents-own-as-built-edit-holds-2806-takes-a-factorys-result-as-reaching-the-target-7d604fc3
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.verify-link-lists-that-match-the-code
+  target: testing.testcasesketch.a-planned-link-the-sources-code-calls-2709-leaves-a-call-a-hook-holds-under-another-elements-name-7ce6f874
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.verify-link-lists-that-match-the-code
+  target: testing.testcasesketch.a-planned-link-the-sources-code-calls-2709-leaves-a-call-of-code-that-both-ends-name
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.verify-link-lists-that-match-the-code
+  target: testing.testcasesketch.a-planned-link-the-sources-code-calls-2709-leaves-a-call-written-in-a-function-another-element-48b5d373
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.verify-link-lists-that-match-the-code
+  target: testing.testcasesketch.a-planned-link-the-sources-code-calls-2709-leaves-a-link-between-the-same-code-or-a-class-and-its-28955d6e
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.verify-link-lists-that-match-the-code
+  target: testing.testcasesketch.a-planned-link-the-sources-code-calls-2709-leaves-a-link-no-call-shows-a-function-passed-or-named-27270fe8
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.verify-link-lists-that-match-the-code
+  target: testing.testcasesketch.a-planned-link-the-sources-code-calls-2709-leaves-a-link-outside-a-limited-record
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.verify-link-lists-that-match-the-code
+  target: testing.testcasesketch.a-planned-link-the-sources-code-calls-2709-leaves-a-link-recorded-as-not-in-the-code-and-gives-the-7dcbd0e6
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.verify-link-lists-that-match-the-code
+  target: testing.testcasesketch.a-planned-link-the-sources-code-calls-2709-leaves-a-link-the-build-changed-to-another-predicate-and-c7b7a02c
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.verify-link-lists-that-match-the-code
+  target: testing.testcasesketch.a-planned-link-the-sources-code-calls-2709-leaves-a-link-whose-symbol-two-declarations-share-and-a-4340d80d
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.verify-link-lists-that-match-the-code
+  target: testing.testcasesketch.a-planned-link-the-sources-code-calls-2709-leaves-a-link-whose-target-the-build-doesnt-have
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.verify-link-lists-that-match-the-code
+  target: testing.testcasesketch.a-planned-link-the-sources-code-calls-2709-matches-a-call-written-in-the-sources-own-closures-a-99a569be
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.verify-link-lists-that-match-the-code
+  target: testing.testcasesketch.a-planned-link-the-sources-code-calls-2709-reads-only-the-code-the-build-names-never-the-code-the-c9945186
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.verify-link-lists-that-match-the-code
+  target: testing.testcasesketch.a-planned-link-the-sources-code-calls-2709-takes-a-link-extraction-suggested-off-suggested-to-check-f3bad93d
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.verify-link-lists-that-match-the-code
+  target: testing.testcasesketch.a-suggested-link-nobody-decided-2813-is-said-when-it-names-an-element-the-build-adds-and-no-list-071cf4dd
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.verify-link-lists-that-match-the-code
+  target: testing.testcasesketch.a-suggested-link-nobody-decided-2813-names-the-first-five-and-counts-the-rest
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.verify-link-lists-that-match-the-code
+  target: testing.testcasesketch.through-changeset-verify-keeps-who-staged-a-link-when-model-rename-moves-it-so-an-accepted-9dbd4f46
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.verify-link-lists-that-match-the-code
+  target: testing.testcasesketch.through-changeset-verify-leaves-a-link-the-repository-records-as-not-in-the-code
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.verify-link-lists-that-match-the-code
+  target: testing.testcasesketch.through-changeset-verify-matches-a-call-against-an-as-built-changeset-and-not-against-the-base-and-f76a0829
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.verify-link-lists-that-match-the-code
+  target: application.applicationfunction.apply-direct-calls
+  predicate: covers
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcoveragetarget.verify-link-lists-that-match-the-code
+  target: application.applicationfunction.mark-unbacked-links
+  predicate: covers
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcoveragetarget.verify-link-lists-that-match-the-code
+  target: application.applicationfunction.undecided-suggestions-note
   predicate: covers
   layer: testing
   targetLayer: application

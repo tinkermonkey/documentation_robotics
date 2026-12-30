@@ -10,7 +10,8 @@ description: |-
 
   **Done when:** each of the three cases has a test that fails on main, and a link is never matched without evidence from the code.
 created: 2026-12-29T22:38:18.107Z
-status: staged
+modified: 2026-12-30T00:15:16.332Z
+status: committed
 baseSnapshot: v2:sha256:837c1dfc93f8a1a50bdb7bbe2ae9d97d9d142c078bb921dcf2b7b08cdb8ca1a5
 origin:
   kind: plan
