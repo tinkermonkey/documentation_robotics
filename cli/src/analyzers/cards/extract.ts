@@ -39,7 +39,8 @@ import { buildEdgeIndex } from "./edge-index.js";
 import { buildFactsIndex, factsFor } from "./facts.js";
 import { collectHandRoutes, definitionFor, readRouteDefinitions, type RouteDefinition } from "./hand-routes.js";
 import { TEST_PATH, namedRoutePath, normRoutePath, routeReach, routesCalledIn, type RouteReach } from "./routes.js";
-import { TEST_CASE_LABEL, collectJsTestCases, type TestCaseStats } from "./test-cases.js";
+import { TEST_CASE_LABEL, collectJsTestCases, testCaseLinesIn, type TestCaseStats } from "./test-cases.js";
+import { symbolLinesIn, type SymbolLines } from "../call-path.js";
 import { isDeclaredVariable, declarationShapesOf } from "./shapes.js";
 import { tier0ForCard } from "./tier0.js";
 import type { CardFacts, CardGraph, GraphNode, SymbolCard } from "./types.js";
@@ -123,6 +124,11 @@ export interface ExtractOptions {
    * that the symbols existing elements name are still there.
    */
   checkFiles?: string[];
+  /**
+   * The files a range changed: their symbols' lines ({@link ExtractionGraph.symbolLines}) and how many symbols call
+   * what they call ({@link ExtractionGraph.callerCounts}) are read too.
+   */
+  changedFiles?: ReadonlySet<string>;
   /** Give up past this time (epoch ms), with an {@link ExtractionTimeoutError}. */
   deadline?: number;
   /**
@@ -307,6 +313,12 @@ export interface ExtractionGraph {
    * `Parent.name`, qualified name without the project). A file the graph has no nodes in is absent.
    */
   fileSymbols: Record<string, string[]>;
+  /**
+   * With `changedFiles`: each of those files' symbols with their lines (a test file's cases too), and how many symbols
+   * outside test files call each symbol the changed files call, by qualified name.
+   */
+  symbolLines?: Map<string, SymbolLines[]>;
+  callerCounts?: Map<string, number>;
   /** Every route the graph has, as `METHOD /path` and as `__route__METHOD__/path`. */
   routes: string[];
   /** The project's architecture decision records (CBM `ADR` nodes), whatever the file scope. */
@@ -891,6 +903,9 @@ export async function collectExtraction(
   }
   const files = (await graph.rows("MATCH (f:File) RETURN f.file_path")).map((r) => r[0]).filter((f): f is string => typeof f === "string");
   const reaches = fileReach(imports, files);
+  // Who calls what the changed files call: a helper called from everywhere is a weaker lead (#2721).
+  const callersOf = new Map<string, Set<string>>();
+  const calledByChanged = new Set<string>();
   for (const type of [...new Set(config.edgeMappings.map((m) => m.cbm_edge))]) {
     checkDeadline("reading edges");
     // A gated edge type also reads CBM's resolution evidence and the callee's importance.
@@ -904,6 +919,10 @@ export async function collectExtraction(
       if (typeof aq !== "string" || typeof bq !== "string" || aq === bq) continue;
       const from = { qualifiedName: aq, name: str(an) ?? aq, file: str(af) };
       const to = { qualifiedName: bq, name: str(bn) ?? bq, file: str(bf) };
+      if (options.changedFiles && type === "CALLS" && from.file) {
+        if (options.changedFiles.has(from.file)) calledByChanged.add(bq);
+        if (!TEST_PATH.test(from.file)) (callersOf.get(bq) ?? callersOf.set(bq, new Set()).get(bq)!).add(aq);
+      }
       const touches =
         !scope ||
         inScope.has(aq) ||
@@ -1045,6 +1064,21 @@ export async function collectExtraction(
       ? { status: "unavailable", reason: "this analyzer's graph has no get_architecture", waitedMs: 0, note: CLUSTER_NOTE }
       : undefined;
 
+  let symbolLines: Map<string, SymbolLines[]> | undefined;
+  if (options.changedFiles?.size) {
+    checkDeadline("reading the changed files' symbol lines");
+    symbolLines = await symbolLinesIn(graph, [...options.changedFiles]);
+    // A test case has no node: its lines are the ones the test reader gave it.
+    for (const { qualifiedName, card } of testCases?.symbols ?? []) {
+      if (card.label !== TEST_CASE_LABEL || !card.file_path) continue;
+      symbolLines.get(card.file_path)?.push({ qualifiedName, name: card.name, start: card.start_line, end: card.end_line });
+    }
+    // A run over some of the files places the cases of the changed test files it leaves out too (#2721).
+    const leftOut = [...options.changedFiles].filter((f) => scope && !scope.has(f));
+    if (testCases && leftOut.length) for (const [file, cases] of await testCaseLinesIn(graph, leftOut, options.sourceRoot!)) symbolLines.get(file)?.push(...cases);
+  }
+  const callerCounts = new Map([...calledByChanged].map((qn) => [qn, callersOf.get(qn)?.size ?? 0]));
+
   return {
     analyzer,
     project: graph.project,
@@ -1053,6 +1087,7 @@ export async function collectExtraction(
     edges,
     ...(callerFiles?.symbols.length ? { callerFiles } : {}),
     fileSymbols,
+    ...(symbolLines ? { symbolLines, callerCounts } : {}),
     routes: [...routes],
     ...(decisions.length ? { decisions } : {}),
     ...(decisionCandidates.length ? { decisionCandidates } : {}),

@@ -32,6 +32,8 @@ function graph(nodes: N[], calls: Array<[string, string]>): CardGraph {
       if (calls_) return calls.filter(([from]) => from === calls_[0]).map(([, to]) => row(byQn.get(to)!));
       const inFile = q(/WHERE n\.file_path = '([^']*)' RETURN/);
       if (inFile) return nodes.filter((n) => n.file === inFile[0]).map(row);
+      const inFiles = q(/WHERE n\.file_path IN \[(.*)\] RETURN/);
+      if (inFiles) return nodes.filter((n) => inFiles[0].includes(`'${n.file}'`)).map(row);
       return [];
     },
   };
@@ -229,7 +231,13 @@ describe("symbolLinesIn (#2605)", () => {
       ],
       []
     );
+    let queries = 0;
+    const rows = g.rows.bind(g);
+    g.rows = (cypher: string) => (queries++, rows(cypher));
     const lines = await symbolLinesIn(g, ["src/a.ts", "src/b.ts", "src/a.ts"]);
+    // Every file in one read, and none again.
+    await symbolLinesIn(g, ["src/b.ts", "src/a.ts"]);
+    expect(queries).toBe(1);
     expect([...lines.keys()]).toEqual(["src/a.ts", "src/b.ts"]);
     expect(lines.get("src/a.ts")).toEqual([
       { qualifiedName: "p.a.f", name: "f", start: 3, end: 9 },

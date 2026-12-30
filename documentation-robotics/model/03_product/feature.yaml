@@ -135,6 +135,26 @@ product.feature.change-planning-workflow:
     created_at: 2026-11-09T21:54:57.494Z
     updated_at: 2026-12-29T00:10:54.399Z
     version: 2
+product.feature.changed-elements-named:
+  id: f8319136-8d0c-46d6-912d-d2779d4b2d33
+  path: product.feature.changed-elements-named
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: Changed elements named
+  description: "MCP: codebase_extract with since (#2835, #2721). onChangedFiles lists the model elements sourced to changed files, read against the changed lines; usedByChanged lists elements whose own code didn't change but that the changed code calls on a changed line, calls when a condition changed, or runs as a program. A run answer shows up to 10 of each, counts alone when the cards need the room; list: reads them all. Leads to read, never staged."
+  attributes:
+    priority: high
+    status: delivered
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract.ts
+        symbol: createCodebaseExtractHandler
+  metadata:
+    created_at: 2026-12-30T05:19:44.121Z
+    updated_at: 2026-12-30T05:19:44.121Z
+    version: 1
 product.feature.changed-files-accounted-for:
   id: 4107512c-00a8-4c4e-b837-6fcf79ad767d
   path: product.feature.changed-files-accounted-for
