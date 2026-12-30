@@ -12,7 +12,8 @@ description: |-
 
   **Done when:** on a made-up plan of ordinary size every non-empty list of the default answer has a useful page within 15 KB, `detail: "full"` fits 40 KB on a big record, and nothing is left out without its count and the call that reads it.
 created: 2026-12-30T20:20:22.389Z
-status: staged
+modified: 2026-12-30T22:26:37.196Z
+status: committed
 baseSnapshot: v2:sha256:2f083b0da76ed968abfded0c9c268fe0c74ec7b7918534c1f0bb5eb0ee65bad1
 origin:
   kind: plan

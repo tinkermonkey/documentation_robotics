@@ -28227,6 +28227,25 @@ testing.testcasesketch.changeset-verify-against-the-code-when-most-elements-cant
     created_at: 2026-12-23T15:31:10.363Z
     updated_at: 2026-12-23T15:31:10.363Z
     version: 1
+testing.testcasesketch.changeset-verify-against-the-code-when-most-elements-cant-be-checked-2458-pages-detail-full-alone-248259ae:
+  id: 3901f388-f70a-455c-bc3b-65829741f5e4
+  path: testing.testcasesketch.changeset-verify-against-the-code-when-most-elements-cant-be-checked-2458-pages-detail-full-alone-248259ae
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "changeset_verify against the code, when most elements can't be checked (#2458) > pages detail: full alone past one tool result, every entry reached, and takes a limit as given (#2885)"
+  description: 'detail: "full" against the code pages its lists past one tool result, every entry reached, and takes a limit as given.'
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/code-evidence-compact.test.ts
+        symbol: "changeset_verify against the code, when most elements can't be checked (#2458) > pages detail: full alone past one tool result, every entry reached, and takes a limit as given (#2885)"
+  metadata:
+    created_at: 2026-12-30T21:10:01.370Z
+    updated_at: 2026-12-30T21:10:01.370Z
+    version: 1
 testing.testcasesketch.changeset-verify-against-the-code-when-most-elements-cant-be-checked-2458-takes-every-section-it-be621c0c:
   id: 5d69d3cc-5a5f-4095-ab95-8a313455bbb1
   path: testing.testcasesketch.changeset-verify-against-the-code-when-most-elements-cant-be-checked-2458-takes-every-section-it-be621c0c
@@ -28695,6 +28714,63 @@ testing.testcasesketch.changeset-verify-and-the-source-references-extraction-fou
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.changeset-verify-answers-on-a-plan-of-ordinary-size-2923-2885-gives-fixed-text-up-before-list-4e6f6304:
+  id: 549ce748-8260-4553-9727-3de3ef676957
+  path: testing.testcasesketch.changeset-verify-answers-on-a-plan-of-ordinary-size-2923-2885-gives-fixed-text-up-before-list-4e6f6304
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "changeset_verify answers on a plan of ordinary size (#2923, #2885) > gives fixed text up before list entries: a useful page of every list within 15 KB"
+  description: On a report of ordinary size the default answer keeps a useful page of every list within 15 KB, saying how to read what gave way; a small report keeps every word.
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-tool.test.ts
+        symbol: "changeset_verify answers on a plan of ordinary size (#2923, #2885) > gives fixed text up before list entries: a useful page of every list within 15 KB"
+  metadata:
+    created_at: 2026-12-30T21:10:01.370Z
+    updated_at: 2026-12-30T21:10:01.370Z
+    version: 1
+testing.testcasesketch.changeset-verify-answers-on-a-plan-of-ordinary-size-2923-2885-pages-detail-full-to-one-tool-result-681bc1aa:
+  id: e5577bc2-12cd-4e8b-88e7-1b70d6bb5c00
+  path: testing.testcasesketch.changeset-verify-answers-on-a-plan-of-ordinary-size-2923-2885-pages-detail-full-to-one-tool-result-681bc1aa
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "changeset_verify answers on a plan of ordinary size (#2923, #2885) > pages detail: full to one tool result, every field kept and every entry reached"
+  description: 'detail: "full" pages to one tool result with every field kept and every entry reached; a limit takes the lists whole.'
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-tool.test.ts
+        symbol: "changeset_verify answers on a plan of ordinary size (#2923, #2885) > pages detail: full to one tool result, every field kept and every entry reached"
+  metadata:
+    created_at: 2026-12-30T21:10:01.370Z
+    updated_at: 2026-12-30T21:10:01.370Z
+    version: 1
+testing.testcasesketch.changeset-verify-answers-on-a-plan-of-ordinary-size-2923-2885-pages-the-lists-the-header-and-the-37c2e1df:
+  id: 0215f4e5-54b8-4967-ae9a-a8d811cdb069
+  path: testing.testcasesketch.changeset-verify-answers-on-a-plan-of-ordinary-size-2923-2885-pages-the-lists-the-header-and-the-37c2e1df
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "changeset_verify answers on a plan of ordinary size (#2923, #2885) > pages the lists the header and the extraction carry too, and says when an answer can't fit"
+  description: The lists the header and the extraction carry are pages in the compact, sections and full answers, and a full answer that one entry makes too large says so.
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-tool.test.ts
+        symbol: "changeset_verify answers on a plan of ordinary size (#2923, #2885) > pages the lists the header and the extraction carry too, and says when an answer can't fit"
+  metadata:
+    created_at: 2026-12-30T21:25:57.679Z
+    updated_at: 2026-12-30T21:25:57.679Z
+    version: 1
 testing.testcasesketch.changeset-verify-carries-interpret-in-every-form-compact-sections-full-and-a-filtered-report:
   id: e86615de-340e-4cb0-920a-ea0c08df2902
   path: testing.testcasesketch.changeset-verify-carries-interpret-in-every-form-compact-sections-full-and-a-filtered-report
@@ -28774,7 +28850,7 @@ testing.testcasesketch.changeset-verify-compact-pages-to-15-kb:
   type: testcasesketch
   layer_id: testing
   name: changeset_verify compact pages to 15 KB
-  description: A compact changeset_verify of a large plan comes in pages of at most 15 KB, each naming the exact next call with the call's own arguments; detail full keeps the whole report.
+  description: A compact changeset_verify of a large plan comes in pages of at most 15 KB, each naming the exact next call with the call's own arguments; detail full pages its lists past one tool result, and a limit takes them whole.
   attributes:
     status: automated
     implementationFormat: automated
@@ -28782,11 +28858,11 @@ testing.testcasesketch.changeset-verify-compact-pages-to-15-kb:
     provenance: manual
     locations:
       - file: cli/tests/unit/mcp/changeset-verify-tool.test.ts
-        symbol: changeset_verify sized pages (#1350) > changeset_verify compact pages to the 15 KB compact budget (#2541), each page naming the exact call for the next, and detail full keeps the whole report
+        symbol: changeset_verify sized pages (#1350) > changeset_verify compact pages to the 15 KB compact budget (#2541), each page naming the exact call for the next, and detail full pages past one tool result
   metadata:
     created_at: 2026-12-23T18:10:18.555Z
-    updated_at: 2026-12-23T18:10:18.555Z
-    version: 1
+    updated_at: 2026-12-30T22:26:06.036Z
+    version: 2
 testing.testcasesketch.changeset-verify-compact-result-1152-lists-a-probable-match-to-confirm:
   id: 6d643c11-b9d2-44a0-8abd-4b53c7cce26f
   path: testing.testcasesketch.changeset-verify-compact-result-1152-lists-a-probable-match-to-confirm

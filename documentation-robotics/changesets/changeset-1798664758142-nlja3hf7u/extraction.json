@@ -2,11 +2,11 @@
   "version": 1,
   "changesetId": "changeset-1798664758142-nlja3hf7u",
   "changesetName": "extract-9a3dc35..785f74a",
-  "gitHead": "b7e32957e0f0d36c1a56b7a836395c3ad80916a3",
+  "gitHead": "2b1764a5810c475f224c942a69b456174866a176",
   "since": "origin/main",
-  "base": "9a3dc3540d19f1311b1c0ec99534ef0b1c718052",
+  "base": "f6c23fc072f382bc5dd27d2213ec3e94547f9c4c",
   "layers": null,
-  "writtenAt": "2026-12-30T21:25:38.648Z",
+  "writtenAt": "2026-12-30T22:21:32.196Z",
   "staged": [
     {
       "id": "application.applicationfunction.full-report-page",
@@ -84,6 +84,9 @@
   "updated": [],
   "candidateDeletes": [],
   "suggestedLinks": [
+    "testing.testcasesketch.a-decision-a-later-edit-or-run-goes-past-2800-asks-again-about-an-export-made-after-the-decision-009abaed::tests::application.applicationfunction.clear-model-cache",
+    "testing.testcasesketch.a-decision-a-later-edit-or-run-goes-past-2800-asks-again-about-an-export-made-after-the-decision-009abaed::tests::application.applicationfunction.read-decisions",
+    "testing.testcasesketch.a-decision-a-later-edit-or-run-goes-past-2800-asks-again-about-an-export-made-after-the-decision-009abaed::tests::application.applicationservice.create-codebase-extract-handler",
     "testing.testcasesketch.changeset-verify-against-the-code-when-most-elements-cant-be-checked-2458-pages-detail-full-alone-248259ae::tests::application.applicationfunction.compact-json",
     "testing.testcasesketch.changeset-verify-answers-on-a-plan-of-ordinary-size-2923-2885-gives-fixed-text-up-before-list-4e6f6304::tests::application.applicationfunction.compact-json",
     "testing.testcasesketch.changeset-verify-answers-on-a-plan-of-ordinary-size-2923-2885-gives-fixed-text-up-before-list-4e6f6304::tests::application.applicationservice.changeset-create-handler",
