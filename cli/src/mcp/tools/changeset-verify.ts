@@ -394,13 +394,15 @@ function fitFullAnswer<T extends object>(at: (limit?: number) => T, limit: numbe
   const size = (r: unknown) => Buffer.byteLength(compactJson(r), "utf-8");
   if (limit !== undefined || size(first) <= DEFAULT_ANSWER_BYTES) return first;
   const longest = Math.max(1, ...Object.values((at(1) as { page: { totals: Record<string, number> } }).page.totals));
-  const sized = (entries: number) => ({
+  const sized = (entries: number, over = false) => ({
     sized:
-      `Lists are pages of ${entries} entries here, to keep this answer within one tool result (${Math.round(DEFAULT_ANSWER_BYTES / 1024)} KB). ` +
-      "page.totals gives each list's length and more names the call for the next page. limit takes any size: a large one returns every list whole.",
+      `Lists are pages of ${entries} entries here, to keep this answer within one tool result (${Math.round(DEFAULT_ANSWER_BYTES / 1024)} KB)` +
+      (over ? " (even so it is larger: its fixed parts, or what one entry holds, are)" : "") +
+      ". page.totals gives each list's length and more names the call for the next page. limit takes any size: a large one returns every list whole.",
     ...at(entries),
   });
-  return sized(largestFitting(1, longest, (entries) => size(sized(entries)) <= DEFAULT_ANSWER_BYTES));
+  const entries = largestFitting(1, longest, (n) => size(sized(n)) <= DEFAULT_ANSWER_BYTES);
+  return sized(entries, size(sized(entries)) > DEFAULT_ANSWER_BYTES);
 }
 
 /**

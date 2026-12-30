@@ -588,6 +588,7 @@ describe("changeset_verify answers on a plan of ordinary size (#2923, #2885)", (
     expect(bytes(first)).toBeLessThanOrEqual(DEFAULT_ANSWER_BYTES);
     expect(first.sized).toContain("within one tool result");
     expect(first.more).toStartWith("Not the whole report");
+    expect(first.more).toContain('sections: [...] without detail: "full"');
     expect(first.page.totals).toMatchObject({ "elements.unverifiable": 10, "elements.matched": 23, "relationships.testsToCheck": 5, onChangedFiles: 200, notes: 11 });
     expect(first.summary).toEqual(made.summary);
     expect(first.elements.unverifiable[0].fields).toEqual(made.elements.unverifiable[0].fields);
@@ -597,6 +598,8 @@ describe("changeset_verify answers on a plan of ordinary size (#2923, #2885)", (
     for (let offset: number | undefined = 0; offset !== undefined; ) {
       const answer = fitVerifyReport(made, { detail: "full", offset }) as any;
       expect(bytes(answer)).toBeLessThanOrEqual(DEFAULT_ANSWER_BYTES);
+      // A last page read with no limit names no page size.
+      expect(answer.more).not.toContain(String(Number.MAX_SAFE_INTEGER));
       seen.push(...listAt(answer, "elements.unverifiable"));
       offset = answer.page.nextOffset;
     }
@@ -607,6 +610,30 @@ describe("changeset_verify answers on a plan of ordinary size (#2923, #2885)", (
     expect(whole.onChangedFiles).toHaveLength(200);
     expect(whole.page.nextOffset).toBeUndefined();
     expect(whole.sized).toBeUndefined();
+  });
+
+  it("pages the lists the header and the extraction carry too, and says when an answer can't fit", async () => {
+    const made = await ordinaryReport();
+    const files = Array.from({ length: 2_000 }, (_, i) => `scripts/provisioning/roles/role-number-${i}/tasks/main.unread`);
+    made.extraction = { applied: true, reason: "made up", unindexedFiles: files };
+
+    const compact = fitVerifyReport(made, {}) as any;
+    expect(bytes(compact)).toBeLessThanOrEqual(VERIFY_RESULT_TARGET);
+    expect(compact.page.totals["extraction.unindexedFiles"]).toBe(2_000);
+    expect(compact.extraction.unindexedFiles.length).toBeLessThan(2_000);
+
+    const full = fitVerifyReport(made, { detail: "full" }) as any;
+    expect(bytes(full)).toBeLessThanOrEqual(DEFAULT_ANSWER_BYTES);
+    expect(full.page.totals["extraction.unindexedFiles"]).toBe(2_000);
+
+    const section = fitVerifyReport(made, { sections: ["extraction"] }) as any;
+    expect(bytes(section)).toBeLessThanOrEqual(VERIFY_RESULT_TARGET);
+    expect(section.page.totals["extraction.unindexedFiles"]).toBe(2_000);
+
+    // One entry larger than a tool result can't be paged smaller: the answer says so.
+    made.extraction.unindexedFiles = ["x".repeat(DEFAULT_ANSWER_BYTES)];
+    const over = fitVerifyReport(made, { detail: "full" }) as any;
+    expect(over.sized).toContain("even so it is larger");
   });
 });
 

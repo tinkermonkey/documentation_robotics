@@ -1138,7 +1138,8 @@ export interface VerifyOptions {
 // counts; missing, divergent and probable matches one line each; source references;
 // the warning; and unplanned changes counted per type. It follows the compact brief
 // (changeset-brief-compact.ts): `sections` returns only the sections it names, in full, under a
-// small header, `layers` and `ids` narrow them, and `detail: "full"` returns the report unchanged.
+// small header, `layers` and `ids` narrow them, and `detail: "full"` returns every field (its lists a page each when it
+// is past one tool result, or when `limit` or `offset` is given).
 
 /**
  * Sections available through `sections`: each category of the full report in full, elements and
@@ -1565,7 +1566,8 @@ function nextPageSentence(pager: PagedLists, callArgs?: Record<string, unknown>)
   if (Object.keys(pager.pages).length === 0) return "";
   const next = pager.nextOffset;
   return (
-    `Lists are pages of ${pager.limit} from ${pager.offset}; the summary counts are over everything. ` +
+    // A read with an offset and no limit that fits has no page size: everything from the offset is here.
+    `${pager.limit === Number.MAX_SAFE_INTEGER ? "Lists start at entry" : `Lists are pages of ${pager.limit} from`} ${pager.offset}; the summary counts are over everything. ` +
     `Not whole here: ${pager.describe()}. ` +
     (next !== undefined
       ? (callArgs
@@ -2026,9 +2028,13 @@ export function compactVerifyReport<R extends VerifyReport & { plannedChangeset?
 
   const header = headerOf(report, options.callArgs, later ? [] : undefined, giveWay >= 2);
   const readingNote = <K extends string>(key: K, note: string) => (giveWay >= 1 ? {} : ({ [key]: note } as Record<K, string>));
+  /** A list the header or the footer carries, a page like the others when it has entries. */
+  const paged = (list: string[], name: string) => (list.length > 0 ? cappedList(list, name, counts, pager) : list);
+  const extraction = report.extraction && compactExtraction(report.extraction);
   const out: CompactVerifyReport = {
     detail: "compact",
     ...header,
+    ...(header.descriptionOnly ? { descriptionOnly: { ...header.descriptionOnly, attention: paged(header.descriptionOnly.attention, "descriptionOnly.attention") } } : {}),
     ...(report.warning ? { warning: giveWay >= 1 && header.confidence.because.includes(report.warning) ? WARNING_IN_CONFIDENCE : report.warning } : {}),
     missing: cappedList(missing, "missing", counts, pager),
     divergent: cappedList(divergent, "divergent", counts, pager),
@@ -2095,12 +2101,12 @@ export function compactVerifyReport<R extends VerifyReport & { plannedChangeset?
       : {}),
     unplanned,
     ...(sourceReferences ? { sourceReferences } : {}),
-    ...(report.extraction ? { extraction: compactExtraction(report.extraction) } : {}),
+    ...(extraction ? { extraction: extraction.unindexedFiles ? { ...extraction, unindexedFiles: paged(extraction.unindexedFiles, "extraction.unindexedFiles") } : extraction } : {}),
     ...(report.acceptedGaps
       ? {
           acceptedGaps: {
             checked: report.acceptedGaps.checked,
-            contradicted: report.acceptedGaps.contradicted.map((g) => acceptedGapLine({ ...g, contradictedBy: g.evidence })),
+            contradicted: paged(report.acceptedGaps.contradicted.map((g) => acceptedGapLine({ ...g, contradictedBy: g.evidence })), "acceptedGaps.contradicted"),
             ...(report.acceptedGaps.preexisting?.length ? { preexisting: report.acceptedGaps.preexisting.length } : {}),
           },
         }
@@ -2181,7 +2187,7 @@ export function fullReportPage(pager: PagedLists, callArgs?: Record<string, unkn
     more: [
       short ? "Not the whole report: every field is here, each list a page, and what counts or judges the report is over everything." : "",
       nextPageSentence(pager, callArgs).trim(),
-      short ? "sections: [...] reads one list of it at a time, sized by itself." : "",
+      short ? 'sections: [...] without detail: "full" reads one list of it at a time, sized by itself.' : "",
     ]
       .filter(Boolean)
       .join(" "),
@@ -2192,8 +2198,8 @@ export function fullReportPage(pager: PagedLists, callArgs?: Record<string, unkn
 /**
  * The full report with every list a page (#2885): the same fields, one `limit` and `offset` over all the lists,
  * each list's true length in `page.totals` and the next call in `more`. The lists are the report's own, those of
- * `elements` and `relationships`, and those under sourceReferences, extraction.asBuilt, acceptedGaps and
- * descriptionOnly. confidence and interpret are over everything.
+ * `elements` and `relationships`, and those under sourceReferences, extraction, extraction.asBuilt,
+ * acceptedGaps and descriptionOnly. confidence and interpret are over everything.
  */
 export function pageVerifyReport<R extends VerifyReport>(report: R, page: PageArgs, callArgs?: Record<string, unknown>): R & VerifyReportPage {
   const pager = new PagedLists(page, Number.MAX_SAFE_INTEGER);
@@ -2202,7 +2208,9 @@ export function pageVerifyReport<R extends VerifyReport>(report: R, page: PageAr
     elements: pagedArrays(pager, report.elements, "elements."),
     relationships: pagedArrays(pager, report.relationships, "relationships."),
     ...(report.sourceReferences ? { sourceReferences: pagedArrays(pager, report.sourceReferences, "sourceReferences.") } : {}),
-    ...(report.extraction?.asBuilt ? { extraction: { ...report.extraction, asBuilt: pagedArrays(pager, report.extraction.asBuilt, "extraction.asBuilt.") } } : {}),
+    ...(report.extraction
+      ? { extraction: { ...pagedArrays(pager, report.extraction, "extraction."), ...(report.extraction.asBuilt ? { asBuilt: pagedArrays(pager, report.extraction.asBuilt, "extraction.asBuilt.") } : {}) } }
+      : {}),
     ...(report.acceptedGaps ? { acceptedGaps: pagedArrays(pager, report.acceptedGaps, "acceptedGaps.") } : {}),
     ...(report.descriptionOnly ? { descriptionOnly: pagedArrays(pager, report.descriptionOnly, "descriptionOnly.") } : {}),
   };
@@ -2358,6 +2366,7 @@ export function verifySections(
           const share = report.extraction.asBuilt;
           out.extraction = {
             ...report.extraction,
+            ...(report.extraction.unindexedFiles ? { unindexedFiles: pager.list("extraction.unindexedFiles", report.extraction.unindexedFiles) } : {}),
             ...(share
               ? {
                   asBuilt: {

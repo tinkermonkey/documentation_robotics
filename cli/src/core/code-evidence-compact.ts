@@ -313,7 +313,7 @@ export function compactCodeEvidence(whole: CodeEvidenceReport, options: CompactC
     out.page = pager.page();
     // Whole lists have no page to continue: the limit says how long the longest is, not a size they were cut to.
     if (options.detail === "full") out.page = { ...out.page, limit: Math.max(1, ...Object.values(out.page.totals)) };
-    out.more = pageSentence(pager, options.callArgs) || `These sections are whole. sections takes ${CODE_EVIDENCE_SECTIONS.join(", ")}; detail: "full" with no sections is the whole report.`;
+    out.more = pageSentence(pager, options.callArgs) || `These sections are whole. sections takes ${CODE_EVIDENCE_SECTIONS.join(", ")}; detail: "full" with no sections gives every list (in pages when large).`;
     return out;
   }
 
@@ -359,6 +359,6 @@ export function compactCodeEvidence(whole: CodeEvidenceReport, options: CompactC
           (report.toRead?.length ? ', ["toRead"] each file to read with its elements' : "") +
           ". "
         : "") +
-      `sections takes ${CODE_EVIDENCE_SECTIONS.join(", ")} (each in full, a page of limit entries; with detail: "full" whole); ids, layers and milestone narrow every form; detail: "full" alone is the whole report.`,
+      `sections takes ${CODE_EVIDENCE_SECTIONS.join(", ")} (each in full, a page of limit entries; with detail: "full" whole); ids, layers and milestone narrow every form; detail: "full" alone gives every list (in pages when large).`,
   };
 }
