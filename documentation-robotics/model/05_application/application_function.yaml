@@ -3270,7 +3270,7 @@ application.applicationfunction.branch-sentence:
   type: applicationfunction
   layer_id: application
   name: branchSentence
-  description: "On a branch (#2379): which part of the drift is the branch's own, which its PR's verify covers, and which came before its base, which only one reconcile on the base branch clears, with its size."
+  description: 'On a branch (#2379): which part of the drift is the branch''s own, which its PR''s verify covers by landing a plan, and which came before its base, which only one reconcile on the base branch clears, with its size. It says that with nothing to model (0 cards, no element changed) there may be no plan to land, and that the files then stay counted until a reconcile (#2828). Both parts name that run with purpose "reconcile" and an intent: a since run alone reconciles only from the commit the model was last reconciled with, and one that stages nothing makes a changeset only with an intent.'
   source_reference:
     provenance: extracted
     locations:
@@ -3278,8 +3278,8 @@ application.applicationfunction.branch-sentence:
         symbol: branchSentence
   metadata:
     created_at: 2026-12-22T21:07:45.183Z
-    updated_at: 2026-12-22T21:07:45.183Z
-    version: 1
+    updated_at: 2026-12-30T02:56:50.559Z
+    version: 2
 application.applicationfunction.bridge-describe-busy:
   id: e4f34595-9ca1-42cd-a5d5-ed8d111dec04
   path: application.applicationfunction.bridge-describe-busy
@@ -9014,6 +9014,23 @@ application.applicationfunction.compact-json:
     created_at: 2026-11-20T15:07:06.100Z
     updated_at: 2026-11-20T15:07:06.100Z
     version: 1
+application.applicationfunction.compact-mentions:
+  id: 00032ef5-441c-42d3-9829-09b58e33f6a6
+  path: application.applicationfunction.compact-mentions
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: compactMentions
+  description: "The description mentions as the compact answers show them: each list (unchanged, notInModel) as its count and a page of its ids from offset, up to limit, with the note that an element named as context is expected there (#2710)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/changeset-brief-compact.ts
+        symbol: compactMentions
+  metadata:
+    created_at: 2026-12-30T02:07:44.561Z
+    updated_at: 2026-12-30T02:07:44.561Z
+    version: 1
 application.applicationfunction.compact-net-zero:
   id: e4d67cf3-0c08-4f41-b293-6633ce61b6a7
   path: application.applicationfunction.compact-net-zero
@@ -12455,6 +12472,23 @@ application.applicationfunction.description-lines:
     created_at: 2026-11-25T16:08:10.392Z
     updated_at: 2026-11-25T16:08:10.392Z
     version: 1
+application.applicationfunction.description-mentions:
+  id: abee5831-2544-4fa6-a400-7ad401beb80b
+  path: application.applicationfunction.description-mentions
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: descriptionMentions
+  description: "The element ids a changeset's description names (full layer.type.name ids of spec types only, never loose words) that no staged change or staged relationship touches: unchanged when the model as the plan leaves it has them, notInModel when it does not (#2710)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/changeset-analysis.ts
+        symbol: descriptionMentions
+  metadata:
+    created_at: 2026-12-30T01:42:57.311Z
+    updated_at: 2026-12-30T01:42:57.311Z
+    version: 1
 application.applicationfunction.detail-field:
   id: c0896e14-15bf-4e35-a7e7-ad4db032c2af
   path: application.applicationfunction.detail-field
@@ -14858,6 +14892,23 @@ application.applicationfunction.exclude-pattern:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-11-24T21:42:21.516Z
     version: 1
+application.applicationfunction.existing-by-type-and-file:
+  id: 26bf16be-a31e-4c69-bcbd-9b682c284f39
+  path: application.applicationfunction.existing-by-type-and-file
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: existingByTypeAndFile
+  description: The existing elements under each `type|source file`, for the peers a file gives (#2814).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/changeset-analysis.ts
+        symbol: existingByTypeAndFile
+  metadata:
+    created_at: 2026-12-30T02:07:44.561Z
+    updated_at: 2026-12-30T02:07:44.561Z
+    version: 1
 application.applicationfunction.existing-elements-in:
   id: 08caa462-d107-4640-8666-87d8d5ac5f68
   path: application.applicationfunction.existing-elements-in
@@ -16435,6 +16486,23 @@ application.applicationfunction.fill-running:
     created_at: 2026-11-20T15:04:45.123Z
     updated_at: 2026-11-20T15:04:45.123Z
     version: 1
+application.applicationfunction.fill-site:
+  id: 66ab1849-ba7c-4cf8-ba18-22bc974b505c
+  path: application.applicationfunction.fill-site
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: fillSite
+  description: Puts the published versions in the page's placeholders. Fails, giving nothing, when the page names a version in writing, lacks a placeholder or has one it doesn't know, or a version is missing.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: scripts/site-versions.mjs
+        symbol: fillSite
+  metadata:
+    created_at: 2026-12-30T02:18:58.205Z
+    updated_at: 2026-12-30T02:18:58.205Z
+    version: 1
 application.applicationfunction.fills-staged-earlier:
   id: 08976ae0-829e-4a1e-abd2-a6180c4b5d00
   path: application.applicationfunction.fills-staged-earlier
@@ -17994,6 +18062,23 @@ application.applicationfunction.gap-impact-score:
   metadata:
     created_at: 2026-11-20T15:05:58.731Z
     updated_at: 2026-11-20T15:05:58.731Z
+    version: 1
+application.applicationfunction.gap-key:
+  id: 884c6bf6-ae1a-4c53-ad1a-95b04a11b4e9
+  path: application.applicationfunction.gap-key
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: gapKey
+  description: "What makes a gap the same gap between two briefs: its kind, element and, for a peer-pattern gap, its connection, so that a change in the peers that show it doesn't read as one gap closed and another opened; else its detail."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/changeset-brief-delta.ts
+        symbol: gapKey
+  metadata:
+    created_at: 2026-12-30T02:55:05.695Z
+    updated_at: 2026-12-30T02:55:05.695Z
     version: 1
 application.applicationfunction.gap-lines:
   id: b15cb829-0075-4090-b0e8-f348be1be5a0
@@ -23622,6 +23707,23 @@ application.applicationfunction.live-relationships-between:
   metadata:
     created_at: 2026-11-20T15:04:10.840Z
     updated_at: 2026-11-20T15:04:10.840Z
+    version: 1
+application.applicationfunction.live-site-problems:
+  id: 2c001c42-0a7b-4f21-a67e-048e4ae3f2bf
+  path: application.applicationfunction.live-site-problems
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: liveSiteProblems
+  description: What the live page shows that differs from the published versions.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: scripts/site-versions.mjs
+        symbol: liveSiteProblems
+  metadata:
+    created_at: 2026-12-30T02:18:58.205Z
+    updated_at: 2026-12-30T02:18:58.205Z
     version: 1
 application.applicationfunction.load-change-records:
   id: 8e6aaa05-daf5-4183-bd5a-fb56d80caa25
@@ -29844,6 +29946,23 @@ application.applicationfunction.party-of:
     created_at: 2026-11-20T15:08:20.627Z
     updated_at: 2026-11-20T15:08:20.627Z
     version: 1
+application.applicationfunction.peer-pattern-gaps:
+  id: 52fea257-e8bd-45c7-81ba-a46ace7ee4ee
+  path: application.applicationfunction.peer-pattern-gaps
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: peerPatternGaps
+  description: "The connections an added element's peers usually have and it lacks. Peers are existing elements of its type, in groups judged apart: those related to one of its neighbours the same way, and those sourced from each of its files (#2814), which only add a direction and predicate the element has none of. A connection most of a group has is a gap, unless the catalog no longer allows it, the type's accepted gaps cover it, or the element accepted it."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/changeset-analysis.ts
+        symbol: peerPatternGaps
+  metadata:
+    created_at: 2026-12-30T01:42:57.311Z
+    updated_at: 2026-12-30T01:42:57.311Z
+    version: 1
 application.applicationfunction.pending-catalog-migrations:
   id: 6fa83488-8650-4b5b-bab8-a9c063cde3fc
   path: application.applicationfunction.pending-catalog-migrations
@@ -31892,6 +32011,23 @@ application.applicationfunction.publish-commit-progress:
   metadata:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-11-24T21:42:21.516Z
+    version: 1
+application.applicationfunction.published-versions:
+  id: dd008c3a-b6ba-4dd7-9f3e-3c565e3ff4c9
+  path: application.applicationfunction.published-versions
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: publishedVersions
+  description: "The versions published now: the highest cli-v and spec-v release that is neither a draft nor a prerelease, and the VIEWER_VERSION at that CLI tag. Fails when one can't be read."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: scripts/site-versions.mjs
+        symbol: publishedVersions
+  metadata:
+    created_at: 2026-12-30T02:18:58.205Z
+    updated_at: 2026-12-30T02:18:58.205Z
     version: 1
 application.applicationfunction.purpose-fields:
   id: d15b0ef7-c8d9-43ee-98ca-889bed3d0d17

@@ -1,0 +1,134 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798597404621-auxiwd19k",
+  "changesetName": "extract-02ba30a..47d394d",
+  "gitHead": "47d394d2546a770e52c168e23e7af612ee89104b",
+  "since": "origin/main",
+  "base": "02ba30a94c8827af2eda00d191f90bb5178c6d28",
+  "layers": null,
+  "writtenAt": "2026-12-30T02:24:38.069Z",
+  "staged": [
+    {
+      "id": "application.applicationcomponent.site-versions",
+      "file": "scripts/site-versions.mjs",
+      "symbol": "main",
+      "name": "Site versions",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-release-or-viewer-version-that-cant-be-read-is-an-error",
+      "file": "scripts/site-versions.test.mjs",
+      "symbol": "a release or viewer version that can't be read is an error",
+      "name": "a release or viewer version that can't be read is an error",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.filling-fails-on-a-missing-version-a-written-one-or-an-unknown-placeholder-never-showing-an-empty-435eca7b",
+      "file": "scripts/site-versions.test.mjs",
+      "symbol": "filling fails on a missing version, a written one or an unknown placeholder, never showing an empty one",
+      "name": "filling fails on a missing version, a written one or an unknown placeholder, never showing an empty one",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.filling-the-site-puts-the-published-versions-in-every-span-and-release-link",
+      "file": "scripts/site-versions.test.mjs",
+      "symbol": "filling the site puts the published versions in every span and release link",
+      "name": "filling the site puts the published versions in every span and release link",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-latest-version-is-the-highest-by-number-of-its-own-prefix-releases-only",
+      "file": "scripts/site-versions.test.mjs",
+      "symbol": "the latest version is the highest by number, of its own prefix, releases only",
+      "name": "the latest version is the highest by number, of its own prefix, releases only",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-live-check-finds-a-stale-version",
+      "file": "scripts/site-versions.test.mjs",
+      "symbol": "the live check finds a stale version",
+      "name": "the live check finds a stale version",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-published-viewer-is-the-one-the-latest-cli-release-bundles",
+      "file": "scripts/site-versions.test.mjs",
+      "symbol": "the published viewer is the one the latest CLI release bundles",
+      "name": "the published viewer is the one the latest CLI release bundles",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-site-names-no-version-in-writing-every-span-and-release-link-is-a-placeholder-2825",
+      "file": "scripts/site-versions.test.mjs",
+      "symbol": "the site names no version in writing: every span and release link is a placeholder (#2825)",
+      "name": "the site names no version in writing: every span and release link is a placeholder (#2825)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.when-the-lookup-fails-fill-exits-1-and-writes-no-page",
+      "file": "scripts/site-versions.test.mjs",
+      "symbol": "when the lookup fails, fill exits 1 and writes no page",
+      "name": "when the lookup fails, fill exits 1 and writes no page",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.fill-site",
+      "file": "scripts/site-versions.mjs",
+      "symbol": "fillSite",
+      "name": "fillSite",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.live-site-problems",
+      "file": "scripts/site-versions.mjs",
+      "symbol": "liveSiteProblems",
+      "name": "liveSiteProblems",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.published-versions",
+      "file": "scripts/site-versions.mjs",
+      "symbol": "publishedVersions",
+      "name": "publishedVersions",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "testing.testcasesketch.a-release-or-viewer-version-that-cant-be-read-is-an-error::tests::application.applicationfunction.published-versions",
+    "testing.testcasesketch.filling-fails-on-a-missing-version-a-written-one-or-an-unknown-placeholder-never-showing-an-empty-435eca7b::tests::application.applicationfunction.fill-site",
+    "testing.testcasesketch.filling-the-site-puts-the-published-versions-in-every-span-and-release-link::tests::application.applicationcomponent.site-versions",
+    "testing.testcasesketch.filling-the-site-puts-the-published-versions-in-every-span-and-release-link::tests::application.applicationfunction.fill-site",
+    "testing.testcasesketch.the-latest-version-is-the-highest-by-number-of-its-own-prefix-releases-only::tests::application.applicationcomponent.site-versions",
+    "testing.testcasesketch.the-live-check-finds-a-stale-version::tests::application.applicationfunction.fill-site",
+    "testing.testcasesketch.the-live-check-finds-a-stale-version::tests::application.applicationfunction.live-site-problems",
+    "testing.testcasesketch.the-published-viewer-is-the-one-the-latest-cli-release-bundles::tests::application.applicationfunction.published-versions",
+    "testing.testcasesketch.the-site-names-no-version-in-writing-every-span-and-release-link-is-a-placeholder-2825::tests::application.applicationcomponent.site-versions"
+  ],
+  "suggestedDeletes": []
+}

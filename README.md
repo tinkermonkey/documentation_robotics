@@ -171,7 +171,8 @@ and how a change to them is judged.
 - [spec/CONTRIBUTING.md](spec/CONTRIBUTING.md): specification changes
 - [spec/GOVERNANCE.md](spec/GOVERNANCE.md): spec governance
 - [RELEASE_PROCESS.md](RELEASE_PROCESS.md): releases (Semantic Versioning 2.0.0)
-- The field guide is `site/index.html`; merging a change to it publishes the site.
+- The field guide is `site/index.html`; merging a change to it publishes the site. It writes no version
+  numbers: the deploy fills in the published ones.
 
 Questions go to [GitHub Discussions](https://github.com/tinkermonkey/documentation_robotics/discussions),
 bugs to [GitHub Issues](https://github.com/tinkermonkey/documentation_robotics/issues).

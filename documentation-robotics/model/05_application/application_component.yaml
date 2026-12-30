@@ -2167,6 +2167,27 @@ application.applicationcomponent.semantic-validator:
     created_at: 2026-11-20T15:04:48.804Z
     updated_at: 2026-11-20T15:04:48.804Z
     version: 1
+application.applicationcomponent.site-versions:
+  id: 45034f69-b9f2-494d-a9d5-29daa70d0a74
+  path: application.applicationcomponent.site-versions
+  spec_node_id: application.applicationcomponent
+  type: applicationcomponent
+  layer_id: application
+  name: Site versions
+  description: "scripts/site-versions.mjs: the page keeps {{cli}}, {{spec}} and {{viewer}} placeholders; this fills them from the latest published cli-v and spec-v GitHub releases and the viewer that CLI release bundles, and checks the live page shows them. scripts/release-versions.ts uses it to require the placeholders and, with --remote, to check the live page."
+  attributes:
+    type: runnable-unit
+  source_reference:
+    provenance: manual
+    locations:
+      - file: scripts/site-versions.mjs
+        symbol: main
+      - file: scripts/release-versions.ts
+        symbol: checkSite
+  metadata:
+    created_at: 2026-12-30T02:18:58.204Z
+    updated_at: 2026-12-30T02:18:58.204Z
+    version: 1
 application.applicationcomponent.snapshot-storage:
   id: f140689b-1fa4-42e0-9880-43f4301bd445
   path: application.applicationcomponent.snapshot-storage

@@ -1355,6 +1355,9 @@ It holds:
 - the changeset's description in full (decisions are recorded there);
 - counts by layer and operation (`byLayer`, `summary`) and the reach;
 - gaps, one line each (`element: kind: detail`);
+- `descriptionMentions`, when the description names elements the plan changes nothing for, as two
+  lists: `unchanged` (the model has them) and `notInModel` (a missed add, or a mistyped id). Only
+  full ids of spec types are read, never loose words, and an element named as context is expected there;
 - accepted gaps on the changed elements, one line each (`element: accepted: triple: reason`, marked
   `staged here` or `contradicted by` a relationship the plan wires anyway);
 - intent: `counts` of the traced, untraced, unanchored and `noCatalogRoute` elements, the first 30
@@ -1386,7 +1389,7 @@ the sections named, under a small header: the revision and its token, the change
 id, name and status, and the summary counts. Every top-level block of the compact brief is a
 section: `summary` and `byLayer` (the counts alone), `reach`, `changes`, `changesByType`,
 `changeset` (the description, and the drift in its compact form unless `drift` is named too, so the
-drift is named once), `drift`, `layers`, `unwired`, `intent`, `gaps`, `acceptedGaps`, `codeTouched`,
+drift is named once), `drift`, `layers`, `unwired`, `intent`, `gaps`, `descriptionMentions`, `acceptedGaps`, `codeTouched`,
 `neighborFiles`, `feedback`, `relationshipChanges`, `alreadyInBase` and `delta`. With `since`, the
 delta comes too, compact; `unwired` or `unwiredLayers` count as naming `unwired`. With `since` and
 no sections, the compact brief leaves out `changes`, since the delta says what changed.
@@ -1397,6 +1400,8 @@ A layer or type that is not one is named in `more`, since it keeps nothing. With
 lists the staged relationships into it from changed elements the answer leaves out, and ids the plan
 does not change come back in `unchanged`, a card each (name, first sentence of the description,
 change status, connections as the plan leaves them), paged with the answer's other lists.
+`descriptionMentions` is about the plan's description, not its changed elements, so none of these
+(nor `milestone`) narrows it.
 
 Each section comes in a compact form:
 
@@ -1405,6 +1410,7 @@ Each section comes in a compact form:
   the hub rule stopped). The traced are counted; `traced: true` lists them, each as
   `element → intent element`.
 - `gaps`: one line per gap, as in the default brief, without the examples.
+- `descriptionMentions`: `unchanged` and `notInModel`, each as its count and a page of its ids.
 - `layers`: each changed element with its type, name, description, attributes and changed fields.
   The connections the change adds or deletes are `predicate → id` lines, up to `maxConnections`
   (default 8) per direction, predicate and other layer; every other connection is counted in
@@ -1476,11 +1482,14 @@ The full brief:
   - `unconnected`: an added element with no relationships at all.
   - `missing-required`: an added element lacks a relationship the catalog marks `required`. Which
     relationships are `required` is the spec's decision; none are marked today.
-  - `peer-pattern`: the model's own convention. Peers are existing elements of the same type that
-    relate to one of the added element's neighbours the same way (another layout function that
-    also realizes the layout service). A connection at least half the peers have (and at least
-    two), that the added element lacks, and that the catalog still allows, is reported with up to
-    three examples. Elements marked `external` or `headless` (`type`, `kind` or `role`) are skipped, as
+  - `peer-pattern`: the model's own convention. Peers are existing elements of the same type, in
+    groups judged apart, so that none dilutes another: those that relate to one of the added
+    element's neighbours the same way (another layout function that also realizes the layout
+    service), and those sourced from each of its files (the other sketches of its test file, which a
+    coverage target composes). Sharing a file says less, so a file's peers only add a direction and
+    predicate the element has none of. A connection at least half a group has (and at least two), that the
+    added element lacks, and that the catalog still allows, is reported with up to three
+    examples. Elements marked `external` or `headless` (`type`, `kind` or `role`) are skipped, as
     is a connection that two or more elements of the type have already accepted as absent. On a copy of heimdall, planning a new layout function this way reports that its sibling
     functions each have an API operation realizing them and a test sketch testing them.
   - `contradicted-accepted`: an accepted gap the plan wires anyway. It is a gap to resolve, with the

@@ -21,8 +21,16 @@ import { getAllLayerIds } from "../generated/layer-registry.js";
 import { elementFilter, unknownFilterNote } from "./element-filter.js";
 import { COMPACT_ANSWER_BYTES, nextPageCall } from "./paging.js";
 import type { BriefDelta } from "./changeset-brief-delta.js";
-import { unwiredTotals } from "./changeset-analysis.js";
-import type { BriefAcceptedGap, BriefDrift, BriefFieldChange, BriefGap, ChangesetBrief, ElementUnwired } from "./changeset-analysis.js";
+import {
+  SAME_FILE_PEERS,
+  unwiredTotals,
+  type BriefAcceptedGap,
+  type BriefDrift,
+  type BriefFieldChange,
+  type BriefGap,
+  type ChangesetBrief,
+  type ElementUnwired,
+} from "./changeset-analysis.js";
 
 /**
  * Sections available through `sections`: each full-brief section, `changes` (the build view of
@@ -43,6 +51,7 @@ export const BRIEF_SECTIONS = [
   "relationshipChanges",
   "alreadyInBase",
   "gaps",
+  "descriptionMentions",
   "acceptedGaps",
   "unwired",
   "intent",
@@ -245,6 +254,8 @@ export interface CompactBrief {
   reach: ChangesetBrief["reach"];
   /** `element: kind: detail`, one per gap (see `gapLines` for a long list). */
   gaps: string[];
+  /** Elements the description names that the plan changes nothing for (#2710); set only when there are some. */
+  descriptionMentions?: CompactDescriptionMentions;
   /**
    * Accepted gaps on the changed elements, one line each: decided against, with the reason, so not
    * open (see `acceptedGapLine`). Absent when there are none.
@@ -313,7 +324,8 @@ function gapSectionLine(g: BriefGap): string {
   if (g.kind !== "peer-pattern" || !g.connection || !ratio) return gapLine(g);
   const { direction, predicate, otherType } = g.connection;
   const connection = direction === "out" ? `--${predicate}--> ${otherType}` : `${otherType} --${predicate}--> it`;
-  return `${g.element}: peer-pattern: ${ratio} peers have ${connection}`;
+  const which = g.detail.includes(SAME_FILE_PEERS) ? "peers in its source file" : "peers";
+  return `${g.element}: peer-pattern: ${ratio} ${which} have ${connection}`;
 }
 
 /** The `layer.type` of an element id, or the id when it is not one. */
@@ -334,7 +346,8 @@ function gapGroupKey(g: BriefGap): string {
   if (g.kind !== "peer-pattern" || !g.connection) return `${g.kind}: ${g.detail}`;
   const { direction, predicate, otherType } = g.connection;
   const connection = direction === "out" ? `--${predicate}--> ${otherType}` : `${otherType} --${predicate}--> them`;
-  return `peer-pattern: most existing ${typeOfId(g.element)} elements wired like these have ${connection}; these have none`;
+  const who = g.detail.includes(SAME_FILE_PEERS) ? "in the source file of each of these" : "wired like these";
+  return `peer-pattern: most existing ${typeOfId(g.element)} elements ${who} have ${connection}; these have none`;
 }
 
 /**
@@ -418,6 +431,25 @@ const NET_ZERO_NOTE =
 function compactNetZero(brief: ChangesetBrief, limit: number): NetZeroElements | undefined {
   const ids = brief.netZero ?? [];
   return ids.length > 0 ? { count: ids.length, ids: ids.slice(0, limit), note: NET_ZERO_NOTE } : undefined;
+}
+
+/**
+ * The elements the plan's description names that the plan changes nothing for (#2710), as the compact
+ * answers show them: each list counted, with a page of its ids.
+ */
+export interface CompactDescriptionMentions {
+  unchanged: { count: number; ids: string[] };
+  notInModel: { count: number; ids: string[] };
+  note: string;
+}
+
+const DESCRIPTION_MENTIONS_NOTE =
+  "The description names these and the plan changes none of them. One named as context belongs here; " +
+  "check notInModel for a missed add or a mistyped id.";
+
+function compactMentions(mentions: NonNullable<ChangesetBrief["descriptionMentions"]>, limit: number, offset = 0): CompactDescriptionMentions {
+  const page = (ids: string[]) => ({ count: ids.length, ids: ids.slice(offset, offset + limit) });
+  return { unchanged: page(mentions.unchanged), notInModel: page(mentions.notInModel), note: DESCRIPTION_MENTIONS_NOTE };
 }
 
 /**
@@ -859,6 +891,9 @@ export function compactBrief(
           'of each; sections: ["changes"] lists every one with its connections, a page at a time (page has the totals and nextOffset). '
         : "Each changed element is listed with a short description, its files and its connections; attributes are in the full brief. ") +
     (brief.gaps.length > limit ? 'Gaps that say the same thing share a line, every gap counted (sections: ["gaps"] lists each, a page at a time). ' : "") +
+    (Object.values(brief.descriptionMentions ?? {}).some((ids) => ids.length > limit)
+      ? 'descriptionMentions lists the first ids of each list (sections: ["descriptionMentions"] pages them all). '
+      : "") +
     (changes.some((c) => c.testSketches)
       ? `${changes.filter((c) => c.testSketches).length} changed elements have more test sketches than are listed (testSketches counts them): sections: ["changes"] with ids lists every connection. `
       : "") +
@@ -880,6 +915,7 @@ export function compactBrief(
     })),
     reach: brief.reach,
     gaps: gapLines(brief.gaps, { limit, idsPerType }),
+    ...(brief.descriptionMentions ? { descriptionMentions: compactMentions(brief.descriptionMentions, limit) } : {}),
     ...(brief.acceptedGaps.length > 0 ? { acceptedGaps: brief.acceptedGaps.map(acceptedGapLine) } : {}),
     intent,
     ...(brief.unwired && !options.unwired
@@ -1043,6 +1079,8 @@ export interface SectionsBrief {
   alreadyInBase?: ChangesetBrief["alreadyInBase"];
   /** One line per gap; the gaps themselves, with examples, in full. */
   gaps?: string[] | BriefGap[];
+  /** A page of each list, with its total; in full, the lists whole. */
+  descriptionMentions?: CompactDescriptionMentions | ChangesetBrief["descriptionMentions"];
   acceptedGaps?: BriefAcceptedGap[];
   unwired?: ChangesetBrief["unwired"];
   intent?: CompactIntent | ChangesetBrief["intent"];
@@ -1456,6 +1494,23 @@ export function briefSections(brief: ChangesetBrief, sections: readonly BriefSec
             byType: countBy(kept.map((g) => typeOfId(g.element))),
           }));
         }
+        break;
+      }
+      case "descriptionMentions": {
+        const mentions = brief.descriptionMentions;
+        if (!mentions) {
+          notes.push("The description names no element id that the plan changes nothing for.");
+          break;
+        }
+        // Never narrowed: the finding is about the plan's description, and none of these is a changed element.
+        if (full) {
+          out.descriptionMentions = mentions;
+          break;
+        }
+        for (const [key, ids] of Object.entries(mentions)) lists.push({ key: `${name}.${key}`, section: name, total: ids.length });
+        renderers.push((n) => {
+          out.descriptionMentions = compactMentions(mentions, n, offset);
+        });
         break;
       }
       case "acceptedGaps": {
