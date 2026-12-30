@@ -1,15 +1,19 @@
 id: changeset-1798578309267-526g7jfkd
 name: 2775-landing-right-element
 description: |-
-  A landing never puts one element's edit on another, and a conflict an older version stacked can be settled (#2775, #2765).
+  A landing of element changes seen to put one element's edit on another is refused, and a conflict an older version stacked can be settled (#2775, #2765).
 
   **In scope:**
-  - A rename records which element its content came from, on the staged change (`renamedFrom`). An update that puts another element on a deleted element's id lands whole; an edit the base made to the replaced element is reported (`droppedFromBase`), not merged, and so is a link the base added to it.
+  - A rename records the element it was made on, as the plan found it, on the staged change (`madeOn`). An update that puts another element on a deleted element's id lands whole.
+  - A landing is refused, naming both elements and the values, where the stored ids (or, for a plan an older version staged, the name and creation time) show that an edit would reach another element than its own, or be lost with one the plan moves or replaces, whatever `onConflict` says. A part of a plan takes both halves of a move or neither.
+  - A renamed element keeps its own stored id, so a later landing knows which element the base has. No two elements have one stored id.
   - Undoing a swap leaves nothing staged, and each base edit stays on its own element.
   - Updates of one element that an older version stacked are read as the one update they amount to, in the landing and in both views.
   - An update that recorded no usable `before` gets one when it is next updated, so a field sent for it lands or conflicts as any other.
 
-  **Done when:** the reproductions of both issues and of the swap pass, and older changesets read as before otherwise.
+  **Not in scope (#2866):** links, which name their ends by id; what `changeset_merge` stages; and the element landings #2866 lists, such as a rename an older version staged with a new name, and an element the base moved that the plan then swaps (it lands twice).
+
+  **Done when:** the reproductions of both issues and of the swap pass, and older changesets still read and land.
 created: 2026-12-29T21:05:09.340Z
 status: staged
 baseSnapshot: v2:sha256:969f25a99300f8055deddb513b522de20e360d2caef34a0cbe55df98d904dcf3

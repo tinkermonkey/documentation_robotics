@@ -1,0 +1,13 @@
+id: changeset-1798580206301-qb3xy5qa2
+name: 2775-landing-right-element-as-built
+description: "As-built record of a landing that puts each edit on its own element (#2775, #2765)"
+created: 2026-12-29T21:36:46.379Z
+status: staged
+baseSnapshot: v2:sha256:969f25a99300f8055deddb513b522de20e360d2caef34a0cbe55df98d904dcf3
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798578309267-526g7jfkd
+scope:
+  since: origin/main
+  codeCommit: 1ae5f1f0ef89b33dd782297c7f3ff551d109f3e0
