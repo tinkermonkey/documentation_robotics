@@ -441,7 +441,7 @@ function sameContent(one: Record<string, unknown>, other: Record<string, unknown
  *   the same name since the change was staged is the same element, as it is everywhere the dotted id is the identity.
  * - An element the plan moves (`plannedMoves`), which the base edited since where the plan takes it from, or moved
  *   to a third place, or whose new id the base gave to a new element.
- * - An element the plan would leave at two ids (#2866).
+ * - An element the plan would leave at two ids, one of them another element's (#2866).
  */
 function misplacedEdits(folded: ReadonlyArray<Staged>, baseElement: BaseElement): LandingMerge[] {
   const refused: LandingMerge[] = [];
@@ -460,6 +460,9 @@ function misplacedEdits(folded: ReadonlyArray<Staged>, baseElement: BaseElement)
       // Moved by the base to an id that was free. One the plan moves too is read with its move, below.
       const place = found.id && !takerOf(change) ? at(change.layerName, found.id)?.path : undefined;
       if (!place || place === path || moved.has(found.id)) continue;
+      // The plan takes away what is at that id too: the element goes either way.
+      const gone = change.type === "delete" ? first.get(String(place)) : undefined;
+      if (gone && (gone.type === "delete" || takerOf(gone))) continue;
       refuse(change, path, unclearMerge(
         `the plan ${change.type === "delete" ? "deletes" : "edits"} ${called({ ...found, path })}, and the base has moved it to ${place}`,
         [{ field: "path", base: excerpt(place), plan: path }]
@@ -520,9 +523,10 @@ function misplacedEdits(folded: ReadonlyArray<Staged>, baseElement: BaseElement)
     const old = String(now.path);
     const leaves = first.get(old);
     if (!leaves || (leaves.type !== "delete" && !takerOf(asItLands(leaves, now)))) {
-      // Left where the plan found it as well, once the change that took it from there is unstaged.
+      // Left where the plan found it as well, once the change that took it from there is unstaged. At a free id that
+      // is a copy, which loses nothing; at another element's, what is left of a swap would lose that one.
       if (old === from.path) {
-        if (change.madeOn) {
+        if (takerOf(change)) {
           refuse(change, path, {
             moves: true,
             ...unclearMerge(`the plan moves ${called(from)} to ${path}, and no change of it takes it from ${old}, so it would be there twice`, [{ field: "path", base: old, plan: path }]),

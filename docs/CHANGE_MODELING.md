@@ -466,8 +466,8 @@ supposed to confirm it, and git already shows everything that changed.
   - a link would not end up between its own elements (#2866): one the plan adds or removes on an id the base has given to another element, one the
     base made on an element the plan moves or replaces, which the plan does not bring along, or one a rename carries that the base has removed since.
     A link goes with an element that is deleted, as ever, and one the base made on an element the plan only deletes is named, not refused.
-  - an element would be at two ids: the change that took it from its old one is unstaged, or the plan moves it from both the id it had and the one the
-    base has moved it to.
+  - an element would be at two ids: the plan gives it another element's id and the change that took it from its old one is unstaged, or the plan moves it
+    from both the id it had and the one the base has moved it to. One renamed to a free id, with the delete at its old id unstaged, lands as a copy.
 
   The refusal, and `unclear` in the drift's `merge`, name both elements and the values at stake. `keep-base` can't settle it: a value of one element is
   not one to keep on another. Read them (`model_show` with `base: true`), unstage the plan's changes to those ids and the links a rename moved
@@ -475,7 +475,7 @@ supposed to confirm it, and git already shows everything that changed.
 
   What is not seen (#2866): a link staged before 0.26.0, or in a changeset an older dr has written to since, says nothing of its elements, so it lands
   on whatever has the id. An element whose model file holds no stored id is known by one made from its path, so two such elements that changed places
-  look like themselves. And `changeset_merge` compares two branches by id, so what it stages from a branch that moved elements, links included, can be
+  look like themselves. In a changeset without the records, two elements created at the same moment can be taken for each other. And `changeset_merge` compares two branches by id, so what it stages from a branch that moved elements, links included, can be
   on the wrong one: read the merge's changes before landing.
 
 - A part of a plan (`ids`, `milestone`, `withSourceReference`) takes both halves of a move or neither: the change that puts the element at its
