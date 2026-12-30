@@ -8,6 +8,7 @@
 
 import { verifyChangesetInModel } from "../../core/changeset-verify.js";
 import type { Model } from "../../core/model.js";
+import { startFailureLine } from "../../analyzers/start-failure.js";
 import { canonicalRoots, defaultCodebaseToolDeps, requireFreshIndex, type CodebaseToolDeps } from "./codebase-shared.js";
 
 export async function verifyWithCodeGraph(
@@ -19,8 +20,11 @@ export async function verifyWithCodeGraph(
     ...options,
     callPaths: async (pairs) => {
       const { projectRoot, codebaseRoot } = await canonicalRoots(model);
-      const { selected } = await deps.discover();
+      const { found, selected } = await deps.discover();
       const backend = selected ? await deps.getAnalyzer(selected) : undefined;
+      // An analyzer that is installed and would not start is that, not a missing one (#2807).
+      const failed = backend ? undefined : found.find((f) => f.error);
+      if (failed) throw new Error(startFailureLine(failed.name, failed.error!));
       if (!backend?.callPaths) throw new Error("no code analyzer that reads call paths is installed");
       return backend.callPaths(projectRoot, pairs, { codebaseRoot });
     },

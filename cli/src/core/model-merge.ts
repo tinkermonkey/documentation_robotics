@@ -17,7 +17,7 @@
  */
 
 import { execFile, spawn } from "node:child_process";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, realpath, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
@@ -155,7 +155,8 @@ export async function loadModelSide(projectRoot: string): Promise<ModelSide> {
 export async function modelSideAtRef(projectRoot: string, ref: string): Promise<ModelSide> {
   assertRef(ref);
   const top = (await run("git", ["rev-parse", "--show-toplevel"], { cwd: projectRoot })).stdout.trim();
-  const rel = path.relative(top, projectRoot);
+  // git names its top folder with symlinks resolved, so the project's path has to be too.
+  const rel = path.relative(top, await realpath(projectRoot));
   const folder = path.posix.join(rel.split(path.sep).join("/"), "documentation-robotics") || "documentation-robotics";
   const dir = await mkdtemp(path.join(os.tmpdir(), "dr-merge-"));
   try {

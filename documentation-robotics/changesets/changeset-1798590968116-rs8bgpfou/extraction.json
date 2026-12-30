@@ -1,0 +1,324 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798590968116-rs8bgpfou",
+  "changesetName": "extract-1b97e43..96ada1d",
+  "gitHead": "96ada1dfeca1eca6a791f8d1f4a400a1bc23c54b",
+  "since": "origin/main",
+  "base": "1b97e4335be164b756a53ac3b45948dcb9b745d6",
+  "layers": null,
+  "writtenAt": "2026-12-30T00:37:21.889Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.accept-batch",
+      "file": "cli/src/mcp/tools/gap-tools.ts",
+      "symbol": "acceptBatch",
+      "name": "acceptBatch",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.find-target",
+      "file": "cli/src/mcp/tools/gap-tools.ts",
+      "symbol": "findTarget",
+      "name": "findTarget",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.gap-to-accept",
+      "file": "cli/src/mcp/tools/gap-tools.ts",
+      "symbol": "gapToAccept",
+      "name": "gapToAccept",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.reopen-batch",
+      "file": "cli/src/mcp/tools/gap-tools.ts",
+      "symbol": "reopenBatch",
+      "name": "reopenBatch",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.stage-batch",
+      "file": "cli/src/mcp/tools/gap-tools.ts",
+      "symbol": "stageBatch",
+      "name": "stageBatch",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.settle-source-block",
+      "file": "cli/src/utils/source-reference.ts",
+      "symbol": "settleSourceBlock",
+      "name": "settleSourceBlock",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.accept-item",
+      "file": "cli/src/mcp/tools/gap-tools.ts",
+      "symbol": "AcceptItem",
+      "name": "AcceptItem",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.gap-batch-result",
+      "file": "cli/src/mcp/tools/gap-tools.ts",
+      "symbol": "GapBatchResult",
+      "name": "GapBatchResult",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.reopen-item",
+      "file": "cli/src/mcp/tools/gap-tools.ts",
+      "symbol": "ReopenItem",
+      "name": "ReopenItem",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.source-block",
+      "file": "cli/src/utils/source-reference.ts",
+      "symbol": "SourceBlock",
+      "name": "SourceBlock",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.gap-accept-and-gap-reopen-with-a-gaps-list-2533-accepts-eight-gaps-on-four-elements-in-one-call-0457fb78",
+      "file": "cli/tests/unit/mcp/accepted-gaps.test.ts",
+      "symbol": "gap_accept and gap_reopen with a gaps list (#2533) > accepts eight gaps on four elements in one call, reporting the one refused",
+      "name": "gap_accept and gap_reopen with a gaps list (#2533) > accepts eight gaps on four elements in one call, reporting the one refused",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.gap-accept-and-gap-reopen-with-a-gaps-list-2533-answers-every-item-with-detail-full-and-notes-an-3c57cf81",
+      "file": "cli/tests/unit/mcp/accepted-gaps.test.ts",
+      "symbol": "gap_accept and gap_reopen with a gaps list (#2533) > answers every item with detail: full, and notes an acceptance it replaced",
+      "name": "gap_accept and gap_reopen with a gaps list (#2533) > answers every item with detail: full, and notes an acceptance it replaced",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.gap-accept-and-gap-reopen-with-a-gaps-list-2533-counts-a-repeated-item-once-and-refuses-one-that-4fc8ea53",
+      "file": "cli/tests/unit/mcp/accepted-gaps.test.ts",
+      "symbol": "gap_accept and gap_reopen with a gaps list (#2533) > counts a repeated item once and refuses one that contradicts an earlier one",
+      "name": "gap_accept and gap_reopen with a gaps list (#2533) > counts a repeated item once and refuses one that contradicts an earlier one",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.gap-accept-and-gap-reopen-with-a-gaps-list-2533-doesnt-read-a-gap-another-plan-reopened-as-reopened-1f5fa75f",
+      "file": "cli/tests/unit/mcp/accepted-gaps.test.ts",
+      "symbol": "gap_accept and gap_reopen with a gaps list (#2533) > doesn't read a gap another plan reopened as reopened by a plan that holds it unchanged",
+      "name": "gap_accept and gap_reopen with a gaps list (#2533) > doesn't read a gap another plan reopened as reopened by a plan that holds it unchanged",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.gap-accept-and-gap-reopen-with-a-gaps-list-2533-reads-a-reopen-that-changeset-merge-carried-in-as-45a619a4",
+      "file": "cli/tests/unit/mcp/accepted-gaps.test.ts",
+      "symbol": "gap_accept and gap_reopen with a gaps list (#2533) > reads a reopen that changeset_merge carried in as already reopened",
+      "name": "gap_accept and gap_reopen with a gaps list (#2533) > reads a reopen that changeset_merge carried in as already reopened",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.gap-accept-and-gap-reopen-with-a-gaps-list-2533-refuses-an-elements-items-their-duplicates-too-when-aaae9095",
+      "file": "cli/tests/unit/mcp/accepted-gaps.test.ts",
+      "symbol": "gap_accept and gap_reopen with a gaps list (#2533) > refuses an element's items, their duplicates too, when its write fails, and stages the rest",
+      "name": "gap_accept and gap_reopen with a gaps list (#2533) > refuses an element's items, their duplicates too, when its write fails, and stages the rest",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.gap-accept-and-gap-reopen-with-a-gaps-list-2533-refuses-the-single-forms-fields-beside-the-list-a-a33df129",
+      "file": "cli/tests/unit/mcp/accepted-gaps.test.ts",
+      "symbol": "gap_accept and gap_reopen with a gaps list (#2533) > refuses the single form's fields beside the list, a half-given single gap, and a list with no changeset",
+      "name": "gap_accept and gap_reopen with a gaps list (#2533) > refuses the single form's fields beside the list, a half-given single gap, and a list with no changeset",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.gap-accept-and-gap-reopen-with-a-gaps-list-2533-reopens-several-and-reads-one-this-changeset-4de220d5",
+      "file": "cli/tests/unit/mcp/accepted-gaps.test.ts",
+      "symbol": "gap_accept and gap_reopen with a gaps list (#2533) > reopens several, and reads one this changeset already reopened as unchanged",
+      "name": "gap_accept and gap_reopen with a gaps list (#2533) > reopens several, and reads one this changeset already reopened as unchanged",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-source-reference-block-copied-from-one-elements-read-is-written-to-another-by-model-update-and-f4d517f1",
+      "file": "cli/tests/unit/mcp/source-reference-block.test.ts",
+      "symbol": "a source_reference block > copied from one element's read, is written to another by model_update, and sent again changes nothing",
+      "name": "a source_reference block > copied from one element's read, is written to another by model_update, and sent again changes nothing",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-source-reference-block-is-staged-in-a-changeset-and-lands-with-all-its-locations",
+      "file": "cli/tests/unit/mcp/source-reference-block.test.ts",
+      "symbol": "a source_reference block > is staged in a changeset and lands with all its locations",
+      "name": "a source_reference block > is staged in a changeset and lands with all its locations",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-source-reference-block-is-written-by-model-add-as-it-is-and-reads-back-the-same",
+      "file": "cli/tests/unit/mcp/source-reference-block.test.ts",
+      "symbol": "a source_reference block > is written by model_add as it is, and reads back the same",
+      "name": "a source_reference block > is written by model_add as it is, and reads back the same",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-source-reference-block-keeps-the-elements-provenance-and-repository-when-it-names-neither-and-the-4f8f6a28",
+      "file": "cli/tests/unit/mcp/source-reference-block.test.ts",
+      "symbol": "a source_reference block > keeps the element's provenance and repository when it names neither and the files are the element's own",
+      "name": "a source_reference block > keeps the element's provenance and repository when it names neither and the files are the element's own",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-source-reference-block-refuses-a-flat-field-that-says-otherwise-naming-both-and-holds-no-other-60257241",
+      "file": "cli/tests/unit/mcp/source-reference-block.test.ts",
+      "symbol": "a source_reference block > refuses a flat field that says otherwise, naming both, and holds no other item",
+      "name": "a source_reference block > refuses a flat field that says otherwise, naming both, and holds no other item",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-source-reference-block-refuses-what-it-cant-mean",
+      "file": "cli/tests/unit/mcp/source-reference-block.test.ts",
+      "symbol": "a source_reference block > refuses what it can't mean",
+      "name": "a source_reference block > refuses what it can't mean",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-source-reference-block-takes-flat-fields-that-agree-with-it",
+      "file": "cli/tests/unit/mcp/source-reference-block.test.ts",
+      "symbol": "a source_reference block > takes flat fields that agree with it",
+      "name": "a source_reference block > takes flat fields that agree with it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-source-reference-block-sent-over-mcp-passes-the-input-schema-and-a-key-it-does-not-take-is-named",
+      "file": "cli/tests/unit/mcp/source-reference-block.test.ts",
+      "symbol": "a source_reference block, sent over MCP > passes the input schema, and a key it does not take is named",
+      "name": "a source_reference block, sent over MCP > passes the input schema, and a key it does not take is named",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.source-block-schema",
+      "file": "cli/src/mcp/tools/source-block.ts",
+      "symbol": "sourceBlockSchema",
+      "name": "sourceBlockSchema",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationfunction.accept-batch::accesses::data-model.objectschema.accept-item",
+    "application.applicationfunction.accept-batch::accesses::data-model.objectschema.accepted-gap",
+    "application.applicationfunction.accept-batch::accesses::data-model.objectschema.gap-accept-args",
+    "application.applicationfunction.accept-batch::accesses::data-model.objectschema.gap-batch-result",
+    "application.applicationfunction.accept-batch::accesses::data-model.schemadefinition.error-category",
+    "application.applicationfunction.accept-batch::depends-on::application.applicationfunction.changeset-graph-build",
+    "application.applicationfunction.accept-batch::depends-on::application.applicationfunction.find-target",
+    "application.applicationfunction.accept-batch::depends-on::application.applicationfunction.gap-to-accept",
+    "application.applicationfunction.accept-batch::depends-on::application.applicationfunction.stage-batch",
+    "application.applicationfunction.accept-batch::realizes::application.applicationservice.gap-accept-handler",
+    "application.applicationfunction.find-target::accesses::data-model.objectschema.target",
+    "application.applicationfunction.find-target::accesses::data-model.schemadefinition.error-category",
+    "application.applicationfunction.find-target::depends-on::application.applicationfunction.find-element-layer",
+    "application.applicationfunction.find-target::depends-on::application.applicationfunction.model-get-layer",
+    "application.applicationfunction.find-target::realizes::application.applicationservice.gap-accept-handler",
+    "application.applicationfunction.find-target::realizes::application.applicationservice.gap-reopen-handler",
+    "application.applicationfunction.gap-to-accept::accesses::data-model.objectschema.accept-item",
+    "application.applicationfunction.gap-to-accept::accesses::data-model.objectschema.accepted-gap",
+    "application.applicationfunction.gap-to-accept::accesses::data-model.objectschema.target",
+    "application.applicationfunction.gap-to-accept::accesses::data-model.schemadefinition.error-category",
+    "application.applicationfunction.gap-to-accept::accesses::data-model.schemadefinition.gap-direction",
+    "application.applicationfunction.gap-to-accept::depends-on::application.applicationfunction.changeset-graph-neighbors",
+    "application.applicationfunction.gap-to-accept::depends-on::application.applicationfunction.describe-triple",
+    "application.applicationfunction.gap-to-accept::depends-on::application.applicationfunction.gap-catalog-problem",
+    "application.applicationfunction.gap-to-accept::depends-on::application.applicationfunction.gap-triple-key",
+    "application.applicationfunction.gap-to-accept::realizes::application.applicationservice.gap-accept-handler",
+    "application.applicationfunction.model-side-at-ref::accesses::data-model.objectschema.model-side",
+    "application.applicationfunction.prepare-element::depends-on::application.applicationfunction.settle-source-block",
+    "application.applicationfunction.reload-model::realizes::application.applicationservice.gap-accept-handler",
+    "application.applicationfunction.reload-model::realizes::application.applicationservice.gap-reopen-handler",
+    "application.applicationfunction.reopen-batch::accesses::data-model.objectschema.accepted-gap",
+    "application.applicationfunction.reopen-batch::accesses::data-model.objectschema.gap-batch-result",
+    "application.applicationfunction.reopen-batch::accesses::data-model.objectschema.gap-reopen-args",
+    "application.applicationfunction.reopen-batch::accesses::data-model.objectschema.reopen-item",
+    "application.applicationfunction.reopen-batch::accesses::data-model.schemadefinition.gap-direction",
+    "application.applicationfunction.reopen-batch::depends-on::application.applicationfunction.describe-triple",
+    "application.applicationfunction.reopen-batch::depends-on::application.applicationfunction.find-target",
+    "application.applicationfunction.reopen-batch::depends-on::application.applicationfunction.gap-triple-key",
+    "application.applicationfunction.reopen-batch::depends-on::application.applicationfunction.stage-batch",
+    "application.applicationfunction.reopen-batch::realizes::application.applicationservice.gap-reopen-handler",
+    "application.applicationfunction.settle-source-block::accesses::data-model.objectschema.source-block",
+    "application.applicationfunction.settle-source-block::accesses::data-model.objectschema.source-reference",
+    "application.applicationfunction.settle-source-block::accesses::data-model.objectschema.source-reference-options",
+    "application.applicationfunction.stage-batch::accesses::data-model.objectschema.gap-batch-result",
+    "application.applicationfunction.stage-batch::depends-on::application.applicationfunction.batch-report",
+    "application.applicationfunction.stage-batch::depends-on::application.applicationfunction.batch-report-options",
+    "application.applicationfunction.stage-batch::depends-on::application.applicationfunction.json-result",
+    "application.applicationfunction.stage-batch::depends-on::application.applicationfunction.reload-model",
+    "application.applicationfunction.stage-batch::depends-on::application.applicationfunction.resolved-warning",
+    "application.applicationfunction.update-element::depends-on::application.applicationfunction.settle-source-block",
+    "application.applicationservice.gap-accept-handler::accesses::data-model.objectschema.accept-item",
+    "application.applicationservice.gap-reopen-handler::accesses::data-model.objectschema.reopen-item",
+    "testing.testcasesketch.gap-accept-and-gap-reopen-with-a-gaps-list-2533-accepts-eight-gaps-on-four-elements-in-one-call-0457fb78::tests::application.applicationservice.gap-accept-handler",
+    "testing.testcasesketch.gap-accept-and-gap-reopen-with-a-gaps-list-2533-answers-every-item-with-detail-full-and-notes-an-3c57cf81::tests::application.applicationservice.gap-accept-handler",
+    "testing.testcasesketch.gap-accept-and-gap-reopen-with-a-gaps-list-2533-counts-a-repeated-item-once-and-refuses-one-that-4fc8ea53::tests::application.applicationservice.gap-accept-handler",
+    "testing.testcasesketch.gap-accept-and-gap-reopen-with-a-gaps-list-2533-doesnt-read-a-gap-another-plan-reopened-as-reopened-1f5fa75f::tests::application.applicationservice.gap-accept-handler",
+    "testing.testcasesketch.gap-accept-and-gap-reopen-with-a-gaps-list-2533-doesnt-read-a-gap-another-plan-reopened-as-reopened-1f5fa75f::tests::application.applicationservice.gap-reopen-handler",
+    "testing.testcasesketch.gap-accept-and-gap-reopen-with-a-gaps-list-2533-reads-a-reopen-that-changeset-merge-carried-in-as-45a619a4::tests::application.applicationservice.gap-accept-handler",
+    "testing.testcasesketch.gap-accept-and-gap-reopen-with-a-gaps-list-2533-reads-a-reopen-that-changeset-merge-carried-in-as-45a619a4::tests::application.applicationservice.gap-reopen-handler",
+    "testing.testcasesketch.gap-accept-and-gap-reopen-with-a-gaps-list-2533-refuses-an-elements-items-their-duplicates-too-when-aaae9095::tests::application.applicationservice.gap-accept-handler",
+    "testing.testcasesketch.gap-accept-and-gap-reopen-with-a-gaps-list-2533-refuses-the-single-forms-fields-beside-the-list-a-a33df129::tests::application.applicationservice.gap-accept-handler",
+    "testing.testcasesketch.gap-accept-and-gap-reopen-with-a-gaps-list-2533-refuses-the-single-forms-fields-beside-the-list-a-a33df129::tests::application.applicationservice.gap-reopen-handler",
+    "testing.testcasesketch.gap-accept-and-gap-reopen-with-a-gaps-list-2533-reopens-several-and-reads-one-this-changeset-4de220d5::tests::application.applicationservice.gap-accept-handler",
+    "testing.testcasesketch.gap-accept-and-gap-reopen-with-a-gaps-list-2533-reopens-several-and-reads-one-this-changeset-4de220d5::tests::application.applicationservice.gap-reopen-handler"
+  ],
+  "suggestedDeletes": []
+}

@@ -35,6 +35,7 @@ const CONTENT_ARGUMENTS = new Set([
   "rootPath",
   "sourceFile",
   "sourceSymbol",
+  "source_reference",
 ]);
 
 /** The arguments that name the changesets a call reads, beside the active one. */

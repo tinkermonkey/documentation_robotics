@@ -7,6 +7,7 @@
  * in-process does not reach the `which` lookup under bun.)
  */
 
+import { analyzerProcesses } from "../../../src/analyzers/start-failure.js";
 import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { chmod, mkdir, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -23,6 +24,7 @@ import { clearModelCache } from "../../../src/mcp/tools/shared.js";
 let dir: string;
 let binDir: string;
 let fakeBinary: string;
+let readProcesses: typeof analyzerProcesses.read;
 let savedTimeout: string | undefined;
 
 beforeEach(async () => {
@@ -40,12 +42,16 @@ beforeEach(async () => {
   await writeFile(fakeBinary, "#!/bin/sh\nexec sleep 30\n");
   await chmod(fakeBinary, 0o755);
 
+  // The advice reads this machine's running processes: give it none, whatever runs here.
+  readProcesses = analyzerProcesses.read;
+  analyzerProcesses.read = () => [];
   savedTimeout = process.env[INIT_TIMEOUT_ENV];
   delete process.env[INIT_TIMEOUT_ENV];
   clearModelCache();
 });
 
 afterEach(async () => {
+  analyzerProcesses.read = readProcesses;
   if (savedTimeout === undefined) delete process.env[INIT_TIMEOUT_ENV];
   else process.env[INIT_TIMEOUT_ENV] = savedTimeout;
   clearModelCache();

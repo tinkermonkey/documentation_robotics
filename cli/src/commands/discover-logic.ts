@@ -7,7 +7,8 @@
 
 import { AnalyzerRegistry } from "../analyzers/registry.js";
 import { MappingLoader } from "../analyzers/mapping-loader.js";
-import { InitTimeoutConfigError, START_FAILURE_SUGGESTIONS } from "../analyzers/stdio-client.js";
+import { InitTimeoutConfigError } from "../analyzers/stdio-client.js";
+import { startFailureSuggestions } from "../analyzers/start-failure.js";
 import { ANALYZER_INSTALL_STEP } from "../analyzers/install-guide.js";
 import type { DiscoveryResult, AvailableAnalyzer } from "../analyzers/types.js";
 
@@ -55,7 +56,7 @@ export function noUsableAnalyzersReport(options: DiscoverAnalyzerOption[]): NoUs
         ? "No analyzer could be started:"
         : "No analyzer is usable. Found but could not be started, or not installed:",
     entries,
-    hints: [...START_FAILURE_SUGGESTIONS, ...(failed < entries.length ? [installHint] : [])],
+    hints: [...startFailureSuggestions(entries.map((e) => e.error ?? "").join(" ")), ...(failed < entries.length ? [installHint] : [])],
   };
 }
 

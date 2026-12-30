@@ -198,6 +198,21 @@ motivation.requirement.a-dr-mcp-started-from-a-binary-other-than-the-installed-d
     created_at: 2026-12-15T12:40:33.952Z
     updated_at: 2026-12-15T12:40:33.952Z
     version: 1
+motivation.requirement.a-failed-analyzer-says-why-and-what-to-do:
+  id: 2d5ca8fb-18ef-4f4f-b5b5-52468bc8b64e
+  path: motivation.requirement.a-failed-analyzer-says-why-and-what-to-do
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: A failed analyzer says why and what to do
+  description: When the code analyzer can't be used (it would not start, is another version than the index's builder, or could not answer), the message names the real cause and a step that can help. dr never stops a process it did not start, and never tells the reader to stop one another session may be using.
+  attributes:
+    requirementType: functional
+    priority: high
+  metadata:
+    created_at: 2026-12-29T23:35:29.389Z
+    updated_at: 2026-12-29T23:35:29.389Z
+    version: 1
 motivation.requirement.a-landing-says-what-it-was-checked-against:
   id: 78af9126-d419-48ff-b19e-484fe0faf980
   path: motivation.requirement.a-landing-says-what-it-was-checked-against
@@ -212,6 +227,22 @@ motivation.requirement.a-landing-says-what-it-was-checked-against:
   metadata:
     created_at: 2026-12-28T14:58:58.771Z
     updated_at: 2026-12-28T14:58:58.771Z
+    version: 1
+motivation.requirement.a-leftover-changeset-folder-is-not-a-changeset:
+  id: 40bda93b-5d8f-466d-ad3d-3ee2a56c7a5e
+  path: motivation.requirement.a-leftover-changeset-folder-is-not-a-changeset
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: A leftover changeset folder is not a changeset
+  description: A changeset folder that holds no changeset file of its own (a base-index.json git left behind after checking out an earlier commit) is no changeset in that checkout and stops no run. A folder that holds staged work but lost metadata.yaml is refused, naming the folder. No folder is deleted (#2773).
+  attributes:
+    requirementType: functional
+    priority: medium
+    obligation: must
+  metadata:
+    created_at: 2026-12-29T23:03:13.832Z
+    updated_at: 2026-12-29T23:03:13.832Z
     version: 1
 motivation.requirement.a-limit-never-hides-part-of-an-answer:
   id: fc5f8bf1-1a9d-45a8-b144-6b04526f0fda
@@ -356,6 +387,22 @@ motivation.requirement.a-paged-code-graph-read-comes-from-one-index:
   metadata:
     created_at: 2026-12-13T20:38:20.889Z
     updated_at: 2026-12-13T20:38:20.889Z
+    version: 1
+motivation.requirement.a-plan-costs-the-same-to-create-however-many-others-exist:
+  id: e9a4638f-9db5-4ebb-9b01-e83ceb2cd73d
+  path: motivation.requirement.a-plan-costs-the-same-to-create-however-many-others-exist
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: A plan costs the same to create however many others exist
+  description: Listing the plans in a project's other checkouts, which changeset_create does, asks git a fixed number of times whatever the number of checkouts and plans, and a running process parses a changeset's metadata.yaml again only when the file changed (#2549). What the listing says stays true when a plan changes.
+  attributes:
+    requirementType: non-functional
+    priority: medium
+    obligation: should
+  metadata:
+    created_at: 2026-12-29T23:03:13.832Z
+    updated_at: 2026-12-29T23:03:13.832Z
     version: 1
 motivation.requirement.a-plan-is-credited-only-for-what-reached-the-model:
   id: a65a1b7f-c0b3-4a03-aaf4-ecc9d3f32a53
@@ -666,6 +713,21 @@ motivation.requirement.a-write-never-picks-between-disagreeing-folders:
     created_at: 2026-12-28T16:23:56.400Z
     updated_at: 2026-12-28T21:42:36.767Z
     version: 2
+motivation.requirement.a-write-tool-takes-what-a-read-tool-returns:
+  id: 3017a70c-fe80-4c55-acf6-9b4fc7bb7073
+  path: motivation.requirement.a-write-tool-takes-what-a-read-tool-returns
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: A write tool takes what a read tool returns
+  description: An element's source_reference block, with all its locations, as model_show and changeset_show return it, is accepted by model_add and model_update. A flat source field beside it that says something else is refused, naming the conflict.
+  attributes:
+    priority: medium
+    requirementType: functional
+  metadata:
+    created_at: 2026-12-29T23:32:18.455Z
+    updated_at: 2026-12-29T23:32:18.455Z
+    version: 1
 motivation.requirement.accepted-gaps-are-recorded-with-a-reason:
   id: 4c129e17-3920-42f8-a2a8-0155f847151f
   path: motivation.requirement.accepted-gaps-are-recorded-with-a-reason

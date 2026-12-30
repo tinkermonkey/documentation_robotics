@@ -113,7 +113,7 @@ import type { DocEvidence } from "../../analyzers/cards/docs.js";
 import type { AnalyzerBackend } from "../../analyzers/base-analyzer.js";
 import { getCliVersion } from "../../analyzers/version.js";
 import type { DetectedChanges, ImpactedSymbol } from "../../analyzers/types.js";
-import { detectChangesInBackground, detectJobStatus, detectionFallbackNotice, type DetectJob } from "./codebase-extract-detect.js";
+import { detectChangesInBackground, detectJobStatus, detectionFallbackNotice, notACommitEvidence, type DetectJob } from "./codebase-extract-detect.js";
 import {
   changedSinceRun,
   changesOf,
@@ -2343,6 +2343,8 @@ interface ChangeDetection {
   cached?: true;
   /** Why the changed lines were mapped instead. */
   fallback?: string;
+  /** What to quote in a report of a fallback whose cause isn't known (#2689). */
+  evidence?: string;
   /** Changed symbols by full qualified name (detect_changes only). */
   seeds?: Set<string>;
   /** The files of the changed symbols, by qualified name (detect_changes only). */
@@ -2401,7 +2403,10 @@ async function detectChangedSymbols(
     waitMs,
   });
   if (outcome.kind === "running") return { running: outcome.job };
-  if (outcome.kind === "failed") return hunks(`detect_changes failed: ${outcome.error}`);
+  if (outcome.kind === "failed") {
+    const failed = hunks(`detect_changes failed: ${outcome.error}`);
+    return NOT_A_COMMIT.test(outcome.error) ? { ...failed, evidence: notACommitEvidence(codebaseRoot, changes.base, job.head, outcome.job.finishedAt) } : failed;
+  }
   const detected = outcome.detected;
   const fromCache = outcome.cached;
   if (detected.mergeBase !== changes.base) {
@@ -6670,7 +6675,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           ...keptRuleConflicts(applied, decided, new Set(plan.undecided.map((c) => c.cardId)), extraction.symbols),
         ];
         // detect_changes did not answer and git's changed lines stood in: said first, with what to do (#1991).
-        const fallbackNotice = detection?.method === "git-hunks" ? detectionFallbackNotice(detection.fallback) : undefined;
+        const fallbackNotice = detection?.method === "git-hunks" ? detectionFallbackNotice(detection.fallback, detection.evidence) : undefined;
         const helpersSection = (listLimit?: number) =>
           helpers.helpers.length
             ? {

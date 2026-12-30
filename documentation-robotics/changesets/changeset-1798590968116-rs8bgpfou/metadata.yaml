@@ -1,0 +1,14 @@
+id: changeset-1798590968116-rs8bgpfou
+name: extract-1b97e43..96ada1d
+description: "As built: write tools take the shapes the read tools return (#2533, #2630), at the merge of main. Verification record only."
+created: 2026-12-30T00:36:08.214Z
+modified: 2026-12-30T00:40:52.324Z
+status: recorded
+baseSnapshot: v2:sha256:2e234b0144ca4493c1992762a310888b80aed6fe58b629630f9d69b6b76f0604
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798587131003-g20xd4cm3
+scope:
+  since: origin/main
+  codeCommit: 96ada1dfeca1eca6a791f8d1f4a400a1bc23c54b
