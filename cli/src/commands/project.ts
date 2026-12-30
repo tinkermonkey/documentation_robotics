@@ -32,6 +32,7 @@ import {
   withoutUndefined,
   type CliContext,
 } from "./mcp-command.js";
+import { shellWord } from "./cli-call.js";
 
 /** The options of `dr project status`, as commander hands them over. */
 export interface ProjectStatusOptions {
@@ -132,6 +133,17 @@ function addNextCommands(value: unknown, context: CliContext): boolean {
   return added;
 }
 
+/** `checkout.register.call` writes its folder unquoted: quoted here, so a shell reads one path. */
+function quoteRegisterCall(answer: unknown): boolean {
+  const register = (answer as { checkout?: { register?: { call?: unknown } } } | null)?.checkout?.register;
+  if (!register || typeof register.call !== "string") return false;
+  const [, start, folder] = /^(dr farm add \S+ --codebase )(.+)$/.exec(register.call) ?? [];
+  const quoted = folder ? shellWord(folder) : undefined;
+  if (!quoted || quoted === folder) return false;
+  register.call = start + quoted;
+  return true;
+}
+
 /**
  * Adds the CLI's commands to a project_status answer: `nextStep.cli`, whose `commands` has, for every dr MCP tool
  * the step names, the CLI command that does the same thing (with the step's arguments where it takes them), or that
@@ -147,6 +159,7 @@ export function withCliCommands(text: string, context: CliContext = {}): string 
     return text;
   }
   let added = addNextCommands(answer, context);
+  added = quoteRegisterCall(answer) || added;
   const step = answer?.nextStep;
   const tools = step !== null && typeof step === "object" ? toolsNamedBy(step) : [];
   if (step && tools.length > 0) {

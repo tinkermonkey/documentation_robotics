@@ -55,10 +55,11 @@ function readJson(source: string): unknown {
 }
 
 /**
- * What can follow the quote that closes a value: the end, punctuation, or a space after which the
- * next quote on the line opens one. A quote that follows a word there closes this value instead.
+ * What can follow the quote that closes a value: punctuation, then the line's end, or a space after
+ * which the next quote on the line opens one. A quote that follows a word there closes this value
+ * instead.
  */
-const AFTER_VALUE = /^(?:$|[\n).;:,\]}!?]|[ \t](?![^"\n]*[^\s(:=\[{"]"))/;
+const AFTER_VALUE = /^[).;:,\]}!?]*(?:$|\n|[ \t](?![^"\n]*[^\s(:=\[{"]"))/;
 
 /** One argument's value in a call written as prose, from `at`: undefined `value` when it can't be read. */
 function readValue(text: string, at: number, afterEquals: boolean): { value: unknown; end: number } | undefined {
@@ -137,6 +138,8 @@ function readCall(text: string, at: number): Omit<ToolCall, "tool" | "start"> | 
     const pairs = readPairs(text, at + " (".length);
     // `(status: "all" lists every one)` is a hint about an argument, not a call with it.
     if (pairs && text[pairs.end] === ")") return { ...pairs, end: pairs.end + 1 };
+    // A value whose end can't be told runs to the line's: the call is kept, not dropped as a hint.
+    if (pairs && !pairs.args && (pairs.end === text.length || text[pairs.end] === "\n")) return pairs;
   }
   return undefined;
 }

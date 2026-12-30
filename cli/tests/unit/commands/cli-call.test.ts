@@ -9,6 +9,7 @@ import { spawnSync } from "bun";
 import { Command } from "commander";
 import { commandForCall, quotedName, shellWord, toolCallsIn } from "../../../src/commands/cli-call.js";
 import { changesetCommands } from "../../../src/commands/changeset.js";
+import { withCliCommands } from "../../../src/commands/project.js";
 import { registerProjectCommands } from "../../../src/commands/project.js";
 import { answerInCliTerms, CLI_COMMAND_OF_TOOL, inCliTerms, NO_CLI_ARGUMENTS, NO_CLI_COMMAND, toolCallBeside } from "../../../src/commands/mcp-command.js";
 import { changesetBriefTool, changesetImpactTool } from "../../../src/mcp/tools/changeset-analysis-tools.js";
@@ -175,6 +176,40 @@ describe("inCliTerms on a named call", () => {
       expect(said).toStartWith(`${written} (a dr MCP tool call`);
       expect(said).not.toContain("`");
     }
+  });
+
+  it("keeps a call in parentheses that a quoted name hides the end of, rather than dropping it", () => {
+    for (const name of ['Support 7" tablets', 'Fix 5" (beta)', 'Screens 7", 10" and 12"']) {
+      const written = `compare them with changeset_verify (changeset: "${name}", against: {changeset: "b"}).`;
+      const said = inCliTerms(written, { program });
+      expect(said).toStartWith(written.replace("compare them with ", "compare them with "));
+      expect(said).toContain("a dr MCP tool call");
+    }
+    const hint = 'changeset_list (status: "all" lists every one)';
+    expect(inCliTerms(hint, { program })).not.toContain("(status:");
+  });
+
+  it("leaves the project's path as it is, though a folder of it is named as a tool is", () => {
+    const here = { program, args: { rootPath: "/w/model_list" } };
+    expect(inCliTerms('discard it: dr changeset delete "built" --model /w/model_list', here)).toBe(
+      'discard it: dr changeset delete "built" --model /w/model_list'
+    );
+  });
+
+  it("runs a relayout a sentence writes out bare from the project's folder", () => {
+    const upgraded = new Command("dr");
+    upgraded.command("upgrade").option("--relayout");
+    const here = { program: upgraded, args: { rootPath: "/w" } };
+    expect(inCliTerms("preview it, or dr upgrade --relayout).", here)).toBe("preview it, or `cd /w && dr upgrade --relayout`).");
+    expect(inCliTerms("or dr upgrade --relayout).", { program: upgraded })).toBe("or dr upgrade --relayout).");
+  });
+
+  it("quotes the folder of the farm's register call for a shell", () => {
+    const answer = (call: string) => JSON.stringify({ checkout: { register: { call } } });
+    const said = withCliCommands(answer("dr farm add shop --codebase /a b/shop"));
+    expect(JSON.parse(said).checkout.register.call).toBe("dr farm add shop --codebase '/a b/shop'");
+    const plain = answer("dr farm add shop --codebase /a/shop");
+    expect(withCliCommands(plain)).toBe(plain);
   });
 
   it("names the project beside a call it can't read", () => {

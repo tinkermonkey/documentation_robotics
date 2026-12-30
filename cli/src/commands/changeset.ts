@@ -390,7 +390,12 @@ export async function landsOverOverlaps(
   if (conflicts.length > 0) {
     const name = quotedName(changeset.name);
     const at = modelOption(options.model);
-    throw new CLIError(`Changeset '${changeset.name}' was not committed. ${conflictMessage(conflicts)}`, ErrorCategory.USER, conflicts.every(isUnclear) ? [] : [
+    // The message writes the command bare, which lands whatever changeset is active where it is run.
+    const said = conflictMessage(conflicts).replaceAll(
+      "dr changeset commit --on-conflict keep-base",
+      `dr changeset commit ${name} --on-conflict keep-base${at}`
+    );
+    throw new CLIError(`Changeset '${changeset.name}' was not committed. ${said}`, ErrorCategory.USER, conflicts.every(isUnclear) ? [] : [
       `dr changeset commit ${name} --on-conflict keep-base${at} lands it keeping the base's value for those fields`,
       `Or read each element in the base (dr changeset deactivate${at}, then dr show <id>${at}), then dr changeset activate ${name}${at} and send the named fields again, whole (dr update${at}), with the values that should stand`,
       "--force does not land a field both sides changed: the plan's value would delete the base's edit",
@@ -1921,10 +1926,9 @@ export async function changesetCommitCommand(
       try {
         // Before the model is read: a manifest with git conflict markers doesn't load (#2240).
         const start = path.resolve(options?.model ?? process.cwd());
-        const root = (await findProjectRoot(start)) ?? start;
         // A call a refusal names then carries the project the command was pointed at.
-        if (options?.model) where = { args: { rootPath: root } };
-        const refusal = await mergeConflictRefusal(root, nameOrId ?? "the active changeset");
+        if (options?.model) where = { args: { rootPath: start } };
+        const refusal = await mergeConflictRefusal((await findProjectRoot(start)) ?? start, nameOrId ?? "the active changeset");
         if (refusal) {
           throw new CLIError(refusal, ErrorCategory.USER, ["Finish the merge as the message says, then run dr changeset commit again"]);
         }

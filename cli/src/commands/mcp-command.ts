@@ -231,11 +231,14 @@ function withRootPath(source: string, call: ToolCall, context: CliContext): stri
  * that has no such option does what the hint asks without it.
  */
 export function inCliTerms(text: string, context: CliContext = {}): string {
-  // The project's path and the changeset's name, when a quote in one would end a quoted value early:
-  // each is stood for by a mark while the text is read, and written back as it is.
-  const known = [context.args?.rootPath, context.args?.changeset].filter(
-    (value): value is string => typeof value === "string" && value.includes('"')
-  );
+  // The project's path, which may spell a tool's name (`--model /w/model_list`), and the changeset's
+  // name, when a quote in it would end a quoted value early: each is stood for by a mark while the
+  // text is read, and written back as it is.
+  const { rootPath, changeset } = context.args ?? {};
+  const known = [
+    ...(typeof rootPath === "string" && rootPath.length > 1 ? [rootPath] : []),
+    ...(typeof changeset === "string" && changeset.includes('"') ? [changeset] : []),
+  ];
   const mask = (value: string) => known.reduce((out, literal, i) => out.replaceAll(literal, `\uE000${i}\uE001`), value);
   const unmask = (value: string) => value.replace(/\uE000(\d+)\uE001/g, (_, i: string) => known[Number(i)]);
   const readArgs = (args: Record<string, unknown>) =>
@@ -252,7 +255,11 @@ export function inCliTerms(text: string, context: CliContext = {}): string {
         named = true;
         return command;
       })
-      .replace(/\brootPath\b/g, "--model");
+      .replace(/\brootPath\b/g, "--model")
+      // Written out in a tool's text, with no project: it would sort the files of wherever it is run.
+      .replace(/(?<![`\w])dr upgrade --relayout(?![\w-])/g, (line) =>
+        typeof rootPath === "string" && (context.program ?? cliProgram) ? `\`${atProject(line, context)}\`` : line
+      );
   // What is quoted is a name or a path someone chose: only the words around it are rewritten. A
   // tool's name quoted alone (`Use "changeset_list"`) is the answer's own.
   const outsideQuotes = (words: string, rewrite: (part: string) => string) => {
