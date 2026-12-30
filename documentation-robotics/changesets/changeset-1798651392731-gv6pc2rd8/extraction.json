@@ -2,11 +2,11 @@
   "version": 1,
   "changesetId": "changeset-1798651392731-gv6pc2rd8",
   "changesetName": "extract-90bfeee..189e9f8",
-  "gitHead": "fcf8bab65a2909b9b7b2e76e8fd47fcfccc43809",
+  "gitHead": "7af0dd6a86503d985b01365dd1a8959b9734bb6e",
   "since": "origin/main",
   "base": "90bfeee0db6c73c40ba19fc14d096a5a79c65833",
   "layers": null,
-  "writtenAt": "2026-12-30T17:37:05.933Z",
+  "writtenAt": "2026-12-30T19:05:14.239Z",
   "staged": [
     {
       "id": "application.applicationfunction.closest-by-words",
@@ -81,24 +81,6 @@
       }
     },
     {
-      "id": "testing.testcasesketch.a-large-run-fits-15-kb-2911-folds-what-no-list-length-shortens-earlier-decisions-helpers-files-7a040c74",
-      "file": "cli/tests/unit/mcp/codebase-extract-answer-budget.test.ts",
-      "symbol": "a large run fits 15 KB (#2911) > folds what no list length shortens: earlier decisions, helpers, files, skipped symbols and any other long list",
-      "name": "a large run fits 15 KB (#2911) > folds what no list length shortens: earlier decisions, helpers, files, skipped symbols and any other long list",
-      "origin": {
-        "by": "agent"
-      }
-    },
-    {
-      "id": "testing.testcasesketch.a-large-run-fits-15-kb-2911-says-once-what-an-answer-says-twice-and-counts-the-card-sections-run-ebcab0ea",
-      "file": "cli/tests/unit/mcp/codebase-extract-answer-budget.test.ts",
-      "symbol": "a large run fits 15 KB (#2911) > says once what an answer says twice, and counts the card section's run-wide rows, before it is over",
-      "name": "a large run fits 15 KB (#2911) > says once what an answer says twice, and counts the card section's run-wide rows, before it is over",
-      "origin": {
-        "by": "agent"
-      }
-    },
-    {
       "id": "testing.testcasesketch.an-as-built-record-read-again-is-named-for-what-it-holds-2774-keeps-a-name-the-agent-gave-it",
       "file": "cli/tests/unit/mcp/codebase-extract-carry.test.ts",
       "symbol": "an as-built record read again is named for what it holds (#2774) > keeps a name the agent gave it",
@@ -160,6 +142,78 @@
       "origin": {
         "by": "agent"
       }
+    },
+    {
+      "id": "application.applicationfunction.with-record-named-for-its-range",
+      "file": "cli/src/mcp/tools/codebase-extract.ts",
+      "symbol": "withRecordNamedForItsRange",
+      "name": "withRecordNamedForItsRange",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-large-run-fits-15-kb-2911-folds-what-no-list-length-shortens-earlier-decisions-helpers-files-and-a5407dbc",
+      "file": "cli/tests/unit/mcp/codebase-extract-answer-budget.test.ts",
+      "symbol": "a large run fits 15 KB (#2911) > folds what no list length shortens: earlier decisions, helpers, files and skipped symbols",
+      "name": "a large run fits 15 KB (#2911) > folds what no list length shortens: earlier decisions, helpers, files and skipped symbols",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-large-run-fits-15-kb-2911-says-once-what-an-answer-says-twice-before-it-is-over",
+      "file": "cli/tests/unit/mcp/codebase-extract-answer-budget.test.ts",
+      "symbol": "a large run fits 15 KB (#2911) > says once what an answer says twice before it is over",
+      "name": "a large run fits 15 KB (#2911) > says once what an answer says twice before it is over",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-large-run-fits-15-kb-2911-says-the-stale-index-once-and-counts-the-ranges-files-when-an-answer-is-48ee71a9",
+      "file": "cli/tests/unit/mcp/codebase-extract-answer-budget.test.ts",
+      "symbol": "a large run fits 15 KB (#2911) > says the stale index once and counts the range's files when an answer is still over",
+      "name": "a large run fits 15 KB (#2911) > says the stale index once and counts the range's files when an answer is still over",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-large-run-fits-15-kb-2911-shares-one-page-of-symbols-among-many-held-items-and-the-call-it-names-a87d4578",
+      "file": "cli/tests/unit/mcp/codebase-extract-answer-budget.test.ts",
+      "symbol": "a large run fits 15 KB (#2911) > shares one page of symbols among many held items, and the call it names reads on",
+      "name": "a large run fits 15 KB (#2911) > shares one page of symbols among many held items, and the call it names reads on",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.an-as-built-record-read-again-is-named-for-what-it-holds-2774-leaves-the-name-and-answers-the-run-8a673724",
+      "file": "cli/tests/unit/mcp/codebase-extract-carry.test.ts",
+      "symbol": "an as-built record read again is named for what it holds (#2774) > leaves the name, and answers the run, when the rename fails",
+      "name": "an as-built record read again is named for what it holds (#2774) > leaves the name, and answers the run, when the rename fails",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.an-earlier-record-a-run-leaves-as-it-was-is-named-2914-leaves-a-files-limited-run-beside-the-whole-8b2f00fb",
+      "file": "cli/tests/unit/mcp/codebase-extract-carry.test.ts",
+      "symbol": "an earlier record a run leaves as it was is named (#2914) > leaves a files-limited run beside the whole range's record to its own message",
+      "name": "an earlier record a run leaves as it was is named (#2914) > leaves a files-limited run beside the whole range's record to its own message",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.an-earlier-record-a-run-leaves-as-it-was-is-named-2914-says-it-to-a-files-limited-run-whose-message-0ac11a2b",
+      "file": "cli/tests/unit/mcp/codebase-extract-carry.test.ts",
+      "symbol": "an earlier record a run leaves as it was is named (#2914) > says it to a files-limited run whose message can't name the record",
+      "name": "an earlier record a run leaves as it was is named (#2914) > says it to a files-limited run whose message can't name the record",
+      "origin": {
+        "by": "agent"
+      }
     }
   ],
   "updated": [],
@@ -182,18 +236,39 @@
     "application.applicationfunction.set-span-attribute::realizes::application.applicationservice.create-codebase-extract-handler",
     "application.applicationfunction.start-active-span::realizes::application.applicationservice.create-codebase-extract-handler",
     "application.applicationfunction.start-span::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.with-record-named-for-its-range::accesses::data-model.objectschema.mcp-tool-context",
+    "application.applicationfunction.with-record-named-for-its-range::accesses::data-model.objectschema.stored-cards",
+    "application.applicationfunction.with-record-named-for-its-range::depends-on::application.applicationfunction.acquire-project-write-lock",
+    "application.applicationfunction.with-record-named-for-its-range::depends-on::application.applicationfunction.canonical-roots",
+    "application.applicationfunction.with-record-named-for-its-range::depends-on::application.applicationfunction.fold-for-size",
+    "application.applicationfunction.with-record-named-for-its-range::depends-on::application.applicationfunction.load-model",
+    "application.applicationfunction.with-record-named-for-its-range::depends-on::application.applicationfunction.rename-record",
+    "application.applicationfunction.with-record-named-for-its-range::depends-on::application.applicationfunction.write-cards-record",
+    "application.applicationfunction.with-record-named-for-its-range::realizes::application.applicationservice.create-codebase-extract-handler",
     "application.applicationservice.create-codebase-extract-handler::accesses::application.dataobject.element",
     "testing.testcasesketch.a-large-run-fits-15-kb-2911-counts-what-earlier-decisions-did-and-the-helpers-left-out-each-with-a98f419c::tests::application.applicationfunction.compact-json",
     "testing.testcasesketch.a-large-run-fits-15-kb-2911-counts-what-earlier-decisions-did-and-the-helpers-left-out-each-with-a98f419c::tests::application.applicationfunction.decisions-file-path",
-    "testing.testcasesketch.a-large-run-fits-15-kb-2911-folds-what-no-list-length-shortens-earlier-decisions-helpers-files-7a040c74::tests::application.applicationfunction.compact-json",
+    "testing.testcasesketch.a-large-run-fits-15-kb-2911-folds-what-no-list-length-shortens-earlier-decisions-helpers-files-and-a5407dbc::tests::application.applicationfunction.compact-json",
+    "testing.testcasesketch.a-large-run-fits-15-kb-2911-folds-what-no-list-length-shortens-earlier-decisions-helpers-files-and-a5407dbc::tests::application.applicationfunction.fold-for-size",
+    "testing.testcasesketch.a-large-run-fits-15-kb-2911-says-once-what-an-answer-says-twice-before-it-is-over::tests::application.applicationfunction.fold-for-size",
+    "testing.testcasesketch.a-large-run-fits-15-kb-2911-says-the-stale-index-once-and-counts-the-ranges-files-when-an-answer-is-48ee71a9::tests::application.applicationfunction.compact-json",
+    "testing.testcasesketch.a-large-run-fits-15-kb-2911-says-the-stale-index-once-and-counts-the-ranges-files-when-an-answer-is-48ee71a9::tests::application.applicationfunction.fold-for-size",
+    "testing.testcasesketch.a-large-run-fits-15-kb-2911-shares-one-page-of-symbols-among-many-held-items-and-the-call-it-names-a87d4578::tests::application.applicationfunction.compact-json",
     "testing.testcasesketch.an-as-built-record-read-again-is-named-for-what-it-holds-2774-keeps-a-name-the-agent-gave-it::tests::application.applicationfunction.clear-model-cache",
     "testing.testcasesketch.an-as-built-record-read-again-is-named-for-what-it-holds-2774-keeps-a-name-the-agent-gave-it::tests::application.applicationfunction.write-index-meta",
+    "testing.testcasesketch.an-as-built-record-read-again-is-named-for-what-it-holds-2774-leaves-the-name-and-answers-the-run-8a673724::tests::application.applicationfunction.clear-model-cache",
+    "testing.testcasesketch.an-as-built-record-read-again-is-named-for-what-it-holds-2774-leaves-the-name-and-answers-the-run-8a673724::tests::application.applicationfunction.write-index-meta",
     "testing.testcasesketch.an-as-built-record-read-again-is-named-for-what-it-holds-2774-takes-the-new-ranges-name-and-is-83236d24::tests::application.applicationcomponent.staging-area-manager",
     "testing.testcasesketch.an-as-built-record-read-again-is-named-for-what-it-holds-2774-takes-the-new-ranges-name-and-is-83236d24::tests::application.applicationfunction.clear-model-cache",
     "testing.testcasesketch.an-as-built-record-read-again-is-named-for-what-it-holds-2774-takes-the-new-ranges-name-and-is-83236d24::tests::application.applicationfunction.model-load",
     "testing.testcasesketch.an-as-built-record-read-again-is-named-for-what-it-holds-2774-takes-the-new-ranges-name-and-is-83236d24::tests::application.applicationfunction.write-index-meta",
+    "testing.testcasesketch.an-as-built-record-read-again-is-named-for-what-it-holds-2774-takes-the-new-ranges-name-and-is-83236d24::tests::application.applicationservice.changeset-show-handler",
+    "testing.testcasesketch.an-earlier-record-a-run-leaves-as-it-was-is-named-2914-leaves-a-files-limited-run-beside-the-whole-8b2f00fb::tests::application.applicationfunction.clear-model-cache",
+    "testing.testcasesketch.an-earlier-record-a-run-leaves-as-it-was-is-named-2914-leaves-a-files-limited-run-beside-the-whole-8b2f00fb::tests::application.applicationfunction.write-index-meta",
     "testing.testcasesketch.an-earlier-record-a-run-leaves-as-it-was-is-named-2914-says-it-of-a-record-read-at-a-commit-the-eae4e2ad::tests::application.applicationfunction.clear-model-cache",
     "testing.testcasesketch.an-earlier-record-a-run-leaves-as-it-was-is-named-2914-says-it-of-a-record-read-at-a-commit-the-eae4e2ad::tests::application.applicationfunction.write-index-meta",
+    "testing.testcasesketch.an-earlier-record-a-run-leaves-as-it-was-is-named-2914-says-it-to-a-files-limited-run-whose-message-0ac11a2b::tests::application.applicationfunction.clear-model-cache",
+    "testing.testcasesketch.an-earlier-record-a-run-leaves-as-it-was-is-named-2914-says-it-to-a-files-limited-run-whose-message-0ac11a2b::tests::application.applicationfunction.write-index-meta",
     "testing.testcasesketch.an-earlier-record-a-run-leaves-as-it-was-is-named-2914-says-nothing-of-a-record-of-another-range::tests::application.applicationfunction.clear-model-cache",
     "testing.testcasesketch.an-earlier-record-a-run-leaves-as-it-was-is-named-2914-says-nothing-of-a-record-of-another-range::tests::application.applicationfunction.write-index-meta",
     "testing.testcasesketch.an-earlier-record-a-run-leaves-as-it-was-is-named-2914-says-why-a-run-of-more-layers-did-not-update-e295784e::tests::application.applicationfunction.clear-model-cache",
