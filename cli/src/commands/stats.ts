@@ -3,7 +3,7 @@
  */
 
 import ansis from "ansis";
-import { writeFile, ensureDir } from "../utils/file-io.js";
+import { writeOutput, ensureDir } from "../utils/file-io.js";
 import { Model } from "../core/model.js";
 import { StatsCollector } from "../core/stats-collector.js";
 import { formatStats, StatsFormat } from "../export/stats-formatters.js";
@@ -65,7 +65,7 @@ export async function statsCommand(options: StatsOptions): Promise<void> {
       await ensureDir(outputDir);
 
       // Write file
-      await writeFile(outputPath, output);
+      await writeOutput(outputPath, output);
 
       console.log(ansis.green(`✓ Statistics written to ${options.output}`));
     } else {

@@ -401,8 +401,8 @@ A changeset is for a change to the model; a change to behavior only, which leave
 ## Bootstrap and reconcile
 
 These say the same as Verify. A bootstrap (`codebase_extract` with no `since`) and a reconcile of code
-drift (no plan active, `since` set to the commit `project_status` says the model was last reconciled with;
-any other `since` makes a verification record) start from extraction and finish with your reading of the
+drift (no plan active, `purpose: "reconcile"` and `since` set to the commit `project_status` names;
+without the purpose, a `since` that isn't the manifest's own commit makes a verification record) start from extraction and finish with your reading of the
 code. Read `interpret`, decide the cards (accept the suggestions you agree with in bulk, as your own
 decision), read the code for what no card shows (entry points, file-based routes, configuration, schemas
 held in constants), and accept or reject each suggested link and delete after reading its evidence. Then

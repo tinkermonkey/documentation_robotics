@@ -301,7 +301,7 @@ export async function projectInitHandler(args: ProjectInitArgs): Promise<CallToo
 export const projectInitTool: McpToolDefinition<typeof initInputSchema> = {
   name: "project_init",
   description:
-    "Create an empty DR model at the current spec version in the project folder (documentation-robotics/), with its spec reference (.dr/). Before calling it, propose a name (usually the project's) and confirm it with the user. Fails if the folder already has a model. Installs no integration files. Writes the git merge rules for the changesets and the model (a .gitattributes in each) and registers the model merge driver in this clone. Lists documentation-robotics/ in .prettierignore when the project uses prettier, and warns when a commit hook would get in the way of committing dr's files (a large-file hook that would refuse a changeset's changes.yaml, a prettier hook that still receives the folder).",
+    "Create an empty DR model at the current spec version in the project folder (documentation-robotics/), with its spec reference (.dr/). Before calling it, propose a name (usually the project's) and confirm it with the user. Fails if the folder already has a model. Installs no integration files. Writes the git merge rules for the changesets and the model (a .gitattributes in each), a documentation-robotics/.gitignore for dr's temporary files, and registers the model merge driver in this clone. Lists documentation-robotics/ in .prettierignore when the project uses prettier, and warns when a commit hook would get in the way of committing dr's files (a large-file hook that would refuse a changeset's changes.yaml, a prettier hook that still receives the folder).",
   inputSchema: initInputSchema,
   writes: () => true,
   handler: projectInitHandler,
@@ -339,7 +339,7 @@ const upgradeInputSchema = {
     .optional()
     .describe(
       "Upgrade the model and the .dr/ spec reference and nothing else, previewed and applied alike: no .gitignore or " +
-        ".prettierignore lines, no change to git's index (gitignore has no effect), no merge driver or .gitattributes, no " +
+        ".prettierignore lines, no change to git's index (gitignore has no effect), no merge driver, .gitattributes or .gitignore, no " +
         "generated reports removed, and no new changeset (the " +
         "dropped relationships and the values left empty are in the answer instead of a drop record and a fills changeset). " +
         "Staged changesets in step with the model are still re-baselined (their metadata.yaml). Where git tracks files under " +

@@ -91,8 +91,9 @@ A changeset is for a change to the model; a change to behavior only, which leave
    staged work, no tool needed; a record that names no plan is tied to the branch's plan when the branch
    added only one). `changeset_verify` notes its result in the plan's folder (`last-verify.yaml`, commit it
    with the plan): a plan with no verify on record lands with a warning. Never land the verification record. To reconcile code drift, run
-   `codebase_extract` with no plan active and `since` set to the commit `project_status` says the
-   model was last reconciled with: any other `since` makes a verification record. A bootstrap and a
+   `codebase_extract` with no plan active, `purpose: "reconcile"` and `since` set to the commit
+   `project_status` names: without the purpose, a `since` that isn't the manifest's own commit makes a
+   verification record. A bootstrap and a
    reconcile work the same way: extraction first, then your own reading of the code.
    **Code the extractor can't read** (Ansible, GitHub workflow files, other configuration): `codebase_extract` stages nothing, so there is no as-built changeset. Verify by reading: `changeset_verify` with `against: {code: true}` (alone: no as-built changeset) counts the elements it can't check by reason under `notChecked`, with the files to read under `notChecked.toRead` (`sections: ["toRead"]` lists them with their elements); that is what the tool can't see, never drift or missing. Read each file for its elements and say what you checked, then set the source references you confirmed with `changeset_adopt_source_references` and `references: [{id, sourceFile, sourceSymbol}]` and no `against`.
 8. **Land**: the PR carries the plan, not the as-built changeset, and a person approves it there.

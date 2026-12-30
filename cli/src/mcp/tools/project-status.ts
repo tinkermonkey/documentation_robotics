@@ -767,7 +767,7 @@ function pickNextStep(s: Sections, root: string, task?: StatusTask): NextStep {
       tool: "codebase_verify",
       then: {
         tool: "codebase_extract",
-        ...(partial ? {} : { args: { since: from, ...(codeDrift.basis === "last-reconciling-commit" && codeDrift.reconciledBy?.codeCommit ? {} : { purpose: "reconcile" }) } }),
+        ...(partial ? {} : { args: { since: from, purpose: "reconcile" } }),
       },
     };
   }
@@ -836,7 +836,7 @@ function pickNextStep(s: Sections, root: string, task?: StatusTask): NextStep {
           also: {
             summary: "Read the new source files with codebase_extract before planning on top of a model that has not seen them.",
             tool: "codebase_extract",
-            args: { since: (codeDrift.countedFrom ?? codeDrift.modelCommit).sha },
+            args: { since: (codeDrift.countedFrom ?? codeDrift.modelCommit).sha, purpose: "reconcile" },
           },
         }
       : {};
@@ -930,7 +930,7 @@ function unreferencedSentence(codeDrift: CodeDrift): string {
   return (
     ` ${rest.sourceFiles} other changed source file${rest.sourceFiles === 1 ? "" : "s"} ${rest.sourceFiles === 1 ? "is" : "are"} referenced by no element` +
     `${rest.newSourceFiles > 0 ? ` (${rest.newSourceFiles} new)` : ""}, so this check can't judge ${rest.sourceFiles === 1 ? "it" : "them"}: ` +
-    `codebase_extract with since: "${from}" returns ${rest.sourceFiles === 1 ? "it" : "them"} as cards to read and decide.`
+    `codebase_extract with since: "${from}" and purpose: "reconcile" returns ${rest.sourceFiles === 1 ? "it" : "them"} as cards to read and decide.`
   );
 }
 
@@ -1059,10 +1059,10 @@ function reconcileCall(codeDrift: CodeDrift): {
   const clear = partial
     ? "run codebase_extract with no since and no plan active, so code that changed before the commits this repository has is " +
       "read too, and land the changeset it makes when the user asks. A since run would leave that code unchecked."
-    : codeDrift.basis === "last-reconciling-commit"
-      ? `run codebase_extract with since: "${from.slice(0, 7)}", an intent (what the user confirms it is for) and no plan active, read the diff and the code against the reconcile changeset it makes, ` +
-        "and land it when the user asks (an empty one lands too, as the record that the model matches the code). Don't make it with changeset_create: that makes a plan, which does not clear this."
-      : `model the changes with codebase_extract since ${from.slice(0, 7)} and purpose: "reconcile" (the model has no reconciled commit to match since against, so a since run alone makes a verification record), and no plan active.`;
+    : // The purpose is said, as in branchSentence: a since run alone reconciles only from the very commit the manifest names,
+      // which this count may not start at (none recorded, or one this repository doesn't have, #2876).
+      `run codebase_extract with since: "${from.slice(0, 7)}" and purpose: "reconcile", an intent (what the user confirms it is for) and no plan active, read the diff and the code against the reconcile changeset it makes, ` +
+      "and land it when the user asks (an empty one lands too, as the record that the model matches the code). Don't make it with changeset_create: that makes a plan, which does not clear this.";
   return { from, partial, drift, clear };
 }
 
@@ -1176,13 +1176,7 @@ function largeDriftStep(
     ...(partial
       ? {}
       : {
-          args: {
-            since: from,
-            ...(codeDrift.basis === "last-reconciling-commit" &&
-            codeDrift.reconciledBy?.codeCommit
-              ? {}
-              : { purpose: "reconcile" })
-          }
+          args: { since: from, purpose: "reconcile" }
         }),
     ...(review?.tool
       ? {
@@ -1360,8 +1354,8 @@ function asBuiltStep(asBuilt: ChangesetEntry, staged: ChangesetEntry[]): NextSte
       summary:
         `${intro} It is the verification record${of}, and no plan is staged: it is never landed. Ask the user whether ` +
         "to discard it or keep it staged (a landing records the verification records of its plan; this one's plan was discarded or landed before that), and deactivate " +
-        "it with changeset_deactivate so writes don't stage into it. To reconcile the model with code drift, run " +
-        "codebase_extract with no plan active.",
+        "it with changeset_deactivate so writes don't stage into it. To reconcile the model with code drift, deactivate " +
+        'it and call project_status with task: "reconcile", which names the call.',
       tool: "changeset_deactivate",
     };
   }

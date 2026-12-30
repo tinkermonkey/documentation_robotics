@@ -714,11 +714,15 @@ describe("Farm Commands - JSON Output Format Support", () => {
 
       // A .json report is still written
       const jsonReport = path.join(farmDir, "report.json");
+      // A file the user named is written in place, so a second name for it gets the report too (#2869)
+      await fs.writeFile(jsonReport, "old");
+      await fs.link(jsonReport, path.join(farmDir, "also.json"));
       const ok = await captureCommand(() => farmSyncCommand({ format: "json", output: jsonReport }));
       expect(ok.json.status).toBe("ok");
       expect(await fileExists(jsonReport)).toBe(true);
       const report = JSON.parse(await fs.readFile(jsonReport, "utf-8"));
       expect(report.projects[0].project).toBe("svc");
+      expect(await fs.readFile(path.join(farmDir, "also.json"), "utf-8")).toContain('"svc"');
     });
   });
 
