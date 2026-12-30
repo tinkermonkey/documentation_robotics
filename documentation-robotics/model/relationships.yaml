@@ -101257,6 +101257,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.dr-mcp-the-stdio-bridge-to-the-central-process-answers-a-call-over-the-dr-processs-request-limit-by-ddc6ab66
+  target: application.applicationcomponent.mcp-stdio-bridge
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.dr-mcp-the-stdio-bridge-to-the-central-process-dr-mcp-http-prints-the-central-processs-endpoint-and-ff2baf94
   target: data-store.collection.server-record
   predicate: accesses
@@ -125871,6 +125877,18 @@
   category: structural
 - source: testing.testcasesketch.stop-viewer-waits-as-long-as-dr-viewer-stop-timeout-ms-says-before-it-kills
   target: application.applicationfunction.stop-viewer
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.strict-arguments-inside-arrays-and-nested-objects-round-3-says-every-form-an-argument-takes-when-a-85a10bab
+  target: application.applicationfunction.argument-refusal
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.strict-arguments-inside-arrays-and-nested-objects-round-3-says-every-form-an-argument-takes-when-a-85a10bab
+  target: application.applicationfunction.registered-input-schema
   predicate: tests
   layer: testing
   targetLayer: application
