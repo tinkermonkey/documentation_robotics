@@ -1091,6 +1091,21 @@ describe("index freshness (bug 11)", () => {
     expect(describeIndex(freshness, index)).toMatchObject({ state: "fresh", analyzerVersion: "0.12.0" });
   });
 
+  it("names the binary and version on each side, and codebase_index says so as it rebuilds (#2688)", async () => {
+    await selectCbm();
+    await writeIndexMeta({ ...META, analyzer_version: "0.12.0", analyzer_path: "/opt/a/codebase-memory-mcp" }, rootPath, "cbm");
+    const h = harness({ analyzerBinary: async () => ({ name: "codebase-memory-mcp", path: "/opt/b/codebase-memory-mcp", version: "0.12.1" }) });
+
+    await expect(requireFreshIndex(rootPath, rootPath, h.deps, "codebase_verify")).rejects.toThrow(
+      "it was built by analyzer version 0.12.0 (/opt/a/codebase-memory-mcp), and this dr runs 0.12.1 (/opt/b/codebase-memory-mcp)"
+    );
+    const result = ok(await createCodebaseIndexHandler(h.deps)({ rootPath }));
+    expect(result.message).toBe(
+      "Rebuilding the index with analyzer 0.12.1 (/opt/b/codebase-memory-mcp): it was built by 0.12.0 (/opt/a/codebase-memory-mcp)."
+    );
+    h.killAll();
+  });
+
   it("is stale when git can't compare the indexed commit with HEAD", async () => {
     const judgement = await judgeIndex({ indexedCommit: HEAD, indexedAt: META.timestamp }, NEW_HEAD, {
       changedBetween: async () => null,

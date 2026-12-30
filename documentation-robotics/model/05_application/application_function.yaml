@@ -15,6 +15,22 @@ application.applicationfunction.abortable-wait:
     created_at: 2026-11-20T15:07:47.609Z
     updated_at: 2026-11-20T15:07:47.609Z
     version: 1
+application.applicationfunction.accept-batch:
+  id: 054d1302-b33c-4b29-af7d-ecf56f19929b
+  path: application.applicationfunction.accept-batch
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: acceptBatch
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/gap-tools.ts
+        symbol: acceptBatch
+  metadata:
+    created_at: 2026-12-30T00:01:13.159Z
+    updated_at: 2026-12-30T00:01:13.159Z
+    version: 1
 application.applicationfunction.accept-deletes-report:
   id: 36a3663d-04a8-4954-8b47-68a7e3d223fb
   path: application.applicationfunction.accept-deletes-report
@@ -4930,7 +4946,7 @@ application.applicationfunction.cbm-analyzer-index:
   type: applicationfunction
   layer_id: application
   name: CbmAnalyzer index
-  description: "Index a project or update the index. An index recorded as fresh is skipped only when the analyzer still holds the project; otherwise it says so and indexes again. The counts come from settleIndexCounts. After joining another process's run it indexes again itself and records its own HEAD and time; if that run is joined too, the index is recorded with joined: true and reads stale. Unreadable counts or an index of 0 nodes fail the run, and the failed run removes index-meta.json (removeIndexMeta), since the analyzer's graph may have been replaced (#1345). DR's folders stay out through ensureCbmIgnore."
+  description: "Index a project or update the index. An index recorded as fresh is skipped only when the analyzer still holds the project; otherwise it says so and indexes again. The counts come from settleIndexCounts. After joining another process's run it indexes again itself and records its own HEAD and time; if that run is joined too, the index is recorded with joined: true and reads stale. Unreadable counts or an index of 0 nodes fail the run, and the failed run removes index-meta.json (removeIndexMeta), since the analyzer's graph may have been replaced (#1345). DR's folders stay out through ensureCbmIgnore. It records the analyzer's version and binary path, and before rebuilding an index another version built it names both sides (#2688)."
   source_reference:
     provenance: extracted
     locations:
@@ -4938,8 +4954,8 @@ application.applicationfunction.cbm-analyzer-index:
         symbol: CbmAnalyzer.index
   metadata:
     created_at: 2026-11-20T15:06:35.166Z
-    updated_at: 2026-12-29T23:12:11.492Z
-    version: 2
+    updated_at: 2026-12-30T01:04:44.816Z
+    version: 3
 application.applicationfunction.cbm-analyzer-query:
   id: d8e0ff23-efef-406d-832f-ae9ee6a39f58
   path: application.applicationfunction.cbm-analyzer-query
@@ -16943,6 +16959,23 @@ application.applicationfunction.find-symbol-declaration:
     created_at: 2026-12-14T23:07:22.269Z
     updated_at: 2026-12-28T20:43:55.676Z
     version: 2
+application.applicationfunction.find-target:
+  id: 2ed2e86e-1d5b-4225-8d51-d64b5ae17117
+  path: application.applicationfunction.find-target
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: findTarget
+  description: The element as the changeset leaves it.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/gap-tools.ts
+        symbol: findTarget
+  metadata:
+    created_at: 2026-12-30T00:01:13.159Z
+    updated_at: 2026-12-30T00:01:13.159Z
+    version: 1
 application.applicationfunction.find-test-call:
   id: 98c53a19-2e3c-48da-9d13-2e74caab04e4
   path: application.applicationfunction.find-test-call
@@ -17849,7 +17882,7 @@ application.applicationfunction.forms-hint:
   type: applicationfunction
   layer_id: application
   name: formsHint
-  description: The one-or-several forms of a write tool (model_add, model_update, model_delete, relationship_add, relationship_delete, changeset_unstage), from one table keyed by tool, for a refusal of a list argument or of a name a list was sent under.
+  description: The one-or-several forms of a write tool (model_add, model_update, model_delete, relationship_add, relationship_delete, changeset_unstage, gap_accept, gap_reopen), from one table keyed by tool, for a refusal of a list argument or of a name a list was sent under.
   source_reference:
     provenance: manual
     locations:
@@ -17859,8 +17892,8 @@ application.applicationfunction.forms-hint:
         symbol: ONE_OR_SEVERAL
   metadata:
     created_at: 2026-12-29T20:59:56.940Z
-    updated_at: 2026-12-29T20:59:56.940Z
-    version: 1
+    updated_at: 2026-12-30T00:40:40.770Z
+    version: 2
 application.applicationfunction.from-committed-summary:
   id: 493bbb94-4584-4963-bb08-cf1a933dd3c5
   path: application.applicationfunction.from-committed-summary
@@ -18012,6 +18045,23 @@ application.applicationfunction.gap-section-line:
   metadata:
     created_at: 2026-12-03T17:02:11.953Z
     updated_at: 2026-12-03T17:02:11.953Z
+    version: 1
+application.applicationfunction.gap-to-accept:
+  id: 19218f0b-1438-4071-8e81-ea0f30d474b8
+  path: application.applicationfunction.gap-to-accept
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: gapToAccept
+  description: The gap to store for one acceptance, once the catalog and the element's connections allow it.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/gap-tools.ts
+        symbol: gapToAccept
+  metadata:
+    created_at: 2026-12-30T00:01:13.159Z
+    updated_at: 2026-12-30T00:01:13.159Z
     version: 1
 application.applicationfunction.gap-triple-key:
   id: ca5b9436-28ba-4aa8-9c86-fdc5938f1759
@@ -21200,6 +21250,23 @@ application.applicationfunction.is-layer-name:
     created_at: 2026-12-29T21:49:50.608Z
     updated_at: 2026-12-29T21:49:50.608Z
     version: 1
+application.applicationfunction.is-leftover-folder:
+  id: 9d425828-d013-4712-8010-fd2ff33faaf2
+  path: application.applicationfunction.is-leftover-folder
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: isLeftoverFolder
+  description: Whether a folder under changesets/ holds no file of a changeset's own, only derived or ignored ones, so it is left behind and not a changeset (#2773).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/staged-changeset-storage.ts
+        symbol: isLeftoverFolder
+  metadata:
+    created_at: 2026-12-29T23:03:13.832Z
+    updated_at: 2026-12-29T23:03:13.832Z
+    version: 1
 application.applicationfunction.is-lifecycle-move:
   id: 39f55924-97f9-4e6a-a45e-2bb5838611c9
   path: application.applicationfunction.is-lifecycle-move
@@ -23461,7 +23528,7 @@ application.applicationfunction.list-with-problems:
   type: applicationfunction
   layer_id: application
   name: listWithProblems
-  description: Lists the changesets that load and each folder that does not, with the error naming its file; changeset_list reports the latter under unreadable (#1929). A write's lock folder, a folder being written or removed, and one removed since it was listed are not reported (#2791).
+  description: Lists the changesets that load and each folder that does not, with the error naming its file; changeset_list reports the latter under unreadable (#1929). A write's lock folder, a folder being written or removed, one removed since it was listed (#2791) and one holding no file of a changeset's own (#2773) are not reported.
   source_reference:
     provenance: manual
     locations:
@@ -23469,8 +23536,8 @@ application.applicationfunction.list-with-problems:
         symbol: StagedChangesetStorage.listWithProblems
   metadata:
     created_at: 2026-12-12T13:27:16.636Z
-    updated_at: 2026-12-29T09:46:44.681Z
-    version: 2
+    updated_at: 2026-12-30T01:24:17.569Z
+    version: 3
 application.applicationfunction.list-within-budget:
   id: efd5aab1-b6ff-41d7-92c1-a4a952e54528
   path: application.applicationfunction.list-within-budget
@@ -25125,6 +25192,23 @@ application.applicationfunction.message-of:
   metadata:
     created_at: 2026-11-20T15:07:47.609Z
     updated_at: 2026-11-20T15:07:47.609Z
+    version: 1
+application.applicationfunction.metadata-cache:
+  id: 823625f3-68a0-43f6-9e5d-4791bd3285cf
+  path: application.applicationfunction.metadata-cache
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: metadataCache
+  description: "A changeset's metadata.yaml read and derived once per version of the file, kept in the process: each look is a stat (inode, size, modify and change times), and an unchanged file is not read or parsed again (#2549)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/staged-changeset-storage.ts
+        symbol: metadataCache
+  metadata:
+    created_at: 2026-12-29T23:03:13.832Z
+    updated_at: 2026-12-29T23:03:13.832Z
     version: 1
 application.applicationfunction.migrate-element-types:
   id: 0f124f01-fe68-4a23-8fd8-f5ab64363b53
@@ -27994,6 +28078,23 @@ application.applicationfunction.normalize-trace-path:
     created_at: 2026-11-20T15:07:11.555Z
     updated_at: 2026-11-20T15:07:11.555Z
     version: 1
+application.applicationfunction.not-a-commit-evidence:
+  id: 5a9b419f-9ed2-4100-8f8a-d23bbdb636ab
+  path: application.applicationfunction.not-a-commit-evidence
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: notACommitEvidence
+  description: 'What to record when detect_changes still says a commit is "not a commit" after the retry (#2689), since the cause isn''t known and the analyzer drops git''s error: when it failed, whether git resolves both commits, whether the checkout is a linked worktree, and the analyzer daemon''s process id and age. The answer carries it after why the changed lines were mapped.'
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-detect.ts
+        symbol: notACommitEvidence
+  metadata:
+    created_at: 2026-12-30T01:01:28.704Z
+    updated_at: 2026-12-30T01:01:28.704Z
+    version: 1
 application.applicationfunction.not-element-items:
   id: 943ae965-dcda-4720-a902-015ca2743828
   path: application.applicationfunction.not-element-items
@@ -30276,14 +30377,12 @@ application.applicationfunction.plan-landed-signal:
   type: applicationfunction
   layer_id: application
   name: planLandedSignal
-  description: "Whether a sibling plan has already landed (#2024), from two signals read apart: its name is in a landing record (the base branch's landings, the asking checkout's or the holder's; a landing with no readable time, or older than the plan, is not counted: it may be an earlier plan of the same name), or its branch is merged into the base (tip in the base, a commit of the branch made after the plan was staged per its reflog that the base holds, and the plan folder not in the base; git is asked once per branch in a listing). ProjectRegistry.siblingPlans joins them in landedReason and sets SiblingPlan.landed, in words; matchSiblingPlans skips such plans. The reason names what was read; the agent judges whether the plan's work went with it."
+  description: "Whether a sibling plan has already landed (#2024), from two signals read apart: its name is in a landing record (the base branch's landings, the asking checkout's or the holder's; a landing with no readable time, or older than the plan, is not counted: it may be an earlier plan of the same name), or its branch is merged into the base (tip in the base, a commit of the branch made after the plan was staged per its reflog that the base holds, and the plan folder not in the base). The plans no record names are asked about together, in at most four git calls however many checkouts and plans there are (#2549). ProjectRegistry.siblingPlans sets SiblingPlan.landed, in words; matchSiblingPlans skips such plans. The reason names what was read; the agent judges whether the plan's work went with it."
   source_reference:
     provenance: manual
     locations:
       - file: cli/src/core/sibling-plans.ts
         symbol: landedByRecord
-      - file: cli/src/core/sibling-plans.ts
-        symbol: landedByBranch
       - file: cli/src/core/landings.ts
         symbol: readLandedNames
       - file: cli/src/core/landings.ts
@@ -30291,13 +30390,17 @@ application.applicationfunction.plan-landed-signal:
       - file: cli/src/core/landings.ts
         symbol: landingSlug
       - file: cli/src/core/project-registry.ts
-        symbol: ProjectRegistry.landedReason
-      - file: cli/src/core/project-registry.ts
         symbol: ProjectRegistry.siblingPlans
+      - file: cli/src/core/sibling-plans.ts
+        symbol: landedByBranches
+      - file: cli/src/core/sibling-plans.ts
+        symbol: mergedBranchFacts
+      - file: cli/src/core/sibling-plans.ts
+        symbol: foldersInBase
   metadata:
     created_at: 2026-12-22T21:25:55.424Z
-    updated_at: 2026-12-22T22:27:31.019Z
-    version: 2
+    updated_at: 2026-12-30T01:24:17.549Z
+    version: 3
 application.applicationfunction.plan-layer-files:
   id: 4442990b-70b7-4b78-b572-966c4e7e532f
   path: application.applicationfunction.plan-layer-files
@@ -30744,7 +30847,7 @@ application.applicationfunction.prepare-element:
   type: applicationfunction
   layer_id: application
   name: prepareElement
-  description: Validates one element and builds it; throws a CLIError saying what is wrong. An id sent beside the name is accepted only when it is the id the name derives, or that id uncut for a name too long for one (#2248); any other is refused naming the derived id (#2333).
+  description: Validates one element and builds it; throws a CLIError saying what is wrong. An id sent beside the name is accepted only when it is the id the name derives, or that id uncut for a name too long for one (#2248); any other is refused naming the derived id (#2333). A source_reference block, as the read tools return it, is settled with the flat source fields first (#2630).
   source_reference:
     provenance: extracted
     locations:
@@ -30752,8 +30855,8 @@ application.applicationfunction.prepare-element:
         symbol: prepareElement
   metadata:
     created_at: 2026-12-22T21:07:45.183Z
-    updated_at: 2026-12-28T19:39:21.237Z
-    version: 3
+    updated_at: 2026-12-30T00:40:40.770Z
+    version: 4
 application.applicationfunction.prepare-landing:
   id: 982b66ed-a1bb-4e74-bba1-26a139f43098
   path: application.applicationfunction.prepare-landing
@@ -35496,6 +35599,22 @@ application.applicationfunction.renumber-duplicate-sequences:
     created_at: 2026-12-05T10:32:49.094Z
     updated_at: 2026-12-05T10:32:49.094Z
     version: 1
+application.applicationfunction.reopen-batch:
+  id: c2dbf2ea-28d2-4d07-a7b0-3498afd4cb0c
+  path: application.applicationfunction.reopen-batch
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: reopenBatch
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/gap-tools.ts
+        symbol: reopenBatch
+  metadata:
+    created_at: 2026-12-30T00:01:13.159Z
+    updated_at: 2026-12-30T00:01:13.159Z
+    version: 1
 application.applicationfunction.replaced-by-nothing:
   id: 6e7fc536-cc43-4f61-868f-50672ef19b94
   path: application.applicationfunction.replaced-by-nothing
@@ -37766,6 +37885,23 @@ application.applicationfunction.run-with-session-env:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-11-24T21:42:21.516Z
     version: 1
+application.applicationfunction.running-analyzer-processes:
+  id: a7ea44ae-9ac0-453e-ab2f-4b541648c1e0
+  path: application.applicationfunction.running-analyzer-processes
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: runningAnalyzerProcesses
+  description: "This account's code analyzer processes running on the machine, read from ps: the shared daemon and the index runs, each with its process id, age and, for an index run, the folder it indexes. Another account's processes are left out. It only reads, and lists nothing where ps isn't available."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/start-failure.ts
+        symbol: runningAnalyzerProcesses
+  metadata:
+    created_at: 2026-12-29T23:35:29.389Z
+    updated_at: 2026-12-29T23:35:29.389Z
+    version: 1
 application.applicationfunction.running-central-link:
   id: 620d3501-f4bb-4776-b11d-0c394b28710a
   path: application.applicationfunction.running-central-link
@@ -39164,6 +39300,23 @@ application.applicationfunction.settle-removed-links:
     created_at: 2026-12-29T02:43:58.951Z
     updated_at: 2026-12-29T13:10:28.360Z
     version: 2
+application.applicationfunction.settle-source-block:
+  id: 22f0ac47-7add-4cfe-b406-0f88a3899b92
+  path: application.applicationfunction.settle-source-block
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: settleSourceBlock
+  description: Settles a source_reference block sent to model_add or model_update against the flat fields beside it and the element's current reference, under the flat fields' provenance rules.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/utils/source-reference.ts
+        symbol: settleSourceBlock
+  metadata:
+    created_at: 2026-12-29T23:32:18.456Z
+    updated_at: 2026-12-29T23:32:18.456Z
+    version: 1
 application.applicationfunction.settle-source-location-adds:
   id: 5eda7cc6-6f67-4aed-8eb4-166202c5738a
   path: application.applicationfunction.settle-source-location-adds
@@ -41285,6 +41438,23 @@ application.applicationfunction.split-verify-layers:
     created_at: 2026-11-20T15:06:35.165Z
     updated_at: 2026-11-20T15:06:35.165Z
     version: 1
+application.applicationfunction.stage-batch:
+  id: 769371f7-0396-47e7-a54b-77354b6fdddd
+  path: application.applicationfunction.stage-batch
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: stageBatch
+  description: Stages each element's items as one update, rereads the model once, and reports the list.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/gap-tools.ts
+        symbol: stageBatch
+  metadata:
+    created_at: 2026-12-30T00:01:13.159Z
+    updated_at: 2026-12-30T00:01:13.159Z
+    version: 1
 application.applicationfunction.stage-fills:
   id: 96347f4c-f8fb-49f6-aeed-30a5d89b3136
   path: application.applicationfunction.stage-fills
@@ -41546,7 +41716,7 @@ application.applicationfunction.staged-changeset-storage-list-metadata:
   type: applicationfunction
   layer_id: application
   name: StagedChangesetStorage listMetadata
-  description: "Every changeset's metadata with no changes read: who and what each is, without parsing changes.yaml (megabytes). By-name loads and the extraction run's listings use it."
+  description: "Every changeset's metadata with no changes read: who and what each is, without parsing changes.yaml (megabytes). An unchanged metadata.yaml is answered from the cache. By-name loads and the extraction run's listings use it."
   source_reference:
     provenance: manual
     locations:
@@ -41554,8 +41724,8 @@ application.applicationfunction.staged-changeset-storage-list-metadata:
         symbol: StagedChangesetStorage.listMetadata
   metadata:
     created_at: 2026-12-21T20:10:02.068Z
-    updated_at: 2026-12-21T20:10:02.068Z
-    version: 1
+    updated_at: 2026-12-30T01:24:17.569Z
+    version: 2
 application.applicationfunction.staged-changeset-storage-list-staged-summaries:
   id: bc6cb961-0dde-4425-9cdd-0eedafd1232c
   path: application.applicationfunction.staged-changeset-storage-list-staged-summaries
@@ -41563,7 +41733,7 @@ application.applicationfunction.staged-changeset-storage-list-staged-summaries:
   type: applicationfunction
   layer_id: application
   name: StagedChangesetStorage.listStagedSummaries
-  description: "Every staged changeset's id, name, description and purpose, from metadata.yaml alone (never changes.yaml, which runs to megabytes). Nothing is dropped silently: a folder whose metadata can't be read is counted in `unreadable`, with why; a folder with no metadata.yaml at all is counted in `absent` (it is not a plan); and the changesets whose metadata reads but say they are no longer staged are counted in `notStaged`, so a caller can tell a checkout in use from one holding only empty folders."
+  description: "Every staged changeset's id, name, description and purpose, from metadata.yaml alone (never changes.yaml, which runs to megabytes), read again only when the file changed (#2549). Nothing is dropped silently: a folder whose metadata can't be read, or one holding staged work with no metadata.yaml, is counted in `unreadable`, with why; a folder left with no changeset file is counted in `absent` (it is not a plan); and the changesets whose metadata reads but say they are no longer staged are counted in `notStaged`, so a caller can tell a checkout in use from one holding only empty folders."
   source_reference:
     provenance: extracted
     locations:
@@ -41571,8 +41741,8 @@ application.applicationfunction.staged-changeset-storage-list-staged-summaries:
         symbol: StagedChangesetStorage.listStagedSummaries
   metadata:
     created_at: 2026-12-12T17:07:32.538Z
-    updated_at: 2026-12-23T03:07:21.786Z
-    version: 2
+    updated_at: 2026-12-30T01:24:17.549Z
+    version: 3
 application.applicationfunction.staged-changeset-storage-list-statuses:
   id: fa1a5a84-5f5e-4ea4-a6b1-ab134be7f833
   path: application.applicationfunction.staged-changeset-storage-list-statuses
@@ -41597,7 +41767,7 @@ application.applicationfunction.staged-changeset-storage-load:
   type: applicationfunction
   layer_id: application
   name: StagedChangesetStorage load
-  description: Load a staged changeset from YAML files. A folder missing metadata.yaml or changes.yaml is damaged and refused; one that goes while it is read (discarded by another call) reads as not there (#2791).
+  description: Load a staged changeset from YAML files. A folder that holds staged work but lacks metadata.yaml or changes.yaml is damaged and refused, naming the folder; one holding only derived files reads as not there (#2773), as does one that goes while it is read (#2791).
   source_reference:
     provenance: extracted
     locations:
@@ -41605,8 +41775,8 @@ application.applicationfunction.staged-changeset-storage-load:
         symbol: StagedChangesetStorage.load
   metadata:
     created_at: 2026-11-20T15:04:44.846Z
-    updated_at: 2026-12-29T09:46:44.681Z
-    version: 2
+    updated_at: 2026-12-30T01:24:17.549Z
+    version: 3
 application.applicationfunction.staged-changeset-storage-remove-change:
   id: 28b00de0-0cd0-4152-8be4-41adb35c6397
   path: application.applicationfunction.staged-changeset-storage-remove-change
@@ -42636,7 +42806,7 @@ application.applicationfunction.stale-checkout-notes:
   type: applicationfunction
   layer_id: application
   name: staleCheckoutNotes
-  description: "The notes siblingPlans gives for checkouts it could not read plans from (#2026): checkouts whose folder is gone, and checkouts whose changeset folders hold no metadata.yaml, each reported once as a group with how to clear it from the farm, never one line per folder. Says what was looked at; clearing is for the user."
+  description: "The notes siblingPlans gives for checkouts it could not read plans from (#2026): checkouts whose folder is gone, and checkouts whose changeset folders are all left-over ones, holding no changeset file (#2773), each reported once as a group with how to clear it from the farm, never one line per folder. Says what was looked at; clearing is for the user."
   source_reference:
     provenance: manual
     locations:
@@ -42644,8 +42814,8 @@ application.applicationfunction.stale-checkout-notes:
         symbol: staleCheckoutNotes
   metadata:
     created_at: 2026-12-23T02:24:17.015Z
-    updated_at: 2026-12-23T02:24:17.015Z
-    version: 1
+    updated_at: 2026-12-30T01:24:17.569Z
+    version: 2
 application.applicationfunction.stale-cross-repo-targets:
   id: 3bd6cb73-4629-474d-8312-34c7d7b5cf3f
   path: application.applicationfunction.stale-cross-repo-targets
@@ -42935,6 +43105,23 @@ application.applicationfunction.start-central-server-with:
     created_at: 2026-12-22T21:07:45.183Z
     updated_at: 2026-12-22T21:07:45.183Z
     version: 1
+application.applicationfunction.start-failure-suggestions:
+  id: 34eaf548-9193-4954-9c6a-d24245e7373b
+  path: application.applicationfunction.start-failure-suggestions
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: startFailureSuggestions
+  description: What to try when an analyzer was found and would not start, worked out from why. When the reason can come from a shared analyzer process (a timeout, a daemon message, a build conflict) and one of this account's is running, it names the daemon and index runs with their process id and age and says dr stops none of them. It says a daemon may be hung only after dr waited out its deadline on one older than that wait with no index run, adds the timeout step only for a failure more time may get past, and gives a cache folder or build conflict its own step first. With no such process it gives the timeout and --version steps (#2786).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/start-failure.ts
+        symbol: startFailureSuggestions
+  metadata:
+    created_at: 2026-12-29T23:35:29.389Z
+    updated_at: 2026-12-29T23:35:29.389Z
+    version: 1
 application.applicationfunction.start-index-job:
   id: 95ed3ed4-e002-4b31-9006-f29f6f5c6cc7
   path: application.applicationfunction.start-index-job
@@ -43197,7 +43384,7 @@ application.applicationfunction.stdio-client-spawn:
   type: applicationfunction
   layer_id: application
   name: StdioClient spawn
-  description: "Spawn an analyzer process and listen to it: JSON-RPC lines on stdout settle the pending requests, stderr is logged, and the process's exit or error fails what is still waiting. An error on its stdin (EPIPE, when a write reaches an analyzer that has exited) fails the waiting requests while the client still runs that process, and is ignored after close() or once another process is spawned, so it is never thrown."
+  description: "Spawn an analyzer process and listen to it: JSON-RPC lines on stdout settle the pending requests; before the handshake is answered, an error whose id is null (the analyzer refusing to start) fails them with the analyzer's reason; stderr is repeated to the console and its last lines kept for the message when the process exits; and the process's exit or error fails what is still waiting. The reason, the kept lines and the repeated stderr leave out the analyzer's advice to stop or close something, except in its own level= log lines. An error on its stdin (EPIPE, when a write reaches an analyzer that has exited) fails the waiting requests while the client still runs that process, and is ignored after close() or once another process is spawned, so it is never thrown. Unless the environment already sets CBM_STARTUP_TIMEOUT_MS, the process is given a start deadline shorter than dr's, so its own reason arrives first (#2786)."
   source_reference:
     provenance: extracted
     locations:
@@ -43205,8 +43392,8 @@ application.applicationfunction.stdio-client-spawn:
         symbol: StdioClient.spawn
   metadata:
     created_at: 2026-11-20T15:05:21.254Z
-    updated_at: 2026-11-20T15:05:21.254Z
-    version: 1
+    updated_at: 2026-12-30T01:04:44.816Z
+    version: 2
 application.applicationfunction.step:
   id: 2e5de5f3-9249-49f4-8088-5598c009e82e
   path: application.applicationfunction.step
@@ -45945,7 +46132,7 @@ application.applicationfunction.update-element:
   type: applicationfunction
   layer_id: application
   name: updateElement
-  description: "Validates and applies one update to the loaded model; throws a CLIError saying what is wrong. renameId: true with a name renames the id to the one the new name derives, with its relationships, in the same call; a hashed long id needs no copying (#2052). descriptionPatch is applied to the description the changeset leaves, and the result is written as a description update. A field sent again whole that a staged update and the base both changed settles that landing conflict: the value sent lands over the base's (#2711). A rename that leaves fields at the base's value, not the one the changeset deleted, is applied with a warning that names them (#2771)."
+  description: "Validates and applies one update to the loaded model; throws a CLIError saying what is wrong. renameId: true with a name renames the id to the one the new name derives, with its relationships, in the same call; a hashed long id needs no copying (#2052). descriptionPatch is applied to the description the changeset leaves, and the result is written as a description update. A field sent again whole that a staged update and the base both changed settles that landing conflict: the value sent lands over the base's (#2711). A rename that leaves fields at the base's value, not the one the changeset deleted, is applied with a warning that names them (#2771). A source_reference block replaces the element's source locations with all of its own, keeping the provenance and repository when it names neither and the files are the element's (#2630)."
   source_reference:
     provenance: extracted
     locations:
@@ -45953,8 +46140,8 @@ application.applicationfunction.update-element:
         symbol: updateElement
   metadata:
     created_at: 2026-12-03T19:22:58.804Z
-    updated_at: 2026-12-29T03:41:58.830Z
-    version: 4
+    updated_at: 2026-12-30T00:40:40.770Z
+    version: 5
 application.applicationfunction.update-entry:
   id: 3e9ded4c-6772-40be-818b-1b2c4e8ae9dd
   path: application.applicationfunction.update-entry
@@ -46727,7 +46914,7 @@ application.applicationfunction.verify-with-code-graph:
   type: applicationfunction
   layer_id: application
   name: verifyWithCodeGraph
-  description: Verifies a plan with the evidence only the code graph holds (call paths between the ends of missing links, symbol lines for leads), read from the project's index. changeset_verify and dr changeset verify both go through it, so one plan, record and index give one answer (#2735).
+  description: Verifies a plan with the evidence only the code graph holds (call paths between the ends of missing links, symbol lines for leads), read from the project's index. changeset_verify and dr changeset verify both go through it, so one plan, record and index give one answer (#2735). An installed analyzer that would not start is reported as that, with its error, never as no analyzer installed (#2807).
   source_reference:
     provenance: extracted
     locations:
@@ -46735,8 +46922,8 @@ application.applicationfunction.verify-with-code-graph:
         symbol: verifyWithCodeGraph
   metadata:
     created_at: 2026-12-28T23:28:18.388Z
-    updated_at: 2026-12-28T23:28:18.388Z
-    version: 1
+    updated_at: 2026-12-30T01:04:44.816Z
+    version: 2
 application.applicationfunction.version-get-cli-version:
   id: 0bf8cf38-221b-4a20-997a-2d742d522f55
   path: application.applicationfunction.version-get-cli-version

@@ -33,7 +33,7 @@ import {
 } from "./checkout-types.js";
 import { landedFromFileNames, landingsDir, readLandedNames } from "./landings.js";
 import { baseRef, gitOut } from "./reconciliation.js";
-import { landedByBranch, landedByRecord, RECORD_PURPOSES, staleCheckoutNotes, type BranchFactsCache, type EmptyCheckout, type GoneCheckout, type LandedSource } from "./sibling-plans.js";
+import { landedByBranches, landedByRecord, RECORD_PURPOSES, staleCheckoutNotes, type BranchLandingCandidate, type EmptyCheckout, type GoneCheckout } from "./sibling-plans.js";
 import { getErrorMessage } from "../utils/errors.js";
 import { findFarmRoot, resolveModelDirectory } from "../utils/project-paths.js";
 import { GIT_READ_CONFIG } from "./git-read-config.js";
@@ -792,22 +792,6 @@ export class ProjectRegistry {
     return listing;
   }
 
-  /** Why a staged plan already landed (#2024), in words: a landing record has its name, or its branch merged into the base. */
-  private landedReason(
-    plan: SiblingPlan,
-    repository: string,
-    base: string | null,
-    sources: LandedSource[],
-    planFolder: string,
-    cache: BranchFactsCache
-  ): string | undefined {
-    if (plan.purpose && RECORD_PURPOSES.has(plan.purpose)) return undefined;
-    return (
-      landedByRecord(plan, sources) ??
-      landedByBranch(plan, repository, base, planFolder, cache)
-    );
-  }
-
   /**
    * The staged plans in the project's other checkouts (#1368), from each changeset's metadata.yaml.
    * `except` is the checkout asking (its own plans are not siblings'). `notes` says what could not
@@ -825,7 +809,7 @@ export class ProjectRegistry {
     const ownRoot = own ? rootOf(own) : null;
     const repository = main;
     const ownLanded = ownRoot ? await readLandedNames(ownRoot) : null;
-    // The base branch and what landed on it, asked of git once per listing, and what git says of each branch once.
+    // The base branch and what landed on it, asked of git once per listing.
     let baseRefName: string | null | undefined;
     const base = () =>
       baseRefName === undefined
@@ -856,7 +840,8 @@ export class ProjectRegistry {
     };
     const plans: SiblingPlan[] = [];
     const notes: string[] = [];
-    const branchCache: BranchFactsCache = new Map();
+    // Plans no landing record names: git is asked about their branches together, after the loop (#2549).
+    const unrecorded: BranchLandingCandidate[] = [];
     // Checkouts with nothing to read are reported once, as a group, with how to clear them (#2026).
     const gone: GoneCheckout[] = [];
     const empty: EmptyCheckout[] = [];
@@ -888,7 +873,7 @@ export class ProjectRegistry {
       if (absent.length > 0) {
         notes.push(`Checkout ${checkout.key}: ${absent.length} changeset folder(s) have no metadata.yaml, so they are not plans (${absent.slice(0, 3).join(", ")}).`);
       }
-      const landedHere = await readLandedNames(root);
+      const landedHere = summaries.length > 0 ? await readLandedNames(root) : new Map<string, string | undefined>();
       for (const summary of summaries) {
         const plan: SiblingPlan = {
           checkout: checkout.key,
@@ -897,28 +882,28 @@ export class ProjectRegistry {
           ...summary,
           active: summary.id === active
         };
-        const landed = this.landedReason(
-          plan,
-          repository,
-          base(),
-          [
-            ...(ownLanded
-              ? [{ where: `checkout ${except}`, landed: ownLanded }]
-              : []),
-            { where: `checkout ${checkout.key}`, landed: landedHere },
-            { where: baseName(), landed: baseLanded() }
-          ],
-          path
-            .relative(
-              checkout.path,
-              path.join(root, "documentation-robotics", "changesets", plan.id)
-            )
-            .split(path.sep)
-            .join("/"),
-          branchCache
-        );
-        plans.push(landed ? { ...plan, landed } : plan);
+        plans.push(plan);
+        // A verification or upgrade record is never landed work to repeat.
+        if (plan.purpose && RECORD_PURPOSES.has(plan.purpose)) continue;
+        const landed = landedByRecord(plan, [
+          ...(ownLanded ? [{ where: `checkout ${except}`, landed: ownLanded }] : []),
+          { where: `checkout ${checkout.key}`, landed: landedHere },
+          { where: baseName(), landed: baseLanded() }
+        ]);
+        if (landed) {
+          plan.landed = landed;
+          continue;
+        }
+        const planFolder = path
+          .relative(checkout.path, path.join(root, "documentation-robotics", "changesets", plan.id))
+          .split(path.sep)
+          .join("/");
+        unrecorded.push({ plan, planFolder });
       }
+    }
+    const branch = unrecorded.length > 0 ? base() : null;
+    if (branch) {
+      for (const [{ plan }, landed] of landedByBranches(unrecorded, repository, branch)) plan.landed = landed;
     }
     notes.push(...staleCheckoutNotes(repository, gone, empty));
     return { plans, notes };

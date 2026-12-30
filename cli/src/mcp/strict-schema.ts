@@ -138,6 +138,14 @@ export const ONE_OR_SEVERAL: Record<string, { lists: readonly string[]; forms: s
     lists: ["relationships"],
     forms: "one relationship as source and target (predicate optional), or several as relationships: [{source, target, predicate}]",
   },
+  gap_accept: {
+    lists: ["gaps"],
+    forms: "one gap as element, direction, predicate, otherType and reason, or several as gaps: [{element, direction, predicate, otherType, reason}]",
+  },
+  gap_reopen: {
+    lists: ["gaps"],
+    forms: "one gap as element, direction, predicate and otherType, or several as gaps: [{element, direction, predicate, otherType}]",
+  },
   changeset_unstage: {
     lists: ["changes"],
     forms: "one unstage as elementId, or as source and/or target (predicate optional), or several as changes: [{elementId}, {source, predicate, target}]",
