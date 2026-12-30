@@ -1,0 +1,160 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798638951675-9ejeth46j",
+  "changesetName": "tie-uses-by-imported-name-as-built",
+  "gitHead": "2cee91ad511da93861293186b0489c81e0ae8813",
+  "since": "origin/main",
+  "base": "5f4773082cfb68913fc19bbde8790f8acb700e32",
+  "layers": null,
+  "writtenAt": "2026-12-30T13:57:49.693Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.assigns-bare-name",
+      "file": "cli/src/analyzers/call-evidence.ts",
+      "symbol": "assignsBareName",
+      "name": "Assigns Bare Name",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-member-of-a-class-the-callers-file-never-refers-to-python-cabinet-sheets-2823-suggests-nothing-e75166a4",
+      "file": "cli/tests/unit/analyzers/call-collisions.test.ts",
+      "symbol": "a member of a class the caller's file never refers to (Python, cabinet-sheets) > #2823: suggests nothing for an assignment to a local variable, from a module that does import Xform",
+      "name": "a member of a class the caller's file never refers to (Python, cabinet-sheets) > #2823: suggests nothing for an assignment to a local variable, from a module that does import Xform",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.an-assignment-to-a-bare-name-2823-is-one-where-the-code-never-names-the-member-on-its-owner-in-a-9f6517ab",
+      "file": "cli/tests/unit/analyzers/call-evidence-reach.test.ts",
+      "symbol": "an assignment to a bare name (#2823) > is one where the code never names the member on its owner, in a language where a member needs one",
+      "name": "an assignment to a bare name (#2823) > is one where the code never names the member on its owner, in a language where a member needs one",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.an-assignment-to-a-bare-name-2823-tells-a-member-from-a-top-level-symbol-by-the-qualified-name",
+      "file": "cli/tests/unit/analyzers/call-evidence-reach.test.ts",
+      "symbol": "an assignment to a bare name (#2823) > tells a member from a top-level symbol by the qualified name",
+      "name": "an assignment to a bare name (#2823) > tells a member from a top-level symbol by the qualified name",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.file-reach-by-the-imported-name-2714-does-not-follow-past-a-file-that-defines-the-name-itself-or-11a2cc90",
+      "file": "cli/tests/unit/analyzers/call-evidence-reach.test.ts",
+      "symbol": "fileReach by the imported name (#2714) > does not follow past a file that defines the name itself, or one that imports the name for its own use",
+      "name": "fileReach by the imported name (#2714) > does not follow past a file that defines the name itself, or one that imports the name for its own use",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.file-reach-by-the-imported-name-2714-falls-back-to-the-file-where-the-graph-cant-say-which-name-e1d5fab1",
+      "file": "cli/tests/unit/analyzers/call-evidence-reach.test.ts",
+      "symbol": "fileReach by the imported name (#2714) > falls back to the file where the graph can't say which name comes in: default, namespace, renamed, require and bare imports",
+      "name": "fileReach by the imported name (#2714) > falls back to the file where the graph can't say which name comes in: default, namespace, renamed, require and bare imports",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.file-reach-by-the-imported-name-2714-follows-a-re-export-through-a-file-of-any-name-export-from-73414d9e",
+      "file": "cli/tests/unit/analyzers/call-evidence-reach.test.ts",
+      "symbol": "fileReach by the imported name (#2714) > follows a re-export through a file of any name: export from, export *, and an import exported again",
+      "name": "fileReach by the imported name (#2714) > follows a re-export through a file of any name: export from, export *, and an import exported again",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.file-reach-by-the-imported-name-2714-follows-index-files-by-name-to-any-depth-and-through-a-folder",
+      "file": "cli/tests/unit/analyzers/call-evidence-reach.test.ts",
+      "symbol": "fileReach by the imported name (#2714) > follows index files by name, to any depth and through a folder",
+      "name": "fileReach by the imported name (#2714) > follows index files by name, to any depth and through a folder",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.file-reach-by-the-imported-name-2714-has-no-tie-for-what-the-graph-gives-no-import-for-a-dynamic-5c59f769",
+      "file": "cli/tests/unit/analyzers/call-evidence-reach.test.ts",
+      "symbol": "fileReach by the imported name (#2714) > has no tie for what the graph gives no import for: a dynamic import, or a package it doesn't resolve",
+      "name": "fileReach by the imported name (#2714) > has no tie for what the graph gives no import for: a dynamic import, or a package it doesn't resolve",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.file-reach-by-the-imported-name-2714-reads-a-name-that-is-also-the-end-of-the-path-as-the-name-9649ee5e",
+      "file": "cli/tests/unit/analyzers/call-evidence-reach.test.ts",
+      "symbol": "fileReach by the imported name (#2714) > reads a name that is also the end of the path as the name, except where a file may pass on or require the whole module",
+      "name": "fileReach by the imported name (#2714) > reads a name that is also the end of the path as the name, except where a file may pass on or require the whole module",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.file-reach-by-the-imported-name-2714-ties-a-member-by-its-file-or-its-classs-name-and-another-7b90465a",
+      "file": "cli/tests/unit/analyzers/call-evidence-reach.test.ts",
+      "symbol": "fileReach by the imported name (#2714) > ties a member by its file or its class's name, and another language by the file",
+      "name": "fileReach by the imported name (#2714) > ties a member by its file or its class's name, and another language by the file",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.file-reach-by-the-imported-name-2714-ties-the-name-a-file-imports-and-not-another-name-of-the-same-8feaa5ed",
+      "file": "cli/tests/unit/analyzers/call-evidence-reach.test.ts",
+      "symbol": "fileReach by the imported name (#2714) > ties the name a file imports, and not another name of the same file",
+      "name": "fileReach by the imported name (#2714) > ties the name a file imports, and not another name of the same file",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.used-by-changed-2721-2714-leaves-out-a-call-matched-to-another-files-function-by-its-name-alone-and-38d7edd1",
+      "file": "cli/tests/unit/analyzers/changed-uses.test.ts",
+      "symbol": "usedByChanged (#2721) > #2714: leaves out a call matched to another file's function by its name alone, and keeps one an import or the index ties",
+      "name": "usedByChanged (#2721) > #2714: leaves out a call matched to another file's function by its name alone, and keeps one an import or the index ties",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-ties-of-an-extractions-edges-2714-a-call-is-tied-to-a-function-its-file-imports-through-a-re-50590354",
+      "file": "cli/tests/unit/analyzers/extraction-ties.test.ts",
+      "symbol": "the ties of an extraction's edges > #2714: a call is tied to a function its file imports through a re-export, and not to another one of that file",
+      "name": "the ties of an extraction's edges > #2714: a call is tied to a function its file imports through a re-export, and not to another one of that file",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-ties-of-an-extractions-edges-2823-an-assignment-to-a-local-variable-is-marked-and-one-to-the-28dc9904",
+      "file": "cli/tests/unit/analyzers/extraction-ties.test.ts",
+      "symbol": "the ties of an extraction's edges > #2823: an assignment to a local variable is marked, and one to the member itself is not",
+      "name": "the ties of an extraction's edges > #2823: an assignment to a local variable is marked, and one to the member itself is not",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-ties-of-an-extractions-edges-2823-marks-nothing-when-the-source-cant-be-read",
+      "file": "cli/tests/unit/analyzers/extraction-ties.test.ts",
+      "symbol": "the ties of an extraction's edges > #2823: marks nothing when the source can't be read",
+      "name": "the ties of an extraction's edges > #2823: marks nothing when the source can't be read",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [],
+  "suggestedDeletes": []
+}
