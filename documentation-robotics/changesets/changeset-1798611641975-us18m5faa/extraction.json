@@ -1,0 +1,188 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798611641975-us18m5faa",
+  "changesetName": "extract-2835-as-built",
+  "gitHead": "4df2a73c24982d2934355a465880d3d770cc275a",
+  "since": "origin/main",
+  "base": "e4a5298fd4c82e7425eb69f949fe31d97dc061d8",
+  "layers": null,
+  "writtenAt": "2026-12-30T06:26:52.564Z",
+  "staged": [
+    {
+      "id": "data-model.objectschema.changed-use",
+      "file": "cli/src/analyzers/changed-uses.ts",
+      "symbol": "ChangedUse",
+      "name": "ChangedUse",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.used-by-changed",
+      "file": "cli/src/analyzers/changed-uses.ts",
+      "symbol": "usedByChanged",
+      "name": "usedByChanged",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.leads-on-changed-files",
+      "file": "cli/src/core/changed-file-leads.ts",
+      "symbol": "leadsOnChangedFiles",
+      "name": "leadsOnChangedFiles",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.used-by-changed-2721-does-not-take-a-built-in-method-of-the-same-name-for-a-changed-function",
+      "file": "cli/tests/unit/analyzers/changed-uses.test.ts",
+      "symbol": "usedByChanged (#2721) > does not take a built-in method of the same name for a changed function",
+      "name": "usedByChanged (#2721) > does not take a built-in method of the same name for a changed function",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.used-by-changed-2721-finds-a-call-on-a-changed-line-by-name-in-a-language-it-has-no-syntax-tree-for",
+      "file": "cli/tests/unit/analyzers/changed-uses.test.ts",
+      "symbol": "usedByChanged (#2721) > finds a call on a changed line by name in a language it has no syntax tree for",
+      "name": "usedByChanged (#2721) > finds a call on a changed line by name in a language it has no syntax tree for",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.used-by-changed-2721-leaves-a-reworded-comment-and-a-call-handed-a-function-whose-body-changed-alone",
+      "file": "cli/tests/unit/analyzers/changed-uses.test.ts",
+      "symbol": "usedByChanged (#2721) > leaves a reworded comment, and a call handed a function whose body changed, alone",
+      "name": "usedByChanged (#2721) > leaves a reworded comment, and a call handed a function whose body changed, alone",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.used-by-changed-2721-leaves-out-a-callee-whose-own-code-changed-an-element-the-run-excludes-a-test-d3e4bbfe",
+      "file": "cli/tests/unit/analyzers/changed-uses.test.ts",
+      "symbol": "usedByChanged (#2721) > leaves out a callee whose own code changed, an element the run excludes, a test file's calls and a weak call",
+      "name": "usedByChanged (#2721) > leaves out a callee whose own code changed, an element the run excludes, a test file's calls and a weak call",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.used-by-changed-2721-names-a-call-made-for-what-it-does-under-a-guard-that-reads-what-a-changed-4bf85c14",
+      "file": "cli/tests/unit/analyzers/changed-uses.test.ts",
+      "symbol": "usedByChanged (#2721) > names a call made for what it does, under a guard that reads what a changed function returns (#2719)",
+      "name": "usedByChanged (#2721) > names a call made for what it does, under a guard that reads what a changed function returns (#2719)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.used-by-changed-2721-names-a-call-the-graph-holds-on-the-file-itself-whose-node-has-no-lines",
+      "file": "cli/tests/unit/analyzers/changed-uses.test.ts",
+      "symbol": "usedByChanged (#2721) > names a call the graph holds on the file itself, whose node has no lines",
+      "name": "usedByChanged (#2721) > names a call the graph holds on the file itself, whose node has no lines",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.used-by-changed-2721-names-a-callee-called-on-a-changed-line-and-not-one-called-elsewhere-in-the-928101b7",
+      "file": "cli/tests/unit/analyzers/changed-uses.test.ts",
+      "symbol": "usedByChanged (#2721) > names a callee called on a changed line, and not one called elsewhere in the file",
+      "name": "usedByChanged (#2721) > names a callee called on a changed line, and not one called elsewhere in the file",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.used-by-changed-2721-names-a-callee-under-a-condition-the-range-changed-though-its-own-call-line-8ddc6f52",
+      "file": "cli/tests/unit/analyzers/changed-uses.test.ts",
+      "symbol": "usedByChanged (#2721) > names a callee under a condition the range changed, though its own call line didn't change",
+      "name": "usedByChanged (#2721) > names a callee under a condition the range changed, though its own call line didn't change",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.used-by-changed-2721-names-the-system-software-element-of-a-program-run-on-a-changed-line-once",
+      "file": "cli/tests/unit/analyzers/changed-uses.test.ts",
+      "symbol": "usedByChanged (#2721) > names the system software element of a program run on a changed line, once",
+      "name": "usedByChanged (#2721) > names the system software element of a program run on a changed line, once",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.used-by-changed-2721-puts-conditions-first-calls-made-for-what-they-do-next-and-common-helpers-last-efc4031e",
+      "file": "cli/tests/unit/analyzers/changed-uses.test.ts",
+      "symbol": "usedByChanged (#2721) > puts conditions first, calls made for what they do next, and common helpers last with their callers",
+      "name": "usedByChanged (#2721) > puts conditions first, calls made for what they do next, and common helpers last with their callers",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.used-by-changed-2721-says-it-has-no-reading-when-git-could-not-give-the-changed-lines",
+      "file": "cli/tests/unit/analyzers/changed-uses.test.ts",
+      "symbol": "usedByChanged (#2721) > says it has no reading when git could not give the changed lines",
+      "name": "usedByChanged (#2721) > says it has no reading when git could not give the changed lines",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.what-a-since-run-names-of-its-range-2835-2721-answers-counts-and-the-list-calls-in-a-compact-answer",
+      "file": "cli/tests/unit/mcp/codebase-extract-changed-leads.test.ts",
+      "symbol": "what a since run names of its range (#2835, #2721) > answers counts and the list calls in a compact answer",
+      "name": "what a since run names of its range (#2835, #2721) > answers counts and the list calls in a compact answer",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.what-a-since-run-names-of-its-range-2835-2721-counts-a-list-the-run-already-gave-reads-it-with-list-d6af6fdf",
+      "file": "cli/tests/unit/mcp/codebase-extract-changed-leads.test.ts",
+      "symbol": "what a since run names of its range (#2835, #2721) > counts a list the run already gave, reads it with list:, and keeps a preview's pointers on the preview",
+      "name": "what a since run names of its range (#2835, #2721) > counts a list the run already gave, reads it with list:, and keeps a preview's pointers on the preview",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.what-a-since-run-names-of-its-range-2835-2721-names-the-elements-whose-code-changed-apart-from-d8ea04e5",
+      "file": "cli/tests/unit/mcp/codebase-extract-changed-leads.test.ts",
+      "symbol": "what a since run names of its range (#2835, #2721) > names the elements whose code changed, apart from those whose file did, and the ones the changed code calls or runs",
+      "name": "what a since run names of its range (#2835, #2721) > names the elements whose code changed, apart from those whose file did, and the ones the changed code calls or runs",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationfunction.collect-extraction::accesses::data-model.objectschema.symbol-lines",
+    "application.applicationfunction.collect-extraction::depends-on::application.applicationfunction.symbol-lines-in",
+    "application.applicationfunction.leads-on-changed-files::accesses::data-model.objectschema.changed-file-lead",
+    "application.applicationfunction.leads-on-changed-files::accesses::data-model.objectschema.lead-candidate",
+    "application.applicationfunction.leads-on-changed-files::accesses::data-model.objectschema.symbol-lines",
+    "application.applicationfunction.leads-on-changed-files::depends-on::application.applicationfunction.place-changed-file-leads",
+    "application.applicationfunction.used-by-changed::accesses::data-model.objectschema.changed-use",
+    "application.applicationfunction.used-by-changed::accesses::data-model.objectschema.extraction-graph",
+    "application.applicationfunction.used-by-changed::depends-on::application.applicationfunction.find-by-symbol",
+    "application.applicationfunction.used-by-changed::depends-on::application.applicationfunction.index-existing",
+    "application.applicationfunction.used-by-changed::depends-on::application.applicationfunction.symbol-spellings",
+    "application.applicationfunction.used-by-changed::depends-on::application.applicationfunction.weak-call-keys",
+    "application.applicationfunction.verify-changeset-in-model::depends-on::application.applicationfunction.leads-on-changed-files",
+    "product.feature.extraction-to-a-changeset::depends-on::product.feature.changed-files-accounted-for",
+    "product.feature.extraction-to-a-changeset::depends-on::product.feature.moved-and-deleted-code-is-flagged",
+    "testing.testcasesketch.what-a-since-run-names-of-its-range-2835-2721-answers-counts-and-the-list-calls-in-a-compact-answer::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.what-a-since-run-names-of-its-range-2835-2721-counts-a-list-the-run-already-gave-reads-it-with-list-d6af6fdf::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.what-a-since-run-names-of-its-range-2835-2721-names-the-elements-whose-code-changed-apart-from-d8ea04e5::tests::product.feature.changed-files-accounted-for"
+  ],
+  "suggestedDeletes": []
+}

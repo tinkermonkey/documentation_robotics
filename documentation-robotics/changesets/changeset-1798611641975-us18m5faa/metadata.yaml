@@ -1,0 +1,13 @@
+id: changeset-1798611641975-us18m5faa
+name: extract-2835-as-built
+description: "Verification record of the build of #2835 and #2721"
+created: 2026-12-30T06:20:42.062Z
+status: staged
+baseSnapshot: v2:sha256:a7aca08fd32d965c90807c356a6f2a650aed3bbb5a0e968ccafe572c98cde694
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798607980132-1rzn8umlg
+scope:
+  since: origin/main
+  codeCommit: 4df2a73c24982d2934355a465880d3d770cc275a
