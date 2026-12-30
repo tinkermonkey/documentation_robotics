@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- **The dependencies `npm audit --omit=dev` flagged are updated (#2824),** and the lowest versions in `package.json` rule out the flagged releases: `@modelcontextprotocol/sdk` 1.32, `zod` 4.6, `hono` 4.13, `minimatch` 11, `ajv` 8.18, `@hono/node-server` 1.19.20, `@xmldom/xmldom` 0.8.15, `yaml` 2.8.3 and `glob` 14.0.9. The unused `express` dependency is removed. `npm audit` still lists `@hono/node-server`, and `@hono/node-ws` through it: 1.19.19 fixed the flagged issue (in `serveStatic`, which `dr` doesn't use), and the advisory database still names every release below 2.1.3.
+- **MCP over HTTP refuses a request body over 4 MiB or a batch of more than 100 messages,** the MCP SDK's new limits.
+
 ### Changed
 
 - **`dr` waits 40 s for the analyzer to start, not 30 s (#2786),** and tells the analyzer to give up 10 s sooner (`CBM_STARTUP_TIMEOUT_MS`, unless you set it), so the analyzer's own reason for not starting arrives before `dr` stops waiting. A larger `DR_CBM_INIT_TIMEOUT_MS` now also lets the analyzer wait longer: before, it gave up at 30 s whatever `dr` waited.
