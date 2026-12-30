@@ -4330,6 +4330,132 @@ testing.testcasesketch.a-function-nested-in-another-and-an-element-that-only-als
     created_at: 2026-12-28T19:30:13.621Z
     updated_at: 2026-12-28T19:30:13.621Z
     version: 1
+testing.testcasesketch.a-function-that-moved-2797-does-not-say-no-file-declares-a-symbol-that-an-added-files-reference-33d2056d:
+  id: d7cfec7b-23d4-442e-b9b7-dd56cd362188
+  path: testing.testcasesketch.a-function-that-moved-2797-does-not-say-no-file-declares-a-symbol-that-an-added-files-reference-33d2056d
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a function that moved (#2797) > does not say no file declares a symbol that an added file's reference names elsewhere
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decide-answers.test.ts
+        symbol: a function that moved (#2797) > does not say no file declares a symbol that an added file's reference names elsewhere
+  metadata:
+    created_at: 2026-12-30T03:43:21.077Z
+    updated_at: 2026-12-30T03:43:21.077Z
+    version: 1
+testing.testcasesketch.a-function-that-moved-2797-does-not-tie-them-on-the-name-alone:
+  id: 2d849943-0158-4997-b5db-c27d9c4e0785
+  path: testing.testcasesketch.a-function-that-moved-2797-does-not-tie-them-on-the-name-alone
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a function that moved (#2797) > does not tie them on the name alone
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decide-answers.test.ts
+        symbol: a function that moved (#2797) > does not tie them on the name alone
+  metadata:
+    created_at: 2026-12-30T02:44:08.582Z
+    updated_at: 2026-12-30T02:44:08.582Z
+    version: 1
+testing.testcasesketch.a-function-that-moved-2797-follows-its-staged-element-out-of-a-file-that-stays:
+  id: 22758be4-7fbb-4881-b34e-800b08ec9278
+  path: testing.testcasesketch.a-function-that-moved-2797-follows-its-staged-element-out-of-a-file-that-stays
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a function that moved (#2797) > follows its staged element out of a file that stays
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decide-answers.test.ts
+        symbol: a function that moved (#2797) > follows its staged element out of a file that stays
+  metadata:
+    created_at: 2026-12-30T02:44:08.582Z
+    updated_at: 2026-12-30T02:44:08.582Z
+    version: 1
+testing.testcasesketch.a-function-that-moved-2797-holds-a-rules-add-for-a-symbol-that-moved-unchanged-from-an-element-of-2fc61c83:
+  id: f34a3c7a-2a56-4a0b-ba7b-14ae536dc657
+  path: testing.testcasesketch.a-function-that-moved-2797-holds-a-rules-add-for-a-symbol-that-moved-unchanged-from-an-element-of-2fc61c83
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a function that moved (#2797) > holds a rule's add for a symbol that moved unchanged from an element of another type
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decide-answers.test.ts
+        symbol: a function that moved (#2797) > holds a rule's add for a symbol that moved unchanged from an element of another type
+  metadata:
+    created_at: 2026-12-30T03:43:21.078Z
+    updated_at: 2026-12-30T03:43:21.078Z
+    version: 1
+testing.testcasesketch.a-function-that-moved-2797-is-not-called-a-wrong-reference-when-the-range-added-the-file-it-left:
+  id: 4d3b45e7-13b8-432f-850e-c442ccd5173b
+  path: testing.testcasesketch.a-function-that-moved-2797-is-not-called-a-wrong-reference-when-the-range-added-the-file-it-left
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a function that moved (#2797) > is not called a wrong reference when the range added the file it left
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decide-answers.test.ts
+        symbol: a function that moved (#2797) > is not called a wrong reference when the range added the file it left
+  metadata:
+    created_at: 2026-12-30T02:44:08.582Z
+    updated_at: 2026-12-30T02:44:08.582Z
+    version: 1
+testing.testcasesketch.a-function-that-moved-2797-still-calls-a-reference-wrong-in-an-added-file-when-no-file-declares-the-512c71a1:
+  id: cd8782fa-dfc0-4019-86b4-483ee5121eb6
+  path: testing.testcasesketch.a-function-that-moved-2797-still-calls-a-reference-wrong-in-an-added-file-when-no-file-declares-the-512c71a1
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a function that moved (#2797) > still calls a reference wrong in an added file when no file declares the symbol
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decide-answers.test.ts
+        symbol: a function that moved (#2797) > still calls a reference wrong in an added file when no file declares the symbol
+  metadata:
+    created_at: 2026-12-30T03:43:21.078Z
+    updated_at: 2026-12-30T03:43:21.078Z
+    version: 1
+testing.testcasesketch.a-function-that-moved-2797-ties-the-card-to-the-element-of-another-type-when-the-code-moved-1d586c59:
+  id: 418adfaf-16a8-4b44-9a82-67834c845fe1
+  path: testing.testcasesketch.a-function-that-moved-2797-ties-the-card-to-the-element-of-another-type-when-the-code-moved-1d586c59
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a function that moved (#2797) > ties the card to the element of another type when the code moved unchanged
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decide-answers.test.ts
+        symbol: a function that moved (#2797) > ties the card to the element of another type when the code moved unchanged
+  metadata:
+    created_at: 2026-12-30T02:44:08.582Z
+    updated_at: 2026-12-30T02:44:08.582Z
+    version: 1
 testing.testcasesketch.a-git-that-git-cant-read-2745-is-not-looked-for-past-git-ceiling-directories-as-git-doesnt:
   id: f0c89ad4-6034-407e-8cea-72ea5e49dc62
   path: testing.testcasesketch.a-git-that-git-cant-read-2745-is-not-looked-for-past-git-ceiling-directories-as-git-doesnt
@@ -6764,6 +6890,114 @@ testing.testcasesketch.a-model-update-list-that-settles-conflicts-2863-names-the
   metadata:
     created_at: 2026-12-30T01:33:30.987Z
     updated_at: 2026-12-30T01:33:30.987Z
+    version: 1
+testing.testcasesketch.a-name-an-element-already-has-2832-says-in-a-preview-to-decide-the-card-with-element-instead:
+  id: a5618aa6-2b32-46b7-bb7e-6c240a4b69c1
+  path: testing.testcasesketch.a-name-an-element-already-has-2832-says-in-a-preview-to-decide-the-card-with-element-instead
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a name an element already has (#2832) > says in a preview to decide the card with element instead
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decide-answers.test.ts
+        symbol: a name an element already has (#2832) > says in a preview to decide the card with element instead
+  metadata:
+    created_at: 2026-12-30T02:44:08.583Z
+    updated_at: 2026-12-30T02:44:08.583Z
+    version: 1
+testing.testcasesketch.a-name-an-element-already-has-2832-says-in-a-preview-to-stage-one-item-first-when-the-other-is-this-708b556c:
+  id: 06c6f12f-04d1-4dd3-a509-1d188a419870
+  path: testing.testcasesketch.a-name-an-element-already-has-2832-says-in-a-preview-to-stage-one-item-first-when-the-other-is-this-708b556c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a name an element already has (#2832) > says in a preview to stage one item first when the other is this call's own
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decide-answers.test.ts
+        symbol: a name an element already has (#2832) > says in a preview to stage one item first when the other is this call's own
+  metadata:
+    created_at: 2026-12-30T03:43:21.078Z
+    updated_at: 2026-12-30T03:43:21.078Z
+    version: 1
+testing.testcasesketch.a-name-an-element-already-has-2832-says-nothing-for-a-name-of-its-own:
+  id: 0bc13ef5-fcd9-4bdd-ae58-b02660c18830
+  path: testing.testcasesketch.a-name-an-element-already-has-2832-says-nothing-for-a-name-of-its-own
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a name an element already has (#2832) > says nothing for a name of its own
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decide-answers.test.ts
+        symbol: a name an element already has (#2832) > says nothing for a name of its own
+  metadata:
+    created_at: 2026-12-30T02:44:08.584Z
+    updated_at: 2026-12-30T02:44:08.584Z
+    version: 1
+testing.testcasesketch.a-name-an-element-already-has-2832-stages-the-add-and-says-there-are-two-with-the-calls-that-make-cfe7eeaf:
+  id: bb43029c-340a-46eb-8c88-49f9421f219b
+  path: testing.testcasesketch.a-name-an-element-already-has-2832-stages-the-add-and-says-there-are-two-with-the-calls-that-make-cfe7eeaf
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a name an element already has (#2832) > stages the add and says there are two, with the calls that make them one
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decide-answers.test.ts
+        symbol: a name an element already has (#2832) > stages the add and says there are two, with the calls that make them one
+  metadata:
+    created_at: 2026-12-30T02:44:08.585Z
+    updated_at: 2026-12-30T02:44:08.585Z
+    version: 1
+testing.testcasesketch.a-name-an-element-already-has-2832-stops-listing-links-of-the-element-once-it-is-unstaged:
+  id: 007af5f8-12ef-4a92-a680-cd29ff9056d6
+  path: testing.testcasesketch.a-name-an-element-already-has-2832-stops-listing-links-of-the-element-once-it-is-unstaged
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a name an element already has (#2832) > stops listing links of the element once it is unstaged
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decide-answers.test.ts
+        symbol: a name an element already has (#2832) > stops listing links of the element once it is unstaged
+  metadata:
+    created_at: 2026-12-30T02:44:08.585Z
+    updated_at: 2026-12-30T02:44:08.585Z
+    version: 1
+testing.testcasesketch.a-name-an-element-already-has-2832-warns-once-when-two-items-of-a-call-take-one-new-name:
+  id: b263bcdf-78f2-4f46-8d82-8628a39fc0b9
+  path: testing.testcasesketch.a-name-an-element-already-has-2832-warns-once-when-two-items-of-a-call-take-one-new-name
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a name an element already has (#2832) > warns once when two items of a call take one new name
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decide-answers.test.ts
+        symbol: a name an element already has (#2832) > warns once when two items of a call take one new name
+  metadata:
+    created_at: 2026-12-30T02:44:08.585Z
+    updated_at: 2026-12-30T02:44:08.585Z
     version: 1
 testing.testcasesketch.a-name-that-happens-to-match-is-no-call-2387-leaves-out-reads-and-writes-matched-by-name-and-calls-1e105ba4:
   id: 99dd7ce4-5ebb-4463-be96-8c2e0b4703b4
@@ -9220,6 +9454,60 @@ testing.testcasesketch.a-preview-with-no-cards-says-how-many-the-ranges-rejectio
   metadata:
     created_at: 2026-12-28T15:05:37.218Z
     updated_at: 2026-12-28T15:05:37.218Z
+    version: 1
+testing.testcasesketch.a-previews-pointers-2870-adds-preview-true-to-each-way-of-naming-a-list-or-the-cards:
+  id: 664c8448-d417-43ce-a3c7-47234cc10e92
+  path: testing.testcasesketch.a-previews-pointers-2870-adds-preview-true-to-each-way-of-naming-a-list-or-the-cards
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "a preview's pointers (#2870) > adds preview: true to each way of naming a list or the cards"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decide-answers.test.ts
+        symbol: "a preview's pointers (#2870) > adds preview: true to each way of naming a list or the cards"
+  metadata:
+    created_at: 2026-12-30T02:44:08.585Z
+    updated_at: 2026-12-30T02:44:08.585Z
+    version: 1
+testing.testcasesketch.a-previews-pointers-2870-has-no-pointer-without-it-in-a-previews-answer:
+  id: 7e23f755-94c7-4961-a8cb-d95b381c4e65
+  path: testing.testcasesketch.a-previews-pointers-2870-has-no-pointer-without-it-in-a-previews-answer
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a preview's pointers (#2870) > has no pointer without it in a preview's answer
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decide-answers.test.ts
+        symbol: a preview's pointers (#2870) > has no pointer without it in a preview's answer
+  metadata:
+    created_at: 2026-12-30T02:44:08.586Z
+    updated_at: 2026-12-30T02:44:08.586Z
+    version: 1
+testing.testcasesketch.a-previews-pointers-2870-leaves-text-quoted-from-the-code-as-it-is:
+  id: 4cdceb5f-7830-4eb1-a2cc-f631b62de297
+  path: testing.testcasesketch.a-previews-pointers-2870-leaves-text-quoted-from-the-code-as-it-is
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a preview's pointers (#2870) > leaves text quoted from the code as it is
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decide-answers.test.ts
+        symbol: a preview's pointers (#2870) > leaves text quoted from the code as it is
+  metadata:
+    created_at: 2026-12-30T03:43:21.078Z
+    updated_at: 2026-12-30T03:43:21.078Z
     version: 1
 testing.testcasesketch.a-process-that-does-not-answer-the-replayed-initialize-says-whether-it-is-busy-2397-names-the-tool-bbaf9a00:
   id: 7ec42148-1df0-4a6e-af03-9b1f5c9f8104
@@ -16176,6 +16464,150 @@ testing.testcasesketch.annotations-staged-in-a-changeset-writes-to-the-base-as-b
   metadata:
     created_at: 2026-11-28T13:28:48.270Z
     updated_at: 2026-11-28T13:28:48.270Z
+    version: 1
+testing.testcasesketch.answers-for-cards-that-share-an-element-2761-answers-applied-for-none-on-a-symbol-another-element-f2372cae:
+  id: 119aa734-8d6b-4b4b-9ff7-6a76109c56f3
+  path: testing.testcasesketch.answers-for-cards-that-share-an-element-2761-answers-applied-for-none-on-a-symbol-another-element-f2372cae
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: answers for cards that share an element (#2761) > answers applied for none on a symbol another element names, naming it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decide-answers.test.ts
+        symbol: answers for cards that share an element (#2761) > answers applied for none on a symbol another element names, naming it
+  metadata:
+    created_at: 2026-12-30T02:44:08.586Z
+    updated_at: 2026-12-30T02:44:08.586Z
+    version: 1
+testing.testcasesketch.answers-for-cards-that-share-an-element-2761-answers-the-same-for-a-where-item:
+  id: dc8b72d9-f0d1-4621-930d-0043d47b2531
+  path: testing.testcasesketch.answers-for-cards-that-share-an-element-2761-answers-the-same-for-a-where-item
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: answers for cards that share an element (#2761) > answers the same for a where item
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decide-answers.test.ts
+        symbol: answers for cards that share an element (#2761) > answers the same for a where item
+  metadata:
+    created_at: 2026-12-30T02:44:08.586Z
+    updated_at: 2026-12-30T02:44:08.586Z
+    version: 1
+testing.testcasesketch.answers-for-cards-that-share-an-element-2761-answers-waiting-not-matched-untouched-when-the-changed-62ddc134:
+  id: 585bfca2-c63f-466d-a6d8-b0f82245cd57
+  path: testing.testcasesketch.answers-for-cards-that-share-an-element-2761-answers-waiting-not-matched-untouched-when-the-changed-62ddc134
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: answers for cards that share an element (#2761) > answers waiting, not matched-untouched, when the changed cards it covers wait
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decide-answers.test.ts
+        symbol: answers for cards that share an element (#2761) > answers waiting, not matched-untouched, when the changed cards it covers wait
+  metadata:
+    created_at: 2026-12-30T03:43:21.078Z
+    updated_at: 2026-12-30T03:43:21.078Z
+    version: 1
+testing.testcasesketch.answers-for-cards-that-share-an-element-2761-holds-a-retitled-test-case-a-where-item-covers-and-30a090e3:
+  id: 4988a556-5b30-4e3e-a596-e2f994eedc08
+  path: testing.testcasesketch.answers-for-cards-that-share-an-element-2761-holds-a-retitled-test-case-a-where-item-covers-and-30a090e3
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: answers for cards that share an element (#2761) > holds a retitled test case a where item covers, and says why instead of matched-untouched
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decide-answers.test.ts
+        symbol: answers for cards that share an element (#2761) > holds a retitled test case a where item covers, and says why instead of matched-untouched
+  metadata:
+    created_at: 2026-12-30T03:43:21.078Z
+    updated_at: 2026-12-30T03:43:21.078Z
+    version: 1
+testing.testcasesketch.answers-for-cards-that-share-an-element-2761-leaves-what-a-card-item-unstaged-to-that-items-result:
+  id: 3c597055-4667-404d-a139-004b9fb84b40
+  path: testing.testcasesketch.answers-for-cards-that-share-an-element-2761-leaves-what-a-card-item-unstaged-to-that-items-result
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: answers for cards that share an element (#2761) > leaves what a card item unstaged to that item's result
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decide-answers.test.ts
+        symbol: answers for cards that share an element (#2761) > leaves what a card item unstaged to that item's result
+  metadata:
+    created_at: 2026-12-30T03:43:21.078Z
+    updated_at: 2026-12-30T03:43:21.078Z
+    version: 1
+testing.testcasesketch.answers-for-cards-that-share-an-element-2761-refuses-a-second-name-for-one-element-naming-the-first-4b3cae0a:
+  id: 6ba758f0-a731-45bc-868e-a6099c36c961
+  path: testing.testcasesketch.answers-for-cards-that-share-an-element-2761-refuses-a-second-name-for-one-element-naming-the-first-4b3cae0a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: answers for cards that share an element (#2761) > refuses a second name for one element, naming the first item
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decide-answers.test.ts
+        symbol: answers for cards that share an element (#2761) > refuses a second name for one element, naming the first item
+  metadata:
+    created_at: 2026-12-30T02:44:08.586Z
+    updated_at: 2026-12-30T02:44:08.586Z
+    version: 1
+testing.testcasesketch.answers-for-cards-that-share-an-element-2761-says-what-a-where-item-unstaged-when-it-decided-other-897e352a:
+  id: d0365631-ed2f-4e72-9389-15391cf4bc03
+  path: testing.testcasesketch.answers-for-cards-that-share-an-element-2761-says-what-a-where-item-unstaged-when-it-decided-other-897e352a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: answers for cards that share an element (#2761) > says what a where item unstaged when it decided other cards too
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decide-answers.test.ts
+        symbol: answers for cards that share an element (#2761) > says what a where item unstaged when it decided other cards too
+  metadata:
+    created_at: 2026-12-30T03:43:21.078Z
+    updated_at: 2026-12-30T03:43:21.078Z
+    version: 1
+testing.testcasesketch.answers-for-cards-that-share-an-element-2761-takes-a-none-decision-back-when-the-changeset-write-0bcefbe8:
+  id: 9714c2f0-d925-446d-bfaa-6e3989abec9b
+  path: testing.testcasesketch.answers-for-cards-that-share-an-element-2761-takes-a-none-decision-back-when-the-changeset-write-0bcefbe8
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: answers for cards that share an element (#2761) > takes a none decision back when the changeset write fails
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decide-answers.test.ts
+        symbol: answers for cards that share an element (#2761) > takes a none decision back when the changeset write fails
+  metadata:
+    created_at: 2026-12-30T02:44:08.586Z
+    updated_at: 2026-12-30T02:44:08.586Z
     version: 1
 testing.testcasesketch.api-check-a-responses-element-on-the-operations-handler-1644-pairs-the-route-with-the-operation-not-27293f17:
   id: fba28986-050c-4a60-afce-22745498127a
@@ -43586,6 +44018,60 @@ testing.testcasesketch.decide-mcp-serving-serves-in-process-when-this-binary-is-
   metadata:
     created_at: 2026-12-15T14:42:33.199Z
     updated_at: 2026-12-15T14:42:33.199Z
+    version: 1
+testing.testcasesketch.decide-on-a-symbol-that-has-an-element-2756-names-it-for-the-cards-a-where-item-skips-as-modelled:
+  id: 794f0eec-056c-4be7-a86a-c48565d9e427
+  path: testing.testcasesketch.decide-on-a-symbol-that-has-an-element-2756-names-it-for-the-cards-a-where-item-skips-as-modelled
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: decide on a symbol that has an element (#2756) > names it for the cards a where item skips as modelled
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decide-answers.test.ts
+        symbol: decide on a symbol that has an element (#2756) > names it for the cards a where item skips as modelled
+  metadata:
+    created_at: 2026-12-30T02:44:08.586Z
+    updated_at: 2026-12-30T02:44:08.586Z
+    version: 1
+testing.testcasesketch.decide-on-a-symbol-that-has-an-element-2756-names-the-element-and-the-call-that-changes-it:
+  id: c2140d9f-7b7a-4b4e-a3ac-d4b5cfe7d251
+  path: testing.testcasesketch.decide-on-a-symbol-that-has-an-element-2756-names-the-element-and-the-call-that-changes-it
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: decide on a symbol that has an element (#2756) > names the element and the call that changes it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decide-answers.test.ts
+        symbol: decide on a symbol that has an element (#2756) > names the element and the call that changes it
+  metadata:
+    created_at: 2026-12-30T02:44:08.586Z
+    updated_at: 2026-12-30T02:44:08.586Z
+    version: 1
+testing.testcasesketch.decide-on-a-symbol-that-has-an-element-2756-offers-no-call-for-one-of-several-elements-a-bare-0eeecd72:
+  id: d57cfbc7-36bc-474b-bb93-488a87378bb8
+  path: testing.testcasesketch.decide-on-a-symbol-that-has-an-element-2756-offers-no-call-for-one-of-several-elements-a-bare-0eeecd72
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: decide on a symbol that has an element (#2756) > offers no call for one of several elements a bare symbol names
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decide-answers.test.ts
+        symbol: decide on a symbol that has an element (#2756) > offers no call for one of several elements a bare symbol names
+  metadata:
+    created_at: 2026-12-30T03:43:21.078Z
+    updated_at: 2026-12-30T03:43:21.078Z
     version: 1
 testing.testcasesketch.decided-by-file-files-each-decided-key-under-its-range-file-whichever-splits-it:
   id: c832b9e4-00f8-44b8-891e-e44e63c258a4
@@ -87156,23 +87642,23 @@ testing.testcasesketch.renamed-attribute-values-technology-node-node-type-spec-0
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
     version: 1
-testing.testcasesketch.renamed-staged-items-follows-into-another-file-only-under-the-same-name-once-the-old-file-is-gone:
-  id: e8a710d6-ba90-411c-b933-7ef2dc5da2c0
-  path: testing.testcasesketch.renamed-staged-items-follows-into-another-file-only-under-the-same-name-once-the-old-file-is-gone
+testing.testcasesketch.renamed-staged-items-follows-into-another-file-only-under-the-same-name-once-the-old-file-has-lost-541adad7:
+  id: b2d73b24-ed78-47a1-9096-e23390bd6886
+  path: testing.testcasesketch.renamed-staged-items-follows-into-another-file-only-under-the-same-name-once-the-old-file-has-lost-541adad7
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: renamedStagedItems > follows into another file only under the same name, once the old file is gone
+  name: renamedStagedItems follows into another file only under the same name, once the old file has lost it
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
       - file: cli/tests/unit/mcp/codebase-extract-carry-rules.test.ts
-        symbol: renamedStagedItems > follows into another file only under the same name, once the old file is gone
+        symbol: renamedStagedItems > follows into another file only under the same name, once the old file has lost it
   metadata:
-    created_at: 2026-12-28T23:24:49.657Z
-    updated_at: 2026-12-28T23:24:49.657Z
+    created_at: 2026-12-30T02:44:08.586Z
+    updated_at: 2026-12-30T02:44:08.586Z
     version: 1
 testing.testcasesketch.renamed-staged-items-follows-nothing-when-two-could-be-it-when-two-claim-it-or-with-no-hash:
   id: 7aa17eee-4efe-4fb3-8b6d-0ce15353b6f8

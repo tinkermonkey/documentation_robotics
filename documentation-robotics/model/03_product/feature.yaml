@@ -505,7 +505,7 @@ product.feature.decisions-kept-with-their-changeset:
   type: feature
   layer_id: product
   name: Decisions kept with their changeset
-  description: "MCP: codebase_extract (#2653). Later runs into an as-built changeset keep its decisions, ask again only about cards whose code changed, follow a renamed symbol, and leave the active plan active. Its answer lists what was renamed, dropped or replaced, and what the agent is to check, under carried."
+  description: "MCP: codebase_extract (#2653). Later runs into an as-built changeset keep its decisions, ask again only about cards whose code changed, follow a renamed or moved symbol whose code is unchanged, and leave the active plan active. Its answer lists what was renamed, dropped or replaced, and what the agent is to check, under carried."
   attributes:
     priority: high
     status: delivered
@@ -515,8 +515,8 @@ product.feature.decisions-kept-with-their-changeset:
       - file: cli/src/mcp/tools/codebase-extract-carry.ts
   metadata:
     created_at: 2026-12-28T14:52:58.073Z
-    updated_at: 2026-12-28T14:52:58.073Z
-    version: 1
+    updated_at: 2026-12-30T04:24:03.617Z
+    version: 2
 product.feature.declared-spec-check:
   id: 0866f6c4-2665-498b-8b6b-3c1dd995ce99
   path: product.feature.declared-spec-check
@@ -870,7 +870,7 @@ product.feature.moved-and-deleted-code-is-flagged:
   type: feature
   layer_id: product
   name: Moved and deleted code is flagged
-  description: "MCP: codebase_extract with since (#2658). Lists where a moved symbol is declared now, the locations of an element that are gone while others stay, why a planned delete is not suggested, and the model's links whose calls the range removed."
+  description: "MCP: codebase_extract with since (#2658). Lists where a moved symbol is declared now, the locations of an element that are gone while others stay, why a planned delete is not suggested, and the model's links whose calls the range removed. Code moved out of a file the range itself added is said to have moved, and code moved unchanged is tied to the element that names it (#2797)."
   attributes:
     priority: high
     status: delivered
@@ -881,8 +881,8 @@ product.feature.moved-and-deleted-code-is-flagged:
       - file: cli/src/mcp/tools/codebase-extract-deletes.ts
   metadata:
     created_at: 2026-12-29T01:39:45.298Z
-    updated_at: 2026-12-29T01:39:45.298Z
-    version: 1
+    updated_at: 2026-12-30T04:24:03.617Z
+    version: 2
 product.feature.one-set-of-decision-rules:
   id: be3b0e13-04dd-480c-b5c6-210eb6dd449a
   path: product.feature.one-set-of-decision-rules

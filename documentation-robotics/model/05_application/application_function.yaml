@@ -5635,6 +5635,23 @@ application.applicationfunction.central-stale-reason:
     created_at: 2026-11-25T16:08:59.368Z
     updated_at: 2026-11-25T16:08:59.368Z
     version: 1
+application.applicationfunction.change-calls:
+  id: 75e7bed7-fbf6-4d07-803b-909d909e9dd9
+  path: application.applicationfunction.change-calls
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: changeCalls
+  description: The calls that change an element a symbol already has (#2756).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-decide-results.ts
+        symbol: changeCalls
+  metadata:
+    created_at: 2026-12-30T02:44:08.582Z
+    updated_at: 2026-12-30T02:44:08.582Z
+    version: 1
 application.applicationfunction.change-line:
   id: 907c8610-c9d2-4903-ac8a-f3c86d9df17f
   path: application.applicationfunction.change-line
@@ -9326,7 +9343,7 @@ application.applicationfunction.compile-decide:
   type: applicationfunction
   layer_id: application
   name: compileDecide
-  description: "Checks the decide items and turns them into rules: a where or relationship item becomes a compiled rule, and a card item is resolved to the one card it names (by cardId, symbol or file#symbol, among the last run's cards and then this run's symbols) with its decision. A card item can carry a description, and name the element the card is: one the plan or the model has (its type is then the element's), refused for a sketch that already stands for a separate test and for a card another element names (#2660). Instead of naming one it can say separate: true, its own element though an element lost the same symbol; never with element (#2381). An item that can't apply as sent (none or several of where, card and relationship; a card no card or several match, or an earlier item decides; keep on a card item; a type that is not one, or not the named element's; an element nothing has; a name another item has, a kept rule has without keep, or one that starts with decide-card-, which card items are planned under) comes back as a problem with its reason, and the other items still apply. The names sent are taken before any is derived, so an unnamed item never holds the name a later one gives. The cards a refused item names are given back, so no group decides them. What each rule covers, with a count and a sample, is reported after planning (ruleReport)."
+  description: "Checks the decide items and turns them into rules: a where or relationship item becomes a compiled rule, and a card item is resolved to the one card it names (by cardId, symbol or file#symbol, among the last run's cards and then this run's symbols) with its decision. A card item can carry a description, and name the element the card is: one the plan or the model has (its type is then the element's), refused for a sketch that already stands for a separate test and for a card another element names (#2660). Instead of naming one it can say separate: true, its own element though an element lost the same symbol; never with element (#2381). An item that can't apply as sent (none or several of where, card and relationship; a card no card or several match, or an earlier item decides; keep on a card item; a type that is not one, or not the named element's; an element nothing has; a name another item has, a kept rule has without keep, or one that starts with decide-card-, which card items are planned under) comes back as a problem with its reason, and the other items still apply. A card ref that names no card because an element already names the symbol is answered with that element and the call that changes it (#2756). The names sent are taken before any is derived, so an unnamed item never holds the name a later one gives. The cards a refused item names are given back, so no group decides them. What each rule covers, with a count and a sample, is reported after planning (ruleReport)."
   source_reference:
     provenance: manual
     locations:
@@ -9334,8 +9351,8 @@ application.applicationfunction.compile-decide:
         symbol: compileDecide
   metadata:
     created_at: 2026-11-20T16:56:25.765Z
-    updated_at: 2026-12-29T03:25:01.595Z
-    version: 3
+    updated_at: 2026-12-30T04:24:03.656Z
+    version: 4
 application.applicationfunction.compile-rule:
   id: 4b963857-1eb7-42e5-912b-b360c3338a0b
   path: application.applicationfunction.compile-rule
@@ -11325,7 +11342,7 @@ application.applicationfunction.decide-results-of:
   type: applicationfunction
   layer_id: application
   name: decideResultsOf
-  description: "How each decide item of a call fared, from the plan its rules and card decisions made: what it staged, recorded, left waiting or skipped and why, what attributes it needs, and which items are held (#2660), including a card decided without element whose symbol an element of the model lost, answered with that element (#2381). A type that lacks a required attribute is refused in a preview and in the call alike. A held or refused item says nothing of where its rule is saved: it is not. It says nothing of same-file neighbours: sameFileByFile says them once for the whole call (#2705)."
+  description: "How each decide item of a call fared, from the plan its rules and card decisions made: what it staged, recorded, left waiting or skipped and why, what attributes it needs, and which items are held (#2660), including a card decided without element whose symbol an element of the model lost, answered with that element (#2381). A symbol an element already names is answered with that element and the call that changes it (#2756), an element named like one already there says which (#2832), and a none that unstaged an element says so and is applied when that is all it did (#2761). A where item that decided nothing is never matched-untouched when changed cards were passed over (no-match, with why in skipped) or wait (waiting) (#2761). A type that lacks a required attribute is refused in a preview and in the call alike. A held or refused item says nothing of where its rule is saved: it is not. It says nothing of same-file neighbours: sameFileByFile says them once for the whole call (#2705)."
   source_reference:
     provenance: manual
     locations:
@@ -11333,8 +11350,8 @@ application.applicationfunction.decide-results-of:
         symbol: decideResultsOf
   metadata:
     created_at: 2026-12-28T19:24:42.463Z
-    updated_at: 2026-12-30T01:47:08.126Z
-    version: 3
+    updated_at: 2026-12-30T04:24:03.617Z
+    version: 4
 application.applicationfunction.decided-by-file:
   id: 1b915b8b-2e71-423d-ab8d-0dc1c25173b7
   path: application.applicationfunction.decided-by-file
@@ -24737,6 +24754,23 @@ application.applicationfunction.mark-planned:
     created_at: 2026-12-29T01:36:52.003Z
     updated_at: 2026-12-29T01:36:52.003Z
     version: 1
+application.applicationfunction.mark-records:
+  id: e6e68c74-38df-4eab-93ab-8ec86023c05d
+  path: application.applicationfunction.mark-records
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: markRecords
+  description: Notes the decisions and rules files as they are; the function it answers with puts them back.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-records.ts
+        symbol: markRecords
+  metadata:
+    created_at: 2026-12-30T02:44:08.582Z
+    updated_at: 2026-12-30T02:44:08.582Z
+    version: 1
 application.applicationfunction.mark-unbacked-links:
   id: 9a1c7612-469d-4a41-96c9-6db7ee952f90
   path: application.applicationfunction.mark-unbacked-links
@@ -26760,6 +26794,23 @@ application.applicationfunction.modelled-keys:
     created_at: 2026-12-29T10:38:56.543Z
     updated_at: 2026-12-29T10:38:56.543Z
     version: 1
+application.applicationfunction.modelled-note:
+  id: 5afc69ac-0d1e-43fe-bc47-996bb826661f
+  path: application.applicationfunction.modelled-note
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: modelledNote
+  description: "What a `card` that is no card says when elements name it, as a bare symbol or file#symbol: the one element with the call that changes it, or, of several, their ids for the agent to pick from (#2756)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-decide-results.ts
+        symbol: modelledNote
+  metadata:
+    created_at: 2026-12-30T02:44:08.582Z
+    updated_at: 2026-12-30T02:44:08.582Z
+    version: 1
 application.applicationfunction.month-line:
   id: ecf06467-999f-4057-b10d-1a66c81e9a0e
   path: application.applicationfunction.month-line
@@ -26902,7 +26953,7 @@ application.applicationfunction.moved-from-evidence:
   type: applicationfunction
   layer_id: application
   name: movedFromEvidence
-  description: "Finds, for a card whose symbol no element is matched to, the existing element that names the same symbol in a file where the code no longer has it (a candidate delete): the card carries it as movedFrom and its reason points at the element's update, and the delete names the card in movedTo, beside the files the range declares the symbol in (#2381). The agent decides between updating the element and adding a second one. Evidence only (#2260)."
+  description: "Finds, for a card whose symbol no element is matched to, the existing element that names the same symbol in a file where the code no longer has it (a candidate delete): of the card's type, or of any type when the card's code is the lost code unchanged (#2797). The card carries it as movedFrom and its reason points at the element's update, and the delete names the card in movedTo, beside the files the range declares the symbol in (#2381). The agent decides between updating the element and adding a second one. Evidence only (#2260)."
   source_reference:
     provenance: manual
     locations:
@@ -26910,8 +26961,8 @@ application.applicationfunction.moved-from-evidence:
         symbol: movedFromEvidence
   metadata:
     created_at: 2026-12-15T14:15:18.307Z
-    updated_at: 2026-12-29T03:25:01.533Z
-    version: 2
+    updated_at: 2026-12-30T04:24:03.617Z
+    version: 3
 application.applicationfunction.mutation-handler-add-step:
   id: 50ae63b5-b96a-460d-bdb4-51da69e62788
   path: application.applicationfunction.mutation-handler-add-step
@@ -34450,6 +34501,23 @@ application.applicationfunction.refuse-delete-while-landing:
     created_at: 2026-12-29T10:38:56.543Z
     updated_at: 2026-12-29T10:38:56.543Z
     version: 1
+application.applicationfunction.refuse-second-names:
+  id: 36071c19-51e3-4ab2-baff-3a376044bbf9
+  path: application.applicationfunction.refuse-second-names
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: refuseSecondNames
+  description: "One element takes one name in a call (#2761): of the card items that give an element they share (`sharedElement`) different names, the first stands and each later one is refused, naming it."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-decide.ts
+        symbol: refuseSecondNames
+  metadata:
+    created_at: 2026-12-30T02:44:08.582Z
+    updated_at: 2026-12-30T02:44:08.582Z
+    version: 1
 application.applicationfunction.refuse-while-merge-conflicts:
   id: 02f9427d-9b04-44c1-b1f3-ef336733adb4
   path: application.applicationfunction.refuse-while-merge-conflicts
@@ -35847,7 +35915,7 @@ application.applicationfunction.renamed-staged-items:
   type: applicationfunction
   layer_id: application
   name: renamedStagedItems
-  description: "Pairs a staged element whose symbol is gone with the one new symbol of the same kind whose code is the same but for its name (#2653, #2454): in the same file, or under the same name in another file once the old file is gone. More than one candidate on either side, or code that changed too, pairs nothing: the old item is dropped and the new card offered. Routes and environment variables never follow."
+  description: "Pairs a staged element whose symbol is gone with the one new symbol of the same kind whose code is the same but for its name (#2653, #2454): in the same file, or, once the old file is gone or no longer has the name, under the same name in another file, as when a function moved unchanged (#2797). More than one candidate on either side, or code that changed too, pairs nothing: the old item is dropped and the new card offered. Routes and environment variables never follow."
   source_reference:
     provenance: extracted
     locations:
@@ -35855,8 +35923,8 @@ application.applicationfunction.renamed-staged-items:
         symbol: renamedStagedItems
   metadata:
     created_at: 2026-12-28T21:54:12.012Z
-    updated_at: 2026-12-28T21:54:12.012Z
-    version: 1
+    updated_at: 2026-12-30T04:24:03.617Z
+    version: 2
 application.applicationfunction.renamed-test-evidence:
   id: 4052ae50-f081-4dce-ab4c-cdbbe47ec3e8
   path: application.applicationfunction.renamed-test-evidence
@@ -38558,6 +38626,23 @@ application.applicationfunction.same-model:
     created_at: 2026-11-20T15:08:20.626Z
     updated_at: 2026-11-20T15:08:20.626Z
     version: 1
+application.applicationfunction.same-name-note:
+  id: 2412c85c-becb-42a2-8e10-e7066ddad4db
+  path: application.applicationfunction.same-name-note
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: sameNameNote
+  description: Says a staged add was given a name an element of its type already has, in the model, the changeset or this call, and how to make them one (#2832). Its id was told apart from that one's, so nothing else says there are two.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-decide-results.ts
+        symbol: sameNameNote
+  metadata:
+    created_at: 2026-12-30T02:44:08.582Z
+    updated_at: 2026-12-30T02:44:08.582Z
+    version: 1
 application.applicationfunction.same-root-path:
   id: 5982a8c9-879b-421f-8e6d-185bfce0103a
   path: application.applicationfunction.same-root-path
@@ -39946,6 +40031,23 @@ application.applicationfunction.shared-edge-read:
   metadata:
     created_at: 2026-12-26T23:24:00.220Z
     updated_at: 2026-12-26T23:24:00.220Z
+    version: 1
+application.applicationfunction.shared-element-of:
+  id: b9f130bb-2284-4463-aae5-dcca45e7e52b
+  path: application.applicationfunction.shared-element-of
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: sharedElementOf
+  description: "The element a card decision shares with other cards: the staged one a check-again card says again, else the one infrastructure of a name merges into. None for a decision that makes an element of its own."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-carry.ts
+        symbol: sharedElementOf
+  metadata:
+    created_at: 2026-12-30T02:44:08.581Z
+    updated_at: 2026-12-30T02:44:08.581Z
     version: 1
 application.applicationfunction.shared-helper-groups:
   id: e04edb55-242e-4a06-8c12-6f339eb6e2f5
@@ -45936,6 +46038,23 @@ application.applicationfunction.unauthorized-hint:
     created_at: 2026-12-12T17:07:32.538Z
     updated_at: 2026-12-12T17:07:32.538Z
     version: 1
+application.applicationfunction.unchanged-from:
+  id: e9870432-185c-4009-96d9-7fc8403ef5ac
+  path: application.applicationfunction.unchanged-from
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: unchangedFrom
+  description: "Whether a card's lines are, but for indentation and `export`, a block of another file as it was at the start of the range: the code moved as it was. False without a range, or when either text can't be read."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/extraction-plan.ts
+        symbol: unchangedFrom
+  metadata:
+    created_at: 2026-12-30T02:44:08.581Z
+    updated_at: 2026-12-30T02:44:08.581Z
+    version: 1
 application.applicationfunction.uncommitted-file-hashes:
   id: 5b380291-95f1-47b1-bfbe-0152d8cb3fc3
   path: application.applicationfunction.uncommitted-file-hashes
@@ -46385,6 +46504,23 @@ application.applicationfunction.unstaged-elements:
   metadata:
     created_at: 2026-12-29T10:38:56.543Z
     updated_at: 2026-12-29T10:38:56.543Z
+    version: 1
+application.applicationfunction.unstaged-ids:
+  id: 3c27413c-6a17-4e11-9d25-43b8a0b9bea0
+  path: application.applicationfunction.unstaged-ids
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: unstagedIds
+  description: The elements the changeset added and no longer does, which the base model does not have either.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-records.ts
+        symbol: unstagedIds
+  metadata:
+    created_at: 2026-12-30T02:44:08.582Z
+    updated_at: 2026-12-30T02:44:08.582Z
     version: 1
 application.applicationfunction.unstaged-not-listed-note:
   id: 5e353763-95d8-46b3-92f7-8f465cb75342
