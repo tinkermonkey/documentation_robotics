@@ -153,6 +153,14 @@ describe.skipIf(!ready).serial("dr mcp: the stdio bridge to the central process"
     expect(sessions).toBe(1);
   }, 90_000);
 
+  it("answers a call over the DR process's request limit by saying so, and the session goes on (#2824)", async () => {
+    const { client } = await bridge({ roots: [beta] });
+    // Over the 4 MiB the process takes, and over the 10 MiB the SDK would read on stdin by default.
+    const huge = "x".repeat(11 * 1024 * 1024);
+    await expect(client.callTool({ name: "model_info", arguments: { padding: huge } })).rejects.toThrow(/too large: the DR process takes at most 4 MiB/);
+    expect((await toolJson(client, "model_info")).project).toBe("beta");
+  }, 90_000);
+
   it("reconnects when the central process is replaced, replaying the client's initialize", async () => {
     const { client } = await bridge({ roots: [beta] });
     expect((await toolJson(client, "model_info")).project).toBe("beta");
