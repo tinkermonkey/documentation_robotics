@@ -34,6 +34,8 @@ import { findElementLayer } from "../utils/element-utils.js";
 import { LANDED_PLAN_NEXT_STEP } from "../core/changeset-write-refusal.js";
 import { changesetVerifyCommand } from "./changeset-verify.js";
 import { registerChangesetAnalysisCommands } from "./changeset-analysis.js";
+import { inCliTerms } from "./mcp-command.js";
+import { quotedName, shellWord } from "./cli-call.js";
 import { filesToCommit, landingWrites } from "../mcp/tools/changeset-landed.js";
 
 /**
@@ -336,6 +338,12 @@ export function overlapDecision(overlaps: number, options: { force?: boolean; in
   return options.interactive ? "ask" : "refuse";
 }
 
+/** ` --model <folder>` as a suggested command takes it, when this one was given one. */
+function modelOption(model: string | undefined): string {
+  const folder = model === undefined ? undefined : shellWord(path.resolve(model));
+  return folder ? ` --model ${folder}` : "";
+}
+
 /** Every overlap, grouped by what landing does about it, as lines: the true count first, nothing left out. */
 export function overlapReport(kinds: OverlapKind[]): string[] {
   const total = kinds.reduce((n, kind) => n + kind.items.length, 0);
@@ -363,6 +371,8 @@ export async function landsOverOverlaps(
     confirm?: (message: string) => Promise<boolean>;
     /** How the landing treats a field both the plan and the base changed (#2337). */
     onConflict?: OnConflict;
+    /** The `--model` the command was run with, which the commands a refusal suggests take too. */
+    model?: string;
   } = {}
 ): Promise<boolean> {
   const confirm =
@@ -378,9 +388,15 @@ export async function landsOverOverlaps(
   const overlapping = report.isDrifted && report.described ? report.described.overlapping.elements : [];
   const conflicts = conflictsOfOverlaps(overlapping);
   if (conflicts.length > 0) {
-    throw new CLIError(`Changeset '${changeset.name}' was not committed. ${conflictMessage(conflicts)}`, ErrorCategory.USER, conflicts.every(isUnclear) ? [] : [
-      `dr changeset commit "${changeset.name}" --on-conflict keep-base lands it keeping the base's value for those fields`,
-      `Or read each element in the base (dr changeset deactivate, then dr show <id>), then dr changeset activate "${changeset.name}" and send the named fields again, whole (dr update), with the values that should stand`,
+    const name = quotedName(changeset.name);
+    const at = modelOption(options.model);
+    // The message writes the command bare, which lands whatever changeset is active where it is run.
+    // A function, not a string: a `$` in the name or the path is no replacement pattern.
+    const command = `dr changeset commit ${name} --on-conflict keep-base${at}`;
+    const said = conflictMessage(conflicts).replaceAll("dr changeset commit --on-conflict keep-base", () => command);
+    throw new CLIError(`Changeset '${changeset.name}' was not committed. ${said}`, ErrorCategory.USER, conflicts.every(isUnclear) ? [] : [
+      `dr changeset commit ${name} --on-conflict keep-base${at} lands it keeping the base's value for those fields`,
+      `Or read each element in the base (dr changeset deactivate${at}, then dr show <id>${at}), then dr changeset activate ${name}${at} and send the named fields again, whole (dr update${at}), with the values that should stand`,
       "--force does not land a field both sides changed: the plan's value would delete the base's edit",
     ]);
   }
@@ -431,12 +447,13 @@ export async function landsOverOverlaps(
  */
 async function sayLandingWarnings(manager: StagingAreaManager, model: Model, changeset: Changeset): Promise<string[]> {
   const conflicts = planConflictsWithBase(model.rootPath, changeset);
+  const context = { args: { changeset: changeset.name, rootPath: model.rootPath } };
   const warnings = [
     ...(conflicts ? [baseConflictsWarning(conflicts)] : []),
     ...(await landingVerifyWarnings({ manager, rootPath: model.rootPath, codebaseRoot: model.codebaseRoot ?? model.rootPath, changeset })),
     ...(await landingLeftBehind({ model, changeset })),
     ...(await landingTestsWithoutSketch({ manager, model, changeset })),
-  ];
+  ].map((warning) => inCliTerms(warning, context));
   if (!isJson()) for (const warning of warnings) console.log(ansis.yellow(`⚠ ${warning}`));
   return warnings;
 }
@@ -525,7 +542,7 @@ export async function changesetApplyCommand(
       process.exit(1);
     }
     // Someone has to have read what landing does about overlaps: ask, or refuse without --force.
-    if (!(await landsOverOverlaps(manager, changeset, { force: options?.force }))) {
+    if (!(await landsOverOverlaps(manager, changeset, { force: options?.force, model: options?.model }))) {
       handleInfo("Not applied. Nothing was written.");
       return;
     }
@@ -1130,7 +1147,10 @@ export async function changesetShowCommand(name: string | undefined, options: { 
     if (isJson()) {
       // changeset_show's answer, every change on one page
       const limit = Math.max(1, changeset.changes.length);
-      console.log(JSON.stringify(await changesetShowView(manager, changeset, { detail: "summary", limit })));
+      const view = await changesetShowView(manager, changeset, { detail: "summary", limit });
+      // `more` can name a call (the reviewer's verdicts, when they are cut): as the command here.
+      const more = typeof view.more === "string" ? { more: inCliTerms(view.more, { args: { rootPath: model.rootPath } }) } : {};
+      console.log(JSON.stringify({ ...view, ...more }));
       return;
     }
 
@@ -1830,19 +1850,21 @@ export async function changesetDiffCommand(
  * Throw the refusal to land a record, with the CLI's own next steps. A record (a verification
  * record or an upgrade record) never lands, --force or not; StagingAreaManager.commit refuses it too.
  */
-function throwIfRecord(refusal: RecordLandingError | null, changesetName: string): void {
+function throwIfRecord(refusal: RecordLandingError | null, changesetName: string, model?: string): void {
   if (!refusal) return;
+  const at = modelOption(model);
+  const discard = `dr changeset delete ${quotedName(changesetName)}${at}`;
   if (refusal instanceof VerificationRecordLandingError) {
     const plan = refusal.plan;
     throw new CLIError(refusal.message, ErrorCategory.USER, [
-      plan ? `Land the plan instead: dr changeset commit "${plan.name}"` : "Land the plan it verifies instead",
-      `Keep this record (landing the plan marks it recorded, and it is committed to git with the plan), or discard it: dr changeset delete "${changesetName}"`,
+      plan ? `Land the plan instead: dr changeset commit ${quotedName(plan.name)}${at}` : "Land the plan it verifies instead",
+      `Keep this record (landing the plan marks it recorded, and it is committed to git with the plan), or discard it: ${discard}`,
       "To reconcile the model with code drift, extract without a plan active, with purpose reconcile, and land that changeset",
     ]);
   }
   throw new CLIError(refusal.message, ErrorCategory.USER, [
-    "To restore a dropped relationship, add one of a type the catalog has now (dr relationship add); the record's description lists those types",
-    `Keep this record while you still need it, then discard it: dr changeset delete "${changesetName}"`,
+    `To restore a dropped relationship, add one of a type the catalog has now (dr relationship add${at}); the record's description lists those types`,
+    `Keep this record while you still need it, then discard it: ${discard}`,
   ]);
 }
 
@@ -1896,12 +1918,15 @@ export async function changesetCommitCommand(
     }
   };
 
+  let where: { args?: { rootPath: string } } = {};
   await startActiveSpan(
     "changeset.commit",
     async (span) => {
       try {
         // Before the model is read: a manifest with git conflict markers doesn't load (#2240).
         const start = path.resolve(options?.model ?? process.cwd());
+        // A call a refusal names then carries the project the command was pointed at.
+        if (options?.model) where = { args: { rootPath: start } };
         const refusal = await mergeConflictRefusal((await findProjectRoot(start)) ?? start, nameOrId ?? "the active changeset");
         if (refusal) {
           throw new CLIError(refusal, ErrorCategory.USER, ["Finish the merge as the message says, then run dr changeset commit again"]);
@@ -1923,7 +1948,7 @@ export async function changesetCommitCommand(
             );
           }
           // A record never lands: refuse it before it is made active for the commit.
-          throwIfRecord(await probeManager.landingRefusal(target), target.name);
+          throwIfRecord(await probeManager.landingRefusal(target), target.name, options?.model);
           const activeId = await probeManager.getActiveId();
           if (activeId !== target.id) {
             // Commit works on the active changeset: the model it loads merges that one's staged changes.
@@ -1965,7 +1990,7 @@ export async function changesetCommitCommand(
 
         // A record never lands, --force or not (StagingAreaManager.commit refuses it too); here
         // with the CLI's own next steps.
-        throwIfRecord(await stagingManager.landingRefusal(changeset), changeset.name);
+        throwIfRecord(await stagingManager.landingRefusal(changeset), changeset.name, options?.model);
 
         const changeCount = changeset.changes.length;
 
@@ -1989,7 +2014,7 @@ export async function changesetCommitCommand(
         }
 
         // Someone has to have read what landing does about overlaps: ask, or refuse without --force.
-        if (!(await landsOverOverlaps(stagingManager, changeset, { force: options?.force, onConflict: options?.onConflict }))) {
+        if (!(await landsOverOverlaps(stagingManager, changeset, { force: options?.force, onConflict: options?.onConflict, model: options?.model }))) {
           handleSuccess("Not committed. Nothing was written.", {
             name: changeset.name,
             changesetId: activeChangesetId,
@@ -2148,11 +2173,11 @@ export async function changesetCommitCommand(
           });
         }
         if (isJson()) {
-          console.log(JSON.stringify({ status: "error", code: 1, message: getErrorMessage(error) }));
+          console.log(JSON.stringify({ status: "error", code: 1, message: inCliTerms(getErrorMessage(error), where) }));
         } else {
-          console.error(ansis.red(`Error: ${getErrorMessage(error)}`));
+          console.error(ansis.red(`Error: ${inCliTerms(getErrorMessage(error), where)}`));
           if (error instanceof CLIError && error.suggestions?.length) {
-            for (const suggestion of error.suggestions) console.error(ansis.dim(`  ${suggestion}`));
+            for (const suggestion of error.suggestions) console.error(ansis.dim(`  ${inCliTerms(suggestion, where)}`));
           }
         }
         await restore().catch((restoreError) =>

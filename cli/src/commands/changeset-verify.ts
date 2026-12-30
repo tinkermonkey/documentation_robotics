@@ -7,6 +7,7 @@
  * build on the plan (`cli/src/core/verify-note.ts`).
  */
 
+import path from "node:path";
 import ansis from "ansis";
 import { Model } from "../core/model.js";
 import { testFileText } from "../core/tests-without-sketch.js";
@@ -35,6 +36,7 @@ import {
 } from "../core/source-reference-adoption.js";
 import { CLIError, getErrorMessage } from "../utils/errors.js";
 import { isJson } from "../utils/globals.js";
+import { inCliTerms } from "./mcp-command.js";
 
 export interface ChangesetVerifyOptions {
   model?: string;
@@ -131,6 +133,8 @@ export async function changesetVerifyCommand(
       throw error;
     });
     if (note) report.notes.push(...(await note(countsOfReport(report.summary))));
+    const context = { args: { changeset: plannedChangeset.name, rootPath: model.rootPath } };
+    report.notes = report.notes.map((line) => inCliTerms(line, context));
 
     if (options.adoptSourceReferences) {
       const result = await adoptVerifiedSourceReferences(model, manager, {
@@ -142,6 +146,7 @@ export async function changesetVerifyCommand(
           ? "Pass the plan as [planned] and the as-built changeset with --against"
           : "Pass the plan as [planned]: the active changeset is the as-built one",
       });
+      result.next = inCliTerms(result.next, context);
       if (json) {
         console.log(JSON.stringify(result, null, 2));
       } else {
@@ -152,6 +157,8 @@ export async function changesetVerifyCommand(
 
     // A plan that has landed, read against the base that holds it: said before anything else.
     const landed = options.base && plannedChangeset.status === "committed" ? landedPlanMessage(plannedChangeset.name) : undefined;
+    const evidence = confidenceOf(report);
+    const confidence = { ...evidence, because: evidence.because.map((line) => inCliTerms(line, context)) };
     if (json) {
       // The MCP tool's full report carries these beside the evidence; so does this one.
       console.log(
@@ -159,7 +166,7 @@ export async function changesetVerifyCommand(
           {
             ...(landed ? { landed } : {}),
             ...report,
-            confidence: confidenceOf(report),
+            confidence,
             interpret: changesetVerifyInterpret(report),
           },
           null,
@@ -168,10 +175,15 @@ export async function changesetVerifyCommand(
       );
     } else {
       if (landed) console.log(`${ansis.yellow(`Warning: ${landed}`)}\n`);
-      console.log(formatVerifyReport(report));
+      console.log(formatVerifyReport(report, confidence));
     }
   } catch (error) {
-    fail(getErrorMessage(error), error instanceof CLIError ? error.suggestions?.join("\n") : undefined);
+    // A call the refusal names carries the project the command was pointed at.
+    const where = options.model ? { args: { rootPath: path.resolve(options.model) } } : {};
+    fail(
+      inCliTerms(getErrorMessage(error), where),
+      error instanceof CLIError ? error.suggestions?.map((suggestion) => inCliTerms(suggestion, where)).join("\n") : undefined
+    );
   }
 }
 
@@ -221,12 +233,11 @@ const rel = (r: { source: string; predicate: string; target: string }) => `${r.s
 const value = (v: unknown) => (v === undefined || v === null ? "(none)" : JSON.stringify(v));
 
 /** Human-readable rendering of a verify report. */
-export function formatVerifyReport(report: VerifyReport): string {
+export function formatVerifyReport(report: VerifyReport, confidence = confidenceOf(report)): string {
   const lines: string[] = [];
   const unverifiable = (n: number) => (n > 0 ? `, ${n} unverifiable` : "");
 
   lines.push(ansis.bold(`Verify: ${report.planned.label}  vs  ${report.against.label}`));
-  const confidence = confidenceOf(report);
   lines.push(ansis.dim(`Confidence: ${confidence.level}${confidence.because.length ? ` (${confidence.because.join("; ")})` : ""}`));
   const e = report.summary.elements;
   const r = report.summary.relationships;

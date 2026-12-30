@@ -122,7 +122,8 @@ export async function changesetBriefCommand(changeset: string | undefined, optio
   const unbounded = [options.targetBytes, options.offset, options.limit, options.connectionOffset].every((value) => value === undefined);
   await runChangesetAnalysis(
     () => runChecked(changesetBriefTool.inputSchema, withoutUndefined(args), (checked) => changesetBriefHandler(checked, undefined, { unbounded })),
-    json
+    json,
+    { args: { ...args } }
   );
 }
 
@@ -142,7 +143,9 @@ export async function changesetImpactCommand(changeset: string | undefined, opti
     layers: options.layers,
     list: options.list,
   };
-  await runChangesetAnalysis(() => runChecked(changesetImpactTool.inputSchema, withoutUndefined(args), changesetImpactHandler), json);
+  await runChangesetAnalysis(() => runChecked(changesetImpactTool.inputSchema, withoutUndefined(args), changesetImpactHandler), json, {
+    args: { ...args },
+  });
 }
 
 /** Registers `brief` and `impact` under `dr changeset`. */
@@ -185,8 +188,8 @@ export function registerChangesetAnalysisCommands(changesetGroup: Command): void
     .addHelpText(
       "after",
       `
-The answer is the changeset_brief tool's JSON. Where it names the next call
-(page.nextOffset, "more"), pass the same arguments as options here.
+The answer is the changeset_brief tool's JSON. Where "more" names the next
+call, it is the command to run.
 
 Examples:
   $ dr changeset brief                                   # The active changeset, compact
@@ -228,8 +231,8 @@ Examples:
     .addHelpText(
       "after",
       `
-The answer is the changeset_impact tool's JSON. Where it names the next call
-(page.nextOffset, "more"), pass the same arguments as options here.
+The answer is the changeset_impact tool's JSON. Where "more" names the next
+call, it is the command to run.
 
 Examples:
   $ dr changeset impact                                  # The active changeset, two hops

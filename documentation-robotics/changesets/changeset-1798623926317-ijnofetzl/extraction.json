@@ -1,0 +1,398 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798623926317-ijnofetzl",
+  "changesetName": "as-built-cli-named-calls",
+  "gitHead": "56c1226e93ec6895e11b508a09ebd3807ee7d574",
+  "since": "origin/main",
+  "base": "b14c6913053a5acf3c5253affc97721c626b5b2f",
+  "layers": null,
+  "writtenAt": "2026-12-30T11:46:05.339Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.command-for-call",
+      "file": "cli/src/commands/cli-call.ts",
+      "symbol": "commandForCall",
+      "name": "commandForCall",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.tool-calls-in",
+      "file": "cli/src/commands/cli-call.ts",
+      "symbol": "toolCallsIn",
+      "name": "toolCallsIn",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-next-call-a-dr-answer-names-runs-as-printed-dr-changeset-brief-a-call-that-keeps-the-callers-long-96db6c6e",
+      "file": "cli/tests/integration/named-calls-cli.test.ts",
+      "symbol": "a next call a dr answer names runs as printed > dr changeset brief: a call that keeps the caller's long list of ids names them all",
+      "name": "a next call a dr answer names runs as printed > dr changeset brief: a call that keeps the caller's long list of ids names them all",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-next-call-a-dr-answer-names-runs-as-printed-dr-changeset-brief-the-calls-that-read-the-lists-a-f497fa8e",
+      "file": "cli/tests/integration/named-calls-cli.test.ts",
+      "symbol": "a next call a dr answer names runs as printed > dr changeset brief: the calls that read the lists a small answer cuts",
+      "name": "a next call a dr answer names runs as printed > dr changeset brief: the calls that read the lists a small answer cuts",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-next-call-a-dr-answer-names-runs-as-printed-dr-changeset-brief-the-next-connections-of-an-element-f887d7fd",
+      "file": "cli/tests/integration/named-calls-cli.test.ts",
+      "symbol": "a next call a dr answer names runs as printed > dr changeset brief: the next connections of an element (--connection-offset)",
+      "name": "a next call a dr answer names runs as printed > dr changeset brief: the next connections of an element (--connection-offset)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-next-call-a-dr-answer-names-runs-as-printed-dr-changeset-brief-the-next-page-of-its-lists",
+      "file": "cli/tests/integration/named-calls-cli.test.ts",
+      "symbol": "a next call a dr answer names runs as printed > dr changeset brief: the next page of its lists",
+      "name": "a next call a dr answer names runs as printed > dr changeset brief: the next page of its lists",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-next-call-a-dr-answer-names-runs-as-printed-dr-changeset-commit-a-warnings-call-that-no-command-e4f7125c",
+      "file": "cli/tests/integration/named-calls-cli.test.ts",
+      "symbol": "a next call a dr answer names runs as printed > dr changeset commit: a warning's call that no command takes stays the tool call, whole",
+      "name": "a next call a dr answer names runs as printed > dr changeset commit: a warning's call that no command takes stays the tool call, whole",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-next-call-a-dr-answer-names-runs-as-printed-dr-changeset-impact-the-next-page-of-the-walk-of-the-a5b1638a",
+      "file": "cli/tests/integration/named-calls-cli.test.ts",
+      "symbol": "a next call a dr answer names runs as printed > dr changeset impact: the next page of the walk, of the hubs (--list) and of the unknown ids",
+      "name": "a next call a dr answer names runs as printed > dr changeset impact: the next page of the walk, of the hubs (--list) and of the unknown ids",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-next-call-a-dr-answer-names-runs-as-printed-dr-project-status-list-the-next-page-of-a-list",
+      "file": "cli/tests/integration/named-calls-cli.test.ts",
+      "symbol": "a next call a dr answer names runs as printed > dr project status --list: the next page of a list",
+      "name": "a next call a dr answer names runs as printed > dr project status --list: the next page of a list",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-next-call-a-dr-answer-names-runs-as-printed-dr-project-status-a-drifted-plans-next-call-has-its-0e84aafe",
+      "file": "cli/tests/integration/named-calls-cli.test.ts",
+      "symbol": "a next call a dr answer names runs as printed > dr project status: a drifted plan's next call has its command, as cli",
+      "name": "a next call a dr answer names runs as printed > dr project status: a drifted plan's next call has its command, as cli",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-next-call-a-dr-answer-names-runs-as-printed-dr-project-status-each-list-it-only-counts-and-each-0c7e975e",
+      "file": "cli/tests/integration/named-calls-cli.test.ts",
+      "symbol": "a next call a dr answer names runs as printed > dr project status: each list it only counts, and each it cuts, has its call",
+      "name": "a next call a dr answer names runs as printed > dr project status: each list it only counts, and each it cuts, has its call",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.command-for-call-gives-no-command-where-one-would-fail-or-do-something-else",
+      "file": "cli/tests/unit/commands/cli-call.test.ts",
+      "symbol": "commandForCall > gives no command where one would fail or do something else",
+      "name": "commandForCall > gives no command where one would fail or do something else",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.command-for-call-gives-the-command-its-argument-and-options-with-root-path-as-model",
+      "file": "cli/tests/unit/commands/cli-call.test.ts",
+      "symbol": "commandForCall > gives the command its argument and options, with rootPath as --model",
+      "name": "commandForCall > gives the command its argument and options, with rootPath as --model",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.command-for-call-has-an-option-or-an-argument-for-every-argument-the-analysis-tools-and-project-9e094ba7",
+      "file": "cli/tests/unit/commands/cli-call.test.ts",
+      "symbol": "commandForCall > has an option or an argument for every argument the analysis tools and project_status take",
+      "name": "commandForCall > has an option or an argument for every argument the analysis tools and project_status take",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.in-cli-terms-on-a-named-call-leaves-a-call-no-command-takes-whole-root-path-and-all-and-says-why",
+      "file": "cli/tests/unit/commands/cli-call.test.ts",
+      "symbol": "inCliTerms on a named call > leaves a call no command takes whole, rootPath and all, and says why",
+      "name": "inCliTerms on a named call > leaves a call no command takes whole, rootPath and all, and says why",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.in-cli-terms-on-a-named-call-names-the-command-to-fill-in-for-a-placeholder-and-for-a-landing-that-521dbe06",
+      "file": "cli/tests/unit/commands/cli-call.test.ts",
+      "symbol": "inCliTerms on a named call > names the command to fill in for a placeholder, and for a landing that names no plan",
+      "name": "inCliTerms on a named call > names the command to fill in for a placeholder, and for a landing that names no plan",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.in-cli-terms-on-a-named-call-writes-out-the-calls-a-sentence-leaves-in-shorthand",
+      "file": "cli/tests/unit/commands/cli-call.test.ts",
+      "symbol": "inCliTerms on a named call > writes out the calls a sentence leaves in shorthand",
+      "name": "inCliTerms on a named call > writes out the calls a sentence leaves in shorthand",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.in-cli-terms-on-a-named-call-writes-the-command-with-the-changeset-and-root-the-call-left-out",
+      "file": "cli/tests/unit/commands/cli-call.test.ts",
+      "symbol": "inCliTerms on a named call > writes the command, with the changeset and root the call left out",
+      "name": "inCliTerms on a named call > writes the command, with the changeset and root the call left out",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.shell-word-writes-a-word-a-posix-shell-reads-back-as-it-was",
+      "file": "cli/tests/unit/commands/cli-call.test.ts",
+      "symbol": "shellWord > writes a word a POSIX shell reads back as it was",
+      "name": "shellWord > writes a word a POSIX shell reads back as it was",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.tool-calls-in-finds-a-call-with-a-placeholder-or-a-shorthand-and-reads-no-arguments-from-it",
+      "file": "cli/tests/unit/commands/cli-call.test.ts",
+      "symbol": "toolCallsIn > finds a call with a placeholder or a shorthand, and reads no arguments from it",
+      "name": "toolCallsIn > finds a call with a placeholder or a shorthand, and reads no arguments from it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.tool-calls-in-reads-a-call-written-as-json-with-the-ids-or-from-it-leaves-to-the-caller",
+      "file": "cli/tests/unit/commands/cli-call.test.ts",
+      "symbol": "toolCallsIn > reads a call written as JSON, with the ids or from it leaves to the caller",
+      "name": "toolCallsIn > reads a call written as JSON, with the ids or from it leaves to the caller",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.tool-calls-in-reads-a-call-written-as-prose-or-in-parentheses",
+      "file": "cli/tests/unit/commands/cli-call.test.ts",
+      "symbol": "toolCallsIn > reads a call written as prose or in parentheses",
+      "name": "toolCallsIn > reads a call written as prose or in parentheses",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.tool-calls-in-takes-a-tool-named-alone-or-with-a-hint-about-an-argument-for-no-call",
+      "file": "cli/tests/unit/commands/cli-call.test.ts",
+      "symbol": "toolCallsIn > takes a tool named alone, or with a hint about an argument, for no call",
+      "name": "toolCallsIn > takes a tool named alone, or with a hint about an argument, for no call",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-next-call-a-dr-answer-names-runs-as-printed-dr-changeset-verify-a-call-in-the-reasons-for-its-632c5c1f",
+      "file": "cli/tests/integration/named-calls-cli.test.ts",
+      "symbol": "a next call a dr answer names runs as printed > dr changeset verify: a call in the reasons for its confidence reads in CLI terms",
+      "name": "a next call a dr answer names runs as printed > dr changeset verify: a call in the reasons for its confidence reads in CLI terms",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.in-cli-terms-on-a-named-call-keeps-a-call-whole-with-what-follows-when-it-cant-read-every-argument",
+      "file": "cli/tests/unit/commands/cli-call.test.ts",
+      "symbol": "inCliTerms on a named call > keeps a call whole, with what follows, when it can't read every argument",
+      "name": "inCliTerms on a named call > keeps a call whole, with what follows, when it can't read every argument",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.in-cli-terms-on-a-named-call-leaves-the-models-own-data-in-a-brief-as-it-is",
+      "file": "cli/tests/unit/commands/cli-call.test.ts",
+      "symbol": "inCliTerms on a named call > leaves the model's own data in a brief as it is",
+      "name": "inCliTerms on a named call > leaves the model's own data in a brief as it is",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.in-cli-terms-on-a-named-call-leaves-what-is-quoted-as-someone-wrote-it-a-name-is-not-the-answers-bdbf5cae",
+      "file": "cli/tests/unit/commands/cli-call.test.ts",
+      "symbol": "inCliTerms on a named call > leaves what is quoted as someone wrote it: a name is not the answer's words",
+      "name": "inCliTerms on a named call > leaves what is quoted as someone wrote it: a name is not the answer's words",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.in-cli-terms-on-a-named-call-names-the-project-in-a-call-that-stays-a-tool-call",
+      "file": "cli/tests/unit/commands/cli-call.test.ts",
+      "symbol": "inCliTerms on a named call > names the project in a call that stays a tool call",
+      "name": "inCliTerms on a named call > names the project in a call that stays a tool call",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.in-cli-terms-on-a-named-call-reads-a-project-path-with-a-quote-in-it-and-prints-no-command-where-a-9ce88ac6",
+      "file": "cli/tests/unit/commands/cli-call.test.ts",
+      "symbol": "inCliTerms on a named call > reads a project path with a quote in it, and prints no command where a value's end can't be told",
+      "name": "inCliTerms on a named call > reads a project path with a quote in it, and prints no command where a value's end can't be told",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.quoted-name-keeps-the-double-quotes-a-suggestion-shows-unless-a-shell-would-read-the-name-as-more-70131787",
+      "file": "cli/tests/unit/commands/cli-call.test.ts",
+      "symbol": "quotedName > keeps the double quotes a suggestion shows, unless a shell would read the name as more than a name",
+      "name": "quotedName > keeps the double quotes a suggestion shows, unless a shell would read the name as more than a name",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-next-call-a-dr-answer-names-runs-as-printed-dr-changeset-commit-a-refusals-commands-name-the-82c895db",
+      "file": "cli/tests/integration/named-calls-cli.test.ts",
+      "symbol": "a next call a dr answer names runs as printed > dr changeset commit: a refusal's commands name the project it was pointed at",
+      "name": "a next call a dr answer names runs as printed > dr changeset commit: a refusal's commands name the project it was pointed at",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.in-cli-terms-on-a-named-call-keeps-a-call-whole-when-a-name-with-a-quote-in-it-hides-where-its-3b763d85",
+      "file": "cli/tests/unit/commands/cli-call.test.ts",
+      "symbol": "inCliTerms on a named call > keeps a call whole when a name with a quote in it hides where its value ends",
+      "name": "inCliTerms on a named call > keeps a call whole when a name with a quote in it hides where its value ends",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.in-cli-terms-on-a-named-call-names-the-project-beside-a-call-it-cant-read",
+      "file": "cli/tests/unit/commands/cli-call.test.ts",
+      "symbol": "inCliTerms on a named call > names the project beside a call it can't read",
+      "name": "inCliTerms on a named call > names the project beside a call it can't read",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.in-cli-terms-on-a-named-call-runs-a-command-with-no-model-from-the-projects-folder",
+      "file": "cli/tests/unit/commands/cli-call.test.ts",
+      "symbol": "inCliTerms on a named call > runs a command with no --model from the project's folder",
+      "name": "inCliTerms on a named call > runs a command with no --model from the project's folder",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-changeset-commit-on-conflict-keep-base-2337-names-the-plan-and-the-project-in-every-keep-base-f900b23c",
+      "file": "cli/tests/integration/changeset-conflict-remedy-cli.test.ts",
+      "symbol": "dr changeset commit --on-conflict keep-base (#2337) > names the plan and the project in every keep-base command the refusal prints",
+      "name": "dr changeset commit --on-conflict keep-base (#2337) > names the plan and the project in every keep-base command the refusal prints",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-changeset-commit-on-conflict-keep-base-2337-writes-a-plans-name-with-a-in-it-into-the-command-as-6c36bab4",
+      "file": "cli/tests/integration/changeset-conflict-remedy-cli.test.ts",
+      "symbol": "dr changeset commit --on-conflict keep-base (#2337) > writes a plan's name with a $ in it into the command as it is",
+      "name": "dr changeset commit --on-conflict keep-base (#2337) > writes a plan's name with a $ in it into the command as it is",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.in-cli-terms-on-a-named-call-keeps-a-call-in-parentheses-that-a-quoted-name-hides-the-end-of-rather-4f0f2de0",
+      "file": "cli/tests/unit/commands/cli-call.test.ts",
+      "symbol": "inCliTerms on a named call > keeps a call in parentheses that a quoted name hides the end of, rather than dropping it",
+      "name": "inCliTerms on a named call > keeps a call in parentheses that a quoted name hides the end of, rather than dropping it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.in-cli-terms-on-a-named-call-leaves-the-projects-path-as-it-is-though-a-folder-of-it-is-named-as-a-ca09a989",
+      "file": "cli/tests/unit/commands/cli-call.test.ts",
+      "symbol": "inCliTerms on a named call > leaves the project's path as it is, though a folder of it is named as a tool is",
+      "name": "inCliTerms on a named call > leaves the project's path as it is, though a folder of it is named as a tool is",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.in-cli-terms-on-a-named-call-quotes-the-folder-of-the-farms-register-call-for-a-shell",
+      "file": "cli/tests/unit/commands/cli-call.test.ts",
+      "symbol": "inCliTerms on a named call > quotes the folder of the farm's register call for a shell",
+      "name": "inCliTerms on a named call > quotes the folder of the farm's register call for a shell",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.in-cli-terms-on-a-named-call-runs-a-relayout-a-sentence-writes-out-bare-from-the-projects-folder",
+      "file": "cli/tests/unit/commands/cli-call.test.ts",
+      "symbol": "inCliTerms on a named call > runs a relayout a sentence writes out bare from the project's folder",
+      "name": "inCliTerms on a named call > runs a relayout a sentence writes out bare from the project's folder",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.quoted-name",
+      "file": "cli/src/commands/cli-call.ts",
+      "symbol": "quotedName",
+      "name": "quotedName",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.shell-word",
+      "file": "cli/src/commands/cli-call.ts",
+      "symbol": "shellWord",
+      "name": "shellWord",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationfunction.end-span::realizes::application.applicationservice.changeset-show-command",
+    "application.applicationfunction.is-json::realizes::application.applicationservice.changeset-show-command",
+    "application.applicationfunction.start-span::realizes::application.applicationservice.changeset-show-command"
+  ],
+  "suggestedDeletes": []
+}
