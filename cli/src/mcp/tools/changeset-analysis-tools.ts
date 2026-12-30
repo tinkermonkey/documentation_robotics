@@ -526,9 +526,12 @@ export const changesetBriefTool: McpToolDefinition<typeof briefInputSchema> = {
     "Render a changeset as the spec for its change. By default a compact summary: counts by layer and operation; " +
     "which layers the change reaches and which it does not; gaps, one line each (unconnected additions, except ones whose every expected connection is an accepted gap, " +
     "which say they answer it under acceptedGaps; missing " +
-    "required relationships, connections its peers have except for external elements and ones the type's own accepted gaps cover, " +
+    "required relationships, connections its peers (elements of its type wired like it, or from its source file) have, except " +
+    "for external elements and ones the type's own accepted gaps cover, " +
     "and accepted gaps the plan contradicts, each with its gap_reopen call); accepted gaps (connections an element decided against with " +
-    "gap_accept, with the reason: not open, and contradicted when the plan wires one anyway); intent, which covers the " +
+    "gap_accept, with the reason: not open, and contradicted when the plan wires one anyway); descriptionMentions, the " +
+    "element ids the description names that the plan changes nothing for (context is expected there), with notInModel ones " +
+    "apart; intent, which covers the " +
     "added and updated elements outside motivation, business and product (those layers are what the others trace to, " +
     "so a plan made only of them has nothing to trace and says so): counts of traced, untraced and unanchored (changes " +
     "that reach no goal, requirement or feature, or only an added one that itself traces to nothing; an added " +
@@ -556,7 +559,7 @@ export const changesetBriefTool: McpToolDefinition<typeof briefInputSchema> = {
     "reviewer has given verdicts in the viewer, review lists them (keep / drop / ask per change sequence, with notes). " +
     "A plan that stages no change has nothing to show: the answer says so (emptyPlan) and names the check, codebase_extract with since=<the PR's base>, " +
     "where 0 cards means the change adds nothing to the model that extraction can read (the files scope.notRead names are yours to read in the diff). " +
-    "milestone (one or several) narrows the sections to the changed elements scheduled for it and what the plan has that realizes, serves or composes them.",
+    "milestone (one or several) narrows the sections to the changed elements scheduled for it and what the plan has that realizes, serves or composes them (not descriptionMentions).",
   inputSchema: briefInputSchema,
   writes: () => false,
   handler: changesetBriefHandler,

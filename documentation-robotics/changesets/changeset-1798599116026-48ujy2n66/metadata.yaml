@@ -1,0 +1,14 @@
+id: changeset-1798599116026-48ujy2n66
+name: extract-brief-plan-faults-reviewed
+description: "As-built record of the reviewed build of #2710, #2814 and #2828, after the review's fixes and the take-in of main."
+created: 2026-12-30T02:51:56.149Z
+modified: 2026-12-30T02:57:01.736Z
+status: recorded
+baseSnapshot: v2:sha256:c53ae46002f8a8bbf19d19011094fa4d6d3db270db488ebdadef3c3e17a79170
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798594964670-hys59yl4r
+scope:
+  since: origin/main
+  codeCommit: 77fcd315cda4206f3b7b5b5ddebcb89c9c05de79

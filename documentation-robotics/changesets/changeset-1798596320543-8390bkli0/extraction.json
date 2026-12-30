@@ -1,0 +1,126 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798596320543-8390bkli0",
+  "changesetName": "extract-8ae0c69..a6ff317",
+  "gitHead": "a6ff317b2e3d0da798df52995252b08c55c83477",
+  "since": "origin/main",
+  "base": "8ae0c691c2904830839d6710cf1d95f7b2e59db6",
+  "layers": null,
+  "writtenAt": "2026-12-30T02:07:07.358Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.description-mentions",
+      "file": "cli/src/core/changeset-analysis.ts",
+      "symbol": "descriptionMentions",
+      "name": "descriptionMentions",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.existing-by-type-and-file",
+      "file": "cli/src/core/changeset-analysis.ts",
+      "symbol": "existingByTypeAndFile",
+      "name": "existingByTypeAndFile",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.compact-mentions",
+      "file": "cli/src/core/changeset-brief-compact.ts",
+      "symbol": "compactMentions",
+      "name": "compactMentions",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.description-mentions",
+      "file": "cli/src/core/changeset-analysis.ts",
+      "symbol": "DescriptionMentions",
+      "name": "DescriptionMentions",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.compact-description-mentions",
+      "file": "cli/src/core/changeset-brief-compact.ts",
+      "symbol": "CompactDescriptionMentions",
+      "name": "CompactDescriptionMentions",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-brief-description-mentions-2710-is-a-section-of-its-own-paged-with-a-true-total",
+      "file": "cli/tests/unit/mcp/changeset-brief-plan-faults.test.ts",
+      "symbol": "changeset_brief descriptionMentions (#2710) > is a section of its own, paged with a true total",
+      "name": "changeset_brief descriptionMentions (#2710) > is a section of its own, paged with a true total",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-brief-description-mentions-2710-is-absent-when-everything-named-is-staged-an-end-of-a-e96d5a7e",
+      "file": "cli/tests/unit/mcp/changeset-brief-plan-faults.test.ts",
+      "symbol": "changeset_brief descriptionMentions (#2710) > is absent when everything named is staged, an end of a staged relationship, or deleted",
+      "name": "changeset_brief descriptionMentions (#2710) > is absent when everything named is staged, an end of a staged relationship, or deleted",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-brief-description-mentions-2710-lists-the-named-elements-the-plan-changes-nothing-for-d29f8624",
+      "file": "cli/tests/unit/mcp/changeset-brief-plan-faults.test.ts",
+      "symbol": "changeset_brief descriptionMentions (#2710) > lists the named elements the plan changes nothing for, apart from ids the model does not have",
+      "name": "changeset_brief descriptionMentions (#2710) > lists the named elements the plan changes nothing for, apart from ids the model does not have",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-brief-description-mentions-2710-matches-whole-element-ids-only",
+      "file": "cli/tests/unit/mcp/changeset-brief-plan-faults.test.ts",
+      "symbol": "changeset_brief descriptionMentions (#2710) > matches whole element ids only",
+      "name": "changeset_brief descriptionMentions (#2710) > matches whole element ids only",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-brief-peer-gaps-from-one-source-file-2814-counts-the-two-kinds-of-peer-apart-so-one-does-8a8b5fde",
+      "file": "cli/tests/unit/mcp/changeset-brief-plan-faults.test.ts",
+      "symbol": "changeset_brief peer gaps from one source file (#2814) > counts the two kinds of peer apart, so one does not dilute the other",
+      "name": "changeset_brief peer gaps from one source file (#2814) > counts the two kinds of peer apart, so one does not dilute the other",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-brief-peer-gaps-from-one-source-file-2814-reports-a-test-sketch-left-out-of-the-coverage-596cd8e8",
+      "file": "cli/tests/unit/mcp/changeset-brief-plan-faults.test.ts",
+      "symbol": "changeset_brief peer gaps from one source file (#2814) > reports a test sketch left out of the coverage target its file's other sketches are in",
+      "name": "changeset_brief peer gaps from one source file (#2814) > reports a test sketch left out of the coverage target its file's other sketches are in",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-brief-peer-gaps-from-one-source-file-2814-reports-nothing-for-a-sketch-in-a-file-whose-ff84a171",
+      "file": "cli/tests/unit/mcp/changeset-brief-plan-faults.test.ts",
+      "symbol": "changeset_brief peer gaps from one source file (#2814) > reports nothing for a sketch in a file whose others have no such connection",
+      "name": "changeset_brief peer gaps from one source file (#2814) > reports nothing for a sketch in a file whose others have no such connection",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationfunction.build-brief::depends-on::application.applicationfunction.peer-pattern-gaps"
+  ],
+  "suggestedDeletes": []
+}

@@ -1,0 +1,15 @@
+id: changeset-1798596363843-ty1w4l5mp
+name: model-the-tests-of-the-dependency-update
+description: |-
+  Record the tests added while updating the flagged dependencies (#2824): the refusal of a key in a union argument says every form the argument takes, and `dr mcp` answers a call over the DR process's request limit by saying it is too large. No other element changes.
+
+  **In scope:** two `testing.testcasesketch` elements and their `tests` links.
+
+  **Done when:** `codebase_extract since=origin/main` leaves no card.
+created: 2026-12-30T02:06:03.940Z
+modified: 2026-12-30T02:12:13.728Z
+status: committed
+baseSnapshot: v2:sha256:aac21f3f1cd05118af0069c74443b5acbad94d8ea510147569344881553e9b59
+origin:
+  kind: plan
+purpose: plan

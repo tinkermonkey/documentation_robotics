@@ -2405,6 +2405,12 @@ describe("project_status", () => {
               expect(data.nextStep.tool).toBe("changeset_brief");
               expect(data.nextStep.info).toContain(`This branch's own part (since it left ${base} at ${mergeBase.slice(0, 7)})`);
               expect(data.nextStep.info).toContain(`its PR clears that (codebase_extract since "${mergeBase.slice(0, 7)}"`);
+              // A change the model doesn't have to follow has no plan to land (#2828).
+              expect(data.nextStep.info).toContain(
+                `no model change may be needed and there is nothing to land: the files then stay counted as drift until a reconcile on ${base}`
+              );
+              // With no reconciled commit, a since run alone would only make a verification record.
+              expect(data.nextStep.info).toContain(`codebase_extract there with since "${modelSha.slice(0, 7)}" and purpose: "reconcile", an intent`);
             });
 
             it("says when the base is a local branch behind its upstream, in the one sentence codebase_extract gives (#2546)", async () => {
@@ -2450,7 +2456,8 @@ describe("project_status", () => {
               expect(data.nextStep.gating).toBeUndefined();
               expect(data.nextStep.info).toContain(`None of it is this branch's own (it left ${base} at ${mergeBase.slice(0, 7)})`);
               expect(data.nextStep.info).toContain(`The other 1 referenced file (`);
-              expect(data.nextStep.info).toContain(`only one reconcile on ${base} (codebase_extract since "${modelSha.slice(0, 7)}" with no plan active`);
+              // This model has no reconciled commit, so a since run alone would only make a verification record.
+              expect(data.nextStep.info).toContain(`only one reconcile on ${base} (codebase_extract with since "${modelSha.slice(0, 7)}" and purpose: "reconcile", an intent and no plan active`);
             });
 
             it("reads a local base branch ahead of its remote as the base, not as a branch", async () => {

@@ -40,7 +40,8 @@ Use the dr MCP tools (in Claude Code `mcp__plugin_dr_dr__<tool>` from the `dr` p
 1. **Find the changeset.** `project_status` with `task: "review"`, or `changeset_list`. On a pull
    request's branch the plan is staged, not active: name it with `changeset`.
 2. **Read the brief.** `changeset_brief` with the changeset. Note its intent (the description),
-   the layers it reaches and does not, and its gaps.
+   the layers it reaches and does not, its gaps, and `descriptionMentions` (elements the
+   description names that the plan changes nothing for: context, or a change not staged).
 3. **Review each change** (`changeset_brief` with `sections: ["changes"]`):
    - **Additions:** a name that follows the layer's existing names, required attributes present
      (check with `spec_type`), a description that says what it is, a source reference when there
