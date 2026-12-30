@@ -5,7 +5,7 @@
 
 import { describe, it, expect } from "bun:test";
 import { execFileSync } from "node:child_process";
-import { link, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { chmod, link, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Model } from "../../../src/core/model.js";
@@ -88,6 +88,18 @@ describe("the writers of the model's files (#2869)", () => {
       expect(untracked).toContain("01_motivation/goal.yaml");
       expect(untracked).not.toContain(".tmp");
       expect(await readdir(join(modelDir(root), "01_motivation"))).toContain("goal.yaml.4321.1.tmp");
+    });
+  });
+
+  // Root reads a file whatever its mode says
+  it.skipIf(process.platform === "win32" || process.getuid?.() === 0)("keep the lines of a .gitignore that can't be read", async () => {
+    await withProject(async (root) => {
+      const file = join(root, "documentation-robotics", ".gitignore");
+      await writeFile(file, "kept-line\n");
+      await chmod(file, 0o200);
+      await expect(ensureChangesetMergeRule(root)).rejects.toThrow();
+      await chmod(file, 0o644);
+      expect(await readFile(file, "utf-8")).toBe("kept-line\n");
     });
   });
 });

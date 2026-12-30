@@ -61,7 +61,7 @@ async function writeTarget(path: string): Promise<WriteTarget> {
 /** The replaced file's owner and group, as far as this process may set them: root both, anyone else the group. */
 async function keepOwner(path: string, { uid, gid }: { uid: number; gid: number }): Promise<void> {
   await chown(path, uid, gid)
-    .catch(() => chown(path, -1, gid))
+    .catch(() => chown(path, process.getuid?.() ?? -1, gid))
     .catch(() => undefined);
 }
 
