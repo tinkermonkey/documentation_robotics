@@ -17668,6 +17668,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.code-changes-since
+  target: application.applicationfunction.read-blobs-at-commit
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.code-changes-since
   target: motivation.requirement.a-developers-git-settings-dont-change-what-dr-reads
   predicate: satisfies
   layer: application
@@ -24552,6 +24557,23 @@
 - source: application.applicationfunction.element-under-earlier-id
   target: application.applicationservice.create-codebase-extract-handler
   predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.elements-by-file
+  target: data-model.objectschema.graph-element
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.elements-by-file
+  target: data-model.objectschema.rename-map
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.elements-by-file
+  target: application.applicationfunction.element-locations
+  predicate: depends-on
   layer: application
   category: structural
 - source: application.applicationfunction.elements-naming
@@ -36906,9 +36928,10 @@
   layer: application
   category: structural
 - source: application.applicationfunction.model-side-at-ref
-  target: application.applicationfunction.changeset-graph-resolve
-  predicate: depends-on
+  target: data-model.objectschema.model-side
+  predicate: accesses
   layer: application
+  targetLayer: data-model
   category: structural
 - source: application.applicationfunction.model-side-at-ref
   target: application.applicationfunction.load-model-side
@@ -38502,6 +38525,11 @@
   predicate: satisfies
   layer: application
   targetLayer: motivation
+  category: structural
+- source: application.applicationfunction.not-in-tree
+  target: application.applicationfunction.git-bytes
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.not-installed-error
   target: data-model.schemadefinition.error-category
@@ -40944,6 +40972,11 @@
   category: structural
 - source: application.applicationfunction.plan-landed-signal
   target: application.applicationfunction.get-error-message
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.plan-landed-signal
+  target: application.applicationfunction.git-bytes
   predicate: depends-on
   layer: application
   category: structural
@@ -43559,6 +43592,16 @@
   predicate: satisfies
   layer: application
   targetLayer: motivation
+  category: structural
+- source: application.applicationfunction.read-blobs-at-commit
+  target: application.applicationfunction.git-bytes
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.read-blobs-at-commit
+  target: application.applicationfunction.not-in-tree
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.read-bridge-cli
   target: data-model.objectschema.bridge-cli
@@ -49838,6 +49881,11 @@
   category: structural
 - source: application.applicationfunction.same-file-elements-evidence
   target: application.applicationfunction.element-locations
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.same-file-elements-evidence
+  target: application.applicationfunction.elements-by-file
   predicate: depends-on
   layer: application
   category: structural
@@ -56216,6 +56264,11 @@
   category: structural
 - source: application.applicationfunction.suite-named-by
   target: application.applicationfunction.element-locations
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.suite-named-by
+  target: application.applicationfunction.elements-by-file
   predicate: depends-on
   layer: application
   category: structural
@@ -118557,6 +118610,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.package-of-is-the-package-or-app-folder-or-the-folder-above-a-test-folder
+  target: application.applicationfunction.package-of
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.page-layer-report-pages-to-the-end-the-pages-together-are-each-whole-list-and-the-last-page-has-no-29a13031
   target: application.applicationfunction.page-layer-report
   predicate: tests
@@ -123527,6 +123586,60 @@
   category: structural
 - source: testing.testcasesketch.read-test-scopes-resolves-a-name-to-the-helper-visible-where-the-case-calls-it
   target: application.applicationfunction.read-test-scopes
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.reading-many-files-at-a-commit-2748-answers-the-text-of-each-file-the-commit-held-and-null-for-a-130eb616
+  target: application.applicationfunction.read-blobs-at-commit
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.reading-many-files-at-a-commit-2748-asks-in-more-than-one-call-where-there-are-many-files
+  target: application.applicationfunction.read-blobs-at-commit
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.reading-many-files-at-a-commit-2748-believes-nothing-of-output-cut-short-whatever-gits-status-says
+  target: application.applicationfunction.read-blobs-at-commit
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.reading-many-files-at-a-commit-2748-cant-tell-whether-a-file-that-read-as-empty-was-there-where-the-2ce0aa89
+  target: application.applicationfunction.code-changes-since
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.reading-many-files-at-a-commit-2748-leaves-everything-out-where-git-cant-read-the-commit
+  target: application.applicationfunction.read-blobs-at-commit
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.reading-many-files-at-a-commit-2748-leaves-file-at-base-answering-the-same-with-and-without-it-from-56add9d5
+  target: application.applicationfunction.code-changes-since
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.reading-many-files-at-a-commit-2748-reads-them-without-starting-git-for-each
+  target: application.applicationfunction.code-changes-since
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.reading-many-files-at-a-commit-2748-says-a-file-named-like-a-pattern-was-not-there-where-git-show-f40ccc8d
+  target: application.applicationfunction.code-changes-since
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.reading-many-files-at-a-commit-2748-says-so-too-for-a-codebase-root-below-a-folder-named-like-a-29d2203a
+  target: application.applicationfunction.code-changes-since
   predicate: tests
   layer: testing
   targetLayer: application
@@ -130071,6 +130184,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.test-suites-2391-a-suite-card-in-a-renamed-file-still-says-the-sketches-that-name-it-at-the-old-path
+  target: application.applicationfunction.suite-named-by
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.test-suites-2391-a-suite-card-says-the-sketches-that-name-it-and-is-still-never-paired
   target: application.applicationfunction.plan-elements
   predicate: tests
@@ -131897,6 +132016,24 @@
   category: structural
 - source: testing.testcasesketch.the-live-check-finds-a-stale-version
   target: application.applicationfunction.live-site-problems
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-model-as-a-git-ref-holds-it-2748-is-refused-where-the-ref-has-no-model
+  target: application.applicationfunction.model-side-at-ref
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-model-as-a-git-ref-holds-it-2748-is-the-model-the-ref-committed
+  target: application.applicationfunction.model-side-at-ref
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-model-as-a-git-ref-holds-it-2748-takes-only-the-model-folder-out-of-git
+  target: application.applicationfunction.model-side-at-ref
   predicate: tests
   layer: testing
   targetLayer: application
@@ -139373,6 +139510,12 @@
   category: structural
 - source: testing.testcasesketch.where-a-moved-symbol-is-said-to-have-gone-2381-is-not-a-file-that-only-has-a-local-a-destructured-6c41ffe8
   target: application.applicationfunction.plan-elements
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.whether-an-entry-in-the-code-only-was-there-at-the-base-asks-for-the-bases-files-together-before-it-1dafc848
+  target: application.applicationfunction.read-difference-at-base
   predicate: tests
   layer: testing
   targetLayer: application

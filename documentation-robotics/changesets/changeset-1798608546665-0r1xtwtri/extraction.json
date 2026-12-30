@@ -1,0 +1,169 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798608546665-0r1xtwtri",
+  "changesetName": "extract-3415e45..1d03143",
+  "gitHead": "02428f4fb73662c165140271425113930a1d1ddb",
+  "since": "origin/main",
+  "base": "e4a5298fd4c82e7425eb69f949fe31d97dc061d8",
+  "layers": null,
+  "writtenAt": "2026-12-30T06:11:35.421Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.git-bytes",
+      "file": "cli/src/core/git-batch.ts",
+      "symbol": "gitBytes",
+      "name": "gitBytes",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.not-in-tree",
+      "file": "cli/src/core/git-batch.ts",
+      "symbol": "notInTree",
+      "name": "notInTree",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.read-blobs-at-commit",
+      "file": "cli/src/core/git-batch.ts",
+      "symbol": "readBlobsAtCommit",
+      "name": "readBlobsAtCommit",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.reading-many-files-at-a-commit-2748-answers-the-text-of-each-file-the-commit-held-and-null-for-a-130eb616",
+      "file": "cli/tests/unit/core/git-batch.test.ts",
+      "symbol": "reading many files at a commit (#2748) > answers the text of each file the commit held, and null for a plain path it had nothing at",
+      "name": "reading many files at a commit (#2748) > answers the text of each file the commit held, and null for a plain path it had nothing at",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.reading-many-files-at-a-commit-2748-asks-in-more-than-one-call-where-there-are-many-files",
+      "file": "cli/tests/unit/core/git-batch.test.ts",
+      "symbol": "reading many files at a commit (#2748) > asks in more than one call where there are many files",
+      "name": "reading many files at a commit (#2748) > asks in more than one call where there are many files",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.reading-many-files-at-a-commit-2748-leaves-everything-out-where-git-cant-read-the-commit",
+      "file": "cli/tests/unit/core/git-batch.test.ts",
+      "symbol": "reading many files at a commit (#2748) > leaves everything out where git can't read the commit",
+      "name": "reading many files at a commit (#2748) > leaves everything out where git can't read the commit",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.reading-many-files-at-a-commit-2748-leaves-file-at-base-answering-the-same-with-and-without-it-from-56add9d5",
+      "file": "cli/tests/unit/core/git-batch.test.ts",
+      "symbol": "reading many files at a commit (#2748) > leaves fileAtBase answering the same with and without it, from the top and from a folder below",
+      "name": "reading many files at a commit (#2748) > leaves fileAtBase answering the same with and without it, from the top and from a folder below",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.reading-many-files-at-a-commit-2748-reads-them-without-starting-git-for-each",
+      "file": "cli/tests/unit/core/git-batch.test.ts",
+      "symbol": "reading many files at a commit (#2748) > reads them without starting git for each",
+      "name": "reading many files at a commit (#2748) > reads them without starting git for each",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.reading-many-files-at-a-commit-2748-says-a-file-named-like-a-pattern-was-not-there-where-git-show-f40ccc8d",
+      "file": "cli/tests/unit/core/git-batch.test.ts",
+      "symbol": "reading many files at a commit (#2748) > says a file named like a pattern was not there, where `git show` prints nothing",
+      "name": "reading many files at a commit (#2748) > says a file named like a pattern was not there, where `git show` prints nothing",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-model-as-a-git-ref-holds-it-2748-is-refused-where-the-ref-has-no-model",
+      "file": "cli/tests/unit/core/model-side-at-ref.test.ts",
+      "symbol": "the model as a git ref holds it (#2748) > is refused where the ref has no model",
+      "name": "the model as a git ref holds it (#2748) > is refused where the ref has no model",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-model-as-a-git-ref-holds-it-2748-is-the-model-the-ref-committed",
+      "file": "cli/tests/unit/core/model-side-at-ref.test.ts",
+      "symbol": "the model as a git ref holds it (#2748) > is the model the ref committed",
+      "name": "the model as a git ref holds it (#2748) > is the model the ref committed",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-model-as-a-git-ref-holds-it-2748-takes-only-the-model-folder-out-of-git",
+      "file": "cli/tests/unit/core/model-side-at-ref.test.ts",
+      "symbol": "the model as a git ref holds it (#2748) > takes only the model folder out of git",
+      "name": "the model as a git ref holds it (#2748) > takes only the model folder out of git",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.whether-an-entry-in-the-code-only-was-there-at-the-base-asks-for-the-bases-files-together-before-it-1dafc848",
+      "file": "cli/tests/unit/analyzers/difference-at-base.test.ts",
+      "symbol": "whether an entry in the code only was there at the base > asks for the base's files together, before it reads one (#2748)",
+      "name": "whether an entry in the code only was there at the base > asks for the base's files together, before it reads one (#2748)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.reading-many-files-at-a-commit-2748-believes-nothing-of-output-cut-short-whatever-gits-status-says",
+      "file": "cli/tests/unit/core/git-batch.test.ts",
+      "symbol": "reading many files at a commit (#2748) > believes nothing of output cut short, whatever git's status says",
+      "name": "reading many files at a commit (#2748) > believes nothing of output cut short, whatever git's status says",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.reading-many-files-at-a-commit-2748-says-so-too-for-a-codebase-root-below-a-folder-named-like-a-29d2203a",
+      "file": "cli/tests/unit/core/git-batch.test.ts",
+      "symbol": "reading many files at a commit (#2748) > says so too for a codebase root below a folder named like a pattern",
+      "name": "reading many files at a commit (#2748) > says so too for a codebase root below a folder named like a pattern",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.reading-many-files-at-a-commit-2748-cant-tell-whether-a-file-that-read-as-empty-was-there-where-the-2ce0aa89",
+      "file": "cli/tests/unit/core/git-batch.test.ts",
+      "symbol": "reading many files at a commit (#2748) > can't tell whether a file that read as empty was there, where the tree can't be listed",
+      "name": "reading many files at a commit (#2748) > can't tell whether a file that read as empty was there, where the tree can't be listed",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.elements-by-file",
+      "file": "cli/src/analyzers/extraction-plan.ts",
+      "symbol": "elementsByFile",
+      "name": "elementsByFile",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [],
+  "suggestedDeletes": []
+}

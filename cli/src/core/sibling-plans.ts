@@ -4,10 +4,9 @@
  * it suggests, never refuses anything, and a plan it doesn't flag may still be the same work.
  */
 
-import { spawnSync } from "node:child_process";
 import path from "node:path";
 import type { SiblingPlan } from "./checkout-types.js";
-import { GIT_READ_CONFIG } from "./git-read-config.js";
+import { gitBytes } from "./git-batch.js";
 import { landingSlug } from "./landings.js";
 
 export interface PlanCandidate {
@@ -195,13 +194,10 @@ export interface BranchFacts {
   commits: Array<{ hash: string; when: number }>;
 }
 
-/** Large enough that no listing is cut: a reflog or a changesets folder listing past Node's 1 MB default would read as an empty one. */
-const GIT_OUTPUT_LIMIT = 64 * 1024 * 1024;
-
 /** Git's output split into lines (on NUL for a `-z` listing), or null when the call failed. `input` is passed on stdin. */
 function gitLines(repository: string, args: string[], input?: string): string[] | null {
-  const r = spawnSync("git", [...GIT_READ_CONFIG, ...args], { cwd: repository, encoding: "utf-8", timeout: 30_000, maxBuffer: GIT_OUTPUT_LIMIT, ...(input === undefined ? {} : { input }) });
-  return r.status === 0 ? r.stdout.split(args.includes("-z") ? "\0" : "\n").filter(Boolean) : null;
+  const out = gitBytes(repository, args, input);
+  return out ? out.toString("utf-8").split(args.includes("-z") ? "\0" : "\n").filter(Boolean) : null;
 }
 
 /** The facts of those `branches` that are merged into `base`: two git calls, however many branches. */
