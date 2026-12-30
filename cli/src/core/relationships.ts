@@ -123,6 +123,23 @@ export class Relationships {
   }
 
   /**
+   * Names each end that is a key of `moved` by its value instead: the path of an element whose stored id
+   * a landing gives up (`Layer.settleStoredIds`). Returns how many relationships changed.
+   */
+  renameEnds(moved: ReadonlyMap<string, string>): number {
+    let renamed = 0;
+    if (moved.size === 0) return renamed;
+    this.relationships = this.relationships.map((rel) => {
+      const [source, target] = [moved.get(rel.source) ?? rel.source, moved.get(rel.target) ?? rel.target];
+      if (source === rel.source && target === rel.target) return rel;
+      renamed++;
+      return { ...rel, source, target };
+    });
+    if (renamed > 0) this.dirty = true;
+    return renamed;
+  }
+
+  /**
    * Get all relationships for an element
    */
   getForElement(elementId: string): {

@@ -24,11 +24,20 @@
  * A staged update that records no `before` has nothing to merge against and lands whole, as it
  * always did; so does one the base did not edit.
  *
+ * An update that gives the element's id to another element (`takerOf`) is not an edit: it lands
+ * whole, or is refused where the base has edited the element it replaces (#2775). Once that other
+ * element is in the base (a slice of the plan landed it), the update is an edit of it (`elementAt`).
+ *
+ * Several updates of one element, as an older version stacked them, are read as the one they amount to
+ * (`foldStackedUpdates`, #2765).
+ *
  * The changeset's view (the projection and the changeset graph) shows the element this merge leaves,
  * so what it shows is what lands (#2732).
  */
 
+import { deterministicUUID, standInId } from "../utils/id-generator.js";
 import { readStagedSourceReference, setStagedSourceReference } from "./staged-source-reference.js";
+import { foldStackedUpdates } from "./staged-snapshot-fold.js";
 import type { Change, StagedChange } from "./changeset.js";
 
 /** A staged change, numbered or not: the plan's order is the sequence number when it has one, else the list's. */
@@ -214,6 +223,11 @@ export interface FieldMerge {
   kept?: KeptField[];
   /** Each field of `conflicts` with both values: what a landing that keeps the base would keep (#2337). */
   conflicting?: KeptField[];
+  /**
+   * There when the landing is refused because an edit would land on another element than the one it was made to, or
+   * be lost with a move, whatever `onConflict` says (#2775): which elements, in words.
+   */
+  unclear?: string;
 }
 
 /** Three-way merge, by field. `edited` is whether the base differs from `before` in any field at all. */
@@ -236,6 +250,13 @@ export function mergeFields(before: Fields, after: Fields, base: Fields): FieldM
   return merge;
 }
 
+/** Whether an update's snapshot says nothing about a field, so that it changes nothing about it. `recorded`: it recorded the element it was made on. */
+function saysNothingOf(field: string, after: Record<string, unknown>, recorded: boolean): boolean {
+  if (field === SOURCE_REFERENCE) return !readStagedSourceReference(after).present;
+  if (field.startsWith(ATTRIBUTE_PREFIX)) return !recorded && !isPlainObject(after.attributes);
+  return !fieldsOf(after).has(field) && (!recorded || !removedByOmission(field));
+}
+
 /** What `mergeStagedUpdate` decided for one staged update, and the element it leaves. */
 export interface StagedUpdateMerge extends FieldMerge {
   /** The base edited the element after the plan found it. False: the snapshot lands whole. */
@@ -248,6 +269,8 @@ export interface StagedUpdateMerge extends FieldMerge {
    * shows. A field in conflict has the plan's value; the landing refuses before it writes it.
    */
   record: Record<string, unknown>;
+  /** See `LandingMerge.moves`. */
+  moves?: true;
 }
 
 /**
@@ -265,14 +288,8 @@ export function mergeStagedUpdate(
   const afterFields = fieldsOf(after);
   // With no `before` the snapshot is all there is to go by, and it lands whole.
   const beforeFields = before ? fieldsOf(before) : baseFields;
-  const saysNothing = (field: string): boolean =>
-    field === SOURCE_REFERENCE
-      ? !readStagedSourceReference(after).present
-      : field.startsWith(ATTRIBUTE_PREFIX)
-        ? !before && !isPlainObject(after.attributes)
-        : !afterFields.has(field) && (!before || !removedByOmission(field));
   for (const field of new Set([...beforeFields.keys(), ...afterFields.keys()])) {
-    if (!saysNothing(field)) continue;
+    if (!saysNothingOf(field, after, !!before)) continue;
     if (beforeFields.has(field)) afterFields.set(field, beforeFields.get(field));
     else afterFields.delete(field);
   }
@@ -304,6 +321,350 @@ export function mergeStagedUpdate(
     settled,
     record,
   };
+}
+
+/**
+ * The element an update gives the id to, as the plan found it: the one it was made on (`madeOn`), where that is
+ * another than the one that was there (`before`). Undefined for an edit, whatever it carries: only the stored
+ * ids say that the two differ.
+ */
+export function takerOf(change: Pick<Change, "before" | "madeOn">): Record<string, unknown> | undefined {
+  const [there, taker] = [recordedBefore(change), change.madeOn];
+  if (!there?.id || !taker?.id || there.id === taker.id) return undefined;
+  const same = [standInId(String(there.id), String(taker.path)), standInId(String(taker.id), String(there.path))];
+  return same.includes(String(taker.id)) || same.includes(String(there.id)) ? undefined : taker;
+}
+
+/**
+ * Which element the base has at an id the plan gives to another (`takerOf`): the one the plan
+ * `replaced`, the one that `took` the id (a slice of the plan landed it, or the plan did before), or
+ * `another`. The stored id says it: an element that takes an id lands with its own, or with the one that
+ * stands in for it there (`Layer.settleStoredIds`).
+ */
+export function elementAt(change: Pick<Change, "before" | "after" | "madeOn">, base: Record<string, unknown>): "replaced" | "took" | "another" {
+  const has = (id: unknown): boolean => !!id && (base.id === id || base.id === standInId(String(id), String(base.path)));
+  if (has(takerOf(change)?.id)) return "took";
+  const replaced = recordedBefore(change)?.id ?? change.after?.id;
+  return !base.id || !replaced || has(replaced) ? "replaced" : "another";
+}
+
+/**
+ * The stored id an element the plan found as `from` lands with at `path`: its own, so it is known wherever it goes.
+ * One a model file leaves out is made from the path on every load, and the next element there would have it too,
+ * so an element moved from there gets another.
+ */
+export function landedId(from: Record<string, unknown>, path: string): string {
+  const id = String(from.id);
+  return id === deterministicUUID(String(from.path)) && from.path !== path ? standInId(id, path) : id;
+}
+
+/** When the element in a snapshot was created. */
+export function createdAt(snapshot: Record<string, unknown> | undefined): unknown {
+  return (snapshot?.metadata as { created_at?: unknown } | undefined)?.created_at;
+}
+
+/**
+ * Whether an update that doesn't say so (`takerOf`) still gives the id to another element: its two sides were
+ * created at different times. An older version staged it, and nothing says which of the two the base has.
+ */
+function replacesUnnamed(change: Pick<Change, "before" | "after" | "madeOn">): boolean {
+  const [was, is] = [createdAt(recordedBefore(change)), createdAt(change.after)];
+  return !takerOf(change) && !!was && !!is && was !== is;
+}
+
+/** An element as a refusal names it. */
+const called = (record: Record<string, unknown> | undefined): string => `"${record?.name}"${record?.path ? ` (${record.path})` : ""}`;
+
+/** A refusal, whatever `onConflict` says, over these fields of the base's element (or its place): see `FieldMerge.unclear`. */
+function unclearMerge(unclear: string, conflicting: KeptField[]): FieldMerge & { unclear: string } {
+  return { plan: [], base: [], conflicts: conflicting.map(({ field }) => field), conflicting, unclear };
+}
+
+/**
+ * Whether the base's element at the id of a staged change, under another stored id than the change found, is
+ * still the one it was made to: made again there under its name since. Older than the change, it was somewhere
+ * else then and took the name with the id; one that doesn't say when it was created can't be told apart.
+ */
+export function madeAgain(change: Pick<Change, "timestamp">, found: Record<string, unknown>, now: Record<string, unknown>): boolean {
+  const [made, staged] = [createdAt(now), change.timestamp];
+  return now.name === found.name && !!made && (!staged || Date.parse(String(made)) >= Date.parse(staged));
+}
+
+/** The first change of each element of a folded plan, by its id: what its `before` says is what the plan found. */
+function firstChanges<T extends Staged>(folded: ReadonlyArray<T>): Map<string, T> {
+  const first = new Map<string, T>();
+  for (const change of folded) if (!change.type.startsWith("relationship-") && !first.has(change.elementId)) first.set(change.elementId, change);
+  return first;
+}
+
+/**
+ * An element the plan moves to another id: `from` as the plan found it, `change` the add or update that puts it at
+ * its new id, `leaves` the delete or replacement that takes it from the old one (none once that is unstaged).
+ */
+export interface PlannedMove<T extends Staged = Staged> {
+  change: T;
+  from: Record<string, unknown>;
+  leaves?: T;
+}
+
+/**
+ * The elements a plan moves to another id. What a rename stages says so (`madeOn`); an older version's rename is
+ * a delete and an add, or an update where the id was another's, known by their name and creation time.
+ */
+export function plannedMoves<T extends Staged>(changes: ReadonlyArray<T>): Array<PlannedMove<T>> {
+  const first = firstChanges(foldStackedUpdates(changes));
+  return [...first].flatMap(([path, change]) => {
+    if (!change.after) return [];
+    const from = change.type === "add" ? (change.madeOn ?? movedUnnamed(change, first)) : change.type === "update" ? (takerOf(change) ?? (replacesUnnamed(change) ? movedUnnamed(change, first) : undefined)) : undefined;
+    if (!from?.id || !from.path || from.path === path) return [];
+    const old = first.get(String(from.path));
+    return [{ change, from, ...(old && (old.type === "delete" || takerOf(old)) ? { leaves: old } : {}) }];
+  });
+}
+
+/** Whether two snapshots of an element say the same, wherever each is. */
+function sameContent(one: Record<string, unknown>, other: Record<string, unknown>): boolean {
+  const [a, b] = [fieldsOf(one), fieldsOf(other)];
+  const { plan, base } = mergeFields(a, a, b);
+  return [...plan, ...base].every((field) => IDENTITY.has(field));
+}
+
+/**
+ * The refusals of a landing that would put an edit on an element it was not made to, or lose one the base made
+ * to an element the plan moves (#2775). An update or a delete names its element by the id it has a place at,
+ * and the base may have given that place to another, or moved the element, since. The stored id says so:
+ *
+ * - An edit or a delete of an element, where the base has another at its id. One the base made again there under
+ *   the same name since the change was staged is the same element, as it is everywhere the dotted id is the identity.
+ * - An element the plan moves (`plannedMoves`), which the base edited since where the plan takes it from, or moved
+ *   to a third place, or whose new id the base gave to a new element.
+ */
+function misplacedEdits(folded: ReadonlyArray<Staged>, baseElement: BaseElement): LandingMerge[] {
+  const refused: LandingMerge[] = [];
+  const first = firstChanges(folded);
+  const at = (layer: string, id: unknown) => (id ? baseElement(layer, String(id)) : undefined);
+  const refuse = (change: Staged, elementId: string, merge: FieldMerge & Pick<LandingMerge, "moves">) =>
+    refused.push({ elementId, layer: change.layerName, ...(change.sequenceNumber !== undefined ? { sequence: change.sequenceNumber } : {}), ...merge });
+
+  for (const [path, change] of first) {
+    const found = recordedBefore(change);
+    const now = at(change.layerName, path);
+    if ((change.type !== "update" && change.type !== "delete") || !found || !now) continue;
+    const lands = asItLands(change, now);
+    if (takerOf(lands) || lands !== change || !found.id || !now.id || [found.id, standInId(String(found.id), path)].includes(now.id)) continue;
+    const place = at(change.layerName, found.id)?.path;
+    const elsewhere = place && place !== path;
+    const renamed = now.name !== found.name;
+    if (!elsewhere && madeAgain(change, found, now)) continue;
+    // The base moved the elements as the plan does: it has what the update leaves, in an element the plan takes from another id.
+    const takes = [...first].some(([id, { before }]) => id !== path && !!before?.id && [String(before.id), standInId(String(before.id), path)].includes(String(now.id)));
+    if (change.type === "update" && takes && sameContent(change.after!, now)) continue;
+    refuse(change, path, unclearMerge(
+      `the plan ${change.type === "delete" ? "deletes" : "edits"} ${called({ ...found, path })}, and the base now has ${renamed ? called({ name: now.name }) : "another element of that name"} there${elsewhere ? `, and ${called({ name: found.name })} at ${place}` : ""}`,
+      [renamed ? { field: "name", base: excerpt(now.name), plan: excerpt(found.name) } : { field: "id", base: excerpt(now.id), plan: excerpt(found.id) }]
+    ));
+  }
+
+  for (const { change, from } of plannedMoves(folded)) {
+    const path = change.elementId;
+    const there = at(change.layerName, path);
+    // Made again under its name where the plan found it, it is the same element.
+    const again = at(change.layerName, from.path);
+    const now = at(change.layerName, from.id) ?? (again?.name === from.name ? again : undefined);
+    // Gone from the base, or moved by it as the plan does. One the plan makes was never there, and has no change that takes it away.
+    if (now ? now.path === path : there || change.type !== "update" || first.get(String(from.path))) continue;
+    // The base still has the one that moves elsewhere, so the one here is another, whatever its name.
+    if (there && change.type === "add" && ![from.id, change.after!.id, standInId(String(from.id), path)].includes(there.id)) {
+      refuse(change, path, {
+        moves: true,
+        ...unclearMerge(`the plan moves ${called(from)} here, and the base has ${called({ name: there.name })} here`, there.name === change.after!.name ? [{ field: "id", base: excerpt(there.id), plan: excerpt(from.id) }] : [{ field: "name", base: excerpt(there.name), plan: excerpt(change.after!.name) }]),
+      });
+      continue;
+    }
+    if (!there && change.type === "update") {
+      const was = called({ ...recordedBefore(change), path });
+      refuse(change, path, {
+        moves: true,
+        ...unclearMerge(`the plan gives the id of ${was} to ${called(from)}, and the base no longer has ${was}`, [{ field: "id", base: null, plan: excerpt(from.id) }]),
+      });
+      continue;
+    }
+    if (!now) continue;
+    const old = String(now.path);
+    const leaves = first.get(old);
+    if (!leaves || (leaves.type !== "delete" && !takerOf(asItLands(leaves, now)))) {
+      // Left where the plan found it as well, the base's element keeps its edits.
+      if (old === from.path) continue;
+      refuse(change, path, {
+        moves: true,
+        ...unclearMerge(`the plan moves ${called(from)} here, and the base has moved it to ${now.path}`, [{ field: "path", base: excerpt(now.path), plan: path }]),
+      });
+      continue;
+    }
+    const [was, left, has] = [from, change.after!, now].map(fieldsOf);
+    const { base, conflicts } = mergeFields(was, left, has);
+    const lost = [...base, ...conflicts].filter((field) => !IDENTITY.has(field)).sort();
+    if (lost.length === 0) continue;
+    refuse(change, old, {
+      moves: true,
+      ...unclearMerge(
+        `the plan moves ${called(from)} to ${path}, and the base has edited it since`,
+        lost.map((field) => ({ field, base: excerpt(has.get(field)), plan: excerpt(left.get(field)) }))
+      ),
+    });
+  }
+  return refused;
+}
+
+/**
+ * The element an add or update with no `madeOn` moves from another id of the plan's, as its delete found it: of
+ * the same name, and made at the same time.
+ */
+function movedUnnamed(add: Staged, first: ReadonlyMap<string, Staged>): Record<string, unknown> | undefined {
+  if (!createdAt(add.after)) return undefined;
+  for (const change of first.values()) {
+    const found = change.layerName === add.layerName && change.type !== "add" ? recordedBefore(change) : undefined;
+    const gone = change.type === "delete" || !!takerOf(change);
+    if (found && gone && change !== add && found.name === add.after!.name && sameField(createdAt(found), createdAt(add.after))) return { ...found, path: change.elementId };
+  }
+  return undefined;
+}
+
+/**
+ * An update as it lands on the base's element: an edit, once that is the element the plan gave the id to.
+ * The edit is from that element as the plan found it (`takerOf`), not from the replaced one: against
+ * that, a value the base gave it that the replaced one had would read as no change.
+ */
+export function asItLands<T extends Pick<Change, "before" | "after" | "madeOn">>(
+  change: T,
+  base: Record<string, unknown> | undefined
+): T {
+  const taker = takerOf(change);
+  if (!taker || !change.after || !base || elementAt(change, base) !== "took") return change;
+  const here = { id: base.id, path: base.path };
+  const edit = { ...change, before: { ...taker, ...here }, after: { ...change.after, ...here } };
+  delete edit.madeOn;
+  // A replacement's snapshot is whole: one with no source reference has none.
+  if (!readStagedSourceReference(edit.after).present) setStagedSourceReference(edit.after, undefined);
+  return edit;
+}
+
+/**
+ * The two sides a write left of `landing`, a staged update as it lands (`asItLands`), as they are written
+ * back to `staged`, that update as the plan holds it. One that gives the id to another element stays that: a
+ * base without the element that took the id would otherwise read it as an edit of the one replaced (#2775).
+ */
+export function asStaged(
+  staged: Pick<Change, "before" | "after" | "madeOn">,
+  landing: Pick<Change, "before" | "madeOn">,
+  { before, after }: UpdateSides
+): UpdateSides & Pick<Change, "madeOn"> {
+  const taker = takerOf(staged);
+  if (takerOf(landing) || !taker || !staged.before || !staged.after) return { before, after, madeOn: landing.madeOn };
+  const at = ({ id, path }: Record<string, unknown>) => ({ id, path });
+  return {
+    before: staged.before,
+    after: { ...after, ...at(staged.after) },
+    madeOn: { ...before, ...at(taker) },
+  };
+}
+
+/** An update's two snapshots. */
+interface UpdateSides {
+  before: Record<string, unknown>;
+  after: Record<string, unknown>;
+}
+
+/**
+ * What landing one staged update (a change with an `after`) leaves of the element as the base has it now.
+ * An edit is merged field by field. An update that carries another element's content (`takerOf`)
+ * replaces the element: its snapshot lands whole, and a field it leaves out is cleared (#2775).
+ *
+ * When the base already has the element that took the id, the update is an edit of it. The one rule for the
+ * rest: an id is given away only as the plan found it. Where the base has edited the element replaced, or has a
+ * third one there, or where an older version's update doesn't say whether it replaces the one the base edited, the
+ * landing is refused whatever `onConflict` says: there is no field of one element to keep on another. `unclear`
+ * names the two, and `conflicts` the base's edits, or the fields where the base's element differs from the plan's.
+ */
+export function mergeStagedChange(
+  change: Pick<Change, "before" | "after" | "madeOn">,
+  base: Record<string, unknown>,
+  onConflict: OnConflict = "refuse"
+): StagedUpdateMerge {
+  const landing = asItLands(change, base);
+  const taker = takerOf(landing);
+  if (!taker) {
+    const merge = mergeStagedUpdate(recordedBefore(landing), landing.after!, base, onConflict);
+    if (!merge.edited || !replacesUnnamed(landing)) return merge;
+  }
+  const [beforeFields, afterFields, baseFields] = [recordedBefore(change) ?? base, change.after!, base].map(fieldsOf);
+  const record: Record<string, unknown> = { ...base };
+  for (const field of new Set([...baseFields.keys(), ...afterFields.keys()])) writeField(record, field, afterFields.get(field));
+  // The element keeps its own stored id at the one it takes.
+  record.id = taker ? landedId(taker, String(base.path)) : base.id;
+  const differing = (from: Fields): KeptField[] =>
+    mergeFields(from, from, baseFields)
+      .base.filter((field) => !IDENTITY.has(field))
+      .map((field) => ({ field, base: excerpt(baseFields.get(field)), plan: excerpt(afterFields.get(field)) }));
+  const edits = differing(beforeFields);
+  const known = !!taker && elementAt(change, base) === "replaced" && base.name === recordedBefore(change)?.name;
+  // What is at stake: the edits to the one replaced, or else all that tells the base's element from the plan's.
+  const stake = known ? edits : edits.length > 0 || elementAt(change, base) !== "replaced" ? differing(afterFields) : [];
+  const [there, takes] = [called(change.before), called({ ...change.after, path: taker?.path })];
+  const refused = known
+    ? { ...unclearMerge(`the plan gives the id of ${there} to ${takes}, and the base has edited ${there} since`, stake), moves: true as const }
+    : unclearMerge(`the plan replaces ${there} with ${takes}, and the base's can be either of them or a third`, stake);
+  return {
+    ...(stake.length > 0 ? refused : { conflicts: [] }),
+    plan: mergeFields(baseFields, afterFields, baseFields).plan,
+    base: [],
+    kept: [],
+    settled: [],
+    edited: stake.length > 0,
+    record,
+  };
+}
+
+/** Whether a landing is refused because an edit could reach another element than its own, or be lost with one that moves. */
+export const isUnclear = (merge: FieldMerge): boolean => !!merge.unclear;
+
+/** How to settle one of those: staged again, the plan has each element as the base has it now. */
+export const UNCLEAR_HINT =
+  "read the elements named as the base has them now (model_show with base: true). Then changeset_unstage the plan's changes to those ids, " +
+  "with the links a rename moved (each relationship change on either id: changeset_show lists them), and stage again what is still to do: " +
+  "the delete or the rename (model_delete, model_update with newId), or an edit of the element there now (model_update)";
+
+/**
+ * A staged update whose `before` is no element (none, or a farm sync's source file), as the update it
+ * amounts to on the base as it is now: every field its snapshot holds is a change from the base's. For a
+ * write that folds another update into it: with nothing to compare with, a field that one clears would
+ * read as left alone (#2765).
+ *
+ * `later` are the updates stacked on it. A field its own snapshot says nothing about has the value the
+ * first of them to say something of it recorded, not the base's of today: what the base changed since
+ * stays a conflict, as it is before the fold.
+ */
+export function withUsableBefore<T extends Pick<Change, "before" | "after">>(
+  update: T,
+  base: Record<string, unknown> | undefined,
+  later: ReadonlyArray<Pick<Change, "before" | "after">> = []
+): T {
+  const { after } = update;
+  if (recordedBefore(update) || !after || !base) return update;
+  const found = new Map<string, unknown>();
+  const fields = new Set([base, ...later.flatMap((c) => [recordedBefore(c) ?? {}, c.after ?? {}])].flatMap((record) => [...fieldsOf(record).keys()]));
+  for (const field of fields) {
+    if (IDENTITY.has(field) || !saysNothingOf(field, after, false)) continue;
+    const next = later.find((c) => c.after && !saysNothingOf(field, c.after, !!recordedBefore(c)));
+    const seen = next && recordedBefore(next);
+    if (seen) found.set(field, fieldsOf(seen).get(field));
+  }
+  const before = found.size > 0 ? takeFields(base, found, [...found.keys()]) : base;
+  const { record } = mergeStagedUpdate(undefined, after, before);
+  const left = { ...record, ...(after.metadata ? { metadata: after.metadata } : {}) };
+  // A snapshot says a reference is not there with an explicit null.
+  if (!readStagedSourceReference(left).value) setStagedSourceReference(left, undefined);
+  return { ...update, before, after: left };
 }
 
 /**
@@ -402,12 +763,15 @@ export interface LandingMerge extends FieldMerge {
   layer: string;
   /** The changeset's sequence number for the update. */
   sequence?: number;
+  /** With `unclear`: an element the plan moves, which another rename can still move on or put back. */
+  moves?: true;
 }
 
 /**
  * Reads, before anything is written, what landing the plan's updates does to the elements the base
  * edited since: for each, the fields that land from the plan, the fields that stay the base's, and
- * the fields both changed. A conflict refuses the landing. Several updates to one element are read
+ * the fields both changed. A conflict refuses the landing. Several updates an older version stacked on
+ * one element are read as the one they amount to (`foldStackedUpdates`); those it leaves alone are read
  * in order, each against the element as the one before leaves it.
  *
  * `baseElement` returns an element's `toJSON()` as the base has it now, or undefined when it has
@@ -418,11 +782,50 @@ export function landingMerges(
   baseElement: BaseElement,
   onConflict: OnConflict = "refuse"
 ): LandingMerge[] {
-  return walkMerges(changes, baseElement, onConflict).merges;
+  const folded = foldStackedUpdates(changes);
+  return withMisplaced(walkMerges(folded, baseElement, onConflict).merges, folded, baseElement);
 }
 
-/** An element's `toJSON()` as the base has it now, or undefined when it has none. */
+/** The merges with the refusals of `misplacedEdits`, each in place of the field merge read for its element. */
+function withMisplaced(merges: LandingMerge[], folded: ReadonlyArray<Staged>, baseElement: BaseElement): LandingMerge[] {
+  const refused = misplacedEdits(folded, baseElement);
+  const ids = new Set(refused.map((merge) => merge.elementId));
+  const all = [...merges.filter((merge) => !ids.has(merge.elementId)), ...refused];
+  return all.some(isUnclear) ? all.map(naming(plannedMoves(folded), new Set(folded.map((change) => change.elementId)))) : all;
+}
+
+/**
+ * A refusal that names every id (`staged`, with a change of the plan's) of the moves it is one of, where they are more than the two it speaks of:
+ * unstaging some of them would leave an element at two ids and another at none.
+ */
+function naming(moves: ReadonlyArray<PlannedMove>, staged: ReadonlySet<string>): (merge: LandingMerge) => LandingMerge {
+  const chainOf = (id: string): string[] => {
+    const chain = new Set([id]);
+    for (let size = 0; size < chain.size; ) {
+      size = chain.size;
+      for (const { change, from } of moves) {
+        const ends = [change.elementId, String(from.path)];
+        if (ends.some((end) => chain.has(end))) ends.forEach((end) => chain.add(end));
+      }
+    }
+    return [...chain].filter((end) => staged.has(end)).sort();
+  };
+  return (merge) => {
+    const chain = merge.unclear ? chainOf(merge.elementId) : [];
+    return chain.length > 2 ? { ...merge, unclear: `${merge.unclear} (the plan moves elements between ${chain.join(", ")}: unstage them all)` } : merge;
+  };
+}
+
+/** An element's `toJSON()` as the base has it now, by its dotted or its stored id, or undefined when it has none. */
 export type BaseElement = (layer: string, elementId: string) => Record<string, unknown> | undefined;
+
+/** What a landing that keeps the base lands ({@link changesKeepingBase}). */
+export interface KeptBase<T> {
+  changes: T[];
+  merges: LandingMerge[];
+  /** The entries of `changes` with a field settled as the base's: one left with nothing to land writes nothing. */
+  settled: ReadonlySet<T>;
+}
 
 /**
  * The plan's changes as a landing that keeps the base makes them (#2337): for each field both the plan
@@ -434,28 +837,39 @@ export type BaseElement = (layer: string, elementId: string) => Record<string, u
 export function changesKeepingBase<T extends Staged>(
   changes: ReadonlyArray<T>,
   baseElement: BaseElement
-): { changes: T[]; merges: LandingMerge[] } {
-  const { merges, settled } = walkMerges(changes, baseElement, "keep-base");
+): KeptBase<T> {
+  const folded = foldStackedUpdates(changes);
+  const { merges, settled } = walkMerges(folded, baseElement, "keep-base");
+  const rewritten = new Set<T>();
   return {
-    changes: changes.map((change) => (settled.has(change) ? { ...change, ...settled.get(change) } : change)),
-    merges,
+    changes: folded.map((change) => {
+      const values = settled.get(change);
+      if (!values) return change;
+      const kept = { ...change, ...values };
+      rewritten.add(kept);
+      return kept;
+    }),
+    merges: withMisplaced(merges, folded, baseElement),
+    settled: rewritten,
   };
 }
 
 function walkMerges(
+  /** With the stacked updates folded. */
   changes: ReadonlyArray<Staged>,
   baseElement: BaseElement,
   onConflict: OnConflict
-): { merges: LandingMerge[]; settled: Map<Staged, { before: Record<string, unknown>; after: Record<string, unknown> }> } {
+): { merges: LandingMerge[]; settled: Map<Staged, UpdateSides> } {
   const merges: LandingMerge[] = [];
-  const settled = new Map<Staged, { before: Record<string, unknown>; after: Record<string, unknown> }>();
+  const settled = new Map<Staged, UpdateSides>();
   // Per element, the fields already left as the base's: a later update that doesn't change one must not record the old value.
   const left = new Map<string, Set<string>>();
   const current = new Map<string, Record<string, unknown> | undefined>();
   const ordered = changes
     .map((change, index) => ({ change, index }))
     .sort((a, b) => (a.change.sequenceNumber ?? a.index) - (b.change.sequenceNumber ?? b.index));
-  for (const { change } of ordered) {
+  for (const { change: staged } of ordered) {
+    let change = staged;
     const key = `${change.layerName}\u0000${change.elementId}`;
     // An add of an element that is there is skipped when it lands (`already-in-base`), so a later update
     // merges against the one there. After a delete, or an add of a new element, there is none to merge against.
@@ -466,14 +880,15 @@ function walkMerges(
       current.set(key, undefined);
       continue;
     }
+    change = asItLands(change, now);
     const before = recordedBefore(change);
-    const merge = mergeStagedUpdate(before, change.after, now, onConflict);
+    const merge = mergeStagedChange(change, now, onConflict);
     const stale = [...(left.get(key) ?? [])].filter((field) => merge.base.includes(field));
     const fields = [...new Set([...merge.settled, ...stale])];
     if (before && fields.length > 0) {
       // Both sides of the record take the base's value: the plan reads as not having changed the field.
       const values = fieldsOf(now);
-      settled.set(change, { before: takeFields(before, values, fields), after: takeFields(change.after, values, fields) });
+      settled.set(staged, asStaged(staged, change, { before: takeFields(before, values, fields), after: takeFields(change.after!, values, fields) }));
       left.set(key, new Set([...(left.get(key) ?? []), ...merge.settled]));
     }
     // A field an earlier update left as the base's and this one changes lands from the plan after all.
@@ -495,6 +910,8 @@ function walkMerges(
         conflicts: merge.conflicts,
         ...(merge.kept.length > 0 ? { kept: merge.kept } : {}),
         ...(merge.conflicting ? { conflicting: merge.conflicting } : {}),
+        ...(merge.unclear ? { unclear: merge.unclear } : {}),
+        ...(merge.moves ? { moves: merge.moves } : {}),
       });
     }
     // The element as this update leaves it, for the next update of the same element to be read against.
@@ -522,6 +939,10 @@ function conflictLine(c: LandingMerge): string {
   return `  - ${c.elementId}: ${were}${values.length > 0 ? ` (${values.join("; ")})` : ""}`;
 }
 
+function unclearLine(c: LandingMerge): string {
+  return `  - ${c.elementId}: ${c.unclear}. ${(c.conflicting ?? []).map(({ field, base, plan }) => `'${field}': the base has ${quoted(base)}, the plan ${quoted(plan)}`).join("; ")}`;
+}
+
 /** How to land a plan whose conflicting fields should stay as the base has them. */
 export const KEEP_BASE_HINT =
   'To keep the base\'s value of each and land the rest of the plan (a plan landing after the slices built from it, say), ' +
@@ -529,6 +950,15 @@ export const KEEP_BASE_HINT =
 
 /** What a refused landing says: each element and the fields both sides changed, and how to settle it. */
 export function conflictMessage(conflicts: ReadonlyArray<LandingMerge>): string {
+  const unclear = conflicts.filter(isUnclear);
+  if (unclear.length > 0) {
+    const others = conflicts.filter((c) => !isUnclear(c));
+    return (
+      `Elements were moved or replaced, and landing would put an edit on one it was not made to, or lose one:\n${unclear.map(unclearLine).join("\n")}\n` +
+      `Nothing was landed. For each, ${UNCLEAR_HINT}.` +
+      (others.length > 0 ? `\n${conflictMessage(others)}` : "")
+    );
+  }
   const lines = conflicts.map(conflictLine);
   return (
     `The base edited ${conflicts.length === 1 ? "an element" : `${conflicts.length} elements`} after the plan changed ` +
@@ -594,7 +1024,12 @@ export interface MergedFields {
 }
 
 export function mergedFields(merge: LandingMerge): MergedFields {
-  return { element: merge.elementId, landedFromPlan: merge.plan, keptFromBase: merge.base, ...(merge.kept ? { kept: merge.kept } : {}) };
+  return {
+    element: merge.elementId,
+    landedFromPlan: merge.plan,
+    keptFromBase: merge.base,
+    ...(merge.kept ? { kept: merge.kept } : {}),
+  };
 }
 
 /** The fields besides attributes that `model_update` and `dr update` set. */
@@ -629,9 +1064,9 @@ export function keptHint(merges: ReadonlyArray<FieldMerge>, when: "before" | "af
 /** The base model a landing reads. */
 type BaseModel = { getBaseLayer(name: string): Promise<{ getElement(id: string): { toJSON(): unknown } | undefined } | undefined> };
 
-/** The base's element by layer and id, for the layers the changeset updates, or undefined when it updates none. */
+/** The base's element by layer and id, for the layers the changeset updates, deletes or moves an element in, or undefined when it does none. */
 export async function baseElements(model: BaseModel, changes: ReadonlyArray<Staged>): Promise<BaseElement | undefined> {
-  const updated = changes.filter((change) => change.type === "update" && change.after && recordedBefore(change));
+  const updated = changes.filter((change) => ((change.type === "delete" || (change.type === "update" && change.after)) && recordedBefore(change)) || (change.type === "add" && change.madeOn));
   if (updated.length === 0) return undefined;
   const layers = new Map<string, Awaited<ReturnType<BaseModel["getBaseLayer"]>>>();
   for (const name of new Set(updated.map((change) => change.layerName))) layers.set(name, await model.getBaseLayer(name));
@@ -658,7 +1093,7 @@ export async function readLandingMerges(
 export async function readChangesKeepingBase<T extends Staged>(
   model: BaseModel,
   changeset: { changes: ReadonlyArray<T> }
-): Promise<{ changes: T[]; merges: LandingMerge[] }> {
+): Promise<KeptBase<T>> {
   const base = await baseElements(model, changeset.changes);
-  return base ? changesKeepingBase(changeset.changes, base) : { changes: [...changeset.changes], merges: [] };
+  return base ? changesKeepingBase(changeset.changes, base) : { changes: [...changeset.changes], merges: [], settled: new Set() };
 }

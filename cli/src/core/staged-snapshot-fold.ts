@@ -1,7 +1,9 @@
 // The one rule for folding an update into the snapshot an earlier staged change holds: shared by
 // MutationHandler (a repeat update, an update of an add) and the staged-changeset storage (#2053, #2238).
 
-import { fieldsOf, landingOver, sameField, setBackFields, takeFields, type RebasedField } from "./landing-merge.js";
+import type { Change } from "./changeset.js";
+// landing-merge.ts imports this module too: neither may use the other while it loads, only inside functions.
+import { fieldsOf, isElementRecord, landingOver, sameField, setBackFields, takeFields, withUsableBefore, type RebasedField, takerOf } from "./landing-merge.js";
 import { readStagedSourceReference, setStagedSourceReference } from "./staged-source-reference.js";
 
 type Snapshot = Record<string, unknown>;
@@ -39,9 +41,11 @@ export function foldIntoSnapshot(earlierAfter: Snapshot, before: Snapshot | unde
 }
 
 /** A staged update's two snapshots. */
-interface Update {
+export interface SnapshotUpdate {
   before: Snapshot;
   after: Snapshot;
+  /** The element it was made on, where it says so (`Change.madeOn`): another than `before`'s when it replaces that one (`takerOf`). */
+  madeOn?: Snapshot;
 }
 
 /**
@@ -51,31 +55,71 @@ interface Update {
  * the field and the landing would keep the base's. So is any change to a list of entries (accepted gaps),
  * which is put on the base's list (`setBackFields`). `rebased` lists those that land over the base's.
  *
+ * One that replaces the element (`takerOf`) lands whole whatever the base has, so its `before` is kept
+ * as it is (#2775). Once the base has the element that took the id, the caller sends the edit it is (`asItLands`).
+ *
  * `base` is the element as the landing will meet it. Without it, what the update saw stands in: a value
  * that is not the plan's own can only have come from the base.
  */
-export function foldUpdate(staged: Update, update: Update, base?: Snapshot): Update & { rebased: RebasedField[] } {
+export function foldUpdate(staged: SnapshotUpdate, update: SnapshotUpdate, base?: Snapshot): SnapshotUpdate & { rebased: RebasedField[] } {
   const after = foldIntoSnapshot(staged.after, update.before, update.after);
+  if (takerOf(staged)) return { before: staged.before, after, madeOn: staged.madeOn, rebased: [] };
+  const madeOn = staged.madeOn ? { madeOn: staged.madeOn } : {};
   const [found, planned, seen, left] = [staged.before, staged.after, update.before, update.after].map(fieldsOf);
   const now = base ? fieldsOf(base) : new Map([...seen].map(([field, value]) => [field, sameField(value, planned.get(field)) ? found.get(field) : value]));
   const set = setBackFields(found, planned, seen, left, now);
   const fields = [...set.keys()];
-  if (fields.length === 0) return { before: staged.before, after, rebased: [] };
-  return { before: takeFields(staged.before, now, fields), after: takeFields(after, set, fields), rebased: landingOver(found, set, now) };
+  if (fields.length === 0) return { before: staged.before, after, ...madeOn, rebased: [] };
+  return { before: takeFields(staged.before, now, fields), after: takeFields(after, set, fields), ...madeOn, rebased: landingOver(found, set, now) };
 }
 
 /**
  * Several updates of one element, as an older version stacked them, as the one update they amount to:
  * each folded into the ones before it, so a value a later one only saw in the base is not taken for the
- * plan's. A snapshot that says nothing about the source reference changes nothing about it (#2335).
+ * plan's. A snapshot that says nothing about the source reference changes nothing about it (#2335). A
+ * later one that recorded no element it was made on is read as made on what the ones before it leave
+ * (#2765): its snapshot is the plan's last word, and against the base it could read as no change.
  */
-export function foldStacked(updates: ReadonlyArray<Update>): Update {
+export function foldStacked(updates: ReadonlyArray<SnapshotUpdate>): SnapshotUpdate {
   const [first, ...rest] = updates;
-  return rest.reduce<Update>((folded, { before, after }) => {
+  return rest.reduce<SnapshotUpdate>((folded, update) => {
+    const { before, after } = withUsableBefore(update, folded.after);
     const [was, is] = [readStagedSourceReference(before), readStagedSourceReference(after)];
     const [from, to] = [{ ...before }, { ...after }];
     setStagedSourceReference(from, was.value);
     setStagedSourceReference(to, is.present ? is.value : was.value);
     return foldUpdate(folded, { before: from, after: to });
-  }, { before: first.before, after: first.after });
+  }, first);
+}
+
+/**
+ * A plan's changes with the several updates of one element an older version stacked read as the one
+ * they amount to ({@link foldStacked}), in the first one's place: what the next write of that element
+ * makes of them in the file. The landing and the views read a plan through it, so they say the same before
+ * and after that write (#2765). It leaves alone an element the plan also adds or deletes, as the write
+ * does, and one whose first update has no usable `before`: that one lands whole, on the base the write
+ * would give it as its `before`.
+ * Returns the changes in the order given, and the same objects but for the ones it folds.
+ */
+export function foldStackedUpdates<T extends Change & { sequenceNumber?: number }>(changes: ReadonlyArray<T>): T[] {
+  const byElement = new Map<string, T[]>();
+  for (const change of changes) {
+    if (change.type.startsWith("relationship-")) continue;
+    const key = `${change.layerName}\u0000${change.elementId}`;
+    byElement.set(key, [...(byElement.get(key) ?? []), change]);
+  }
+  const folded = new Map<T, T | undefined>();
+  for (const own of byElement.values()) {
+    if (own.length < 2 || own.some((c) => c.type !== "update" || !c.after)) continue;
+    const [first, ...rest] = own
+      .map((change, index) => ({ change, at: change.sequenceNumber ?? index }))
+      .sort((a, b) => a.at - b.at)
+      .map(({ change }) => change);
+    if (!isElementRecord(first.before)) continue;
+    const { before, after } = foldStacked([first, ...rest] as SnapshotUpdate[]);
+    folded.set(first, { ...first, before, after, timestamp: rest[rest.length - 1].timestamp });
+    for (const change of rest) folded.set(change, undefined);
+  }
+  if (folded.size === 0) return [...changes];
+  return changes.flatMap((change) => (folded.has(change) ? (folded.get(change) ?? []) : change));
 }
