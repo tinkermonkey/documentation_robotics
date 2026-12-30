@@ -177,7 +177,9 @@ export function diffBriefs(then: BriefSide, now: BriefSide, since: number, extra
   const existsThen = (id: string) => exists(thenOps.get(id), nowOps.get(id));
   const existsNow = (id: string) => exists(nowOps.get(id), thenOps.get(id));
 
-  const gapKey = (g: BriefGap) => `${g.kind}|${g.element}|${g.kind === "peer-pattern" ? g.detail.replace(/^\d+ of \d+ /, "") : g.detail}`;
+  // A peer gap is its connection: its counts, and which peers show it, move without the gap closing.
+  const gapKey = (g: BriefGap) =>
+    `${g.kind}|${g.element}|${g.kind === "peer-pattern" && g.connection ? `${g.connection.direction}|${g.connection.predicate}|${g.connection.otherType}` : g.detail}`;
   const thenGaps = new Map(then.brief.gaps.map((g) => [gapKey(g), g]));
   const nowGaps = new Map(now.brief.gaps.map((g) => [gapKey(g), g]));
 

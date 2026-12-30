@@ -434,8 +434,9 @@ describe("changeset_brief sections: long lists page, nothing is dropped (#1183, 
       feedback: 53,
     };
     // Every section but the ones that are not lists, and the delta and drift (paged below).
-    // unreferenced is paged by the same list helper; its own test is above (#1353).
-    const notLists = ["changeset", "drift", "delta", "summary", "byLayer", "reach", "changesByType", "unreferenced"];
+    // unreferenced is paged by the same list helper; its own test is above (#1353). descriptionMentions is
+    // two lists, paged in changeset-brief-plan-faults.test.ts (#2710).
+    const notLists = ["changeset", "drift", "delta", "summary", "byLayer", "reach", "changesByType", "unreferenced", "descriptionMentions"];
     const listSections = BRIEF_SECTIONS.filter((section) => !notLists.includes(section));
     expect(Object.keys(expected).sort()).toEqual([...listSections].sort());
     for (const section of listSections) {
