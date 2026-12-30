@@ -20,7 +20,7 @@ import { trackModelWrite } from "./model-write-tracker.js";
 import { getErrorMessage } from "../utils/errors.js";
 import type { Changeset, StagedChange } from "./changeset.js";
 import { changedFields } from "./changeset-summary.js";
-import { asItLands, asStaged, rebaseRestated, takeFields, withUsableBefore, type RebasedField } from "./landing-merge.js";
+import { asItLands, asStaged, rebaseRestated, takeFields, withUsableBefore, type RebasedField, takerOf } from "./landing-merge.js";
 import { foldIntoSnapshot, foldStacked, type SnapshotUpdate } from "./staged-snapshot-fold.js";
 
 export type MutationType = "add" | "update" | "delete";
@@ -139,7 +139,7 @@ export class MutationHandler {
     const changeset = await writeTarget();
     if (!changeset || changeset.status !== "staged") return [];
     const updates = await this.stagedUpdatesToFoldInto(changeset, element);
-    if (updates.length === 0 || updates.some((c) => c.renamedFrom)) return [];
+    if (updates.length === 0 || updates.some((c) => takerOf(c))) return [];
     const { before, after: earlier } = foldStacked(updates);
     const sent = element.toJSON() as unknown as Record<string, unknown>;
     return (await this.rebase(changeset, before, earlier, { before: sent, after: sent }, restated)).rebased.map(({ field }) => field);
@@ -305,7 +305,7 @@ export class MutationHandler {
         const after = foldIntoSnapshot(earlier.after, this.context.before, this.context.after);
         const call = { before: this.context.before, after: this.context.after };
         // An update that replaces the element lands whole: there is nothing of the base's to decide against (#2775).
-        const { before, set, rebased } = earlier.renamedFrom
+        const { before, set, rebased } = takerOf(earlier)
           ? { before: earlier.before, set: new Map<string, unknown>(), rebased: [] }
           : await this.rebase(activeChangeset, earlier.before, earlier.after, call, options.restated);
         await this.stagingManager.restage(activeChangeset.id, earlier.elementId, {
@@ -353,7 +353,7 @@ export class MutationHandler {
     restated?: (field: string) => boolean
   ): Promise<void> {
     const { elementId } = stacked[0];
-    if (stacked.some((c) => c.renamedFrom)) return;
+    if (stacked.some((c) => takerOf(c))) return;
     const earlier = foldStacked(stacked);
     const folded = (await this.stagingManager.load(changeset.id))?.changes.find(
       (c) => c.type === "update" && c.elementId === elementId

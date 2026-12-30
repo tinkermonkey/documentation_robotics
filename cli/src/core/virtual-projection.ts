@@ -41,7 +41,7 @@ function stagedAcceptedGaps(
  * An element with a staged update applied: the element its landing would leave (`mergeStagedChange`), so
  * the view shows what lands (#2732). Its path and metadata stay the element's own.
  */
-function updatedElement(existing: Element, change: Pick<Change, "before" | "after" | "renamedFrom">): Element {
+function updatedElement(existing: Element, change: Pick<Change, "before" | "after" | "madeOn">): Element {
   const { record } = mergeStagedChange(change, existing.toJSON() as unknown as Record<string, unknown>);
   return new ElementClass({
     ...(record as unknown as ConstructorParameters<typeof ElementClass>[0]),

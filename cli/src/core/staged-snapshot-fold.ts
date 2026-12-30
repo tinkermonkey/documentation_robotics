@@ -3,7 +3,7 @@
 
 import type { Change } from "./changeset.js";
 // landing-merge.ts imports this module too: neither may use the other while it loads, only inside functions.
-import { fieldsOf, isElementRecord, landingOver, sameField, setBackFields, takeFields, withUsableBefore, type RebasedField } from "./landing-merge.js";
+import { fieldsOf, isElementRecord, landingOver, sameField, setBackFields, takeFields, withUsableBefore, type RebasedField, takerOf } from "./landing-merge.js";
 import { readStagedSourceReference, setStagedSourceReference } from "./staged-source-reference.js";
 
 type Snapshot = Record<string, unknown>;
@@ -44,8 +44,8 @@ export function foldIntoSnapshot(earlierAfter: Snapshot, before: Snapshot | unde
 export interface SnapshotUpdate {
   before: Snapshot;
   after: Snapshot;
-  /** Set when it replaces the element rather than edits it (`Change.renamedFrom`). */
-  renamedFrom?: Snapshot;
+  /** The element it was made on, where it says so (`Change.madeOn`): another than `before`'s when it replaces that one (`takerOf`). */
+  madeOn?: Snapshot;
 }
 
 /**
@@ -55,7 +55,7 @@ export interface SnapshotUpdate {
  * the field and the landing would keep the base's. So is any change to a list of entries (accepted gaps),
  * which is put on the base's list (`setBackFields`). `rebased` lists those that land over the base's.
  *
- * One that replaces the element (`renamedFrom`) lands whole whatever the base has, so its `before` is kept
+ * One that replaces the element (`takerOf`) lands whole whatever the base has, so its `before` is kept
  * as it is (#2775). Once the base has the element that took the id, the caller sends the edit it is (`asItLands`).
  *
  * `base` is the element as the landing will meet it. Without it, what the update saw stands in: a value
@@ -63,13 +63,14 @@ export interface SnapshotUpdate {
  */
 export function foldUpdate(staged: SnapshotUpdate, update: SnapshotUpdate, base?: Snapshot): SnapshotUpdate & { rebased: RebasedField[] } {
   const after = foldIntoSnapshot(staged.after, update.before, update.after);
-  if (staged.renamedFrom) return { before: staged.before, after, renamedFrom: staged.renamedFrom, rebased: [] };
+  if (takerOf(staged)) return { before: staged.before, after, madeOn: staged.madeOn, rebased: [] };
+  const madeOn = staged.madeOn ? { madeOn: staged.madeOn } : {};
   const [found, planned, seen, left] = [staged.before, staged.after, update.before, update.after].map(fieldsOf);
   const now = base ? fieldsOf(base) : new Map([...seen].map(([field, value]) => [field, sameField(value, planned.get(field)) ? found.get(field) : value]));
   const set = setBackFields(found, planned, seen, left, now);
   const fields = [...set.keys()];
-  if (fields.length === 0) return { before: staged.before, after, rebased: [] };
-  return { before: takeFields(staged.before, now, fields), after: takeFields(after, set, fields), rebased: landingOver(found, set, now) };
+  if (fields.length === 0) return { before: staged.before, after, ...madeOn, rebased: [] };
+  return { before: takeFields(staged.before, now, fields), after: takeFields(after, set, fields), ...madeOn, rebased: landingOver(found, set, now) };
 }
 
 /**

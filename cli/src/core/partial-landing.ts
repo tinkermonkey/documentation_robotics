@@ -12,7 +12,11 @@
  * - a link whose ends will both be in the model once the part lands (or already are) lands with the
  *   part when it touches a chosen element, unless `leaveStaged` names it (#2290): what such a link
  *   describes may not be built yet, so the part lists the ones it takes to elements it does not
- *   land (`linksToBase`) for the caller to check.
+ *   land (`linksToBase`) for the caller to check;
+ * - an element the plan moves to another id lands with both halves of the move, what puts it at the new id and
+ *   what takes it from the old one, or not at all: `include` brings the other half, and any other policy
+ *   refuses. With one half landed, nothing says that the other is a move, and it would lose what the base
+ *   gives the element in between (#2775).
  *
  * The landing itself (changeset_commit) writes the chosen changes into a new changeset, lands that
  * through the ordinary commit, and takes them out of the plan. See mcp/tools/changeset-commit.ts.
@@ -24,6 +28,7 @@ import { countStagedChanges } from "./changeset-summary.js";
 import { ChangesetGraph } from "./changeset-graph.js";
 import type { Model } from "./model.js";
 import { milestoneScope, scopeViewOfGraph } from "./milestone-scope.js";
+import { plannedMoves } from "./landing-merge.js";
 import { CLIError, ErrorCategory } from "../utils/errors.js";
 
 /** What to do with links that cross the boundary of the part. */
@@ -69,15 +74,24 @@ export interface CrossingLink {
   outside: string;
 }
 
+/** An element the plan moves, of which the part takes one half: `outside` is the id of the other. */
+export interface SplitMove {
+  from: string;
+  to: string;
+  outside: string;
+}
+
 export interface PartPlan {
   /** How the part was chosen, in words. */
   selection: string;
   /** Elements whose changes land, including the ones `include` brought along. */
   elements: string[];
-  /** The elements `include` brought along because a chosen element's link reaches them. */
+  /** The elements `include` brought along: a chosen element's link reaches them, or they are the other half of its move. */
   included: string[];
   /** The links that brought each of `included` along (the far end is `outside`). */
   includedVia: CrossingLink[];
+  /** The moves that brought each of `included` along. */
+  includedMoves: SplitMove[];
   /** Sequence numbers of the staged changes that land (elements' and links'). */
   sequences: number[];
   /** Links that land (adds and removals), each counted once. */
@@ -207,6 +221,18 @@ export async function planPartialLanding(model: Model, changeset: Changeset, sel
     return crossing;
   };
 
+  // Moves that the part takes one half of, while the base still has the element where the plan takes it from.
+  const splitMoves = async (part: Set<string>) => {
+    const split: SplitMove[] = [];
+    for (const { change, from: found, leaves } of plannedMoves(changes)) {
+      const [from, to] = [String(found.path), change.elementId].map((id) => graph.resolve(id));
+      if (!leaves || part.has(from) === part.has(to)) continue;
+      const now = (await model.getBaseLayer(change.layerName))?.getElement(from);
+      if (now && (now.id === found.id || now.name === found.name)) split.push({ from, to, outside: part.has(from) ? to : from });
+    }
+    return split;
+  };
+
   let crossing = crossingOf(chosen);
   const included: string[] = [];
   const includedVia: CrossingLink[] = [];
@@ -220,8 +246,27 @@ export async function planPartialLanding(model: Model, changeset: Changeset, sel
       }
     }
     includedVia.push(...first.filter((link) => included.includes(link.outside)));
-    crossing = crossingOf(chosen);
   }
+  let split = await splitMoves(chosen);
+  if (split.length > 0 && policy !== "include") {
+    const outside = [...new Set(split.map((move) => move.outside))].sort();
+    throw new CLIError(
+      `The part chosen (${how.join(", ")}) takes one half of ${split.length} move(s): ${split.map((move) => `the plan moves ${move.from} to ${move.to}, and ${move.outside} is not in the part`).join("; ")}. Nothing was landed.`,
+      ErrorCategory.USER,
+      [`Add to ids: ${outside.join(", ")}`, 'Or crossing: "include" lands the other half with the part']
+    );
+  }
+  const includedMoves: SplitMove[] = [];
+  // A swap's halves are halves of each other's moves, so what comes along can bring more.
+  for (; split.length > 0; split = await splitMoves(chosen)) {
+    for (const move of split) {
+      if (chosen.has(move.outside)) continue;
+      chosen.add(move.outside);
+      included.push(move.outside);
+      includedMoves.push(move);
+    }
+  }
+  if (included.length > 0) crossing = crossingOf(chosen);
 
   // What lands: every change to a chosen element, and each link that touches a chosen element and
   // whose other end is chosen, or in the base, or not staged-added (a link left on the boundary stays).
@@ -280,6 +325,7 @@ export async function planPartialLanding(model: Model, changeset: Changeset, sel
     elements: [...chosen].sort(),
     included,
     includedVia,
+    includedMoves,
     sequences,
     relationships: counted(taken.map((link) => link.change)),
     changes: counted(changes.filter((c) => landing.has(c.sequenceNumber))),

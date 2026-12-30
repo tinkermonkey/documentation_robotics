@@ -1,8 +1,10 @@
 /**
  * Whatever order a plan and the base move, replace, edit and delete elements in, a landing puts no
  * edit on another element than the one it was made to, and loses no value the base set without
- * refusing or naming it (#2775). The orders are generated: each element has its name for good, and
- * each value says who set it on which element, so what a landing did is read from the values alone.
+ * refusing or naming it (#2775), whether the plan lands whole or in parts. The orders are generated: each
+ * element has a size of its own for good (names move with ids), and each value says who set it on which
+ * element, so what a landing did is read from the values alone. Links are staged and moved along, and where
+ * they end up is not checked: a link names its ends by their ids alone.
  *
  * DR_LANDING_ORDERS=<n> tries more orders than the few a normal run does (about two seconds each).
  */
@@ -21,6 +23,9 @@ import { clearModelCache } from "../../../src/mcp/tools/shared.js";
 
 const ORDERS = Number(process.env.DR_LANDING_ORDERS ?? 12);
 const NAMES = ["thing", "other", "third"];
+/** The one attribute no order changes: which element it is, whatever its id and name. */
+const SIZES: Record<string, string> = { thing: "s", other: "m", third: "l" };
+const PERSONA = "product.persona.buyer";
 const PREFIX = "product.feature.";
 const FIELDS = ["description", "documentation"] as const;
 
@@ -53,9 +58,9 @@ async function places(of: "base" | "view"): Promise<Places> {
   const model = await Model.load(rootPath);
   const layer = of === "base" ? await model.getBaseLayer("product") : await model.getLayer("product");
   return Object.fromEntries(
-    (layer?.listElements() ?? []).map((e) => [
+    (layer?.listElements() ?? []).filter((e) => e.path.startsWith(PREFIX)).map((e) => [
       e.path,
-      { who: e.name, description: e.description ?? "", documentation: String(e.attributes?.documentation ?? "") },
+      { who: NAMES.find((name) => SIZES[name] === e.attributes?.size)!, description: e.description ?? "", documentation: String(e.attributes?.documentation ?? "") },
     ])
   );
 }
@@ -89,6 +94,8 @@ describe("a landing keeps each element's values its own, in any order of moves a
     /** When each side set a value, and when the plan let an element go. */
     const set = { plan: new Map<string, number>(), base: new Map<string, number>() };
     const gone = new Map<string, number>();
+    /** Elements the base moved to an id nothing had: it doesn't say so, and the plan may have them where it put them as well. */
+    const movedInBase = new Set<string>();
     let clock = 0;
 
     await ok("changeset_create", { name: "start", description: "Three elements" });
@@ -98,15 +105,17 @@ describe("a landing keeps each element's values its own, in any order of moves a
         type: "feature",
         name,
         description: `start-${name}`,
-        attributes: { priority: "high", status: "planned", documentation: `start-${name}` },
+        attributes: { priority: "high", status: "planned", size: SIZES[name], documentation: `start-${name}` },
       })),
     });
+    await ok("model_add", { layer: "product", type: "persona", name: "buyer", attributes: { category: "primary", proficiency: "novice" } });
     await ok("changeset_commit", { changeset: "start" });
     await ok("changeset_create", { name: "plan", description: "The plan" });
 
     // A call may be refused (a rename over a conflict): the order goes on without it.
     const act = async (side: "plan" | "base", kinds: string[]): Promise<void> => {
       const now = await places("view");
+      const names = Object.fromEntries(((await (await Model.load(rootPath)).getLayer("product"))?.listElements() ?? []).map((e) => [e.path, e.name]));
       const here = Object.keys(now);
       if (here.length === 0) return;
       const kind = pick(kinds);
@@ -123,16 +132,58 @@ describe("a landing keeps each element's values its own, in any order of moves a
       }
       if (kind === "take" && b && (await does("model_delete", { id: b }))) await rename(a, b);
       if (kind === "swap" && b && (await rename(a, free)) && (await rename(b, a))) await rename(free, b);
-      if (kind === "move") await rename(a, free);
+      if (kind === "move" && (await rename(a, free)) && side === "base") movedInBase.add(now[a].who);
+      if (kind === "take-name" && b && (await does("model_delete", { id: b })) && (await rename(a, b))) await does("model_update", { id: b, name: names[b] });
+      if (kind === "link") await does("relationship_add", { source: a, predicate: "serves", target: PERSONA });
       if (kind === "delete") await does("model_delete", { id: a });
       if (kind === "unstage") await does("changeset_unstage", { changeset: "plan", ids: [a] });
     };
     const staged = async (name: string) => (await new StagedChangesetStorage(rootPath).list()).find((c) => c.name === name)!.changes.length > 0;
 
+    /** Lands the plan, or the part of it `ids` names, and checks what that did. */
+    const land = async (ids?: string[]): Promise<string> => {
+      const part = ids ? { ids, crossing: pick(["refuse", "include"]) } : {};
+      const [before, shown] = [await places("base"), await places("view")];
+      let said = "";
+      for (const onConflict of ["refuse", "keep-base"]) {
+        const result = await call("changeset_commit", { changeset: "plan", onConflict, ...part });
+        clearModelCache();
+        said = result.content[0].text;
+        if (!result.isError) break;
+        expect(await places("base")).toEqual(before);
+        if (onConflict === "keep-base") return "refused";
+      }
+
+      const after = await places("base");
+      const wrong: string[] = [];
+      for (const [id, held] of Object.entries(after)) {
+        for (const field of FIELDS) if (held[field].split("-")[1] !== held.who) wrong.push(`${id} is ${held.who} and has ${held[field]}`);
+      }
+      for (const who of NAMES) {
+        const had = where(shown, who).length > 0 && (!ids || where(before, who).length > 0);
+        if (had && where(after, who).length === 0) wrong.push(`${who} is gone, though the plan has it`);
+        if (where(after, who).length > Math.max(1, where(before, who).length, where(shown, who).length) && !movedInBase.has(who)) wrong.push(`${who} is there twice`);
+      }
+      for (const [id, { who, ...values }] of Object.entries(before)) {
+        for (const value of Object.values(values)) {
+          const at = set.base.get(value);
+          if (at === undefined) continue;
+          const now = where(after, who);
+          const kept = now.some((e) => FIELDS.some((field) => e[field] === value || (values[field] === value && (set.plan.get(e[field]) ?? 0) > at)));
+          if (now.length > 0 && !kept) wrong.push(`${value} is lost`);
+          // An edit of an element the plan had let go already goes with it, and is named.
+          if (now.length === 0 && after[id] && at > (gone.get(who) ?? Infinity) && !said.includes(value)) wrong.push(`${value} went unnamed`);
+        }
+      }
+      expect({ order, wrong }).toEqual({ order, wrong: [] });
+      return "landed";
+    };
+
     const steps = 3 + Math.floor(next() * 5);
     for (let step = 0; step < steps; step++) {
-      if (next() < 0.6) {
-        await act("plan", ["edit", "edit", "take", "take", "swap", "move", "delete", "unstage"]);
+      const turn = next();
+      if (turn < 0.55) {
+        await act("plan", ["edit", "edit", "take", "take", "take-name", "swap", "move", "delete", "unstage", "link"]);
         const left = await places("view");
         for (const who of NAMES) {
           if (where(left, who).length > 0) gone.delete(who);
@@ -140,45 +191,20 @@ describe("a landing keeps each element's values its own, in any order of moves a
         }
         continue;
       }
+      if (turn < 0.65 && (await staged("plan"))) {
+        const ids = [pick([...NAMES, "spare"].map((name) => PREFIX + name))];
+        order.push(`part ${ids}: ${await land(ids)}`);
+        // Landed to its last change, the plan is a record.
+        if (!(await staged("plan"))) return;
+        await ok("changeset_activate", { changeset: "plan" });
+        continue;
+      }
       await ok("changeset_deactivate");
       await ok("changeset_create", { name: `base-${step}`, description: "The base moves" });
-      await act("base", ["edit", "edit", "edit", "take", "swap", "delete"]);
+      await act("base", ["edit", "edit", "edit", "take", "take-name", "swap", "move", "delete", "link"]);
       if (await staged(`base-${step}`)) await ok("changeset_commit", { changeset: `base-${step}` });
       await ok("changeset_activate", { changeset: "plan" });
     }
-    if (!(await staged("plan"))) return;
-
-    const [before, shown] = [await places("base"), await places("view")];
-    let said = "";
-    for (const onConflict of ["refuse", "keep-base"]) {
-      const result = await call("changeset_commit", { changeset: "plan", onConflict });
-      clearModelCache();
-      said = result.content[0].text;
-      if (!result.isError) break;
-      expect(await places("base")).toEqual(before);
-      if (onConflict === "keep-base") return;
-    }
-
-    const after = await places("base");
-    const wrong: string[] = [];
-    for (const [id, held] of Object.entries(after)) {
-      for (const field of FIELDS) if (held[field].split("-")[1] !== held.who) wrong.push(`${id} is ${held.who} and has ${held[field]}`);
-    }
-    for (const who of NAMES) {
-      if (where(shown, who).length > 0 && where(after, who).length === 0) wrong.push(`${who} is gone, though the plan has it`);
-      if (where(after, who).length > Math.max(1, where(shown, who).length)) wrong.push(`${who} is there twice`);
-    }
-    for (const [id, { who, ...values }] of Object.entries(before)) {
-      for (const value of Object.values(values)) {
-        const at = set.base.get(value);
-        if (at === undefined) continue;
-        const [now] = where(after, who);
-        const kept = now && FIELDS.some((field) => now[field] === value || (values[field] === value && (set.plan.get(now[field]) ?? 0) > at));
-        if (now && !kept) wrong.push(`${value} is lost`);
-        // An edit of an element the plan had let go already goes with it, and is named.
-        if (!now && after[id] && at > (gone.get(who) ?? Infinity) && !said.includes(value)) wrong.push(`${value} went unnamed`);
-      }
-    }
-    expect({ order, wrong }).toEqual({ order, wrong: [] });
+    if (await staged("plan")) order.push(`whole: ${await land()}`);
   }, 60_000);
 });

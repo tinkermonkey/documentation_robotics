@@ -129,14 +129,16 @@ export interface Change {
    */
   origin?: ChangeOrigin;
   /**
-   * On the add or update a rename stages: the element whose content it carries under another id, as the
-   * plan found it at its old one, with its stored `id` and `path` (#2775). On an update it means that
-   * element took the id of one the plan deleted, so the update replaces the element at `elementId`; once
-   * the base has the one that took the id, this is the `before` to merge against. Absent in changesets
-   * staged before it; an older version that writes to the changeset drops it, and then merges the update
-   * as an edit.
+   * The element the change was made on, as the plan found it, with its stored `id` and `path` (#2775).
+   * Written where `before` doesn't say it: on the add or update a rename stages, whose content is that of an
+   * element at another id. Where it is another element than `before`'s, the update gives the id to it and
+   * replaces the one there (`takerOf`); once the base has the one that took the id, this is the `before` to
+   * merge against. Any change may carry it: an edit or a delete whose `madeOn` is `before`'s element is an
+   * ordinary one, and on a link it is kept as it is (room for both ends, `{ source, target }`). Absent in
+   * changesets staged before it; an older version that writes to the changeset drops it, and then merges the
+   * update as an edit.
    */
-  renamedFrom?: Record<string, unknown>;
+  madeOn?: Record<string, unknown>;
 }
 
 /**
@@ -179,7 +181,7 @@ export interface UnstagedChange {
  * and unstaged. Its `origin` stays, so an unstaged change still says who decided it.
  */
 export function compactChange(change: Change): Change {
-  const { type, elementId, layerName, before, after, timestamp, origin, renamedFrom } = change;
+  const { type, elementId, layerName, before, after, timestamp, origin, madeOn } = change;
   const keepBefore = before !== undefined && before !== null && type !== "add" && type !== "relationship-add";
   return {
     type,
@@ -189,7 +191,7 @@ export function compactChange(change: Change): Change {
     ...(after !== undefined && after !== null ? { after } : {}),
     ...(timestamp !== undefined ? { timestamp } : {}),
     ...(origin ? { origin } : {}),
-    ...(renamedFrom ? { renamedFrom } : {}),
+    ...(madeOn ? { madeOn } : {}),
   };
 }
 
@@ -472,7 +474,7 @@ export class Changeset {
     this.modified = data.modified;
     // Store changes; preserve sequenceNumber if present from storage
     this.changes = (data.changes || []).map((change) => {
-      const { type, elementId, layerName, before, after, timestamp, sequenceNumber, origin, renamedFrom } = change as any;
+      const { type, elementId, layerName, before, after, timestamp, sequenceNumber, origin, madeOn } = change as any;
       const result: any = { type, elementId, layerName, before, after, timestamp };
       // Preserve sequenceNumber if it exists (from loaded StagedChange)
       if (typeof sequenceNumber === "number") {
@@ -480,7 +482,7 @@ export class Changeset {
       }
       // Who decided it (codebase_extract's changes), kept through every load and save.
       if (origin && typeof origin === "object") result.origin = origin;
-      if (renamedFrom && typeof renamedFrom === "object") result.renamedFrom = renamedFrom;
+      if (madeOn && typeof madeOn === "object") result.madeOn = madeOn;
       return result as Change;
     });
     this.status = data.status || "staged";

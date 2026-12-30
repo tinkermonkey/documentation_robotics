@@ -21,7 +21,7 @@ import { countStagedChanges } from "./changeset-summary.js";
 import { sequenceOf } from "./changeset.js";
 import { contentHash, overlapConsequence, type BaseIndex, type ElementOverlapReason, type RelationshipOverlapReason } from "./changeset-base-index.js";
 import { elementFromRecord, relationshipKey, type GraphElement } from "./changeset-graph.js";
-import { fieldsOf as recordFields, mergeStagedUpdate, recordedBefore, sameField, type BaseElement } from "./landing-merge.js";
+import { fieldsOf as recordFields, mergeStagedUpdate, recordedBefore, sameField, type BaseElement, takerOf } from "./landing-merge.js";
 
 export type OverlapReason = ElementOverlapReason | RelationshipOverlapReason | "endpoint-changed-elsewhere" | "endpoint-added-elsewhere";
 
@@ -107,7 +107,7 @@ interface ElementTouch {
   afterRecord?: Record<string, unknown>;
   /** The changeset deletes the element and adds it again: it lands whole, merged with nothing. */
   replaced?: boolean;
-  /** The element the changeset gives this one's id to, as it found that one (`Change.renamedFrom`): it lands whole, and keeps the links on the id. */
+  /** The element the changeset gives this one's id to, as it found that one (`takerOf`): it lands whole, and keeps the links on the id. */
   taken?: Record<string, unknown>;
 }
 
@@ -168,7 +168,7 @@ function footprintOf(changeset: Changeset, resolve: (id: string) => string): Foo
         beforeRecord: known?.beforeRecord ?? recordedBefore(change),
         afterRecord: afterRecord ?? known?.afterRecord,
         ...(known?.replaced ? { replaced: true } : {}),
-        ...(known?.taken || change.renamedFrom ? { taken: known?.taken ?? change.renamedFrom } : {}),
+        ...(known?.taken || takerOf(change) ? { taken: known?.taken ?? takerOf(change) } : {}),
       });
     } else {
       // An element the changeset added and deletes again is nothing to land.

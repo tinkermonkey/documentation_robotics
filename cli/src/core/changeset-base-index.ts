@@ -30,7 +30,7 @@ import { BASE_INDEX_IGNORE, writeBaseIndexIgnore } from "./changeset-base-index-
 import { BaseSnapshotManager, CONTENT_SNAPSHOT_PREFIX, isContentSnapshot } from "./base-snapshot-manager.js";
 import { ChangesetGraph, elementFromRecord, relationshipKey, type GraphElement } from "./changeset-graph.js";
 import type { Model } from "./model.js";
-import { elementAt, isElementRecord, isUnclear, KEEP_BASE_HINT, keptHint, mergeSummary, readLandingMerges, unsentFields, type FieldMerge, type KeptField, type LandingMerge, type OnConflict, UNCLEAR_HINT } from "./landing-merge.js";
+import { elementAt, isElementRecord, isUnclear, KEEP_BASE_HINT, keptHint, mergeSummary, readLandingMerges, unsentFields, type FieldMerge, type KeptField, type LandingMerge, type OnConflict, UNCLEAR_HINT, takerOf } from "./landing-merge.js";
 
 export const BASE_INDEX_FILE = "base-index.json";
 
@@ -267,7 +267,7 @@ async function readMerges(
       if (entry.reason !== "changed-in-base" && !mine.some(isUnclear)) continue;
       if (mine.length === 0) {
         // The base has the element that took the id, just as the plan gave it: it is no edit of the one replaced (#2775).
-        const taking = changeset.changes.find((c) => c.renamedFrom && c.type === "update" && graph.resolve(c.elementId) === entry.id);
+        const taking = changeset.changes.find((c) => takerOf(c) && c.type === "update" && graph.resolve(c.elementId) === entry.id);
         const now = taking && (await model.getBaseLayer(taking.layerName))?.getElement(entry.id);
         if (now && elementAt(taking, now.toJSON() as unknown as Record<string, unknown>) === "took") landed.add(entry);
         continue;
@@ -710,7 +710,7 @@ export async function describeDrift(
       }
       if (change.type === "add") staged.adds.add(id);
       if (change.type === "delete") staged.deletes.add(id);
-      if (change.type === "update" && change.renamedFrom) staged.replaced.set(id, change);
+      if (change.type === "update" && takerOf(change)) staged.replaced.set(id, change);
       elementOps.set(id, change.type);
     }
   }

@@ -4714,14 +4714,16 @@ paths:
                             after: {}
                             origin:
                               $ref: "#/components/schemas/ChangeOrigin"
-                            renamedFrom:
+                            madeOn:
                               type: object
                               additionalProperties: {}
                               description:
-                                "On the add or update a rename stages: the element whose content it
-                                carries, as the plan found it under its old id.
-                                On an update, that element took the id of one
-                                the plan deleted: it replaces the one there.
+                                "The element the change was made on, as the plan found it, where
+                                before does not say it: on the add or update a
+                                rename stages, the element whose content it
+                                carries. On an update where it is another
+                                element than before (another stored id), that
+                                element takes the id and replaces the one there.
                                 Absent in older changesets"
                           required:
                             - type
@@ -4797,15 +4799,16 @@ paths:
                           description: New element state (for add/update operations)
                         origin:
                           $ref: "#/components/schemas/ChangeOrigin"
-                        renamedFrom:
+                        madeOn:
                           type: object
                           additionalProperties: {}
                           description:
-                            "On the add or update a rename stages: the element whose content it
-                            carries, as the plan found it under its old id. On
-                            an update, that element took the id of one the plan
-                            deleted: it replaces the one there. Absent in older
-                            changesets"
+                            "The element the change was made on, as the plan found it, where
+                            before does not say it: on the add or update a
+                            rename stages, the element whose content it carries.
+                            On an update where it is another element than before
+                            (another stored id), that element takes the id and
+                            replaces the one there. Absent in older changesets"
                         blockers:
                           type: array
                           items:

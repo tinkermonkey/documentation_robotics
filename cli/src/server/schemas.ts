@@ -891,8 +891,8 @@ export const ChangeOriginSchema = z.object({
 }).describe('Who decided this change (codebase_extract, and the relationship deletes of an upgrade record); absent on changes staged otherwise and in older changesets')
   .openapi('ChangeOrigin');
 
-const RenamedFromSchema = z.record(z.string(), z.unknown()).optional()
-  .describe('On the add or update a rename stages: the element whose content it carries, as the plan found it under its old id. On an update, that element took the id of one the plan deleted: it replaces the one there. Absent in older changesets');
+const MadeOnSchema = z.record(z.string(), z.unknown()).optional()
+  .describe('The element the change was made on, as the plan found it, where before does not say it: on the add or update a rename stages, the element whose content it carries. On an update where it is another element than before (another stored id), that element takes the id and replaces the one there. Absent in older changesets');
 
 /** A change as stored in a tombstone (compact: no `before` on an add). */
 const CompactChangeSchema = z.object({
@@ -903,7 +903,7 @@ const CompactChangeSchema = z.object({
   before: z.unknown().optional(),
   after: z.unknown().optional(),
   origin: ChangeOriginSchema.optional(),
-  renamedFrom: RenamedFromSchema,
+  madeOn: MadeOnSchema,
 });
 
 export const UnstagedChangeSchema = z.object({
@@ -1004,7 +1004,7 @@ export const ChangesetDetailSchema = z.object({
     before: z.unknown().optional().describe('Previous element state (for update/delete operations)'),
     after: z.unknown().optional().describe('New element state (for add/update operations)'),
     origin: ChangeOriginSchema.optional(),
-    renamedFrom: RenamedFromSchema,
+    madeOn: MadeOnSchema,
     blockers: z.array(DeleteBlockerSchema).optional()
       .describe('Delete changes of a staged changeset only: relationships in the projected model that still reference the deleted element and that the changeset does not delete'),
   })),

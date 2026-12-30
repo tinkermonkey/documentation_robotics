@@ -18,7 +18,7 @@ import { compactChange, nextSequenceNumber, sequenceOf } from "./changeset.js";
 import type { SourceReference } from "../types/source-reference.js";
 import { readStagedSourceReference, stagedSourceReference } from "./staged-source-reference.js";
 import { readAcceptedGaps, type AcceptedGap } from "./accepted-gaps.js";
-import { fieldsOf, mergeStagedChange, takeFields } from "./landing-merge.js";
+import { fieldsOf, mergeStagedChange, takeFields, takerOf } from "./landing-merge.js";
 import { foldStackedUpdates } from "./staged-snapshot-fold.js";
 import { loadDependencyChain, type MissingDependency } from "./changeset-dependencies.js";
 import { StagedChangesetStorage } from "./staged-changeset-storage.js";
@@ -167,7 +167,7 @@ export function changesetRevisionToken(changeset: Changeset, throughSequence?: n
         compact.before ?? null,
         compact.after ?? null,
         // Only when there is one, so the token of a changeset without it is what it was.
-        ...(compact.renamedFrom ? [compact.renamedFrom] : []),
+        ...(compact.madeOn ? [compact.madeOn] : []),
       ])
     );
     hash.update("\n");
@@ -454,7 +454,7 @@ export class ChangesetGraph {
         if (merge && existing?.status === "unchanged" && element.before) {
           // A field the plan did not change is the base's before it too, so it is not shown as the plan's change.
           element.before = takeFields(element.before, fieldsOf(now!), merge.base);
-        } else if (!merge && existing && !change.renamedFrom && !readStagedSourceReference(change.after).present) {
+        } else if (!merge && existing && !takerOf(change) && !readStagedSourceReference(change.after).present) {
           // A snapshot that says nothing about the source reference keeps the element's, as landing it does (#2335).
           element.sourceReference = existing.sourceReference;
           if (existing.status === "unchanged" && existing.sourceReference && element.before) {

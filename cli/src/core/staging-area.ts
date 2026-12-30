@@ -47,7 +47,7 @@ import { Layer } from "./layer.js";
 import type { CommitProgress } from "./commit-progress.js";
 import { canonicalStagedSnapshot } from "./staged-source-reference.js";
 import { stampUpdatedMetadata } from "./element.js";
-import { landingConflicts, LandingConflictError, mergeStagedChange, readChangesKeepingBase, readLandingMerges, type LandingMerge, type OnConflict } from "./landing-merge.js";
+import { landingConflicts, LandingConflictError, mergeStagedChange, readChangesKeepingBase, readLandingMerges, type LandingMerge, type OnConflict, takerOf } from "./landing-merge.js";
 import { foldStackedUpdates } from "./staged-snapshot-fold.js";
 import { elementIdentifiers, Relationships } from "./relationships.js";
 import {
@@ -801,7 +801,7 @@ export class StagingAreaManager {
    */
   async amendInPlace(
     changesetId: string,
-    amendments: Array<{ index: number; elementId: string; layerName: string; after: Record<string, unknown>; before?: Record<string, unknown>; renamedFrom?: Record<string, unknown> }>
+    amendments: Array<{ index: number; elementId: string; layerName: string; after: Record<string, unknown>; before?: Record<string, unknown>; madeOn?: Record<string, unknown> }>
   ): Promise<number[]> {
     if (amendments.length === 0) return [];
     this.validateChangesetId(changesetId);
@@ -1796,9 +1796,10 @@ export class StagingAreaManager {
                   // getElement() returns a new wrapper each time, so Object.assign
                   // alone is discarded; updateElement() writes through to the graph.
                   layer.updateElement(element);
-                  if (change.renamedFrom && merge.dropped) {
+                  const taker = takerOf(change);
+                  if (taker && merge.dropped) {
                     if (!taken.has(layer)) taken.set(layer, new Map());
-                    taken.get(layer)!.set(element.path || change.elementId, String(change.renamedFrom.id));
+                    taken.get(layer)!.set(element.path || change.elementId, String(taker.id));
                   }
                   result.committed += entriesOf(change);
                 } else {

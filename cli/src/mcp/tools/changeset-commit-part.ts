@@ -5,7 +5,8 @@
  *
  * What a landing does, in order:
  * 1. refuses, naming the crossing links, unless `crossing` says what to do with them ("include"
- *    brings the far ends of the links along, one level; "leave" keeps those links staged in the plan);
+ *    brings the far ends of the links along, one level; "leave" keeps those links staged in the plan),
+ *    and refuses a part that takes one half of a move, unless "include" brings the other (#2775);
  * 2. writes the chosen changes into a new staged changeset (`<plan>-landed-<hash of its changes>`),
  *    under the plan's base, and refuses (discarding it) when the part needs elements that are
  *    neither in the base nor in the part: checked by element, not by the status of the plans the
@@ -57,8 +58,8 @@ export const partFields = {
     .describe(
       "With a part chosen: what to do with staged links between a chosen element and an element the part does not take. " +
         '"refuse" (default): land nothing and list them (changeset_commit_preview lists them too). "include": the far end of ' +
-        'each link lands with the part (one level; links from those to others stay staged). "leave": land the part and keep ' +
-        "the crossing links staged in the plan."
+        'each link lands with the part (one level; links from those to others stay staged), as does the other half of a move. ' +
+        '"leave": land the part and keep the crossing links staged in the plan. A part never takes one half of a move.'
     ),
   leaveStaged: z
     .array(
@@ -142,7 +143,10 @@ function includedBecause(plan: PartPlan) {
     const stays = plan.crossing.filter((l) => l.inside === id);
     return {
       element: id,
-      because: plan.includedVia.filter((l) => l.outside === id).map((l) => `${linkText(l)} (${l.inside} is in the part)`),
+      because: [
+        ...plan.includedVia.filter((l) => l.outside === id).map((l) => `${linkText(l)} (${l.inside} is in the part)`),
+        ...plan.includedMoves.filter((move) => move.outside === id).map((move) => `the plan moves ${move.from} to ${move.to}, and both halves land together`),
+      ],
       ...(stays.length > 0 ? { linksStayStaged: stays.map((l) => `${linkText(l)} (not in the part: ${l.outside})`) } : {}),
     };
   });
