@@ -1834,6 +1834,7 @@ export function narrowVerifyReport<R extends VerifyReport>(report: R, filter: Ve
           : ""),
     },
     wholePlan: { summary: report.summary },
+    ...(report.descriptionOnly ? { descriptionOnly: narrowDescriptionOnly(report.descriptionOnly, keep, planned.elements) } : {}),
     // The elements the range's files name, kept by the same filter as the plan's (#2817). An empty list stays: none for this slice.
     ...(report.onChangedFiles ? { onChangedFiles: report.onChangedFiles.filter((l) => keep(l.id)) } : {}),
     ...(report.sourceReferences

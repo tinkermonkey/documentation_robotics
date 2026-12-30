@@ -651,6 +651,10 @@ describe("changeset_verify answers on a plan of ordinary size (#2923, #2885)", (
       expect(answer.descriptionOnly.attention.length).toBeLessThan(400);
       if (!("sections" in options)) expect(answer.page.totals["acceptedGaps.contradicted"]).toBe(300);
     }
+    // ids narrow the description-only check with everything else.
+    const one = fitVerifyReport(made, { ids: ["application.applicationfunction.made-up-7"] }) as any;
+    expect(one.descriptionOnly.attention).toEqual([made.descriptionOnly.attention[7]]);
+    expect(one.descriptionOnly.counts.elements).toBe(one.subset.planned.elements);
     made.extraction = { applied: true, reason: "made up" };
 
     // One entry larger than a tool result can't be paged smaller: the answer says so.
