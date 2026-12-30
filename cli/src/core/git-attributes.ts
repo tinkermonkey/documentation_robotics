@@ -59,8 +59,9 @@ async function ignoreTempFiles(projectRoot: string): Promise<void> {
   let text = "";
   try {
     text = await readFile(file, "utf-8");
-  } catch {
-    // none yet
+  } catch (error) {
+    // Only "not there" is a new file: writing over one that can't be read would lose its lines
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
   }
   if (text.split(/\r?\n/).some((line) => line.trim() === TEMP_FILE_IGNORE_RULE)) return;
   const head =

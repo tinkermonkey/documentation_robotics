@@ -7,7 +7,7 @@ import { CLIError, getErrorMessage } from "../utils/errors.js";
 import { SnapshotStorage } from "../audit/snapshot-storage.js";
 import { DifferentialAnalyzer } from "../audit/differential-analyzer.js";
 import { formatDifferentialAnalysis } from "../export/diff-formatters.js";
-import { writeFile, ensureDir } from "../utils/file-io.js";
+import { writeOutput, ensureDir } from "../utils/file-io.js";
 import path from "path";
 
 export interface AuditDiffOptions {
@@ -102,7 +102,7 @@ export async function auditDiffCommand(
       const outputDir = path.dirname(outputPath);
 
       await ensureDir(outputDir);
-      await writeFile(outputPath, output);
+      await writeOutput(outputPath, output);
 
       console.log(
         ansis.green(`✓ Differential analysis written to ${options.output}`),

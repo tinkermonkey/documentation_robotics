@@ -1837,7 +1837,7 @@ function throwIfRecord(refusal: RecordLandingError | null, changesetName: string
     throw new CLIError(refusal.message, ErrorCategory.USER, [
       plan ? `Land the plan instead: dr changeset commit "${plan.name}"` : "Land the plan it verifies instead",
       `Keep this record (landing the plan marks it recorded, and it is committed to git with the plan), or discard it: dr changeset delete "${changesetName}"`,
-      "To reconcile the model with code drift, extract without a plan active and land that changeset",
+      "To reconcile the model with code drift, extract without a plan active, with purpose reconcile, and land that changeset",
     ]);
   }
   throw new CLIError(refusal.message, ErrorCategory.USER, [

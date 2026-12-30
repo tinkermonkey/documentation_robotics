@@ -5,10 +5,10 @@
 
 import { describe, it, expect } from "bun:test";
 import { spawnSync } from "node:child_process";
-import { chmod, lstat, mkdir, mkdtemp, readdir, readFile, rm, stat, symlink, writeFile as plainWrite } from "node:fs/promises";
+import { chmod, chown, link, lstat, mkdir, mkdtemp, readdir, readFile, rm, stat, symlink, writeFile as plainWrite } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { atomicCopy, atomicWrite, TEMP_FILE, writeFile } from "../../../src/utils/file-io.js";
+import { atomicCopy, atomicWrite, TEMP_FILE, writeFile, writeOutput } from "../../../src/utils/file-io.js";
 
 async function withTestDir<T>(run: (dir: string) => Promise<T>): Promise<T> {
   const dir = await mkdtemp(join(tmpdir(), "dr-atomic-"));
@@ -95,6 +95,41 @@ describe("writing the files dr keeps (#2869)", () => {
       }
       expect((await readdir(join(dir, "links"))).sort()).toEqual(["later", "there"]);
       expect((await readdir(join(dir, "real"))).sort()).toEqual(["later", "there"]);
+    });
+  });
+
+  it.skipIf(process.platform === "win32")("keeps the file's group", async () => {
+    await withTestDir(async (dir) => {
+      const file = join(dir, "file");
+      await plainWrite(file, "old");
+      const { uid, gid } = await stat(file);
+      // A group this user can give a file, other than the one a new file here gets
+      const other = process.getgroups!().find((group) => group !== gid);
+      if (other === undefined) return;
+      await chown(file, uid, other);
+      await atomicWrite(file, "new");
+      expect((await stat(file)).gid).toBe(other);
+    });
+  });
+
+  it.skipIf(process.platform === "win32")("fails on a link to a folder, as a plain write does, and keeps the link", async () => {
+    await withTestDir(async (dir) => {
+      await mkdir(join(dir, "folder"));
+      await symlink("folder", join(dir, "link"));
+      await expect(atomicWrite(join(dir, "link"), "new")).rejects.toThrow();
+      await expect(atomicWrite(join(dir, "folder"), "new")).rejects.toThrow();
+      expect((await lstat(join(dir, "link"))).isSymbolicLink()).toBe(true);
+      expect((await readdir(dir)).sort()).toEqual(["folder", "link"]);
+    });
+  });
+
+  it("writes an output the user named in place", async () => {
+    await withTestDir(async (dir) => {
+      const file = join(dir, "report.md");
+      await plainWrite(file, "old");
+      await link(file, join(dir, "also"));
+      await writeOutput(file, "new");
+      expect(await readFile(join(dir, "also"), "utf-8")).toBe("new");
     });
   });
 

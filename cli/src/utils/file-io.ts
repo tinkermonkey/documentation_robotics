@@ -1,6 +1,7 @@
 import {
   access,
   chmod,
+  chown,
   copyFile as fsCopyFile,
   mkdir,
   readlink,
@@ -32,8 +33,15 @@ let tempSequence = 0;
 /** A temporary file of atomicWrite or atomicCopy (`<file>.<process>.<call>.tmp`): never a file to read. */
 export const TEMP_FILE = /\.\d+\.\d+\.tmp$/;
 
-/** Where a write to `path` lands and the mode it keeps; `inPlace` where a rename can't stand in for it. */
-async function writeTarget(path: string): Promise<{ path: string; mode?: number; inPlace?: boolean }> {
+/** Where a write to `path` lands, and what it keeps; `inPlace` where a rename can't stand in for it. */
+interface WriteTarget {
+  path: string;
+  mode?: number;
+  owner?: { uid: number; gid: number };
+  inPlace?: boolean;
+}
+
+async function writeTarget(path: string): Promise<WriteTarget> {
   let stats;
   try {
     stats = await stat(path);
@@ -42,15 +50,19 @@ async function writeTarget(path: string): Promise<{ path: string; mode?: number;
     if ((error as NodeJS.ErrnoException).code !== "ENOENT") return { path, inPlace: true };
     return { path: await linkEnd(path) };
   }
-  // A folder can't be renamed over: the write fails, as a plain write to one would
-  if (stats.isDirectory()) return { path };
-  // A pipe or a device (an output path such as /dev/stdout) is written to, never replaced
+  // A folder (or a link to one), a pipe or a device gets the plain write, never a rename over it
   if (!stats.isFile()) return { path, inPlace: true };
   const real = await realpath(path);
-  if (/^\/(dev|proc)\//.test(real)) return { path, inPlace: true };
   // A read-only file refuses a plain write, and a rename would replace it
   await access(real, constants.W_OK);
-  return { path: real, mode: stats.mode & 0o7777 };
+  return { path: real, mode: stats.mode & 0o7777, owner: { uid: stats.uid, gid: stats.gid } };
+}
+
+/** The replaced file's owner and group, as far as this process may set them: root both, anyone else the group. */
+async function keepOwner(path: string, { uid, gid }: { uid: number; gid: number }): Promise<void> {
+  await chown(path, uid, gid)
+    .catch(() => chown(path, -1, gid))
+    .catch(() => undefined);
 }
 
 /** The file a dangling link names, which a plain write would create; `path` itself when it is no link. */
@@ -69,8 +81,9 @@ async function linkEnd(path: string): Promise<string> {
  * that over it. A reader sees the old file or the new one, never a truncated, half-written or mixed
  * one (#2132, #2869), which writing the target in place allows.
  *
- * What a plain write keeps is kept: a symlink (its target is replaced), the file's mode, and the
- * refusal of a read-only file. The temp file is named for the process and the call, so two writers
+ * A symlink (its target is replaced), the file's mode and the refusal of a read-only file are kept
+ * as a plain write keeps them, and its owner and group as far as this process may set them. A hard
+ * link and extended attributes are not. The temp file is named for the process and the call, so two writers
  * of one path (two processes, or two calls at once) never share one: the last rename wins and each
  * file is whole. A failed write removes its temp file.
  */
@@ -85,7 +98,8 @@ async function replaceFile(
   const tempPath = `${target.path}.${process.pid}.${++tempSequence}.tmp`;
   try {
     await fill(tempPath, target.mode);
-    // The umask narrows the mode a new file is created with
+    if (target.owner) await keepOwner(tempPath, target.owner);
+    // Last: the umask narrows a new file's mode, and a change of owner clears its set-id bits
     if (target.mode !== undefined) await chmod(tempPath, target.mode);
     await rename(tempPath, target.path);
   } catch (error) {
@@ -152,8 +166,27 @@ export async function readFile(path: string): Promise<string> {
   }
 }
 
-/** Write content to a file: atomicWrite, so no reader of a file dr writes sees part of it. */
+/** Write a file dr keeps: atomicWrite, so no reader of one sees part of it. */
 export const writeFile = atomicWrite;
+
+/**
+ * Write a file the user named (`--output`) in place, as any tool does: a device, a pipe or a redirected
+ * stdout gets the content, and the file keeps its owner, its links and a folder that can't be written.
+ */
+export async function writeOutput(path: string, content: string): Promise<void> {
+  const span = startSpan("file.write", {
+    "file.path": path,
+    "file.size": content.length,
+    "file.created": !fsExistsSync(path),
+  });
+
+  try {
+    await mkdir(dirname(path), { recursive: true });
+    await fsWriteFile(path, content, "utf-8");
+  } finally {
+    endSpan(span);
+  }
+}
 
 /**
  * Read a JSON file

@@ -3,7 +3,7 @@
  */
 
 import ansis from "ansis";
-import { writeFile, ensureDir } from "../utils/file-io.js";
+import { writeOutput, ensureDir } from "../utils/file-io.js";
 import { getErrorMessage, CLIError } from "../utils/errors.js";
 import {
   formatAuditReport,
@@ -142,7 +142,7 @@ export async function auditCommand(options: AuditOptions): Promise<void> {
       const outputDir = path.dirname(outputPath);
 
       await ensureDir(outputDir);
-      await writeFile(outputPath, output);
+      await writeOutput(outputPath, output);
 
       console.log(ansis.green(`✓ Audit report written to ${options.output}`));
     } else {
