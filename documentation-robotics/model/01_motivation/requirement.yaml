@@ -915,6 +915,22 @@ motivation.requirement.an-upgrade-changes-only-what-it-says:
     created_at: 2026-11-20T18:10:01.918Z
     updated_at: 2026-12-29T02:57:19.593Z
     version: 3
+motivation.requirement.codebase-verify-reads-each-input-once-a-call:
+  id: 88818e26-1024-410c-b92e-eef187cee90f
+  path: motivation.requirement.codebase-verify-reads-each-input-once-a-call
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: Codebase verify reads each input once a call
+  description: One codebase_verify call reads the model once for its check (apart from the MCP server's cached copy, which the check is not handed), reads a changeset's changes only when an answer depends on it, and asks the card graph nothing it has already answered. Making it faster never changes an answer.
+  attributes:
+    requirementType: non-functional
+    priority: medium
+    obligation: should
+  metadata:
+    created_at: 2026-12-30T07:18:36.476Z
+    updated_at: 2026-12-30T07:18:36.476Z
+    version: 1
 motivation.requirement.decisions-stay-with-their-as-built-changeset:
   id: 34ac0b82-5091-407c-a31b-04ab08fc45da
   path: motivation.requirement.decisions-stay-with-their-as-built-changeset

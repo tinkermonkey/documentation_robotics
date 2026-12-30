@@ -90,9 +90,9 @@ interface Bound {
   elsewhere?: true;
 }
 
-export function readTestScopes(ts: typeof TS, fileName: string, text: string): TestScopes {
+export function readTestScopes(ts: typeof TS, fileName: string, text: string, sf?: TS.SourceFile): TestScopes {
   const codeOf = new Map<JsTestCall, TS.Node>();
-  const calls = parseJsTestCalls(ts, fileName, text, (call, code) => codeOf.set(call, code));
+  const calls = parseJsTestCalls(ts, fileName, text, (call, code) => codeOf.set(call, code), sf);
 
   const isFn = (n: TS.Node): n is Fn =>
     ts.isArrowFunction(n) || ts.isFunctionExpression(n) || ts.isFunctionDeclaration(n) || ts.isMethodDeclaration(n);

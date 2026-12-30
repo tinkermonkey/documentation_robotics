@@ -548,3 +548,24 @@ setInterval(() => {}, 10000);
     });
   });
 });
+
+describe("StdioClient reads a response that arrives in pieces (#2893)", () => {
+  const data = (client: StdioClient, chunk: string) => (client as unknown as { proc: ChildProcess }).proc.stdout!.emit("data", chunk);
+
+  it("joins the pieces of a line, and reads two lines that end in one piece", async () => {
+    const client = new StdioClient();
+    // It reads its requests and answers nothing: the test writes the answers.
+    client.spawn("node", ["-e", "process.stdin.resume()"]);
+    try {
+      const first = client.callTool("one", {});
+      const second = client.callTool("two", {});
+      const lines = `${JSON.stringify({ jsonrpc: "2.0", id: 1, result: { text: "x".repeat(100) } })}\n${JSON.stringify({ jsonrpc: "2.0", id: 2, result: 2 })}\n`;
+      for (const at of [[0, 10], [10, 60], [60, 140], [140, lines.length - 5]]) data(client, lines.slice(at[0], at[1]));
+      data(client, lines.slice(lines.length - 5));
+      expect(await first).toEqual({ text: "x".repeat(100) });
+      expect(await second).toBe(2);
+    } finally {
+      client.close();
+    }
+  });
+});
