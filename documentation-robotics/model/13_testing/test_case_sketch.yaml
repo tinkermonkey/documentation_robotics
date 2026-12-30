@@ -2089,6 +2089,24 @@ testing.testcasesketch.a-changeset-that-depends-on-another-2732-reads-what-the-o
     created_at: 2026-12-28T23:32:52.909Z
     updated_at: 2026-12-28T23:32:52.909Z
     version: 1
+testing.testcasesketch.a-changeset-that-is-damaged-is-not-reported-when-its-folder-holds-no-changeset-file-which-is-what-a-46a5c318:
+  id: 24afcf00-ea44-4174-a7a8-2cd7696547a3
+  path: testing.testcasesketch.a-changeset-that-is-damaged-is-not-reported-when-its-folder-holds-no-changeset-file-which-is-what-a-46a5c318
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a changeset that is damaged > is not reported when its folder holds no changeset file, which is what a checkout leaves (#2773)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changeset-folder-whole.test.ts
+        symbol: a changeset that is damaged > is not reported when its folder holds no changeset file, which is what a checkout leaves (#2773)
+  metadata:
+    created_at: 2026-12-29T08:56:58.484Z
+    updated_at: 2026-12-29T23:28:40.253Z
+    version: 1
 testing.testcasesketch.a-changeset-that-is-damaged-is-still-reported-when-file-is-missing:
   id: 1a7e3316-daf4-4457-bfc6-1753ff68b5d5
   path: testing.testcasesketch.a-changeset-that-is-damaged-is-still-reported-when-file-is-missing
@@ -2106,24 +2124,6 @@ testing.testcasesketch.a-changeset-that-is-damaged-is-still-reported-when-file-i
   metadata:
     created_at: 2026-12-29T08:56:58.483Z
     updated_at: 2026-12-29T08:56:58.483Z
-    version: 1
-testing.testcasesketch.a-changeset-that-is-damaged-is-still-reported-when-its-folder-is-empty:
-  id: 8b911200-30c8-479c-a250-60000a0c4906
-  path: testing.testcasesketch.a-changeset-that-is-damaged-is-still-reported-when-its-folder-is-empty
-  spec_node_id: testing.testcasesketch
-  type: testcasesketch
-  layer_id: testing
-  name: a changeset that is damaged > is still reported when its folder is empty
-  attributes:
-    status: automated
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/tests/unit/core/changeset-folder-whole.test.ts
-        symbol: a changeset that is damaged > is still reported when its folder is empty
-  metadata:
-    created_at: 2026-12-29T08:56:58.484Z
-    updated_at: 2026-12-29T08:56:58.484Z
     version: 1
 testing.testcasesketch.a-client-root-with-no-model-resolves-to-the-checkout-the-session-works-in-1925-leaves-the-root-40671935:
   id: cf182548-9e5e-428c-b789-69cd9788b899
@@ -72425,6 +72425,168 @@ testing.testcasesketch.n-2520-changeset-creates-answer-stays-small-however-many-
   metadata:
     created_at: 2026-12-26T23:20:01.661Z
     updated_at: 2026-12-26T23:20:01.661Z
+    version: 1
+testing.testcasesketch.n-2549-what-listing-the-sibling-plans-costs-asks-git-the-same-number-of-times-for-two-merged-b8129eff:
+  id: 646193e2-ecac-4656-a907-45690045bbc6
+  path: testing.testcasesketch.n-2549-what-listing-the-sibling-plans-costs-asks-git-the-same-number-of-times-for-two-merged-b8129eff
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "#2549: what listing the sibling plans costs > asks git the same number of times for two merged branches as for five, and still says each landed"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/sibling-plans-reads.test.ts
+        symbol: "#2549: what listing the sibling plans costs > asks git the same number of times for two merged branches as for five, and still says each landed"
+  metadata:
+    created_at: 2026-12-29T23:28:58.393Z
+    updated_at: 2026-12-29T23:28:58.393Z
+    version: 1
+testing.testcasesketch.n-2549-what-listing-the-sibling-plans-costs-finds-a-plan-folder-the-base-has-under-a-name-git-would-65b76afb:
+  id: 4ad58d15-a6a0-4fbe-a938-dc1c7c15ee36
+  path: testing.testcasesketch.n-2549-what-listing-the-sibling-plans-costs-finds-a-plan-folder-the-base-has-under-a-name-git-would-65b76afb
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "#2549: what listing the sibling plans costs > finds a plan folder the base has under a name git would quote"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/sibling-plans-reads.test.ts
+        symbol: "#2549: what listing the sibling plans costs > finds a plan folder the base has under a name git would quote"
+  metadata:
+    created_at: 2026-12-29T23:56:09.596Z
+    updated_at: 2026-12-29T23:56:09.596Z
+    version: 1
+testing.testcasesketch.n-2549-what-listing-the-sibling-plans-costs-keeps-the-other-branches-landings-when-one-branch-is-3c825ec4:
+  id: d8ae93e9-6991-4a64-b135-63470e29e8a5
+  path: testing.testcasesketch.n-2549-what-listing-the-sibling-plans-costs-keeps-the-other-branches-landings-when-one-branch-is-3c825ec4
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "#2549: what listing the sibling plans costs > keeps the other branches' landings when one branch is deleted while they are read"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/sibling-plans-reads.test.ts
+        symbol: "#2549: what listing the sibling plans costs > keeps the other branches' landings when one branch is deleted while they are read"
+  metadata:
+    created_at: 2026-12-29T23:56:09.596Z
+    updated_at: 2026-12-29T23:56:09.596Z
+    version: 1
+testing.testcasesketch.n-2549-what-listing-the-sibling-plans-costs-reads-an-unchanged-plans-metadata-once-and-a-changed-d4cd09c0:
+  id: 6f32367d-04f2-4240-ae3d-307ecdf8de1c
+  path: testing.testcasesketch.n-2549-what-listing-the-sibling-plans-costs-reads-an-unchanged-plans-metadata-once-and-a-changed-d4cd09c0
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "#2549: what listing the sibling plans costs > reads an unchanged plan's metadata once, and a changed one again"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/sibling-plans-reads.test.ts
+        symbol: "#2549: what listing the sibling plans costs > reads an unchanged plan's metadata once, and a changed one again"
+  metadata:
+    created_at: 2026-12-29T23:28:58.393Z
+    updated_at: 2026-12-29T23:28:58.393Z
+    version: 1
+testing.testcasesketch.n-2549-what-listing-the-sibling-plans-costs-says-a-plan-whose-folder-is-outside-the-repository-e3d7e32c:
+  id: f3c6e9ed-19b8-420c-8670-4f944e1ab1ad
+  path: testing.testcasesketch.n-2549-what-listing-the-sibling-plans-costs-says-a-plan-whose-folder-is-outside-the-repository-e3d7e32c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "#2549: what listing the sibling plans costs > says a plan whose folder is outside the repository landed, without losing the others"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/sibling-plans-reads.test.ts
+        symbol: "#2549: what listing the sibling plans costs > says a plan whose folder is outside the repository landed, without losing the others"
+  metadata:
+    created_at: 2026-12-29T23:56:09.596Z
+    updated_at: 2026-12-29T23:56:09.596Z
+    version: 1
+testing.testcasesketch.n-2549-what-listing-the-sibling-plans-costs-tells-a-merged-branch-from-one-that-was-not-in-the-same-d3903379:
+  id: d6b2982c-e4a2-4233-8ed6-f691e8f4516f
+  path: testing.testcasesketch.n-2549-what-listing-the-sibling-plans-costs-tells-a-merged-branch-from-one-that-was-not-in-the-same-d3903379
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "#2549: what listing the sibling plans costs > tells a merged branch from one that was not, in the same listing"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/sibling-plans-reads.test.ts
+        symbol: "#2549: what listing the sibling plans costs > tells a merged branch from one that was not, in the same listing"
+  metadata:
+    created_at: 2026-12-29T23:28:58.393Z
+    updated_at: 2026-12-29T23:28:58.393Z
+    version: 1
+testing.testcasesketch.n-2773-a-changeset-folder-left-behind-is-no-changeset-in-a-checkout-of-an-earlier-commit-stops-no-35fd9849:
+  id: ecac1fba-3076-4889-a55b-d8b16b7a2dd9
+  path: testing.testcasesketch.n-2773-a-changeset-folder-left-behind-is-no-changeset-in-a-checkout-of-an-earlier-commit-stops-no-35fd9849
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "#2773: a changeset folder left behind > is no changeset in a checkout of an earlier commit, stops no run, and is left where it is"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/leftover-changeset-folder.test.ts
+        symbol: "#2773: a changeset folder left behind > is no changeset in a checkout of an earlier commit, stops no run, and is left where it is"
+  metadata:
+    created_at: 2026-12-29T23:28:58.393Z
+    updated_at: 2026-12-29T23:28:58.393Z
+    version: 1
+testing.testcasesketch.n-2773-a-changeset-folder-left-behind-is-refused-by-name-when-it-holds-staged-work-and-lost-its-059165b9:
+  id: bc116bac-21ab-40f1-b10b-05799c382d9b
+  path: testing.testcasesketch.n-2773-a-changeset-folder-left-behind-is-refused-by-name-when-it-holds-staged-work-and-lost-its-059165b9
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "#2773: a changeset folder left behind > is refused by name when it holds staged work and lost its metadata"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/leftover-changeset-folder.test.ts
+        symbol: "#2773: a changeset folder left behind > is refused by name when it holds staged work and lost its metadata"
+  metadata:
+    created_at: 2026-12-29T23:28:58.393Z
+    updated_at: 2026-12-29T23:28:58.393Z
+    version: 1
+testing.testcasesketch.n-2773-a-changeset-folder-left-behind-is-refused-when-the-only-work-it-holds-is-in-a-subfolder:
+  id: 9dc5b65f-5ba6-4e69-a4f4-1cf02b5bf77f
+  path: testing.testcasesketch.n-2773-a-changeset-folder-left-behind-is-refused-when-the-only-work-it-holds-is-in-a-subfolder
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "#2773: a changeset folder left behind > is refused when the only work it holds is in a subfolder"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/leftover-changeset-folder.test.ts
+        symbol: "#2773: a changeset folder left behind > is refused when the only work it holds is in a subfolder"
+  metadata:
+    created_at: 2026-12-29T23:56:09.596Z
+    updated_at: 2026-12-29T23:56:09.596Z
     version: 1
 testing.testcasesketch.name-spellings-gives-the-name-as-code-may-spell-it-from-the-name-and-the-id:
   id: dcebcf46-a489-4ab1-9bf2-b37df49fb776

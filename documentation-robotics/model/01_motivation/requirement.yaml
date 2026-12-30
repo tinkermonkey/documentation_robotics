@@ -228,6 +228,22 @@ motivation.requirement.a-landing-says-what-it-was-checked-against:
     created_at: 2026-12-28T14:58:58.771Z
     updated_at: 2026-12-28T14:58:58.771Z
     version: 1
+motivation.requirement.a-leftover-changeset-folder-is-not-a-changeset:
+  id: 40bda93b-5d8f-466d-ad3d-3ee2a56c7a5e
+  path: motivation.requirement.a-leftover-changeset-folder-is-not-a-changeset
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: A leftover changeset folder is not a changeset
+  description: A changeset folder that holds no changeset file of its own (a base-index.json git left behind after checking out an earlier commit) is no changeset in that checkout and stops no run. A folder that holds staged work but lost metadata.yaml is refused, naming the folder. No folder is deleted (#2773).
+  attributes:
+    requirementType: functional
+    priority: medium
+    obligation: must
+  metadata:
+    created_at: 2026-12-29T23:03:13.832Z
+    updated_at: 2026-12-29T23:03:13.832Z
+    version: 1
 motivation.requirement.a-limit-never-hides-part-of-an-answer:
   id: fc5f8bf1-1a9d-45a8-b144-6b04526f0fda
   path: motivation.requirement.a-limit-never-hides-part-of-an-answer
@@ -371,6 +387,22 @@ motivation.requirement.a-paged-code-graph-read-comes-from-one-index:
   metadata:
     created_at: 2026-12-13T20:38:20.889Z
     updated_at: 2026-12-13T20:38:20.889Z
+    version: 1
+motivation.requirement.a-plan-costs-the-same-to-create-however-many-others-exist:
+  id: e9a4638f-9db5-4ebb-9b01-e83ceb2cd73d
+  path: motivation.requirement.a-plan-costs-the-same-to-create-however-many-others-exist
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: A plan costs the same to create however many others exist
+  description: Listing the plans in a project's other checkouts, which changeset_create does, asks git a fixed number of times whatever the number of checkouts and plans, and a running process parses a changeset's metadata.yaml again only when the file changed (#2549). What the listing says stays true when a plan changes.
+  attributes:
+    requirementType: non-functional
+    priority: medium
+    obligation: should
+  metadata:
+    created_at: 2026-12-29T23:03:13.832Z
+    updated_at: 2026-12-29T23:03:13.832Z
     version: 1
 motivation.requirement.a-plan-is-credited-only-for-what-reached-the-model:
   id: a65a1b7f-c0b3-4a03-aaf4-ecc9d3f32a53

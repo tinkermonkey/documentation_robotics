@@ -2,7 +2,8 @@ id: changeset-1798586798201-t5uj988aa
 name: asbuilt-planning-quick-2549-2773
 description: "As-built record of planning-stays-quick-busy-farm-2549-2773: what the branch built."
 created: 2026-12-29T23:26:38.298Z
-status: staged
+modified: 2026-12-30T01:24:27.360Z
+status: recorded
 baseSnapshot: v2:sha256:3142fc7c59600bb17293204a05be9a1c862fd8d823bc8af22d2c93f2a1404898
 origin:
   kind: extract
@@ -10,4 +11,4 @@ purpose: verification
 verifies: changeset-1798585168056-i9rojykau
 scope:
   since: origin/main
-  codeCommit: 58b5f70b793d4096eadcf4c0dbe84c7fd5455335
+  codeCommit: c2ab8c94b43dda543c277f7db7ad5399b67e3170

@@ -21250,6 +21250,23 @@ application.applicationfunction.is-layer-name:
     created_at: 2026-12-29T21:49:50.608Z
     updated_at: 2026-12-29T21:49:50.608Z
     version: 1
+application.applicationfunction.is-leftover-folder:
+  id: 9d425828-d013-4712-8010-fd2ff33faaf2
+  path: application.applicationfunction.is-leftover-folder
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: isLeftoverFolder
+  description: Whether a folder under changesets/ holds no file of a changeset's own, only derived or ignored ones, so it is left behind and not a changeset (#2773).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/staged-changeset-storage.ts
+        symbol: isLeftoverFolder
+  metadata:
+    created_at: 2026-12-29T23:03:13.832Z
+    updated_at: 2026-12-29T23:03:13.832Z
+    version: 1
 application.applicationfunction.is-lifecycle-move:
   id: 39f55924-97f9-4e6a-a45e-2bb5838611c9
   path: application.applicationfunction.is-lifecycle-move
@@ -23511,7 +23528,7 @@ application.applicationfunction.list-with-problems:
   type: applicationfunction
   layer_id: application
   name: listWithProblems
-  description: Lists the changesets that load and each folder that does not, with the error naming its file; changeset_list reports the latter under unreadable (#1929). A write's lock folder, a folder being written or removed, and one removed since it was listed are not reported (#2791).
+  description: Lists the changesets that load and each folder that does not, with the error naming its file; changeset_list reports the latter under unreadable (#1929). A write's lock folder, a folder being written or removed, one removed since it was listed (#2791) and one holding no file of a changeset's own (#2773) are not reported.
   source_reference:
     provenance: manual
     locations:
@@ -23519,8 +23536,8 @@ application.applicationfunction.list-with-problems:
         symbol: StagedChangesetStorage.listWithProblems
   metadata:
     created_at: 2026-12-12T13:27:16.636Z
-    updated_at: 2026-12-29T09:46:44.681Z
-    version: 2
+    updated_at: 2026-12-30T01:24:17.569Z
+    version: 3
 application.applicationfunction.list-within-budget:
   id: efd5aab1-b6ff-41d7-92c1-a4a952e54528
   path: application.applicationfunction.list-within-budget
@@ -25175,6 +25192,23 @@ application.applicationfunction.message-of:
   metadata:
     created_at: 2026-11-20T15:07:47.609Z
     updated_at: 2026-11-20T15:07:47.609Z
+    version: 1
+application.applicationfunction.metadata-cache:
+  id: 823625f3-68a0-43f6-9e5d-4791bd3285cf
+  path: application.applicationfunction.metadata-cache
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: metadataCache
+  description: "A changeset's metadata.yaml read and derived once per version of the file, kept in the process: each look is a stat (inode, size, modify and change times), and an unchanged file is not read or parsed again (#2549)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/staged-changeset-storage.ts
+        symbol: metadataCache
+  metadata:
+    created_at: 2026-12-29T23:03:13.832Z
+    updated_at: 2026-12-29T23:03:13.832Z
     version: 1
 application.applicationfunction.migrate-element-types:
   id: 0f124f01-fe68-4a23-8fd8-f5ab64363b53
@@ -30343,14 +30377,12 @@ application.applicationfunction.plan-landed-signal:
   type: applicationfunction
   layer_id: application
   name: planLandedSignal
-  description: "Whether a sibling plan has already landed (#2024), from two signals read apart: its name is in a landing record (the base branch's landings, the asking checkout's or the holder's; a landing with no readable time, or older than the plan, is not counted: it may be an earlier plan of the same name), or its branch is merged into the base (tip in the base, a commit of the branch made after the plan was staged per its reflog that the base holds, and the plan folder not in the base; git is asked once per branch in a listing). ProjectRegistry.siblingPlans joins them in landedReason and sets SiblingPlan.landed, in words; matchSiblingPlans skips such plans. The reason names what was read; the agent judges whether the plan's work went with it."
+  description: "Whether a sibling plan has already landed (#2024), from two signals read apart: its name is in a landing record (the base branch's landings, the asking checkout's or the holder's; a landing with no readable time, or older than the plan, is not counted: it may be an earlier plan of the same name), or its branch is merged into the base (tip in the base, a commit of the branch made after the plan was staged per its reflog that the base holds, and the plan folder not in the base). The plans no record names are asked about together, in at most four git calls however many checkouts and plans there are (#2549). ProjectRegistry.siblingPlans sets SiblingPlan.landed, in words; matchSiblingPlans skips such plans. The reason names what was read; the agent judges whether the plan's work went with it."
   source_reference:
     provenance: manual
     locations:
       - file: cli/src/core/sibling-plans.ts
         symbol: landedByRecord
-      - file: cli/src/core/sibling-plans.ts
-        symbol: landedByBranch
       - file: cli/src/core/landings.ts
         symbol: readLandedNames
       - file: cli/src/core/landings.ts
@@ -30358,13 +30390,17 @@ application.applicationfunction.plan-landed-signal:
       - file: cli/src/core/landings.ts
         symbol: landingSlug
       - file: cli/src/core/project-registry.ts
-        symbol: ProjectRegistry.landedReason
-      - file: cli/src/core/project-registry.ts
         symbol: ProjectRegistry.siblingPlans
+      - file: cli/src/core/sibling-plans.ts
+        symbol: landedByBranches
+      - file: cli/src/core/sibling-plans.ts
+        symbol: mergedBranchFacts
+      - file: cli/src/core/sibling-plans.ts
+        symbol: foldersInBase
   metadata:
     created_at: 2026-12-22T21:25:55.424Z
-    updated_at: 2026-12-22T22:27:31.019Z
-    version: 2
+    updated_at: 2026-12-30T01:24:17.549Z
+    version: 3
 application.applicationfunction.plan-layer-files:
   id: 4442990b-70b7-4b78-b572-966c4e7e532f
   path: application.applicationfunction.plan-layer-files
@@ -41680,7 +41716,7 @@ application.applicationfunction.staged-changeset-storage-list-metadata:
   type: applicationfunction
   layer_id: application
   name: StagedChangesetStorage listMetadata
-  description: "Every changeset's metadata with no changes read: who and what each is, without parsing changes.yaml (megabytes). By-name loads and the extraction run's listings use it."
+  description: "Every changeset's metadata with no changes read: who and what each is, without parsing changes.yaml (megabytes). An unchanged metadata.yaml is answered from the cache. By-name loads and the extraction run's listings use it."
   source_reference:
     provenance: manual
     locations:
@@ -41688,8 +41724,8 @@ application.applicationfunction.staged-changeset-storage-list-metadata:
         symbol: StagedChangesetStorage.listMetadata
   metadata:
     created_at: 2026-12-21T20:10:02.068Z
-    updated_at: 2026-12-21T20:10:02.068Z
-    version: 1
+    updated_at: 2026-12-30T01:24:17.569Z
+    version: 2
 application.applicationfunction.staged-changeset-storage-list-staged-summaries:
   id: bc6cb961-0dde-4425-9cdd-0eedafd1232c
   path: application.applicationfunction.staged-changeset-storage-list-staged-summaries
@@ -41697,7 +41733,7 @@ application.applicationfunction.staged-changeset-storage-list-staged-summaries:
   type: applicationfunction
   layer_id: application
   name: StagedChangesetStorage.listStagedSummaries
-  description: "Every staged changeset's id, name, description and purpose, from metadata.yaml alone (never changes.yaml, which runs to megabytes). Nothing is dropped silently: a folder whose metadata can't be read is counted in `unreadable`, with why; a folder with no metadata.yaml at all is counted in `absent` (it is not a plan); and the changesets whose metadata reads but say they are no longer staged are counted in `notStaged`, so a caller can tell a checkout in use from one holding only empty folders."
+  description: "Every staged changeset's id, name, description and purpose, from metadata.yaml alone (never changes.yaml, which runs to megabytes), read again only when the file changed (#2549). Nothing is dropped silently: a folder whose metadata can't be read, or one holding staged work with no metadata.yaml, is counted in `unreadable`, with why; a folder left with no changeset file is counted in `absent` (it is not a plan); and the changesets whose metadata reads but say they are no longer staged are counted in `notStaged`, so a caller can tell a checkout in use from one holding only empty folders."
   source_reference:
     provenance: extracted
     locations:
@@ -41705,8 +41741,8 @@ application.applicationfunction.staged-changeset-storage-list-staged-summaries:
         symbol: StagedChangesetStorage.listStagedSummaries
   metadata:
     created_at: 2026-12-12T17:07:32.538Z
-    updated_at: 2026-12-23T03:07:21.786Z
-    version: 2
+    updated_at: 2026-12-30T01:24:17.549Z
+    version: 3
 application.applicationfunction.staged-changeset-storage-list-statuses:
   id: fa1a5a84-5f5e-4ea4-a6b1-ab134be7f833
   path: application.applicationfunction.staged-changeset-storage-list-statuses
@@ -41731,7 +41767,7 @@ application.applicationfunction.staged-changeset-storage-load:
   type: applicationfunction
   layer_id: application
   name: StagedChangesetStorage load
-  description: Load a staged changeset from YAML files. A folder missing metadata.yaml or changes.yaml is damaged and refused; one that goes while it is read (discarded by another call) reads as not there (#2791).
+  description: Load a staged changeset from YAML files. A folder that holds staged work but lacks metadata.yaml or changes.yaml is damaged and refused, naming the folder; one holding only derived files reads as not there (#2773), as does one that goes while it is read (#2791).
   source_reference:
     provenance: extracted
     locations:
@@ -41739,8 +41775,8 @@ application.applicationfunction.staged-changeset-storage-load:
         symbol: StagedChangesetStorage.load
   metadata:
     created_at: 2026-11-20T15:04:44.846Z
-    updated_at: 2026-12-29T09:46:44.681Z
-    version: 2
+    updated_at: 2026-12-30T01:24:17.549Z
+    version: 3
 application.applicationfunction.staged-changeset-storage-remove-change:
   id: 28b00de0-0cd0-4152-8be4-41adb35c6397
   path: application.applicationfunction.staged-changeset-storage-remove-change
@@ -42770,7 +42806,7 @@ application.applicationfunction.stale-checkout-notes:
   type: applicationfunction
   layer_id: application
   name: staleCheckoutNotes
-  description: "The notes siblingPlans gives for checkouts it could not read plans from (#2026): checkouts whose folder is gone, and checkouts whose changeset folders hold no metadata.yaml, each reported once as a group with how to clear it from the farm, never one line per folder. Says what was looked at; clearing is for the user."
+  description: "The notes siblingPlans gives for checkouts it could not read plans from (#2026): checkouts whose folder is gone, and checkouts whose changeset folders are all left-over ones, holding no changeset file (#2773), each reported once as a group with how to clear it from the farm, never one line per folder. Says what was looked at; clearing is for the user."
   source_reference:
     provenance: manual
     locations:
@@ -42778,8 +42814,8 @@ application.applicationfunction.stale-checkout-notes:
         symbol: staleCheckoutNotes
   metadata:
     created_at: 2026-12-23T02:24:17.015Z
-    updated_at: 2026-12-23T02:24:17.015Z
-    version: 1
+    updated_at: 2026-12-30T01:24:17.569Z
+    version: 2
 application.applicationfunction.stale-cross-repo-targets:
   id: 3bd6cb73-4629-474d-8312-34c7d7b5cf3f
   path: application.applicationfunction.stale-cross-repo-targets
