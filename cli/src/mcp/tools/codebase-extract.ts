@@ -73,6 +73,7 @@ import { ignoreRecordBaseIndex } from "../../core/changeset-base-index.js";
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { mkdir, readdir, rename, rm, writeFile } from "node:fs/promises";
+import { atomicWrite } from "../../utils/file-io.js";
 import path from "node:path";
 import { z } from "zod";
 import { changesetArgument, countLimitArgument, sinceArgument } from "../argument-vocabulary.js";
@@ -3198,7 +3199,7 @@ async function pruneCardFiles(projectRoot: string, manager: StagingAreaManager):
     const status = stored ? held.get(stored.changesetId) : undefined;
     if (!status) await rm(file, { force: true });
     // A landed record is only read: its saved run, which holds source text and which no call reads, is let go (pruneRuns).
-    else if (status === "recorded" && stored!.run) await writeFile(file, JSON.stringify({ ...stored, run: undefined }), "utf-8");
+    else if (status === "recorded" && stored!.run) await atomicWrite(file, JSON.stringify({ ...stored, run: undefined }));
   }
 }
 
@@ -3985,7 +3986,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
       const dirtyBefore = saved ? null : await uncommittedFileHashes(codebaseRoot, savedRunSees);
 
       // A record kept after its plan landed takes no run: no call on it indexes, a read answers from the record and any other call is
-      // refused as recorded, whatever state the index is in (#2904).
+      // refused as recorded. A stale index doesn't stop either (#2904).
       const landed = !!args.changeset && (await manager.resolve(args.changeset).catch(noneWhenShared))?.status === "recorded";
       const onlyReads = readsRecord && !decideItems.length && !acceptsInRun && !rejectItems.length && args.clearRejected === undefined && args.acceptTier1 !== true && args.preview !== true;
       const landedRead = landed && onlyReads;
