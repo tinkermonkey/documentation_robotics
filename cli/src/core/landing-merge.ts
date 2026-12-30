@@ -441,6 +441,7 @@ function sameContent(one: Record<string, unknown>, other: Record<string, unknown
  *   the same name since the change was staged is the same element, as it is everywhere the dotted id is the identity.
  * - An element the plan moves (`plannedMoves`), which the base edited since where the plan takes it from, or moved
  *   to a third place, or whose new id the base gave to a new element.
+ * - An element the plan would leave at two ids (#2866).
  */
 function misplacedEdits(folded: ReadonlyArray<Staged>, baseElement: BaseElement): LandingMerge[] {
   const refused: LandingMerge[] = [];
@@ -480,8 +481,19 @@ function misplacedEdits(folded: ReadonlyArray<Staged>, baseElement: BaseElement)
     ));
   }
 
+  const placed = new Map<unknown, string>();
   for (const { change, from } of moves) {
     const path = change.elementId;
+    // Renamed once more after the base moved it too, the view had it at two ids, and the plan moved both.
+    const other = change.madeOn ? placed.get(from.id) : undefined;
+    if (other && other !== path) {
+      refuse(change, path, {
+        moves: true,
+        ...unclearMerge(`the plan moves ${called(from)} to ${path} and to ${other}, and it would be there twice`, [{ field: "path", base: excerpt(at(change.layerName, from.id)?.path), plan: path }]),
+      });
+      continue;
+    }
+    placed.set(from.id, path);
     const there = at(change.layerName, path);
     // Made again under its name where the plan found it, it is the same element.
     const again = at(change.layerName, from.path);
@@ -508,8 +520,16 @@ function misplacedEdits(folded: ReadonlyArray<Staged>, baseElement: BaseElement)
     const old = String(now.path);
     const leaves = first.get(old);
     if (!leaves || (leaves.type !== "delete" && !takerOf(asItLands(leaves, now)))) {
-      // Left where the plan found it as well, the base's element keeps its edits.
-      if (old === from.path) continue;
+      // Left where the plan found it as well, once the change that took it from there is unstaged.
+      if (old === from.path) {
+        if (change.madeOn) {
+          refuse(change, path, {
+            moves: true,
+            ...unclearMerge(`the plan moves ${called(from)} to ${path}, and no change of it takes it from ${old}, so it would be there twice`, [{ field: "path", base: old, plan: path }]),
+          });
+        }
+        continue;
+      }
       refuse(change, path, {
         moves: true,
         ...unclearMerge(`the plan moves ${called(from)} here, and the base has moved it to ${now.path}`, [{ field: "path", base: excerpt(now.path), plan: path }]),

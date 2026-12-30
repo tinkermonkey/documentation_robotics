@@ -236,6 +236,8 @@ interface Link {
   predicate: string;
   target: string;
   row: Row;
+  /** Staged on an element the plan moves. */
+  moved?: boolean;
 }
 
 const linkKey = (link: Pick<Link, "source" | "predicate" | "target">) => `${link.source}\u0000${link.predicate}\u0000${link.target}`;
@@ -298,16 +300,17 @@ export async function misplacedLinks(model: LinkedModel, changes: ReadonlyArray<
     return { source: id(row.source), predicate: row.predicate, target: id(row.target), row };
   };
 
-  const [adds, removes] = [new Map<string, Link>(), new Map<string, Link>()];
+  const [adds, removes, again] = [new Map<string, Link>(), new Map<string, Link>(), new Map<string, Link>()];
   for (const change of plan) {
     const row = isLinkChange(change) ? rowOf(change) : undefined;
     if (!row) continue;
-    const link = { source: recorded(change, "source", row), predicate: row.predicate, target: recorded(change, "target", row), row };
+    const moved = ENDS.some((end) => !!linkEnds(change)[end]?.path);
+    const link: Link = { source: recorded(change, "source", row), predicate: row.predicate, target: recorded(change, "target", row), row, moved };
     if (change.type === "relationship-add") adds.set(linkKey(link), link);
     else {
       adds.delete(linkKey(link));
       // One removed where the plan itself had moved an end undoes the plan's own link. The base's goes with the move.
-      if (!ENDS.some((end) => linkEnds(change)[end]?.path)) removes.set(linkKey(link), link);
+      if (!moved) (removes.has(linkKey(link)) ? again : removes).set(linkKey(link), link);
     }
   }
   const inBase = new Map(baseRows.map((row) => linked(before, row)).map((link) => [linkKey(link), link]));
@@ -321,7 +324,11 @@ export async function misplacedLinks(model: LinkedModel, changes: ReadonlyArray<
   /** The dotted id an element is at after the landing. */
   const place = (id: string): string | undefined => placed.get(id) ?? after.wherever(id)?.path;
   const stands = (link: Link) => [link.source, link.target].every((id) => !!place(id));
-  const wanted = new Map([...inBase, ...[...adds].filter(([key]) => !removes.has(key))].filter(([key]) => !removes.has(key) || adds.has(key)));
+  // Added and removed, a link goes along with an element the plan moves, if the base has it still. One put back
+  // between elements that stay where they are is added, whatever the base did.
+  const carried = (key: string) => removes.has(key) && !!adds.get(key)?.moved;
+  const wanted = new Map([...inBase].filter(([key]) => !removes.has(key) || adds.has(key)));
+  for (const [key, link] of adds) if (!carried(key)) wanted.set(key, link);
 
   const called = (id: string, path?: string) => `"${names.get(id) ?? id}"${path ? ` (${path})` : ""}`;
   const said = (link: Link) => `the link ${link.predicate} from ${called(link.source, link.row.source)} to ${called(link.target, link.row.target)}`;
@@ -361,6 +368,11 @@ export async function misplacedLinks(model: LinkedModel, changes: ReadonlyArray<
     if (planned) refuse(planned, `the plan makes ${said(planned)}, and ${whereabouts(planned) || "it would be lost"}`, { base: null, plan: triple(planned) }, false);
     else if (hit) refuse(hit, `the plan removes ${said(hit)}, and in the base that is ${said(link)} now`, { base: triple(link), plan: null }, false);
     else refuse(link, `the base has ${said(link)}, which the plan does not move along: ${whereabouts(link) || "it would be lost"}`, { base: triple(link), plan: null }, true);
+  }
+  // Removed where the plan first found it, and once more where the base has it now: a rename then carried it along.
+  for (const key of again.keys()) {
+    const link = lands.get(key);
+    if (link && carried(key)) refuse(removes.get(key)!, `the plan removes ${said(removes.get(key)!)} and then moves it along with an element, and it would be left as ${triple(link)}`, { base: null, plan: triple(link) }, false);
   }
   for (const [key, link] of lands) {
     if (wanted.has(key) || !stands(link)) continue;
