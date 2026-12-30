@@ -19,10 +19,13 @@ import { filterKeeper, shownFilter, VERIFY_LIST_LIMIT, VERIFY_SECTION_PAGE_SIZE,
 import { staleItemsOf, type CodeEvidenceReport, type CodeElementEvidence, type CodeLinkEvidence, type ElementNotCheckedKind, type LinkNotCheckedKind } from "./code-evidence.js";
 import { PagedLists, type MultiListPage } from "./list-page.js";
 import { nextPageCall } from "./paging.js";
+import { staleLine } from "./source-reference-adoption.js";
 import { codeEvidenceInterpret } from "./verify-interpret.js";
 
 /** The sections `against: {code: true}` takes: the lists of the report, each a page of objects. */
-export const CODE_EVIDENCE_SECTIONS = ["elements", "elementsNotChecked", "relationships", "relationshipsNotChecked", "toRead"] as const;
+export const CODE_GRAPH_SECTIONS = ["elements", "elementsNotChecked", "relationships", "relationshipsNotChecked", "toRead"] as const;
+/** `sourceReferences` is a section of the other comparisons too, so it is apart from the graph's own. */
+export const CODE_EVIDENCE_SECTIONS = [...CODE_GRAPH_SECTIONS, "sourceReferences"] as const;
 export type CodeEvidenceSection = (typeof CODE_EVIDENCE_SECTIONS)[number];
 
 /** Ids shown for a group of not-checked items: the rest are counted, and the section lists them. */
@@ -97,11 +100,12 @@ export function narrowCodeEvidence(report: CodeEvidenceReport, filter: VerifyFil
     ?.map((t) => ({ file: t.file, elements: t.elements.filter((id) => keep(id)) }))
     .filter((t) => t.elements.length > 0);
   const noSourceFile = report.noSourceFile?.filter((id) => keep(id));
+  const stale = report.sourceReferences?.stale.filter((l) => keep(l.planned));
   const planned = {
     elements: elements.length + elementsNotChecked.length,
     relationships: relationships.length + relationshipsNotChecked.length,
   };
-  const { toRead: _toRead, noSourceFile: _noSourceFile, ...rest } = report;
+  const { toRead: _toRead, noSourceFile: _noSourceFile, sourceReferences, ...rest } = report;
   const narrowedSummary = summaryOf({ elements, elementsNotChecked, relationships, relationshipsNotChecked });
   return {
     ...rest,
@@ -113,6 +117,7 @@ export function narrowCodeEvidence(report: CodeEvidenceReport, filter: VerifyFil
     relationshipsNotChecked,
     ...(toRead?.length ? { toRead } : {}),
     ...(noSourceFile?.length ? { noSourceFile } : {}),
+    ...(stale?.length ? { sourceReferences: { stale, next: `(whole plan) ${sourceReferences!.next}` } } : {}),
     summary: narrowedSummary,
     subset: {
       filter: shownFilter(filter),
@@ -162,6 +167,8 @@ export interface CompactCodeEvidence {
   elements: string[];
   /** Links the graph looked up as lines, those with no call path first. */
   relationships: string[];
+  /** `planned: file#symbol (why)`: locations the code does not confirm; `sections: ["sourceReferences"]` has each one's call. */
+  sourceReferences?: { stale: string[]; next: string };
   /** What it couldn't look up, counted and grouped by why: never missing, never drift. */
   notChecked: { elements: NotCheckedGroup[]; relationships: NotCheckedGroup[]; noSourceFile?: { total: number; first: string[] }; toRead?: { files: number } };
   note: string;
@@ -186,6 +193,7 @@ export interface CodeEvidenceSectionsReport {
   relationshipsNotChecked?: CodeEvidenceReport["relationshipsNotChecked"];
   toRead?: NonNullable<CodeEvidenceReport["toRead"]>;
   noSourceFile?: string[];
+  sourceReferences?: CodeEvidenceReport["sourceReferences"];
   interpret: CodeEvidenceReport["interpret"];
   page: MultiListPage;
   more: string;
@@ -289,6 +297,9 @@ export function compactCodeEvidence(whole: CodeEvidenceReport, options: CompactC
           out.toRead = pager.list("toRead", report.toRead ?? []);
           if (report.noSourceFile?.length) out.noSourceFile = pager.list("noSourceFile", report.noSourceFile);
           break;
+        case "sourceReferences":
+          if (report.sourceReferences) out.sourceReferences = { ...report.sourceReferences, stale: pager.list("sourceReferences.stale", report.sourceReferences.stale) };
+          break;
       }
     }
     out.page = pager.page();
@@ -320,10 +331,15 @@ export function compactCodeEvidence(whole: CodeEvidenceReport, options: CompactC
     ...(report.toRead?.length ? { toRead: { files: report.toRead.length } } : {}),
   };
   const unchecked = report.elementsNotChecked.length + report.relationshipsNotChecked.length;
+  const sourceReferences = report.sourceReferences && {
+    stale: pager.list("sourceReferences.stale", report.sourceReferences.stale.map(staleLine)),
+    next: report.sourceReferences.next,
+  };
   return {
     ...header,
     elements,
     relationships,
+    ...(sourceReferences ? { sourceReferences } : {}),
     notChecked,
     note: report.note,
     interpret: report.interpret,

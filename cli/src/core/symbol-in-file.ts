@@ -22,8 +22,8 @@ export type SymbolInFile =
       /** For a route, only its last fixed path segment was found, which may be another method's route. */
       route?: { segment: string };
     }
-  /** The file was read and does not name it. */
-  | { state: "lacks" }
+  /** The file was read and does not name it. `unowned`: it names the last part, but not what qualifies it (`Order.cancel` with no `Order`). */
+  | { state: "lacks"; unowned?: true }
   /** The file is not there. */
   | { state: "gone" }
   /** Nothing can be said: the file was not read, or the symbol has no text to look for. */
@@ -112,7 +112,7 @@ function lookFor(file: string, symbol: string, code: string, text: string): Symb
     return at >= 0 ? found(at) : { state: "lacks" };
   }
   // A member (`Order.cancel`) is only there when its owner is named too.
-  if (parts.some((owner) => IDENTIFIER.test(owner) && !wholeWord(owner).test(code))) return { state: "lacks" };
+  if (parts.some((owner) => IDENTIFIER.test(owner) && !wholeWord(owner).test(code))) return wholeWord(name).test(code) ? { state: "lacks", unowned: true } : { state: "lacks" };
   const declared = findSymbolDeclaration(code, name, { assignments: true, cFamily: isCFamily(file) });
   if (declared !== null) return found(declared, true);
   const mention = wholeWord(name).exec(code);
