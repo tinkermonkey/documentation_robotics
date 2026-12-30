@@ -10699,6 +10699,7 @@ data-model.objectschema.extraction-graph:
   type: objectschema
   layer_id: data-model
   name: ExtractionGraph
+  description: "What collectExtraction read of a project for a run: the symbols with their cards, the edges between them, the routes, what the test files hold and, for each method a test case calls on an instance, how many of the project's test files call it so (#2774)."
   attributes:
     type: object
   source_reference:
@@ -10708,8 +10709,8 @@ data-model.objectschema.extraction-graph:
         symbol: ExtractionGraph
   metadata:
     created_at: 2026-11-20T15:04:09.767Z
-    updated_at: 2026-11-20T15:04:09.767Z
-    version: 1
+    updated_at: 2026-12-30T16:29:35.039Z
+    version: 2
 data-model.objectschema.extraction-origin:
   id: 61d321df-3413-4abc-88d2-e093beca3c6f
   path: data-model.objectschema.extraction-origin
@@ -12865,6 +12866,63 @@ data-model.objectschema.installed-cli:
   metadata:
     created_at: 2026-11-20T16:39:29.296Z
     updated_at: 2026-11-20T16:39:29.296Z
+    version: 1
+data-model.objectschema.instance-call:
+  id: 7c42e4b5-881f-4026-a725-20259aa1910a
+  path: data-model.objectschema.instance-call
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: InstanceCall
+  description: "A method called on a value in a test: the method, how the call is written, and what the text says the value is, either the class it is constructed from or the project's call that returned it, with the module that name is imported from. A value that can be more than one thing, or a method the test replaces, is none."
+  attributes:
+    type: object
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/cards/test-scope.ts
+        symbol: InstanceCall
+  metadata:
+    created_at: 2026-12-30T15:22:47.680Z
+    updated_at: 2026-12-30T15:22:47.680Z
+    version: 1
+data-model.objectschema.instance-caller:
+  id: c7137045-f557-4398-8a65-f86f4a2c8c4f
+  path: data-model.objectschema.instance-caller
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: InstanceCaller
+  description: "What a test file says of the names its calls use: its calls on instances, the name a module exports for a local one (none for a default import), the files a module specifier of it names, and the production functions the code graph says a call reaches."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/cards/instance-calls.ts
+        symbol: InstanceCaller
+  metadata:
+    created_at: 2026-12-30T15:58:16.585Z
+    updated_at: 2026-12-30T15:58:16.585Z
+    version: 1
+data-model.objectschema.instance-method:
+  id: 942a154b-6de0-4c9b-9481-a08e37820bbf
+  path: data-model.objectschema.instance-method
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: InstanceMethod
+  description: "A method of a production class: its qualified name, its name, its file, and the files the tests import its class or the factory that returns one from, with the names they import there."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/cards/instance-calls.ts
+        symbol: InstanceMethod
+  metadata:
+    created_at: 2026-12-30T15:58:16.585Z
+    updated_at: 2026-12-30T15:58:16.585Z
     version: 1
 data-model.objectschema.instance-relationship-rule:
   id: 02766042-aa9c-4f81-8038-cb9da2cf73d9
@@ -20678,7 +20736,7 @@ data-model.objectschema.relationship-plan:
   type: objectschema
   layer_id: data-model
   name: RelationshipPlan
-  description: "What planRelationships returns: the suggested links, the ones already present, weak calls, unmodelled calls (those a range did not touch named in unmodelledUntouched, #2726) and how many name-only matches were left out of them, the rejected helpers whose calls are no link (helperCallsLeftOut), and the tests with no link."
+  description: "What planRelationships returns: the suggested links, the ones already present, weak calls, unmodelled calls (those a range did not touch named in unmodelledUntouched, #2726) and how many name-only matches were left out of them, the private helpers with no element whose calls are no link (helperCallsLeftOut), and the tests with no link."
   attributes:
     type: object
   source_reference:
@@ -20688,8 +20746,8 @@ data-model.objectschema.relationship-plan:
         symbol: RelationshipPlan
   metadata:
     created_at: 2026-11-20T15:05:52.456Z
-    updated_at: 2026-12-30T12:54:43.308Z
-    version: 3
+    updated_at: 2026-12-30T16:29:35.039Z
+    version: 4
 data-model.objectschema.relationship-recommendation:
   id: d60d2977-017b-4abf-9d9b-ccffe36a532c
   path: data-model.objectschema.relationship-recommendation
@@ -22359,7 +22417,7 @@ data-model.objectschema.scoped-body:
   type: objectschema
   layer_id: data-model
   name: ScopedBody
-  description: The code of a test case's callback, or of a function of the test file.
+  description: "The code of a test case's callback, or of a function of the test file: what it calls, what each name means there, and the methods it calls on an instance the text identifies (#2774)."
   attributes:
     type: object
   source_reference:
@@ -22369,8 +22427,8 @@ data-model.objectschema.scoped-body:
         symbol: ScopedBody
   metadata:
     created_at: 2026-12-29T06:40:32.489Z
-    updated_at: 2026-12-29T06:40:32.489Z
-    version: 1
+    updated_at: 2026-12-30T16:29:35.039Z
+    version: 2
 data-model.objectschema.search-options:
   id: 6c82beca-660b-44de-8c51-01fee5a5eeaf
   path: data-model.objectschema.search-options
@@ -25567,6 +25625,7 @@ data-model.objectschema.test-case-extraction:
   type: objectschema
   layer_id: data-model
   name: TestCaseExtraction
+  description: "What reading a project's JS/TS test files gave: a symbol per suite and case, the edges from cases to production code, each file's titles, the calls each case makes and, for each method a case calls on an instance, how many of the project's test files call it so (#2774)."
   attributes:
     type: object
   source_reference:
@@ -25576,8 +25635,8 @@ data-model.objectschema.test-case-extraction:
         symbol: TestCaseExtraction
   metadata:
     created_at: 2026-11-20T15:04:42.136Z
-    updated_at: 2026-11-20T15:04:42.136Z
-    version: 1
+    updated_at: 2026-12-30T16:29:35.039Z
+    version: 2
 data-model.objectschema.test-case-options:
   id: 4200750b-261e-40c3-bcfa-b209f7d0f350
   path: data-model.objectschema.test-case-options
@@ -25753,6 +25812,7 @@ data-model.objectschema.test-scopes:
   type: objectschema
   layer_id: data-model
   name: TestScopes
+  description: "What a test file's text says of its test calls: the code of each, what the names it uses are, and the modules the file mocks, whose imports are stand-ins (#2774)."
   attributes:
     type: object
   source_reference:
@@ -25762,8 +25822,8 @@ data-model.objectschema.test-scopes:
         symbol: TestScopes
   metadata:
     created_at: 2026-12-29T06:40:32.489Z
-    updated_at: 2026-12-29T06:40:32.489Z
-    version: 1
+    updated_at: 2026-12-30T16:29:35.090Z
+    version: 2
 data-model.objectschema.test-sketch-count:
   id: 648077ac-b595-40a8-a67c-35baf430c29e
   path: data-model.objectschema.test-sketch-count

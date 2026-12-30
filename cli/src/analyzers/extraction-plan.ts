@@ -27,7 +27,7 @@ import type { CodeHashes } from "./cards/code-hash.js";
 import type { DocEvidence } from "./cards/docs.js";
 import { NOT_PROJECT_RECORD, planDecisionRecords, type RetiredDecision } from "./decision-records.js";
 import type { ImpactedSymbol } from "./types.js";
-import { ABOUT_LAYERS, callersByLine, callsThroughHelpers, elementsNaming, standing, type HelperCall } from "./link-ends.js";
+import { ABOUT_LAYERS, callersByLine, callsThroughHelpers, elementsNaming, standing, titleNames, type HelperCall } from "./link-ends.js";
 import { dedupeRelationships, relationshipFor, type EdgeRelationship } from "./edge-relationships.js";
 import {
   FILE_JOINED_EDGES,
@@ -176,7 +176,7 @@ export interface LinkSite {
  * The evidence behind a suggested relationship. `kind` is `edge:<CBM edge>` (the edge mapping's
  * suggestion), or `edge:TEST_FILE_NAME` / `edge:TEST_CALL_VIA_REJECTED` for a tests link inferred
  * from a file name or from following a test's calls through a symbol no element stands for, or
- * `edge:CALL_VIA_HELPER` for a call a function makes through a private helper rejected as not an element.
+ * `edge:CALL_VIA_HELPER` for a call a function makes through a private helper that is no element.
  */
 export interface LinkEvidence {
   kind: string;
@@ -2705,12 +2705,10 @@ export interface RelationshipPlan {
   unwiredTests: Array<{ file: string; cases: number; candidates?: string[] }>;
   /**
    * Elements that test files reach by call but that are shared helpers (called from several test
-   * files none of which is named after them): no `tests` link is staged for them, they are not
-   * the subject. By files reached, most first.
+   * files none of which is named after them): no `tests` link is suggested for them, they are not
+   * the subject, except from a case whose title names one. By files reached, most first.
    */
   sharedTestHelpers: Array<{ id: string; files: number }>;
-  /** `tests` links inferred from a test file's name ({@link INFERRED_TEST_EDGE}), among `relationships` and `present`. */
-  inferredTests: number;
   /**
    * Call edges between two elements left out because CBM resolved them by name with low confidence
    * and nothing corroborates them (src/analyzers/call-evidence.ts), in the layers asked for. A pair
@@ -2731,7 +2729,7 @@ export interface RelationshipPlan {
   /** Uses left out of `unmodelledCalls`: only a variable's name, or a name of one or two letters, matched them. */
   unmodelledNameMatches: number;
   /**
-   * Rejected private helpers whose calls are no link for these callers, and why ({@link callsThroughHelpers}): the elements the
+   * Private helpers with no element whose calls are no link for these callers, and why ({@link callsThroughHelpers}): the elements the
    * calls reach, and the callees in other files no element names.
    */
   helperCallsLeftOut: Array<{ helper: string; why: "shared" | "deep"; callers: string[]; callerCount: number; reaches: string[]; unmodelled?: string[] }>;
@@ -2782,7 +2780,7 @@ export const INFERRED_TEST_EDGE = "TEST_FILE_NAME";
  */
 export const INFERRED_TEST_CALL_EDGE = "TEST_CALL_VIA_REJECTED";
 
-/** A call a modelled function makes through a private helper of its file that was rejected as not an element (#2387). */
+/** A call a modelled function makes through a private helper of its file that is no element (#2387). */
 export const HELPER_CALL_EDGE = "CALL_VIA_HELPER";
 
 /** A helper called from at least this many test files, none named after it, is not any one test's subject (#1412). */
@@ -3264,23 +3262,27 @@ export function planRelationships(
       for (const id of reached.keys()) candidate(edge.from.file, id);
     } else for (const next of reached.values()) considerFirst(edge, m, as, next, true);
   }
-  // What a private helper rejected as not an element calls, its modelled caller calls (#2387): after the calls themselves, and
-  // only for a pair none of them links.
-  const rejectedHelper = (qualifiedName: string): boolean => {
+  // What a private helper that is no element calls, its modelled caller calls (#2387): after the calls themselves, and only
+  // for a pair none of them links. One nobody has decided on counts too, unless its card suggests an element (#2774). A
+  // private method is a helper though its class is an element: the class's link doesn't say which of its methods calls.
+  const isHelper = (qualifiedName: string): boolean => {
     const s = symbolOf(qualifiedName);
     if (!s || !["Function", "Method"].includes(s.card.label) || !["local", "private"].includes(s.triage?.visibility ?? "")) return false;
     const rejected = options.notElements?.has(decisionKey(s.card.file_path, sourceSymbolOf(s))) || (isAgentDecision(s.tier0) && s.tier0?.kind === "reject");
-    return !!rejected && !resolve({ qualifiedName, name: s.card.name, file: s.card.file_path }, false).length;
+    if (!rejected && (s.tier0?.kind === "decide" || s.tier0?.kind === "narrow")) return false;
+    return resolve({ qualifiedName, name: s.card.name, file: s.card.file_path }, false).every((r) => s.card.label === "Method" && !!r.rolledUp);
   };
   const callerOf = (edge: ExtractedEdge) => {
     const { own, around } = writtenIn(edge);
     const chain = [...(own || !around.length ? [edge.from.qualifiedName] : []), ...around.map((s) => s.qualifiedName)];
     return chain.find((qn) => elementOf.has(qn)) ?? chain[chain.length - 1];
   };
-  const ownerOf = (edge: ExtractedEdge) => callerElements(edge).find((r) => !r.viaFile && elements.get(r.id)?.layer !== "testing");
+  // The class a private method is in is no caller of it: its link is the method's own, made above.
+  const ownerOf = (edge: ExtractedEdge) =>
+    callerElements(edge).find((r) => !r.viaFile && elements.get(r.id)?.layer !== "testing" && !(r.rolledUp && edge.to.qualifiedName.startsWith(`${r.rolledUp}.`)));
   const linked = new Set(found.map((r) => `${r.sourceId}|${r.destinationId}`));
   const strongCalls = [...extraction.edges, ...callerFiles.calls].filter((e) => e.type === "CALLS" && mappings.has(e.type) && !weak(e));
-  const helpers = callsThroughHelpers(strongCalls, rejectedHelper, callerOf, ownerOf);
+  const helpers = callsThroughHelpers(strongCalls, isHelper, callerOf, ownerOf);
   const outsideCalls = new Set(callerFiles.calls);
   const unmodelledThrough = new Set<ExtractedEdge>();
   for (const through of helpers.calls) {
@@ -3319,14 +3321,40 @@ export function planRelationships(
     const file = r.relationship.predicate === "tests" ? testFileOf.get(r.sourceId) : undefined;
     if (file) (reachedFrom.get(r.destinationId) ?? reachedFrom.set(r.destinationId, new Set()).get(r.destinationId)!).add(file);
   }
-  const helperIds = new Set([...reachedFrom].filter(([, files]) => files.size >= SHARED_TEST_HELPER_FILES).map(([id]) => id));
-  const sharedTestHelpers = [...helperIds].map((id) => ({ id, files: reachedFrom.get(id)!.size })).sort((x, y) => y.files - x.files || x.id.localeCompare(y.id));
+  // A run of some files counts the test files it read; a method called on an instance has the whole project's count.
+  const testFilesOf = new Map([...reachedFrom].map(([id, files]) => [id, files.size]));
+  for (const r of found) {
+    const files = r.via && r.relationship.predicate === "tests" ? (extraction.methodTestFiles?.get(r.via.to.qualifiedName) ?? 0) : 0;
+    if (files > (testFilesOf.get(r.destinationId) ?? 0) && !r.rolledUp) testFilesOf.set(r.destinationId, files);
+  }
+  const helperIds = new Set([...testFilesOf].filter(([, files]) => files >= SHARED_TEST_HELPER_FILES).map(([id]) => id));
+  const sharedTestHelpers = [...helperIds].map((id) => ({ id, files: testFilesOf.get(id)! })).sort((x, y) => y.files - x.files || x.id.localeCompare(y.id));
+  // A case whose title names the function is about it, however many files call it (#2774).
+  const titleOf = new Map<string, string>();
+  const namesOf = new Map<string, Set<string>>();
+  for (const s of extraction.symbols) {
+    const id = elementOf.get(s.qualifiedName);
+    if (id && testFileOf.has(id)) titleOf.set(id, s.card.name);
+    // By symbol too: an element this run adds is not in the index.
+    else if (id && helperIds.has(id)) add(namesOf, id, sourceSymbolOf(s));
+  }
+  const titled = (testId: string, id: string) => {
+    const title = titleOf.get(testId);
+    const element = index.byId.get(id);
+    const symbols = [...(namesOf.get(id) ?? []), ...(element ? locationsOf(element) : []).flatMap((l) => l.symbol ?? [])];
+    return !!title && symbols.some((symbol) => titleNames(title, symbol));
+  };
+  const holds = (testId: string, id: string) => {
+    const held = existing.getRelationship(testId, "tests", id);
+    return !!held && held.status !== "deleted";
+  };
   // A test's calls into several packages: the ones in its own package are the subject.
   const keepLink = (r: Found): boolean => {
     if (r.relationship.predicate !== "tests") return true;
     const file = testFileOf.get(r.sourceId);
     if (!file) return true;
-    if (helperIds.has(r.destinationId) && !namedAfter(file, r.destinationId)) {
+    // One the model holds is not suggested but confirmed: someone decided it, and the call is there (#2774).
+    if (helperIds.has(r.destinationId) && !holds(r.sourceId, r.destinationId) && !namedAfter(file, r.destinationId) && !titled(r.sourceId, r.destinationId)) {
       candidate(file, r.destinationId);
       return false;
     }
@@ -3341,12 +3369,14 @@ export function planRelationships(
   const ownPackageHit = new Set<string>();
   for (const r of afterHelpers) {
     const file = r.relationship.predicate === "tests" ? testFileOf.get(r.sourceId) : undefined;
+    // A shared helper kept for its title, or because the model holds the link, says nothing of the case's other calls.
+    if (file && helperIds.has(r.destinationId) && !namedAfter(file, r.destinationId)) continue;
     if (file && packageOf(file) && insidePackage(file, r.destinationId)) ownPackageHit.add(r.sourceId);
   }
   found.length = 0;
   for (const r of afterHelpers) {
     const file = r.relationship.predicate === "tests" ? testFileOf.get(r.sourceId) : undefined;
-    if (file && ownPackageHit.has(r.sourceId) && !insidePackage(file, r.destinationId)) {
+    if (file && ownPackageHit.has(r.sourceId) && !insidePackage(file, r.destinationId) && !holds(r.sourceId, r.destinationId)) {
       candidate(file, r.destinationId);
       continue;
     }
@@ -3355,7 +3385,9 @@ export function planRelationships(
   // Test cases no call links to anything: fall back to the element that owns the source file the
   // test file is named after, when exactly one file has that name and it has an owner (#1181). A
   // test case that already tests something (by a call, or in the model: someone wired it) is left.
-  const tested = new Set(found.filter((r) => r.relationship.predicate === "tests").map((r) => r.sourceId));
+  const testLinks = found.filter((r) => r.relationship.predicate === "tests");
+  const tested = new Set(testLinks.map((r) => r.sourceId));
+  const reaches = new Set(testLinks.map((r) => `${r.sourceId}|${r.destinationId}`));
   // (Optional call: a graph stand-in that holds no relationships has no list of them.)
   // Wired in the model already: proposing the file-name link for it would stage a second, but
   // verify (includePresent) still has to see the model's own copy of the inferred link, or it
@@ -3371,13 +3403,15 @@ export function planRelationships(
   const fileElements = (file: string): string[] => [...new Set([...(declaredIn.get(file) ?? []), ...(sourcedIn.get(file) ?? [])])].filter((id) => elements.get(id)?.layer !== "testing");
   const namedCandidates = new Set<string>();
   const unwired = new Map<string, number>();
-  let inferredTests = 0;
   for (const s of extraction.symbols) {
     const id = elementOf.get(s.qualifiedName);
     const element = id ? elements.get(id) : undefined;
     const file = s.card.file_path;
-    if (!id || !file || element?.layer !== "testing" || element.type !== "testcasesketch" || tested.has(id)) continue;
+    if (!id || !file || element?.layer !== "testing" || element.type !== "testcasesketch") continue;
     const modelWired = wiredInModel.has(id);
+    // One with a link from its calls keeps the inferred link the model holds, and is given none (#2774).
+    const linked = tested.has(id);
+    if (linked && !modelWired) continue;
     if (modelWired && !options.matchInferredPresent) continue;
     const stem = testedStem(file);
     const all = stem ? [...(filesByStem.get(toKebabCase(stem)) ?? [])] : [];
@@ -3396,7 +3430,8 @@ export function planRelationships(
     // A case the model wired already is only matched, never proposed: its inferred link counts when
     // the model holds exactly that link.
     // Wired elsewhere in the model, and not to this owner: someone decided, nothing to match or propose.
-    if (modelWired && !(owner && existing.getRelationship(id, "tests", owner))) continue;
+    if (modelWired && !(owner && holds(id, owner))) continue;
+    if (linked && reaches.has(`${id}|${owner}`)) continue;
     if (owner && target && hasTriple(triple)) {
       found.push({
         sourceId: id,
@@ -3407,7 +3442,6 @@ export function planRelationships(
         site: { from: s.qualifiedName, fromFile: file, to: owner, toFile: named[0] },
       });
       tested.add(id);
-      inferredTests++;
     } else unwired.set(file, (unwired.get(file) ?? 0) + 1);
   }
   const unwiredTests = [...unwired]
@@ -3558,7 +3592,7 @@ export function planRelationships(
     if (!callers.length) return [];
     return [{ helper: shortQualifiedName(helper, project), why, callers: callers.slice(0, MAX_CANDIDATES), callerCount: callers.length, reaches, ...(unmodelled.length ? { unmodelled } : {}) }];
   });
-  return { relationships, alreadyPresent, weakCalls, weakCallPairs, unmodelledCalls, unmodelledUntouched, unmodelledNameMatches, helperCallsLeftOut, unwiredTests, sharedTestHelpers, inferredTests, ...(options.includePresent ? { present } : {}) };
+  return { relationships, alreadyPresent, weakCalls, weakCallPairs, unmodelledCalls, unmodelledUntouched, unmodelledNameMatches, helperCallsLeftOut, unwiredTests, sharedTestHelpers, ...(options.includePresent ? { present } : {}) };
 }
 
 // ---------------------------------------------------------------------------

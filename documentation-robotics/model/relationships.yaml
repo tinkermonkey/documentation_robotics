@@ -13236,6 +13236,11 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.card-builder-build
+  target: application.applicationfunction.own-doc-comment
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.card-cache-key
   target: data-model.objectschema.card-query
   predicate: accesses
@@ -18822,6 +18827,12 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.collect-js-test-cases
+  target: data-model.objectschema.instance-caller
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.collect-js-test-cases
   target: data-model.objectschema.js-test-call
   predicate: accesses
   layer: application
@@ -18897,6 +18908,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.collect-js-test-cases
+  target: application.applicationfunction.instance-methods
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.collect-js-test-cases
   target: application.applicationfunction.is-js-test-file
   predicate: depends-on
   layer: application
@@ -18923,6 +18939,11 @@
   category: structural
 - source: application.applicationfunction.collect-js-test-cases
   target: application.applicationfunction.read-test-scopes
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.collect-js-test-cases
+  target: application.applicationfunction.test-files-calling
   predicate: depends-on
   layer: application
   category: structural
@@ -30682,6 +30703,41 @@
   layer: application
   targetLayer: motivation
   category: structural
+- source: application.applicationfunction.instance-methods
+  target: data-model.objectschema.card-graph
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.instance-methods
+  target: data-model.objectschema.instance-call
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.instance-methods
+  target: data-model.objectschema.instance-caller
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.instance-methods
+  target: data-model.objectschema.instance-method
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.instance-methods
+  target: application.applicationfunction.returned-class
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.instance-methods
+  target: motivation.requirement.extraction-suggests-the-links-the-code-plainly-makes
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.instrument-test
   target: application.applicationfunction.create-test-case-span
   predicate: depends-on
@@ -41876,6 +41932,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.plan-relationships
+  target: application.applicationfunction.title-names
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.plan-relationships
   target: application.applicationfunction.to-kebab-case
   predicate: depends-on
   layer: application
@@ -41887,6 +41948,12 @@
   category: structural
 - source: application.applicationfunction.plan-relationships
   target: motivation.requirement.extraction-stages-only-what-an-agent-decided
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
+- source: application.applicationfunction.plan-relationships
+  target: motivation.requirement.extraction-suggests-the-links-the-code-plainly-makes
   predicate: satisfies
   layer: application
   targetLayer: motivation
@@ -44847,6 +44914,12 @@
   predicate: satisfies
   layer: application
   targetLayer: motivation
+  category: structural
+- source: application.applicationfunction.read-test-scopes
+  target: data-model.objectschema.instance-call
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
   category: structural
 - source: application.applicationfunction.read-test-scopes
   target: data-model.objectschema.js-test-call
@@ -56607,7 +56680,37 @@
   layer: application
   category: structural
 - source: application.applicationfunction.suggest-tests
+  target: data-model.objectschema.cluster-member
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.suggest-tests
+  target: data-model.objectschema.sketch-ref
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.suggest-tests
+  target: data-model.objectschema.subject-ref
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.suggest-tests
+  target: data-model.objectschema.suggest-options
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.suggest-tests
   target: data-model.objectschema.test-cluster-suggestion
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.suggest-tests
+  target: data-model.objectschema.test-link-evidence
   predicate: accesses
   layer: application
   targetLayer: data-model
@@ -56619,7 +56722,24 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.suggest-tests
+  target: data-model.objectschema.test-suggestion-stats
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.suggest-tests
+  target: data-model.objectschema.test-suggestions
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.suggest-tests
   target: application.applicationfunction.call-names
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.suggest-tests
+  target: application.applicationfunction.title-names
   predicate: depends-on
   layer: application
   category: structural
@@ -57541,6 +57661,18 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.test-files-calling
+  target: data-model.objectschema.card-graph
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.test-files-calling
+  target: data-model.objectschema.instance-method
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
 - source: application.applicationfunction.test-names-in
   target: application.applicationfunction.call-names
   predicate: depends-on
@@ -58317,6 +58449,12 @@
   target: application.applicationservice.create-tier1status-handler
   predicate: realizes
   layer: application
+  category: structural
+- source: application.applicationfunction.title-names
+  target: motivation.requirement.extraction-suggests-the-links-the-code-plainly-makes
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.to-answer
   target: data-model.objectschema.jev-answer
@@ -67399,6 +67537,11 @@
   predicate: realizes
   layer: motivation
   category: structural
+- source: motivation.requirement.extraction-suggests-the-links-the-code-plainly-makes
+  target: motivation.principle.agents-interpret-everything
+  predicate: realizes
+  layer: motivation
+  category: structural
 - source: motivation.requirement.extraction-ties-code-by-the-name-it-uses
   target: motivation.principle.agents-interpret-everything
   predicate: realizes
@@ -68560,6 +68703,12 @@
   category: structural
 - source: product.feature.extraction-to-a-changeset
   target: motivation.requirement.extraction-stages-only-what-an-agent-decided
+  predicate: satisfies
+  layer: product
+  targetLayer: motivation
+  category: structural
+- source: product.feature.extraction-to-a-changeset
+  target: motivation.requirement.extraction-suggests-the-links-the-code-plainly-makes
   predicate: satisfies
   layer: product
   targetLayer: motivation
@@ -72085,6 +72234,18 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.a-call-made-in-a-private-method-2774-counts-as-the-modelled-methods-that-calls-it-though-its-class-28d3fce0
+  target: application.applicationfunction.plan-relationships
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-call-made-in-a-private-method-2774-rolls-up-through-a-private-function-nobody-has-decided-on-and-225a3877
+  target: application.applicationfunction.plan-relationships
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.a-call-made-through-a-private-helper-that-is-no-element-2387-adds-nothing-to-a-pair-a-direct-call-68b7ebd5
   target: application.applicationfunction.plan-relationships
   predicate: tests
@@ -72103,7 +72264,7 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.a-call-made-through-a-private-helper-that-is-no-element-2387-is-not-suggested-while-the-helper-is-43dec82f
+- source: testing.testcasesketch.a-call-made-through-a-private-helper-that-is-no-element-2387-is-not-suggested-for-an-exported-one
   target: application.applicationfunction.plan-relationships
   predicate: tests
   layer: testing
@@ -76813,6 +76974,36 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.a-shared-handler-a-test-case-names-2774-confirms-a-link-the-model-holds-whatever-the-title-says-and-46e00dd3
+  target: application.applicationfunction.plan-relationships
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-shared-handler-a-test-case-names-2774-counts-the-projects-test-files-for-a-method-called-on-an-f7977343
+  target: application.applicationfunction.plan-relationships
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-shared-handler-a-test-case-names-2774-is-named-by-its-words-in-a-row-never-by-one-word-alone
+  target: application.applicationfunction.title-names
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-shared-handler-a-test-case-names-2774-leaves-a-cases-calls-into-another-package-as-they-were
+  target: application.applicationfunction.plan-relationships
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-shared-handler-a-test-case-names-2774-stays-the-subject-of-the-cases-whose-title-names-it
+  target: application.applicationfunction.plan-relationships
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.a-since-run-over-a-large-range-stays-within-15-kb-folding-what-is-over-to-counts-and-the-exact-call-30f4138a
   target: application.applicationfunction.fold-for-size
   predicate: tests
@@ -79515,6 +79706,72 @@
   category: structural
 - source: testing.testcasesketch.an-index-that-holds-no-code-1345-the-background-runs-own-freshness-check-doesnt-skip-an-empty-index-5b9c8342
   target: application.applicationfunction.write-index-meta
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-instances-method-called-in-a-test-2774-counts-the-files-that-call-a-factory-by-its-own-name-when-0608b3ed
+  target: application.applicationfunction.collect-js-test-cases
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-instances-method-called-in-a-test-2774-counts-the-projects-test-files-that-call-the-method-and-3d90cee4
+  target: application.applicationfunction.collect-js-test-cases
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-instances-method-called-in-a-test-2774-counts-the-projects-test-files-that-call-the-method-and-3d90cee4
+  target: application.applicationfunction.test-files-calling
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-instances-method-called-in-a-test-2774-links-nothing-for-a-class-of-a-module-the-file-mocks
+  target: application.applicationfunction.collect-js-test-cases
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-instances-method-called-in-a-test-2774-links-nothing-for-a-stand-in-a-parameter-or-a-class-of-96eba4e1
+  target: application.applicationfunction.collect-js-test-cases
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-instances-method-called-in-a-test-2774-links-the-method-of-a-class-the-test-constructs-also-fca16a3a
+  target: application.applicationfunction.collect-js-test-cases
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-instances-method-called-in-a-test-2774-links-the-method-of-a-class-the-test-constructs-also-fca16a3a
+  target: application.applicationfunction.instance-methods
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-instances-method-called-in-a-test-2774-links-the-method-of-what-a-production-factory-is-declared-41808048
+  target: application.applicationfunction.collect-js-test-cases
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-instances-method-called-in-a-test-2774-links-the-method-of-what-a-production-factory-is-declared-41808048
+  target: application.applicationfunction.instance-methods
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-instances-method-called-in-a-test-2774-links-the-method-of-what-a-production-factory-is-declared-41808048
+  target: application.applicationfunction.returned-class
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-instances-method-called-in-a-test-2774-reads-the-class-from-the-module-its-name-is-imported-by-c21fd610
+  target: application.applicationfunction.collect-js-test-cases
   predicate: tests
   layer: testing
   targetLayer: application
@@ -99897,6 +100154,12 @@
   category: structural
 - source: testing.testcasesketch.codebase-tests-is-registered
   target: application.applicationfunction.registered-tool-names
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-tests-keeps-a-shared-function-for-the-case-whose-title-names-it-2774
+  target: application.applicationfunction.suggest-tests
   predicate: tests
   layer: testing
   targetLayer: application
@@ -120313,6 +120576,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.own-doc-comment-2774-is-the-nearest-of-two-doc-comments-stacked-above-a-declaration
+  target: application.applicationfunction.own-doc-comment
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.package-of-is-the-package-or-app-folder-or-the-folder-above-a-test-folder
   target: application.applicationfunction.package-of
   predicate: tests
@@ -128673,6 +128942,24 @@
   category: structural
 - source: testing.testcasesketch.schema-validator-consistency-data-model-schemaproperty-should-accept-required-attributes-from-e503c79b
   target: application.applicationfunction.model-load
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.scoped-body-instances-2774-says-nothing-when-when
+  target: application.applicationfunction.read-test-scopes
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.scoped-body-instances-2774-says-what-a-value-was-constructed-from-or-returned-by-and-the-module-d6a09b71
+  target: application.applicationfunction.read-test-scopes
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.scoped-body-instances-2774-still-says-it-when-when
+  target: application.applicationfunction.read-test-scopes
   predicate: tests
   layer: testing
   targetLayer: application

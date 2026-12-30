@@ -302,7 +302,7 @@ A changeset is for a change to the model; a change to behavior only, which leave
      your elements (`suggested.links`, each with its evidence: the CBM edge, call sites, resolution
      confidence) and stages none. Read a sample against the code, then accept in bulk as your own
      decision with `acceptLinks` (by `edge`, `predicate`, `files`, `minConfidence`, `keys` or `all`);
-     `reject` the wrong ones. `CALL_VIA_HELPER` is a call made through a private helper you rejected
+     `reject` the wrong ones. `CALL_VIA_HELPER` is a call made through a private helper with no element
      (`via` names it): read both calls, and the helpers `helperCallsLeftOut` lists with no link. A call is how the code runs, not what the architecture relates, so add the
      links the code shows that no edge suggested.
    - Elements whose code is gone are `candidateDeletes`, suggested with their evidence (a deleted file, a

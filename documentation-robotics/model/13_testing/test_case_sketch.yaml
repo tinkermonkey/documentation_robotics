@@ -1961,6 +1961,42 @@ testing.testcasesketch.a-call-from-another-file-onto-a-function-declared-inside-
     created_at: 2026-12-23T15:31:10.363Z
     updated_at: 2026-12-23T15:31:10.363Z
     version: 1
+testing.testcasesketch.a-call-made-in-a-private-method-2774-counts-as-the-modelled-methods-that-calls-it-though-its-class-28d3fce0:
+  id: f3ca5064-0171-4d6a-a5d5-b341ccdd5ce7
+  path: testing.testcasesketch.a-call-made-in-a-private-method-2774-counts-as-the-modelled-methods-that-calls-it-though-its-class-28d3fce0
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a call made in a private method (#2774) > counts as the modelled method's that calls it, though its class is modelled
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/link-ends.test.ts
+        symbol: a call made in a private method (#2774) > counts as the modelled method's that calls it, though its class is modelled
+  metadata:
+    created_at: 2026-12-30T15:22:47.686Z
+    updated_at: 2026-12-30T15:22:47.686Z
+    version: 1
+testing.testcasesketch.a-call-made-in-a-private-method-2774-rolls-up-through-a-private-function-nobody-has-decided-on-and-225a3877:
+  id: aa46d88a-9de0-4c37-adc7-3f5eb4aac159
+  path: testing.testcasesketch.a-call-made-in-a-private-method-2774-rolls-up-through-a-private-function-nobody-has-decided-on-and-225a3877
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a call made in a private method (#2774) > rolls up through a private function nobody has decided on, and not through one that is to be an element
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/link-ends.test.ts
+        symbol: a call made in a private method (#2774) > rolls up through a private function nobody has decided on, and not through one that is to be an element
+  metadata:
+    created_at: 2026-12-30T15:22:47.686Z
+    updated_at: 2026-12-30T15:22:47.686Z
+    version: 1
 testing.testcasesketch.a-call-made-through-a-private-helper-that-is-no-element-2387-adds-nothing-to-a-pair-a-direct-call-68b7ebd5:
   id: 3e0e0042-d0fb-4c64-9e3b-d03268d467f0
   path: testing.testcasesketch.a-call-made-through-a-private-helper-that-is-no-element-2387-adds-nothing-to-a-pair-a-direct-call-68b7ebd5
@@ -2015,23 +2051,23 @@ testing.testcasesketch.a-call-made-through-a-private-helper-that-is-no-element-2
     created_at: 2026-12-29T05:18:24.524Z
     updated_at: 2026-12-29T05:18:24.524Z
     version: 1
-testing.testcasesketch.a-call-made-through-a-private-helper-that-is-no-element-2387-is-not-suggested-while-the-helper-is-43dec82f:
-  id: 08cad533-a951-4398-85e7-3bdcfe5b33f1
-  path: testing.testcasesketch.a-call-made-through-a-private-helper-that-is-no-element-2387-is-not-suggested-while-the-helper-is-43dec82f
+testing.testcasesketch.a-call-made-through-a-private-helper-that-is-no-element-2387-is-not-suggested-for-an-exported-one:
+  id: 8d72851d-092d-43f6-ab55-f5c35becfc9d
+  path: testing.testcasesketch.a-call-made-through-a-private-helper-that-is-no-element-2387-is-not-suggested-for-an-exported-one
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: a call made through a private helper that is no element (#2387) > is not suggested while the helper is undecided, nor for an exported one
+  name: a call made through a private helper that is no element (#2387) > is not suggested for an exported one
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
       - file: cli/tests/unit/analyzers/link-ends.test.ts
-        symbol: a call made through a private helper that is no element (#2387) > is not suggested while the helper is undecided, nor for an exported one
+        symbol: a call made through a private helper that is no element (#2387) > is not suggested for an exported one
   metadata:
     created_at: 2026-12-29T05:18:24.524Z
-    updated_at: 2026-12-29T05:18:24.524Z
+    updated_at: 2026-12-30T15:58:41.575Z
     version: 1
 testing.testcasesketch.a-call-rolls-up-only-to-an-element-with-code-in-the-callees-file-2367-does-not-take-the-element-of-32ee8e5a:
   id: d7ba7ddf-2c7f-4fa3-97ed-0767b6ca549d
@@ -11186,6 +11222,96 @@ testing.testcasesketch.a-session-that-cant-be-ended-on-the-process-it-left-2234-
     created_at: 2026-12-22T21:07:45.183Z
     updated_at: 2026-12-22T21:07:45.183Z
     version: 1
+testing.testcasesketch.a-shared-handler-a-test-case-names-2774-confirms-a-link-the-model-holds-whatever-the-title-says-and-46e00dd3:
+  id: c241aad9-5abb-4a9c-b819-54dcf92f5954
+  path: testing.testcasesketch.a-shared-handler-a-test-case-names-2774-confirms-a-link-the-model-holds-whatever-the-title-says-and-46e00dd3
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a shared handler a test case names (#2774) > confirms a link the model holds, whatever the title says and however many files call it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/analyzers/link-ends.test.ts
+        symbol: a shared handler a test case names (#2774) > confirms a link the model holds, whatever the title says and however many files call it
+  metadata:
+    created_at: 2026-12-30T15:52:45.168Z
+    updated_at: 2026-12-30T15:52:45.168Z
+    version: 1
+testing.testcasesketch.a-shared-handler-a-test-case-names-2774-counts-the-projects-test-files-for-a-method-called-on-an-f7977343:
+  id: c7644519-5171-4aec-8507-2195b85ba61d
+  path: testing.testcasesketch.a-shared-handler-a-test-case-names-2774-counts-the-projects-test-files-for-a-method-called-on-an-f7977343
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a shared handler a test case names (#2774) > counts the project's test files for a method called on an instance, not only the run's
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/link-ends.test.ts
+        symbol: a shared handler a test case names (#2774) > counts the project's test files for a method called on an instance, not only the run's
+  metadata:
+    created_at: 2026-12-30T16:27:00.995Z
+    updated_at: 2026-12-30T16:27:00.995Z
+    version: 1
+testing.testcasesketch.a-shared-handler-a-test-case-names-2774-is-named-by-its-words-in-a-row-never-by-one-word-alone:
+  id: 32e3c2df-7f98-4a73-95ae-79cbacf04f21
+  path: testing.testcasesketch.a-shared-handler-a-test-case-names-2774-is-named-by-its-words-in-a-row-never-by-one-word-alone
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a shared handler a test case names (#2774) > is named by its words in a row, never by one word alone
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/analyzers/link-ends.test.ts
+        symbol: a shared handler a test case names (#2774) > is named by its words in a row, never by one word alone
+  metadata:
+    created_at: 2026-12-30T15:52:45.168Z
+    updated_at: 2026-12-30T15:52:45.168Z
+    version: 1
+testing.testcasesketch.a-shared-handler-a-test-case-names-2774-leaves-a-cases-calls-into-another-package-as-they-were:
+  id: 46fb5513-a4c8-4bc5-b047-d043e8c9f713
+  path: testing.testcasesketch.a-shared-handler-a-test-case-names-2774-leaves-a-cases-calls-into-another-package-as-they-were
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a shared handler a test case names (#2774) > leaves a case's calls into another package as they were
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/link-ends.test.ts
+        symbol: a shared handler a test case names (#2774) > leaves a case's calls into another package as they were
+  metadata:
+    created_at: 2026-12-30T16:27:00.995Z
+    updated_at: 2026-12-30T16:27:00.995Z
+    version: 1
+testing.testcasesketch.a-shared-handler-a-test-case-names-2774-stays-the-subject-of-the-cases-whose-title-names-it:
+  id: 9f652d0c-466e-447d-93a9-fbf5942285c8
+  path: testing.testcasesketch.a-shared-handler-a-test-case-names-2774-stays-the-subject-of-the-cases-whose-title-names-it
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a shared handler a test case names (#2774) > stays the subject of the cases whose title names it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/link-ends.test.ts
+        symbol: a shared handler a test case names (#2774) > stays the subject of the cases whose title names it
+  metadata:
+    created_at: 2026-12-30T15:22:47.686Z
+    updated_at: 2026-12-30T15:22:47.686Z
+    version: 1
 testing.testcasesketch.a-since-run-over-a-large-range-stays-within-15-kb-folding-what-is-over-to-counts-and-the-exact-call-30f4138a:
   id: 6c9b5336-f5b8-4111-9d99-2230ff769c36
   path: testing.testcasesketch.a-since-run-over-a-large-range-stays-within-15-kb-folding-what-is-over-to-counts-and-the-exact-call-30f4138a
@@ -16053,6 +16179,132 @@ testing.testcasesketch.an-instance-relationships-rule-without-connected-by-only-
   metadata:
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
+    version: 1
+testing.testcasesketch.an-instances-method-called-in-a-test-2774-counts-the-files-that-call-a-factory-by-its-own-name-when-0608b3ed:
+  id: faaa7996-c387-4732-8b85-717303f61320
+  path: testing.testcasesketch.an-instances-method-called-in-a-test-2774-counts-the-files-that-call-a-factory-by-its-own-name-when-0608b3ed
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an instance's method called in a test (#2774) > counts the files that call a factory by its own name, when the run's test renames it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/js-test-cases.test.ts
+        symbol: an instance's method called in a test (#2774) > counts the files that call a factory by its own name, when the run's test renames it
+  metadata:
+    created_at: 2026-12-30T16:27:00.995Z
+    updated_at: 2026-12-30T16:27:00.995Z
+    version: 1
+testing.testcasesketch.an-instances-method-called-in-a-test-2774-counts-the-projects-test-files-that-call-the-method-and-3d90cee4:
+  id: 6df0e04e-a6ea-4cfe-ac88-605f33af2393
+  path: testing.testcasesketch.an-instances-method-called-in-a-test-2774-counts-the-projects-test-files-that-call-the-method-and-3d90cee4
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an instance's method called in a test (#2774) > counts the project's test files that call the method, and asks nothing of the graph for a file that calls none
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/analyzers/js-test-cases.test.ts
+        symbol: an instance's method called in a test (#2774) > counts the project's test files that call the method, and asks nothing of the graph for a file that calls none
+  metadata:
+    created_at: 2026-12-30T15:52:45.168Z
+    updated_at: 2026-12-30T15:52:45.168Z
+    version: 1
+testing.testcasesketch.an-instances-method-called-in-a-test-2774-links-nothing-for-a-class-of-a-module-the-file-mocks:
+  id: d69d3e5b-1b42-406d-a2a2-4ad4b6c9c280
+  path: testing.testcasesketch.an-instances-method-called-in-a-test-2774-links-nothing-for-a-class-of-a-module-the-file-mocks
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an instance's method called in a test (#2774) > links nothing for a class of a module the file mocks
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/js-test-cases.test.ts
+        symbol: an instance's method called in a test (#2774) > links nothing for a class of a module the file mocks
+  metadata:
+    created_at: 2026-12-30T16:27:00.995Z
+    updated_at: 2026-12-30T16:27:00.995Z
+    version: 1
+testing.testcasesketch.an-instances-method-called-in-a-test-2774-links-nothing-for-a-stand-in-a-parameter-or-a-class-of-96eba4e1:
+  id: e9ba1d2f-c65a-4486-a2a3-bae720229b18
+  path: testing.testcasesketch.an-instances-method-called-in-a-test-2774-links-nothing-for-a-stand-in-a-parameter-or-a-class-of-96eba4e1
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an instance's method called in a test (#2774) > links nothing for a stand-in, a parameter or a class of another module
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/js-test-cases.test.ts
+        symbol: an instance's method called in a test (#2774) > links nothing for a stand-in, a parameter or a class of another module
+  metadata:
+    created_at: 2026-12-30T15:22:47.686Z
+    updated_at: 2026-12-30T15:22:47.686Z
+    version: 1
+testing.testcasesketch.an-instances-method-called-in-a-test-2774-links-the-method-of-a-class-the-test-constructs-also-fca16a3a:
+  id: bf219720-698d-48d1-a784-5ce2d9693cfd
+  path: testing.testcasesketch.an-instances-method-called-in-a-test-2774-links-the-method-of-a-class-the-test-constructs-also-fca16a3a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an instance's method called in a test (#2774) > links the method of a class the test constructs, also through a hook or a helper of the file
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/js-test-cases.test.ts
+        symbol: an instance's method called in a test (#2774) > links the method of a class the test constructs, also through a hook or a helper of the file
+  metadata:
+    created_at: 2026-12-30T15:22:47.682Z
+    updated_at: 2026-12-30T15:22:47.682Z
+    version: 1
+testing.testcasesketch.an-instances-method-called-in-a-test-2774-links-the-method-of-what-a-production-factory-is-declared-41808048:
+  id: 31623c1f-78f3-428f-afd0-0cd91d2b14e1
+  path: testing.testcasesketch.an-instances-method-called-in-a-test-2774-links-the-method-of-what-a-production-factory-is-declared-41808048
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an instance's method called in a test (#2774) > links the method of what a production factory is declared to return
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/js-test-cases.test.ts
+        symbol: an instance's method called in a test (#2774) > links the method of what a production factory is declared to return
+  metadata:
+    created_at: 2026-12-30T15:22:47.686Z
+    updated_at: 2026-12-30T15:22:47.686Z
+    version: 1
+testing.testcasesketch.an-instances-method-called-in-a-test-2774-reads-the-class-from-the-module-its-name-is-imported-by-c21fd610:
+  id: 68650591-3936-4be6-8398-82553b341f63
+  path: testing.testcasesketch.an-instances-method-called-in-a-test-2774-reads-the-class-from-the-module-its-name-is-imported-by-c21fd610
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an instance's method called in a test (#2774) > reads the class from the module its name is imported by, not from another the file imports
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/js-test-cases.test.ts
+        symbol: an instance's method called in a test (#2774) > reads the class from the module its name is imported by, not from another the file imports
+  metadata:
+    created_at: 2026-12-30T16:27:00.994Z
+    updated_at: 2026-12-30T16:27:00.994Z
     version: 1
 testing.testcasesketch.an-isolated-process-for-a-test-suite-1376-1369-hands-the-pid-of-the-process-it-takes-the-record-da9243ab:
   id: 8569986a-5725-415c-8aee-428888356a05
@@ -40927,6 +41179,24 @@ testing.testcasesketch.codebase-tests-is-registered:
   metadata:
     created_at: 2026-12-03T19:47:16.558Z
     updated_at: 2026-12-03T19:47:16.558Z
+    version: 1
+testing.testcasesketch.codebase-tests-keeps-a-shared-function-for-the-case-whose-title-names-it-2774:
+  id: 592376fb-c4c7-4cbe-a4df-6ee3d6e4d39b
+  path: testing.testcasesketch.codebase-tests-keeps-a-shared-function-for-the-case-whose-title-names-it-2774
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_tests > keeps a shared function for the case whose title names it (#2774)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-tests.test.ts
+        symbol: codebase_tests > keeps a shared function for the case whose title names it (#2774)
+  metadata:
+    created_at: 2026-12-30T16:27:00.995Z
+    updated_at: 2026-12-30T16:27:00.995Z
     version: 1
 testing.testcasesketch.codebase-tests-leaves-out-an-element-called-from-many-test-files-a-shared-helper-is-no-cases-subject:
   id: 344ff815-41d4-4821-b55b-c2cca13b729e
@@ -79269,6 +79539,24 @@ testing.testcasesketch.outside-model-lines-1165-shortens-a-long-integration-list
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.own-doc-comment-2774-is-the-nearest-of-two-doc-comments-stacked-above-a-declaration:
+  id: 07fbbbc9-7c82-4bc1-acf9-3e63e4664de5
+  path: testing.testcasesketch.own-doc-comment-2774-is-the-nearest-of-two-doc-comments-stacked-above-a-declaration
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: ownDocComment (#2774) > is the nearest of two doc comments stacked above a declaration
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/analyzers/cards.test.ts
+        symbol: ownDocComment (#2774) > is the nearest of two doc comments stacked above a declaration
+  metadata:
+    created_at: 2026-12-30T15:52:45.167Z
+    updated_at: 2026-12-30T15:52:45.167Z
+    version: 1
 testing.testcasesketch.package-of-is-the-package-or-app-folder-or-the-folder-above-a-test-folder:
   id: d992be5c-dbbf-4429-9772-e0c882e9b4c8
   path: testing.testcasesketch.package-of-is-the-package-or-app-folder-or-the-folder-above-a-test-folder
@@ -93706,6 +93994,60 @@ testing.testcasesketch.schema-validator-missing-required-attributes-lists-the-al
   metadata:
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
+    version: 1
+testing.testcasesketch.scoped-body-instances-2774-says-nothing-when-when:
+  id: 5fbf5473-678d-40e1-92f5-3a8c2299f902
+  path: testing.testcasesketch.scoped-body-instances-2774-says-nothing-when-when
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: ScopedBody.instances (#2774) > says nothing when ${when}
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/test-scope.test.ts
+        symbol: ScopedBody.instances (#2774) > says nothing when ${when}
+  metadata:
+    created_at: 2026-12-30T16:27:00.995Z
+    updated_at: 2026-12-30T16:27:00.995Z
+    version: 1
+testing.testcasesketch.scoped-body-instances-2774-says-what-a-value-was-constructed-from-or-returned-by-and-the-module-d6a09b71:
+  id: a2778276-548f-4cd2-b59e-aff32cfff6c0
+  path: testing.testcasesketch.scoped-body-instances-2774-says-what-a-value-was-constructed-from-or-returned-by-and-the-module-d6a09b71
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: ScopedBody.instances (#2774) > says what a value was constructed from or returned by, and the module that name comes from
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/test-scope.test.ts
+        symbol: ScopedBody.instances (#2774) > says what a value was constructed from or returned by, and the module that name comes from
+  metadata:
+    created_at: 2026-12-30T16:27:00.995Z
+    updated_at: 2026-12-30T16:27:00.995Z
+    version: 1
+testing.testcasesketch.scoped-body-instances-2774-still-says-it-when-when:
+  id: a698e79a-c094-4e59-8536-3c9e9998beb4
+  path: testing.testcasesketch.scoped-body-instances-2774-still-says-it-when-when
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: ScopedBody.instances (#2774) > still says it when ${when}
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/test-scope.test.ts
+        symbol: ScopedBody.instances (#2774) > still says it when ${when}
+  metadata:
+    created_at: 2026-12-30T16:27:00.995Z
+    updated_at: 2026-12-30T16:27:00.995Z
     version: 1
 testing.testcasesketch.scoped-routes-sketch:
   id: adf4cf1c-a0ee-402d-a4cf-b676d47d6165

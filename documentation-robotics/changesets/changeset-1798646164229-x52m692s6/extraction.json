@@ -1,0 +1,295 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798646164229-x52m692s6",
+  "changesetName": "as-built-2774",
+  "gitHead": "6e7037dcfa45b8ce3435ba6517fbff1a7636ed18",
+  "since": "origin/main",
+  "base": "ef9a76c112661b06d59b8789fa7aefe67d6ef878",
+  "layers": null,
+  "writtenAt": "2026-12-30T16:26:29.206Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.own-doc-comment",
+      "file": "cli/src/analyzers/cards/build.ts",
+      "symbol": "ownDocComment",
+      "name": "ownDocComment",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.instance-methods",
+      "file": "cli/src/analyzers/cards/instance-calls.ts",
+      "symbol": "instanceMethods",
+      "name": "instanceMethods",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.returned-class",
+      "file": "cli/src/analyzers/cards/instance-calls.ts",
+      "symbol": "returnedClass",
+      "name": "returnedClass",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.test-files-calling",
+      "file": "cli/src/analyzers/cards/instance-calls.ts",
+      "symbol": "testFilesCalling",
+      "name": "testFilesCalling",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.title-names",
+      "file": "cli/src/analyzers/link-ends.ts",
+      "symbol": "titleNames",
+      "name": "titleNames",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.instance-caller",
+      "file": "cli/src/analyzers/cards/instance-calls.ts",
+      "symbol": "InstanceCaller",
+      "name": "InstanceCaller",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.instance-method",
+      "file": "cli/src/analyzers/cards/instance-calls.ts",
+      "symbol": "InstanceMethod",
+      "name": "InstanceMethod",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.instance-call",
+      "file": "cli/src/analyzers/cards/test-scope.ts",
+      "symbol": "InstanceCall",
+      "name": "InstanceCall",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.own-doc-comment-2774-is-the-nearest-of-two-doc-comments-stacked-above-a-declaration",
+      "file": "cli/tests/unit/analyzers/cards.test.ts",
+      "symbol": "ownDocComment (#2774) > is the nearest of two doc comments stacked above a declaration",
+      "name": "ownDocComment (#2774) > is the nearest of two doc comments stacked above a declaration",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.an-instances-method-called-in-a-test-2774-counts-the-projects-test-files-that-call-the-method-and-3d90cee4",
+      "file": "cli/tests/unit/analyzers/js-test-cases.test.ts",
+      "symbol": "an instance's method called in a test (#2774) > counts the project's test files that call the method, and asks nothing of the graph for a file that calls none",
+      "name": "an instance's method called in a test (#2774) > counts the project's test files that call the method, and asks nothing of the graph for a file that calls none",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.an-instances-method-called-in-a-test-2774-links-nothing-for-a-stand-in-a-parameter-or-a-class-of-96eba4e1",
+      "file": "cli/tests/unit/analyzers/js-test-cases.test.ts",
+      "symbol": "an instance's method called in a test (#2774) > links nothing for a stand-in, a parameter or a class of another module",
+      "name": "an instance's method called in a test (#2774) > links nothing for a stand-in, a parameter or a class of another module",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.an-instances-method-called-in-a-test-2774-links-the-method-of-a-class-the-test-constructs-also-fca16a3a",
+      "file": "cli/tests/unit/analyzers/js-test-cases.test.ts",
+      "symbol": "an instance's method called in a test (#2774) > links the method of a class the test constructs, also through a hook or a helper of the file",
+      "name": "an instance's method called in a test (#2774) > links the method of a class the test constructs, also through a hook or a helper of the file",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.an-instances-method-called-in-a-test-2774-links-the-method-of-what-a-production-factory-is-declared-41808048",
+      "file": "cli/tests/unit/analyzers/js-test-cases.test.ts",
+      "symbol": "an instance's method called in a test (#2774) > links the method of what a production factory is declared to return",
+      "name": "an instance's method called in a test (#2774) > links the method of what a production factory is declared to return",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-call-made-in-a-private-method-2774-counts-as-the-modelled-methods-that-calls-it-though-its-class-28d3fce0",
+      "file": "cli/tests/unit/analyzers/link-ends.test.ts",
+      "symbol": "a call made in a private method (#2774) > counts as the modelled method's that calls it, though its class is modelled",
+      "name": "a call made in a private method (#2774) > counts as the modelled method's that calls it, though its class is modelled",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-call-made-in-a-private-method-2774-rolls-up-through-a-private-function-nobody-has-decided-on-and-225a3877",
+      "file": "cli/tests/unit/analyzers/link-ends.test.ts",
+      "symbol": "a call made in a private method (#2774) > rolls up through a private function nobody has decided on, and not through one that is to be an element",
+      "name": "a call made in a private method (#2774) > rolls up through a private function nobody has decided on, and not through one that is to be an element",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-shared-handler-a-test-case-names-2774-confirms-a-link-the-model-holds-whatever-the-title-says-and-46e00dd3",
+      "file": "cli/tests/unit/analyzers/link-ends.test.ts",
+      "symbol": "a shared handler a test case names (#2774) > confirms a link the model holds, whatever the title says and however many files call it",
+      "name": "a shared handler a test case names (#2774) > confirms a link the model holds, whatever the title says and however many files call it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-shared-handler-a-test-case-names-2774-is-named-by-its-words-in-a-row-never-by-one-word-alone",
+      "file": "cli/tests/unit/analyzers/link-ends.test.ts",
+      "symbol": "a shared handler a test case names (#2774) > is named by its words in a row, never by one word alone",
+      "name": "a shared handler a test case names (#2774) > is named by its words in a row, never by one word alone",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-shared-handler-a-test-case-names-2774-stays-the-subject-of-the-cases-whose-title-names-it",
+      "file": "cli/tests/unit/analyzers/link-ends.test.ts",
+      "symbol": "a shared handler a test case names (#2774) > stays the subject of the cases whose title names it",
+      "name": "a shared handler a test case names (#2774) > stays the subject of the cases whose title names it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-call-made-through-a-private-helper-that-is-no-element-2387-is-not-suggested-for-an-exported-one",
+      "file": "cli/tests/unit/analyzers/link-ends.test.ts",
+      "symbol": "a call made through a private helper that is no element (#2387) > is not suggested for an exported one",
+      "name": "a call made through a private helper that is no element (#2387) > is not suggested for an exported one",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.an-instances-method-called-in-a-test-2774-counts-the-files-that-call-a-factory-by-its-own-name-when-0608b3ed",
+      "file": "cli/tests/unit/analyzers/js-test-cases.test.ts",
+      "symbol": "an instance's method called in a test (#2774) > counts the files that call a factory by its own name, when the run's test renames it",
+      "name": "an instance's method called in a test (#2774) > counts the files that call a factory by its own name, when the run's test renames it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.an-instances-method-called-in-a-test-2774-links-nothing-for-a-class-of-a-module-the-file-mocks",
+      "file": "cli/tests/unit/analyzers/js-test-cases.test.ts",
+      "symbol": "an instance's method called in a test (#2774) > links nothing for a class of a module the file mocks",
+      "name": "an instance's method called in a test (#2774) > links nothing for a class of a module the file mocks",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.an-instances-method-called-in-a-test-2774-reads-the-class-from-the-module-its-name-is-imported-by-c21fd610",
+      "file": "cli/tests/unit/analyzers/js-test-cases.test.ts",
+      "symbol": "an instance's method called in a test (#2774) > reads the class from the module its name is imported by, not from another the file imports",
+      "name": "an instance's method called in a test (#2774) > reads the class from the module its name is imported by, not from another the file imports",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-shared-handler-a-test-case-names-2774-counts-the-projects-test-files-for-a-method-called-on-an-f7977343",
+      "file": "cli/tests/unit/analyzers/link-ends.test.ts",
+      "symbol": "a shared handler a test case names (#2774) > counts the project's test files for a method called on an instance, not only the run's",
+      "name": "a shared handler a test case names (#2774) > counts the project's test files for a method called on an instance, not only the run's",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-shared-handler-a-test-case-names-2774-leaves-a-cases-calls-into-another-package-as-they-were",
+      "file": "cli/tests/unit/analyzers/link-ends.test.ts",
+      "symbol": "a shared handler a test case names (#2774) > leaves a case's calls into another package as they were",
+      "name": "a shared handler a test case names (#2774) > leaves a case's calls into another package as they were",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.scoped-body-instances-2774-says-nothing-when-when",
+      "file": "cli/tests/unit/analyzers/test-scope.test.ts",
+      "symbol": "ScopedBody.instances (#2774) > says nothing when ${when}",
+      "name": "ScopedBody.instances (#2774) > says nothing when ${when}",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.scoped-body-instances-2774-says-what-a-value-was-constructed-from-or-returned-by-and-the-module-d6a09b71",
+      "file": "cli/tests/unit/analyzers/test-scope.test.ts",
+      "symbol": "ScopedBody.instances (#2774) > says what a value was constructed from or returned by, and the module that name comes from",
+      "name": "ScopedBody.instances (#2774) > says what a value was constructed from or returned by, and the module that name comes from",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.scoped-body-instances-2774-still-says-it-when-when",
+      "file": "cli/tests/unit/analyzers/test-scope.test.ts",
+      "symbol": "ScopedBody.instances (#2774) > still says it when ${when}",
+      "name": "ScopedBody.instances (#2774) > still says it when ${when}",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-tests-keeps-a-shared-function-for-the-case-whose-title-names-it-2774",
+      "file": "cli/tests/unit/mcp/codebase-tests.test.ts",
+      "symbol": "codebase_tests > keeps a shared function for the case whose title names it (#2774)",
+      "name": "codebase_tests > keeps a shared function for the case whose title names it (#2774)",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [
+    {
+      "id": "application.applicationfunction.test-files-calling",
+      "fields": [
+        "description"
+      ],
+      "values": {
+        "description": "How many test files that import a method's class, or what the run's own tests get one by (an index file, a factory's file), call a method of that name, for the methods given."
+      }
+    }
+  ],
+  "candidateDeletes": [
+    "testing.testcasesketch.a-call-made-through-a-private-helper-that-is-no-element-2387-is-not-suggested-while-the-helper-is-43dec82f"
+  ],
+  "suggestedLinks": [
+    "application.applicationcomponent.staging-area-manager::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.canonical-roots::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.changeset-graph-build::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.end-span::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.file-matches::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.json-result::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.load-model::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.read-batch-file::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.read-build-files::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.reload-model::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.run-tool::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.set-span-attribute::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.start-active-span::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.start-span::realizes::application.applicationservice.create-codebase-extract-handler"
+  ],
+  "suggestedDeletes": []
+}

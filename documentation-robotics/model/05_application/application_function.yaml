@@ -4099,7 +4099,7 @@ application.applicationfunction.calls-through-helpers:
   type: applicationfunction
   layer_id: application
   name: callsThroughHelpers
-  description: The calls a modelled function makes through private helpers of its own file that were rejected as not elements, up to three helpers in a row, for links marked CALL_VIA_HELPER. A helper more than three modelled functions reach is not followed; it and callers more than three helpers away are returned as left out, for the agent to read.
+  description: The calls a modelled function makes through private helpers of its own file that are no elements, up to three helpers in a row, for links marked CALL_VIA_HELPER. A helper more than three modelled functions reach is not followed; it and callers more than three helpers away are returned as left out, for the agent to read.
   source_reference:
     provenance: extracted
     locations:
@@ -4107,8 +4107,8 @@ application.applicationfunction.calls-through-helpers:
         symbol: callsThroughHelpers
   metadata:
     created_at: 2026-12-29T03:49:43.280Z
-    updated_at: 2026-12-29T03:49:43.280Z
-    version: 1
+    updated_at: 2026-12-30T16:29:35.008Z
+    version: 2
 application.applicationfunction.calls-under:
   id: f3d5ed5f-1d4f-4b98-af6f-1c7bacd9d286
   path: application.applicationfunction.calls-under
@@ -8700,7 +8700,7 @@ application.applicationfunction.collect-extraction:
   type: applicationfunction
   layer_id: application
   name: collectExtraction
-  description: "Read a project for extraction: every candidate symbol's card with its Tier-0 outcome, each Route card with its reach (#2062), and every graph route's served evidence. With a small file scope (a narrowed or incremental re-run), the symbols of labels that need a file are searched file by file instead of across the project (#2565). An incremental re-run also gives it the unchanged files' symbols from the saved run (carried): the edges are read for all of them, so the graph it returns is the whole range's (#2670). A run over some of the files also reads the files outside it that call into it (callerFiles), and keeps the calls the index leaves on a file or a variable in scope, each with its line, so planRelationships can tell whose a call is (#2387). Given the files a range changed, it also reads their symbols' lines and how many symbols outside test files call what they call, for the leads a since run names (#2835, #2721). Each edge says whether the graph's imports tie its two ends, by the imported name in JS and TS (the tie buildFactsIndex keeps), and a call's evidence counts a name imported through a file that passes it on as coming from the callee's file (#2714). A write the index matched to a member, or to another file's symbol, is marked when the caller's own lines never name it on an owner (#2823); with no source to read, nothing is marked."
+  description: "Read a project for extraction: every candidate symbol's card with its Tier-0 outcome, each Route card with its reach (#2062), and every graph route's served evidence. With a small file scope (a narrowed or incremental re-run), the symbols of labels that need a file are searched file by file instead of across the project (#2565). An incremental re-run also gives it the unchanged files' symbols from the saved run (carried): the edges are read for all of them, so the graph it returns is the whole range's (#2670). A run over some of the files also reads the files outside it that call into it (callerFiles), and keeps the calls the index leaves on a file or a variable in scope, each with its line, so planRelationships can tell whose a call is (#2387). Given the files a range changed, it also reads their symbols' lines and how many symbols outside test files call what they call, for the leads a since run names (#2835, #2721). Each edge says whether the graph's imports tie its two ends, by the imported name in JS and TS (the tie buildFactsIndex keeps), and a call's evidence counts a name imported through a file that passes it on as coming from the callee's file (#2714). A write the index matched to a member, or to another file's symbol, is marked when the caller's own lines never name it on an owner (#2823); with no source to read, nothing is marked. It passes on, for each method a test case calls on an instance, how many of the project's test files call it so (#2774)."
   source_reference:
     provenance: extracted
     locations:
@@ -8708,8 +8708,8 @@ application.applicationfunction.collect-extraction:
         symbol: collectExtraction
   metadata:
     created_at: 2026-11-20T15:06:35.166Z
-    updated_at: 2026-12-30T14:54:04.659Z
-    version: 6
+    updated_at: 2026-12-30T16:29:35.039Z
+    version: 7
 application.applicationfunction.collect-hand-routes:
   id: 648374cf-a186-402a-a086-8df00cd5dde5
   path: application.applicationfunction.collect-hand-routes
@@ -8751,7 +8751,7 @@ application.applicationfunction.collect-js-test-cases:
   type: applicationfunction
   layer_id: application
   name: collectJsTestCases
-  description: "Read every JS/TS test file in scope, one the code graph holds no node for included: a card per suite and case, and the calls each case's own code makes into production code, following the helpers visible to it and what factories return."
+  description: "Read every JS/TS test file in scope, one the code graph holds no node for included: a card per suite and case, and the calls each case's own code makes into production code, following the helpers visible to it, what factories return, and the methods it calls on an instance, unless the file mocks the module the instance's class comes from (#2774)."
   source_reference:
     provenance: extracted
     locations:
@@ -8759,8 +8759,8 @@ application.applicationfunction.collect-js-test-cases:
         symbol: collectJsTestCases
   metadata:
     created_at: 2026-11-20T15:06:35.166Z
-    updated_at: 2026-12-29T08:02:08.650Z
-    version: 2
+    updated_at: 2026-12-30T16:29:35.008Z
+    version: 3
 application.applicationfunction.collect-known-identifiers:
   id: bad72546-7f94-4ba8-bd7c-d269f879549d
   path: application.applicationfunction.collect-known-identifiers
@@ -20665,7 +20665,7 @@ application.applicationfunction.inferred-tests-links:
   type: applicationfunction
   layer_id: application
   name: inferredTestsLinks
-  description: "codebase_verify's testing layer compares the matched test cases' tests links: in the code only, to check (the model's the graph can't confirm) and, apart from drift, those shown only by inference. A link the code shows that a recorded rejection or a kept relationship rule leaves out is listed under relationships.ignored with why, never counted as a difference (#2821)."
+  description: "codebase_verify's testing layer compares the matched test cases' tests links: in the code only, to check (the model's the graph can't confirm) and, apart from drift, those shown only by inference. A link the code shows that a recorded rejection or a kept relationship rule leaves out is listed under relationships.ignored with why, never counted as a difference (#2821). A link the model holds is matched when a call shows it, however many test files call the element, instead of being left to check (#2774)."
   source_reference:
     provenance: manual
     locations:
@@ -20673,8 +20673,8 @@ application.applicationfunction.inferred-tests-links:
         symbol: testsRelationships
   metadata:
     created_at: 2026-12-21T19:58:23.582Z
-    updated_at: 2026-12-30T05:47:58.412Z
-    version: 2
+    updated_at: 2026-12-30T16:29:35.039Z
+    version: 3
 application.applicationfunction.init-project:
   id: ebd2d812-b3e7-49ea-8eb5-4dca39fae896
   path: application.applicationfunction.init-project
@@ -20945,6 +20945,23 @@ application.applicationfunction.installed-cli-versions:
   metadata:
     created_at: 2026-12-15T14:39:31.455Z
     updated_at: 2026-12-15T14:39:31.455Z
+    version: 1
+application.applicationfunction.instance-methods:
+  id: 0fba45b1-bdec-400d-abe1-513bccebdda4
+  path: application.applicationfunction.instance-methods
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: instanceMethods
+  description: "The production methods a test file's calls on instances reach (#2774): the class is the one the text says the value is constructed from, in the module its name is imported from or where the code graph says its constructor call lands, or the one a production factory is declared to return, and the method is that class's own. Each method comes with the files the tests import its class or factory from. A call that reaches none, or whose class or method the code graph can't tell, is left out of the answer."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/cards/instance-calls.ts
+        symbol: instanceMethods
+  metadata:
+    created_at: 2026-12-30T15:22:47.677Z
+    updated_at: 2026-12-30T15:22:47.677Z
     version: 1
 application.applicationfunction.instrument-test:
   id: 0e11f8e6-f3ba-4215-b162-ebf149fbc68a
@@ -29621,6 +29638,23 @@ application.applicationfunction.overrode-none-note:
     created_at: 2026-12-29T10:38:56.543Z
     updated_at: 2026-12-29T10:38:56.543Z
     version: 1
+application.applicationfunction.own-doc-comment:
+  id: 0023dfcb-e46e-4e04-b84b-69f34d6477d8
+  path: application.applicationfunction.own-doc-comment
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: ownDocComment
+  description: "The doc comment nearest a declaration, of two stacked above it: the analyzer gives both as one text, and a card's description is read from the nearest (#2774)."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/cards/build.ts
+        symbol: ownDocComment
+  metadata:
+    created_at: 2026-12-30T15:52:45.167Z
+    updated_at: 2026-12-30T15:52:45.167Z
+    version: 1
 application.applicationfunction.owner-type-resolver:
   id: bd7df2c1-105c-4f79-863a-ccbb996c496f
   path: application.applicationfunction.owner-type-resolver
@@ -31173,7 +31207,7 @@ application.applicationfunction.plan-relationships:
   type: applicationfunction
   layer_id: application
   name: planRelationships
-  description: "The relationships the edge mapping gives the mapped CBM edges between two elements, at least one of them a symbol in scope or a call in a file in scope. A symbol counts as the element whose source names it (the implementing one when several do), else as the element of the function a closure is written in, of its class or module, or of an element sourced to its whole file, never as one whose code is in another file or as another function or class that shares the file. Who makes a call is read from its line. A call through a private helper rejected as not an element counts as its modelled caller's (CALL_VIA_HELPER); what a helper too widely shared or too many steps away calls is listed in helperCallsLeftOut. An edge onto a member (field or method) of a class the caller's file never refers to, resolved by name only (WRITES, USAGE, unique_name or suffix_match calls), is a name collision: it is listed in weakCallPairs for the agent to check, not staged. So is a write marked as an assignment to a bare name, even where the file imports the class, with the reason name-matched (#2823). A call to a symbol no element names is listed in unmodelledCalls for the agent to decide, with how many of the calls only a name matched, builtins left out, and reads, writes and one- or two-letter names that only a name matched counted instead of listed. With the changed symbols of a range (seeds), or, when the analyzer names none, the symbols its changed lines say it changed (rangeSymbols), the callees no changed symbol calls or is are named in unmodelledUntouched and sort after the rest (#2726). A suggested link's evidence names each end it rolled up and to what."
+  description: "The relationships the edge mapping gives the mapped CBM edges between two elements, at least one of them a symbol in scope or a call in a file in scope. A symbol counts as the element whose source names it (the implementing one when several do), else as the element of the function a closure is written in, of its class or module, or of an element sourced to its whole file, never as one whose code is in another file or as another function or class that shares the file. Who makes a call is read from its line. A call through a private function or method with no element, rejected or undecided, counts as its modelled caller's (CALL_VIA_HELPER), also when the class of a private method is modelled, unless the helper is undecided and its card suggests an element or narrows it to some types (#2774); what a helper too widely shared or too many steps away calls is listed in helperCallsLeftOut. An element three or more test files call is a helper of the tests and gets no tests link suggested, except from a file named after it or a case whose title names it; a tests link the model holds is confirmed whenever a call shows it, also one into another package. A case that calls its own package gets no link into another suggested, and a shared helper kept for its title or a held link doesn't count as such a call (#2774). An edge onto a member (field or method) of a class the caller's file never refers to, resolved by name only (WRITES, USAGE, unique_name or suffix_match calls), is a name collision: it is listed in weakCallPairs for the agent to check, not staged. So is a write marked as an assignment to a bare name, even where the file imports the class, with the reason name-matched (#2823). A call to a symbol no element names is listed in unmodelledCalls for the agent to decide, with how many of the calls only a name matched, builtins left out, and reads, writes and one- or two-letter names that only a name matched counted instead of listed. With the changed symbols of a range (seeds), or, when the analyzer names none, the symbols its changed lines say it changed (rangeSymbols), the callees no changed symbol calls or is are named in unmodelledUntouched and sort after the rest (#2726). A suggested link's evidence names each end it rolled up and to what."
   source_reference:
     provenance: extracted
     locations:
@@ -31181,8 +31215,8 @@ application.applicationfunction.plan-relationships:
         symbol: planRelationships
   metadata:
     created_at: 2026-11-20T15:04:45.123Z
-    updated_at: 2026-12-30T14:54:04.659Z
-    version: 5
+    updated_at: 2026-12-30T16:29:35.030Z
+    version: 6
 application.applicationfunction.plan-to-proposal-document:
   id: 5ac4bdb9-aee1-4f62-b4b9-0a65a9d26708
   path: application.applicationfunction.plan-to-proposal-document
@@ -34120,7 +34154,7 @@ application.applicationfunction.read-test-scopes:
   type: applicationfunction
   layer_id: application
   name: readTestScopes
-  description: "Reads from a test file's text what each name a test case calls means where it calls it: a helper function of the file (the one visible there), a value a call returned (a factory), an import or something else."
+  description: "Reads from a test file's text what each name a test case calls means where it calls it: a helper function of the file (the one visible there), a value a call returned (a factory), an import or something else; which class a value it calls a method on is an instance of, and the module that class or its factory is imported from, when the text says so; and the modules the file mocks. A value or method the file may replace for that case (another assignment, a stub, a spy given another behaviour) is not said (#2774)."
   source_reference:
     provenance: extracted
     locations:
@@ -34128,8 +34162,8 @@ application.applicationfunction.read-test-scopes:
         symbol: readTestScopes
   metadata:
     created_at: 2026-12-29T06:04:59.424Z
-    updated_at: 2026-12-29T06:04:59.424Z
-    version: 1
+    updated_at: 2026-12-30T16:29:35.008Z
+    version: 2
 application.applicationfunction.read-tests-links:
   id: 41ebec3f-c5f1-4724-bbae-ace48490c6be
   path: application.applicationfunction.read-tests-links
@@ -37749,6 +37783,23 @@ application.applicationfunction.retire-legacy-active-marker:
   metadata:
     created_at: 2026-11-25T17:12:51.188Z
     updated_at: 2026-11-25T17:12:51.188Z
+    version: 1
+application.applicationfunction.returned-class:
+  id: faf9ed2f-0093-4f68-987d-a12a078c5acb
+  path: application.applicationfunction.returned-class
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: returnedClass
+  description: "The class a declared return type names: `Model` for `: Promise<Model | null>`. A union of two types, an array or anything less plain names none (#2774)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/cards/instance-calls.ts
+        symbol: returnedClass
+  metadata:
+    created_at: 2026-12-30T15:58:16.585Z
+    updated_at: 2026-12-30T15:58:16.585Z
     version: 1
 application.applicationfunction.reusable-build:
   id: 2b46dc02-2739-4baf-b79b-63b3dcd9b03b
@@ -44730,7 +44781,7 @@ application.applicationfunction.suggest-tests:
   type: applicationfunction
   layer_id: application
   name: suggestTests
-  description: "From the sketches, the elements and the parsed test files: the tests links each case's imports lead to, and the cluster each sketch belongs to (the element its case exercises, else its suite's, else the suite or file). Elements called from many test files are helpers, no case's subject."
+  description: "From the sketches, the elements and the parsed test files: the tests links each case's imports lead to, and the cluster each sketch belongs to (the element its case exercises, else its suite's, else the suite or file). Elements called from many test files are helpers, no case's subject, except of a case whose file is named after the element or whose title names it (#2774)."
   source_reference:
     provenance: extracted
     locations:
@@ -44738,8 +44789,8 @@ application.applicationfunction.suggest-tests:
         symbol: suggestTests
   metadata:
     created_at: 2026-12-03T19:45:48.472Z
-    updated_at: 2026-12-03T19:45:48.472Z
-    version: 1
+    updated_at: 2026-12-30T16:29:35.039Z
+    version: 2
 application.applicationfunction.suggested-link-conflicts:
   id: ec910834-41dc-4b3d-9424-bc72c3f19698
   path: application.applicationfunction.suggested-link-conflicts
@@ -45517,6 +45568,23 @@ application.applicationfunction.test-file-text:
     created_at: 2026-12-29T10:38:56.543Z
     updated_at: 2026-12-29T10:38:56.543Z
     version: 1
+application.applicationfunction.test-files-calling:
+  id: 247d10dc-b8de-4f60-8d58-23f615c1c3d2
+  path: application.applicationfunction.test-files-calling
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: testFilesCalling
+  description: How many of the project's test files call a method of that name, of those that import its class's file, or that import, from the index or factory file the run's own tests get the class by, a name those tests import there. A run reads the test files of its scope only, and a method the whole suite sets up with is not what one test file is about (#2774).
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/cards/instance-calls.ts
+        symbol: testFilesCalling
+  metadata:
+    created_at: 2026-12-30T15:52:45.167Z
+    updated_at: 2026-12-30T15:52:45.167Z
+    version: 1
 application.applicationfunction.test-names-in:
   id: d259a46e-65c8-4003-a4ce-b3a178b19850
   path: application.applicationfunction.test-names-in
@@ -46140,6 +46208,23 @@ application.applicationfunction.tier1status:
   metadata:
     created_at: 2026-11-20T15:04:09.981Z
     updated_at: 2026-11-20T15:04:09.981Z
+    version: 1
+application.applicationfunction.title-names:
+  id: 9e583579-cdce-40a2-a90c-5b4a912b0fca
+  path: application.applicationfunction.title-names
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: titleNames
+  description: "Whether a test case's title path names a function: its words in a row, with the class's before them for a method of one word (`Storage.load`), also as the tool a handler serves (`changeset_brief` for `changesetBriefHandler`, `codebase_verify` for `createCodebaseVerifyHandler`). A `create` that is not a handler's stays part of the name, and one word alone is too little to say so (#2774)."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/link-ends.ts
+        symbol: titleNames
+  metadata:
+    created_at: 2026-12-30T15:22:47.679Z
+    updated_at: 2026-12-30T15:22:47.679Z
     version: 1
 application.applicationfunction.title-still-quoted:
   id: 744c5389-4cd7-40e6-8819-4a20574083cf
