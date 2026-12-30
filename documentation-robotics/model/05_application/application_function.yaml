@@ -3457,7 +3457,7 @@ application.applicationfunction.briefened:
   type: applicationfunction
   layer_id: application
   name: briefened
-  description: "A compact report short of room, or a later page (#2673): no evidence row that counts nothing, the lifecycle note cut to a few moves, and `more` says only what was counted here and how to read it."
+  description: "A compact report short of room, or a later page (#2673): no evidence row that counts nothing, the lifecycle note cut to a few moves, and `more` says only what was counted here and how to read it. Shortest of room, the report's long notes are cut short too, every one still there, with how to read each whole (#2923)."
   source_reference:
     provenance: extracted
     locations:
@@ -3465,8 +3465,8 @@ application.applicationfunction.briefened:
         symbol: briefened
   metadata:
     created_at: 2026-12-30T02:42:26.276Z
-    updated_at: 2026-12-30T02:42:26.276Z
-    version: 1
+    updated_at: 2026-12-30T22:26:06.036Z
+    version: 2
 application.applicationfunction.broadcast-commit-progress:
   id: 6cdfaee9-b3d2-4530-8f22-1bcb7a0730aa
   path: application.applicationfunction.broadcast-commit-progress
@@ -6575,7 +6575,7 @@ application.applicationfunction.changeset-verify-interpret:
   type: applicationfunction
   layer_id: application
   name: changesetVerifyInterpret
-  description: Builds changeset_verify's interpret block; a description-only plan is named first, links not found in the build are named apart from what extraction can't see, as possible gaps to read first (#2803), and what is unverifiable points to the one table of what extraction can see. It says that a planned link can match because the source's own code calls the target (#2709). A sections answer gets a short form covering the sections asked for, and a later page of the compact report a short form of every evidence row (#2739).
+  description: Builds changeset_verify's interpret block; a description-only plan is named first, links not found in the build are named apart from what extraction can't see, as possible gaps to read first (#2803), and what is unverifiable points to the one table of what extraction can see. It says that a planned link can match because the source's own code calls the target (#2709). A sections answer gets a short form covering the sections asked for, a later page of the compact report a short form of every evidence row (#2739), and a first answer short of room gives each evidence row's source in a clause, with the rule and the how-to-start steps whole (#2923).
   source_reference:
     provenance: extracted
     locations:
@@ -6583,8 +6583,8 @@ application.applicationfunction.changeset-verify-interpret:
         symbol: changesetVerifyInterpret
   metadata:
     created_at: 2026-12-01T21:03:01.111Z
-    updated_at: 2026-12-30T03:39:07.682Z
-    version: 5
+    updated_at: 2026-12-30T22:26:06.029Z
+    version: 6
 application.applicationfunction.changesets-named:
   id: 26b54d52-c004-4acb-be11-b91b40513ca6
   path: application.applicationfunction.changesets-named
@@ -9072,7 +9072,7 @@ application.applicationfunction.compact-code-evidence:
   type: applicationfunction
   layer_id: application
   name: compactCodeEvidence
-  description: "The compact and sections forms of changeset_verify's code evidence: counts, the checked elements and links, the plan's source locations the code does not confirm (#2744), and what can't be checked grouped by reason with the files to read once per group; sections and detail: full give those lists whole. The sections form carries a short interpret block for the sections asked for, not the whole one again (#2739)."
+  description: 'The compact and sections forms of changeset_verify''s code evidence: counts, the checked elements and links, the plan''s source locations the code does not confirm (#2744), and what can''t be checked grouped by reason with the files to read once per group; sections and detail: full give those lists whole, except that detail: "full" alone with a limit or offset pages every list of the report (#2885). The sections form carries a short interpret block for the sections asked for, not the whole one again (#2739).'
   source_reference:
     provenance: manual
     locations:
@@ -9080,8 +9080,8 @@ application.applicationfunction.compact-code-evidence:
         symbol: compactCodeEvidence
   metadata:
     created_at: 2026-12-23T02:23:15.890Z
-    updated_at: 2026-12-30T07:52:08.633Z
-    version: 3
+    updated_at: 2026-12-30T22:26:06.032Z
+    version: 4
 application.applicationfunction.compact-coverage:
   id: ca868b0d-0a76-4e03-9d83-9d78349f8869
   path: application.applicationfunction.compact-coverage
@@ -9259,7 +9259,7 @@ application.applicationfunction.compact-verify-report:
   type: applicationfunction
   layer_id: application
   name: compactVerifyReport
-  description: "The compact form of a verify report: confidence, the header, and a page of each list of what differs, and of the plan's source locations the code does not confirm (#2744), with `more` naming the calls for the rest. A later page (offset) or an answer short of room is cut down by briefened, and a later page's header carries counts instead of the leads and the whole explanation (#2673, #2739)."
+  description: 'The compact form of a verify report: confidence, the header, and a page of each list of what differs, and of the plan''s source locations the code does not confirm (#2744), with `more` naming the calls for the rest. The unindexed files, the contradicted accepted gaps and a description-only plan''s attention are pages too. A later page (offset) or an answer short of room is cut down by briefened, further the shorter of room it is (#2923), and a later page''s header carries counts instead of the leads and the whole explanation (#2673, #2739). detail: "full" with a limit or offset pages every list of the report (#2885).'
   source_reference:
     provenance: extracted
     locations:
@@ -9267,8 +9267,8 @@ application.applicationfunction.compact-verify-report:
         symbol: compactVerifyReport
   metadata:
     created_at: 2026-11-20T15:07:43.622Z
-    updated_at: 2026-12-30T07:52:08.635Z
-    version: 3
+    updated_at: 2026-12-30T22:26:06.029Z
+    version: 4
 application.applicationfunction.comparable-to:
   id: 685262d4-226b-4fb8-bb00-39aa22e92a54
   path: application.applicationfunction.comparable-to
@@ -17475,7 +17475,7 @@ application.applicationfunction.fit-code-evidence:
   type: applicationfunction
   layer_id: application
   name: fitCodeEvidence
-  description: changeset_verify's code answer at the most entries per list that keep it near 15 KB (the compact budget) when no limit is given, with page.totals and the exact call for the next page.
+  description: 'changeset_verify''s code answer at the most entries per list that keep it near 15 KB (the compact budget) when no limit is given, with page.totals and the exact call for the next page. detail: "full" without sections is sized by fitFullAnswer, to one tool result (#2885).'
   source_reference:
     provenance: extracted
     locations:
@@ -17483,8 +17483,8 @@ application.applicationfunction.fit-code-evidence:
         symbol: fitCodeEvidence
   metadata:
     created_at: 2026-12-23T03:08:26.483Z
-    updated_at: 2026-12-23T18:39:22.238Z
-    version: 2
+    updated_at: 2026-12-30T22:26:06.032Z
+    version: 3
 application.applicationfunction.fit-compact-brief:
   id: fd5f97dd-9844-4b05-944e-0cdbd571523c
   path: application.applicationfunction.fit-compact-brief
@@ -17502,6 +17502,23 @@ application.applicationfunction.fit-compact-brief:
     created_at: 2026-12-30T05:50:59.425Z
     updated_at: 2026-12-30T05:50:59.425Z
     version: 1
+application.applicationfunction.fit-full-answer:
+  id: 56ce5b09-a0b5-4af2-982d-e61a27696d2a
+  path: application.applicationfunction.fit-full-answer
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: fitFullAnswer
+  description: 'changeset_verify''s detail: "full" answer without sections, against anything (an as-built changeset, the base or the code): the report as it is when it fits one tool result, else every list a page at the most entries that fit, with page.totals and the call for the next page, and a plain statement when even that is larger (one huge entry, or the fixed parts). A limit of the caller''s own is taken as given (#2885).'
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/changeset-verify.ts
+        symbol: fitFullAnswer
+  metadata:
+    created_at: 2026-12-30T20:20:25.867Z
+    updated_at: 2026-12-30T21:06:56.386Z
+    version: 1
 application.applicationfunction.fit-verify-report:
   id: 52abaa68-055a-426b-9013-c0f1d7759374
   path: application.applicationfunction.fit-verify-report
@@ -17509,7 +17526,7 @@ application.applicationfunction.fit-verify-report:
   type: applicationfunction
   layer_id: application
   name: fitVerifyReport
-  description: "changeset_verify's compact or sections answer at the most entries per list that keep it near 15 KB (the compact budget) when no limit is given, with page.totals and the exact call for the next page (the call's own arguments and the next offset). A default answer (no sections) that would give a list fewer than a useful page (USEFUL_PAGE) is fitted again in its brief form, which counts the leads instead of listing them (#2673, #2739)."
+  description: 'changeset_verify''s compact or sections answer at the most entries per list that keep it near 15 KB (the compact budget) when no limit is given, with page.totals and the exact call for the next page (the call''s own arguments and the next offset). When the default page does not fit, the lists'' reading notes and a warning confidence already says give way first; while a list would still get fewer than a useful page (USEFUL_PAGE), the leads are counted and interpret is given in short, then the report''s long notes are cut short, each with what reads it whole (#2673, #2739, #2923). detail: "full" without sections is sized by fitFullAnswer.'
   source_reference:
     provenance: extracted
     locations:
@@ -17517,8 +17534,8 @@ application.applicationfunction.fit-verify-report:
         symbol: fitVerifyReport
   metadata:
     created_at: 2026-11-25T16:10:29.154Z
-    updated_at: 2026-12-30T03:39:07.711Z
-    version: 3
+    updated_at: 2026-12-30T22:26:06.029Z
+    version: 4
 application.applicationfunction.fitted-file-entry:
   id: 12eabedc-3a12-4bf8-92c2-8bf990f5f102
   path: application.applicationfunction.fitted-file-entry
@@ -18333,6 +18350,23 @@ application.applicationfunction.full-identifier:
   metadata:
     created_at: 2026-12-12T17:07:32.538Z
     updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.full-report-page:
+  id: 44f86bdb-8456-4080-b9c2-fcd34f844f92
+  path: application.applicationfunction.full-report-page
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: fullReportPage
+  description: "What a paged full verify report says of its pages, against anything: page, with each list's true total, and more, which says first that this is not the whole report and names the call for the next page (#2885)."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/changeset-verify.ts
+        symbol: fullReportPage
+  metadata:
+    created_at: 2026-12-30T21:07:00.403Z
+    updated_at: 2026-12-30T21:07:00.403Z
     version: 1
 application.applicationfunction.gap-analyzer-analyze-all:
   id: 6438e7d4-99dd-4fcc-804b-4df335b1950d
@@ -19908,7 +19942,7 @@ application.applicationfunction.header-of:
   type: applicationfunction
   layer_id: application
   name: headerOf
-  description: "The header every verify output carries: the planned and against labels, confidence, the interpret block, the summary, and the subset and whole-plan counts when the report was narrowed, and the counts of test cases without a sketch. In a sections answer or a later page the leads about changed files and tests are counts, with the call that lists them, and the interpret block is short; a first answer short of room counts the leads too when there are more than three (#2739, #2673)."
+  description: "The header every verify output carries: the planned and against labels, confidence, the interpret block, the summary, and the subset and whole-plan counts when the report was narrowed, and the counts of test cases without a sketch. In a sections answer or a later page the leads about changed files and tests are counts, with the call that lists them, and the interpret block is short; a first answer short of room counts the leads too when there are more than three, and gives interpret in short (#2739, #2673, #2923)."
   source_reference:
     provenance: extracted
     locations:
@@ -19916,8 +19950,8 @@ application.applicationfunction.header-of:
         symbol: headerOf
   metadata:
     created_at: 2026-12-01T21:03:01.112Z
-    updated_at: 2026-12-30T03:39:07.683Z
-    version: 3
+    updated_at: 2026-12-30T22:26:06.036Z
+    version: 4
 application.applicationfunction.held-bundle:
   id: a72fa099-954f-4991-ae9c-397b603ff8d1
   path: application.applicationfunction.held-bundle
@@ -27785,7 +27819,7 @@ application.applicationfunction.narrow-verify-report:
   type: applicationfunction
   layer_id: application
   name: narrowVerifyReport
-  description: Narrows a verify report to the items ids or layers keep, the elements on changed files included, working the summary counts out again over them and keeping the whole plan's counts beside them in wholePlan, labelled as such (#1346). Files no element names have nothing to narrow by and stay. A report no filter narrows is returned as it is.
+  description: Narrows a verify report to the items ids or layers keep, the elements on changed files and a description-only check included, working the summary counts out again over them and keeping the whole plan's counts beside them in wholePlan, labelled as such (#1346). Files no element names have nothing to narrow by and stay. A report no filter narrows is returned as it is.
   source_reference:
     provenance: manual
     locations:
@@ -27793,8 +27827,8 @@ application.applicationfunction.narrow-verify-report:
         symbol: narrowVerifyReport
   metadata:
     created_at: 2026-11-27T17:03:25.426Z
-    updated_at: 2026-12-30T05:47:58.412Z
-    version: 2
+    updated_at: 2026-12-30T22:26:06.056Z
+    version: 3
 application.applicationfunction.narrowing-key:
   id: 81010952-3e59-4c07-a2f3-ba833a9b32fd
   path: application.applicationfunction.narrowing-key
@@ -29892,6 +29926,23 @@ application.applicationfunction.page-of:
   metadata:
     created_at: 2026-11-20T17:02:56.267Z
     updated_at: 2026-11-20T17:02:56.267Z
+    version: 1
+application.applicationfunction.page-verify-report:
+  id: 77076c6c-db21-4321-9aa5-1a903f76b22a
+  path: application.applicationfunction.page-verify-report
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: pageVerifyReport
+  description: "The full verify report with every list a page through one limit and offset (the shape unchanged): elements, relationships, leads, notes and the lists under sourceReferences, extraction, extraction.asBuilt, acceptedGaps and descriptionOnly, with each list's true total (#2885)."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/changeset-verify.ts
+        symbol: pageVerifyReport
+  metadata:
+    created_at: 2026-12-30T20:20:25.867Z
+    updated_at: 2026-12-30T20:20:25.867Z
     version: 1
 application.applicationfunction.page-within-budget:
   id: 07161627-0cd3-4173-a566-8135b2a5f4bb

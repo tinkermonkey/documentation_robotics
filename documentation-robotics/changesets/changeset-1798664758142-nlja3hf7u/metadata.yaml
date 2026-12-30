@@ -1,0 +1,14 @@
+id: changeset-1798664758142-nlja3hf7u
+name: extract-9a3dc35..785f74a
+description: As-built extraction of the code at 785f74a, files changed since origin/main. Staged by codebase_extract.
+created: 2026-12-30T21:05:58.223Z
+modified: 2026-12-30T22:26:37.905Z
+status: recorded
+baseSnapshot: v2:sha256:2f083b0da76ed968abfded0c9c268fe0c74ec7b7918534c1f0bb5eb0ee65bad1
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798662022266-wa56g3r9s
+scope:
+  since: origin/main
+  codeCommit: 2b1764a5810c475f224c942a69b456174866a176

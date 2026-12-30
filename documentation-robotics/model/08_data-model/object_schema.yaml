@@ -28255,6 +28255,25 @@ data-model.objectschema.verify-relationship:
     created_at: 2026-11-20T15:08:11.170Z
     updated_at: 2026-11-20T15:08:11.170Z
     version: 1
+data-model.objectschema.verify-report-page:
+  id: 72b52e1d-46c7-4d19-915f-eca39cb94f68
+  path: data-model.objectschema.verify-report-page
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: VerifyReportPage
+  description: "What a paged full verify report adds to the report: confidence, interpret, the next call (more) and the page's limit, offset, list totals and next offset."
+  attributes:
+    type: object
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/changeset-verify.ts
+        symbol: VerifyReportPage
+  metadata:
+    created_at: 2026-12-30T21:07:00.403Z
+    updated_at: 2026-12-30T21:07:00.403Z
+    version: 1
 data-model.objectschema.verify-rules:
   id: fd02b95d-7c11-4f38-8a22-b778ef52106d
   path: data-model.objectschema.verify-rules
