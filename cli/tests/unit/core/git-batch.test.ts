@@ -74,7 +74,8 @@ describe("reading many files at a commit (#2748)", () => {
     const spawned = spyOn(childProcess, "spawnSync");
     try {
       // git had written all it would: its status is 0, and the error says the buffer ran out
-      spawned.mockImplementationOnce((() => ({ ...cut, error: new Error("ENOBUFS") })) as never);
+      // (the whole output, so that only the error says it was cut)
+      spawned.mockImplementationOnce((() => ({ status: 0, stdout: whole, error: new Error("ENOBUFS") })) as never);
       expect(readBlobsAtCommit(root, base, ["src/a.ts"]).size).toBe(0);
       spawned.mockImplementationOnce((() => cut) as never);
       expect(readBlobsAtCommit(root, base, ["src/a.ts"]).size).toBe(0);
@@ -109,6 +110,8 @@ describe("reading many files at a commit (#2748)", () => {
     expect(changes.fileAtBase("src/[名]/page.tsx")).toBeNull();
     expect(changes.fileAtBase("src/[id]/page.tsx")).toBe(HELD["src/[id]/page.tsx"]);
     expect(changes.fileAtBase("src/empty.ts")).toBe("");
+    // an empty file named some other way than git names it is still there
+    expect(changes.fileAtBase("./src/empty.ts")).toBe("");
   });
 
   it("says so too for a codebase root below a folder named like a pattern", async () => {

@@ -23,7 +23,7 @@ export interface CodeChangesResult extends CodeChanges {
   behindUpstream?: BehindUpstream;
   /**
    * Reads these files at the base together, so the `fileAtBase` calls for them don't each start git (#2748).
-   * Only for time: `fileAtBase` answers the same without it.
+   * Only for time: a caller that skips it gets each file from its own git call.
    */
   readAtBase?: (files: Iterable<string>) => void;
 }
@@ -218,13 +218,17 @@ export async function codeChangesSince(codeRoot: string, since: string): Promise
   };
   const fileAtBase = (file: string): string | null | undefined => {
     if (!read.has(file)) {
-      const spec = `${base}:${fromTop(file)}`;
-      let r = git(["show", spec], topDir);
-      // `git show` reads a path it can't find as a pattern when it holds `[`, `*`, `?` or `\`, and prints
-      // nothing where it should say the file was not there (a new `[id]` route): `cat-file` says which.
-      if (r.ok && r.out === "") r = git(["cat-file", "blob", spec], topDir);
+      const r = git(["show", `${base}:${fromTop(file)}`], topDir);
       // Absent at the base, or a failure git can't explain (too big, git broken): can't tell.
-      read.set(file, r.ok ? r.out : /does not exist in|exists on disk, but not in/.test(r.error) ? null : undefined);
+      let text = r.ok ? r.out : /does not exist in|exists on disk, but not in/.test(r.error) ? null : undefined;
+      // `git show` reads a path it can't find as a pattern when it holds `[`, `*`, `?` or `\`, and prints
+      // nothing where it should say the file was not there (a new `[id]` route): the base's tree says which.
+      // Asked of the tree, not read from git's words: an older git words a missing path another way.
+      if (text === "") {
+        const listed = git(["--literal-pathspecs", "ls-tree", "-z", "--name-only", "--full-tree", base, "--", fromTop(file)], topDir);
+        text = !listed.ok ? undefined : listed.out === "" ? null : "";
+      }
+      read.set(file, text);
     }
     return read.get(file);
   };
