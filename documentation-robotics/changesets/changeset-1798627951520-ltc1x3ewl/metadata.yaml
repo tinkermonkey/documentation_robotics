@@ -1,0 +1,14 @@
+id: changeset-1798627951520-ltc1x3ewl
+name: extract-477ea30..0effb77
+description: As-built record of PR 2908 (codebase_extract answers for a range hold what the range is about), read since origin/main, to verify the plan extraction-answers-are-about-the-range. A review-only verification record; never landed.
+created: 2026-12-30T10:52:31.643Z
+modified: 2026-12-30T12:54:55.729Z
+status: recorded
+baseSnapshot: v2:sha256:347c618b54cc089b467817c9eaeb060884668c1ba83820e17379bef8a99ffae0
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798624648618-048r0oi86
+scope:
+  since: origin/main
+  codeCommit: 7e431ba0c64596afa9d3e97c7396e39fb3bfcf59

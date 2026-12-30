@@ -33355,6 +33355,24 @@ testing.testcasesketch.codebase-extract-clusters-puts-each-undecided-cards-clust
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.codebase-extract-counts-what-a-run-of-some-files-leaves-out-as-outside-its-files-or-the-range-2726:
+  id: 6a20ddc2-2675-4bff-a1c1-d91c82426d96
+  path: testing.testcasesketch.codebase-extract-counts-what-a-run-of-some-files-leaves-out-as-outside-its-files-or-the-range-2726
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_extract > counts what a run of some files leaves out as outside its files or the range (#2726)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract.test.ts
+        symbol: codebase_extract > counts what a run of some files leaves out as outside its files or the range (#2726)
+  metadata:
+    created_at: 2026-12-30T11:34:56.603Z
+    updated_at: 2026-12-30T11:34:56.603Z
+    version: 1
 testing.testcasesketch.codebase-extract-decide-and-reject-1896-1867-1877-1870-1861-1907-1861-a-files-reject-leaves-cards-324e39a7:
   id: 6a7952cf-637e-42d0-a7dd-1adabce08624
   path: testing.testcasesketch.codebase-extract-decide-and-reject-1896-1867-1877-1870-1861-1907-1861-a-files-reject-leaves-cards-324e39a7
@@ -35397,6 +35415,24 @@ testing.testcasesketch.codebase-extract-lists-nothing-is-shortened-without-its-t
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.codebase-extract-lists-only-the-folders-and-write-calls-the-range-touched-counting-the-rest-with-59a9d737:
+  id: 092fc5d2-c6ea-48da-86da-07da4269d380
+  path: testing.testcasesketch.codebase-extract-lists-only-the-folders-and-write-calls-the-range-touched-counting-the-rest-with-59a9d737
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_extract > lists only the folders and write calls the range touched, counting the rest with the list call that reads them (#2726)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract.test.ts
+        symbol: codebase_extract > lists only the folders and write calls the range touched, counting the rest with the list call that reads them (#2726)
+  metadata:
+    created_at: 2026-12-30T10:58:51.197Z
+    updated_at: 2026-12-30T10:58:51.197Z
+    version: 1
 testing.testcasesketch.codebase-extract-lists-only-the-route-lines-the-range-changed-counts-the-changed-files-other-71ff4a67:
   id: 003e6c48-25b3-4c9a-8765-cca1e2c9648a
   path: testing.testcasesketch.codebase-extract-lists-only-the-route-lines-the-range-changed-counts-the-changed-files-other-71ff4a67
@@ -35450,6 +35486,24 @@ testing.testcasesketch.codebase-extract-lists-the-sketches-held-for-a-stale-file
   metadata:
     created_at: 2026-12-26T14:42:28.639Z
     updated_at: 2026-12-26T14:42:28.639Z
+    version: 1
+testing.testcasesketch.codebase-extract-lists-the-unmodelled-calls-a-changed-symbol-makes-by-its-lines-when-the-analyzer-c4c38741:
+  id: 8f40d6c1-cde8-4d52-b854-19c47234a0c0
+  path: testing.testcasesketch.codebase-extract-lists-the-unmodelled-calls-a-changed-symbol-makes-by-its-lines-when-the-analyzer-c4c38741
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_extract > lists the unmodelled calls a changed symbol makes, by its lines when the analyzer names no changed symbols (#2726)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract.test.ts
+        symbol: codebase_extract > lists the unmodelled calls a changed symbol makes, by its lines when the analyzer names no changed symbols (#2726)
+  metadata:
+    created_at: 2026-12-30T11:34:56.603Z
+    updated_at: 2026-12-30T11:34:56.603Z
     version: 1
 testing.testcasesketch.codebase-extract-never-overwrites-a-description-someone-wrote-and-fills-an-empty-one:
   id: 9abe2684-3695-4e87-863c-1712bd1b876e
@@ -36998,6 +37052,24 @@ testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-makes-no-card-for-a
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-names-the-changeset-that-holds-the-last-run-when-no-changeset-e33c8dc0:
+  id: d018a6fa-dfb6-48f2-ac7f-f3cf0ffbc204
+  path: testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-names-the-changeset-that-holds-the-last-run-when-no-changeset-e33c8dc0
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_extract round-2 fixes (wave 3) > names the changeset that holds the last run when no changeset is active, not that no run was made (#2904)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract.test.ts
+        symbol: codebase_extract round-2 fixes (wave 3) > names the changeset that holds the last run when no changeset is active, not that no run was made (#2904)
+  metadata:
+    created_at: 2026-12-30T10:58:51.197Z
+    updated_at: 2026-12-30T10:58:51.197Z
+    version: 1
 testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-never-changes-a-plans-purpose-changeset-naming-a-plan-is-bdfd962c:
   id: 3d10d527-4690-4c74-8b62-1b63b276be0a
   path: testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-never-changes-a-plans-purpose-changeset-naming-a-plan-is-bdfd962c
@@ -37033,6 +37105,24 @@ testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-plan-a-landed-plan-
   metadata:
     created_at: 2026-12-23T14:01:24.510Z
     updated_at: 2026-12-23T14:01:24.510Z
+    version: 1
+testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-reads-the-record-kept-after-its-plan-landed-and-names-it-when-0c524126:
+  id: 1960e404-04db-4188-89dc-e0af2bf230b5
+  path: testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-reads-the-record-kept-after-its-plan-landed-and-names-it-when-0c524126
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_extract round-2 fixes (wave 3) > reads the record kept after its plan landed, and names it when no changeset is named (#2904)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract.test.ts
+        symbol: codebase_extract round-2 fixes (wave 3) > reads the record kept after its plan landed, and names it when no changeset is named (#2904)
+  metadata:
+    created_at: 2026-12-30T11:34:56.603Z
+    updated_at: 2026-12-30T11:34:56.603Z
     version: 1
 testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-rejecting-a-staged-element-by-its-id-unstages-it-alone-when-b88ca272:
   id: 1716abcb-7634-4c06-945c-c15d84bd8cdc
@@ -37268,6 +37358,24 @@ testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-review-with-no-chan
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-shortens-the-runs-other-lists-before-it-cuts-a-page-of-cards-fdbb79ea:
+  id: 255b249f-2dc5-4260-9758-86bd4d6e82cf
+  path: testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-shortens-the-runs-other-lists-before-it-cuts-a-page-of-cards-fdbb79ea
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_extract round-2 fixes (wave 3) > shortens the run's other lists before it cuts a page of cards (#2879)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract.test.ts
+        symbol: codebase_extract round-2 fixes (wave 3) > shortens the run's other lists before it cuts a page of cards (#2879)
+  metadata:
+    created_at: 2026-12-30T10:58:51.197Z
+    updated_at: 2026-12-30T10:58:51.197Z
+    version: 1
 testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-track-c-a-card-the-agent-staged-is-recorded-in-staged-with-4125ba79:
   id: 9034ab87-3ef4-4b58-855f-e27c29cda488
   path: testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-track-c-a-card-the-agent-staged-is-recorded-in-staged-with-4125ba79
@@ -37411,6 +37519,58 @@ testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-track-d-is-extracti
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-verify-mode-a-range-that-only-deleted-files-says-so-and-ae5ba4df:
+  id: 3f4ad835-d9be-4b83-8498-eda39fff8671
+  path: testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-verify-mode-a-range-that-only-deleted-files-says-so-and-ae5ba4df
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract round-2 fixes (wave 3) > verify mode: a range that only deleted files says so and verifies the plan against the code (#2808)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract.test.ts
+        symbol: "codebase_extract round-2 fixes (wave 3) > verify mode: a range that only deleted files says so and verifies the plan against the code (#2808)"
+  accepted_gaps:
+    - direction: outgoing
+      predicate: tests
+      other_spec_node_id: application.applicationfunction
+      reason: The case runs the codebase_extract handler and reads its message and next steps. The function that builds those steps, verifyNothingSteps, is not an element in this model (part of the handler), so the tests link is to the handler service.
+      decided_by: agent
+      decided_at: 2026-12-30T11:36:35.202Z
+      changeset: changeset-1798624648618-048r0oi86
+  metadata:
+    created_at: 2026-12-30T11:34:56.603Z
+    updated_at: 2026-12-30T11:34:56.603Z
+    version: 1
+testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-verify-mode-a-run-of-some-files-all-deleted-does-not-say-the-46e34684:
+  id: b5f5c674-54f0-42d1-ac17-e4538b7ec445
+  path: testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-verify-mode-a-run-of-some-files-all-deleted-does-not-say-the-46e34684
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract round-2 fixes (wave 3) > verify mode: a run of some files, all deleted, does not say the range only deleted files (#2808)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract.test.ts
+        symbol: "codebase_extract round-2 fixes (wave 3) > verify mode: a run of some files, all deleted, does not say the range only deleted files (#2808)"
+  accepted_gaps:
+    - direction: outgoing
+      predicate: tests
+      other_spec_node_id: application.applicationfunction
+      reason: The case runs the codebase_extract handler and reads its next steps. The function that builds them, verifyNothingSteps, is not an element in this model (part of the handler), so the tests link is to the handler service.
+      decided_by: agent
+      decided_at: 2026-12-30T11:50:33.064Z
+      changeset: changeset-1798624648618-048r0oi86
+  metadata:
+    created_at: 2026-12-30T11:50:13.593Z
+    updated_at: 2026-12-30T11:50:13.593Z
     version: 1
 testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-verify-mode-a-run-that-only-leaves-cards-gives-the-verify-a5e4d288:
   id: 0f3e2f0b-62ac-4b72-80f7-450e4394d037
@@ -60914,6 +61074,24 @@ testing.testcasesketch.find-content-folders-lists-source-files-it-could-not-read
     created_at: 2026-12-03T19:22:58.804Z
     updated_at: 2026-12-03T19:22:58.804Z
     version: 1
+testing.testcasesketch.find-content-folders-marks-the-naming-lines-the-range-changed-lists-them-first-and-counts-a-deleted-2631406c:
+  id: defb9a50-fcef-4382-b068-641a5c5d432d
+  path: testing.testcasesketch.find-content-folders-marks-the-naming-lines-the-range-changed-lists-them-first-and-counts-a-deleted-2631406c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: findContentFolders > marks the naming lines the range changed, lists them first, and counts a deleted file (#2726)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/store-candidates.test.ts
+        symbol: findContentFolders > marks the naming lines the range changed, lists them first, and counts a deleted file (#2726)
+  metadata:
+    created_at: 2026-12-30T10:58:51.196Z
+    updated_at: 2026-12-30T10:58:51.196Z
+    version: 1
 testing.testcasesketch.find-content-folders-offers-nothing-for-a-folder-no-code-names:
   id: 264e34c5-d1e0-4469-bce9-38521a50a45d
   path: testing.testcasesketch.find-content-folders-offers-nothing-for-a-folder-no-code-names
@@ -60967,6 +61145,24 @@ testing.testcasesketch.find-content-folders-says-which-of-a-folders-files-the-ra
   metadata:
     created_at: 2026-12-03T19:22:58.804Z
     updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.find-content-folders-takes-no-folder-from-an-escape-a-lone-separator-or-a-path-written-inside-the-8fde724b:
+  id: 3c42752a-cd4b-4991-9c8e-0d75af83936e
+  path: testing.testcasesketch.find-content-folders-takes-no-folder-from-an-escape-a-lone-separator-or-a-path-written-inside-the-8fde724b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: findContentFolders > takes no folder from an escape, a lone separator or a path written inside the naming file's folder (#2726)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/store-candidates.test.ts
+        symbol: findContentFolders > takes no folder from an escape, a lone separator or a path written inside the naming file's folder (#2726)
+  metadata:
+    created_at: 2026-12-30T10:58:51.196Z
+    updated_at: 2026-12-30T10:58:51.196Z
     version: 1
 testing.testcasesketch.find-installed-cli-roots-ignores-a-dr-that-is-not-this-package-and-finds-nothing-when-there-is-none:
   id: 575e46c2-9de7-464a-9ad8-1cfc1b533da5
@@ -63127,6 +63323,24 @@ testing.testcasesketch.group-content-changes-groups-changed-content-under-the-ca
   metadata:
     created_at: 2026-12-03T19:22:58.804Z
     updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.group-content-changes-says-code-names-a-changed-file-only-when-what-it-names-takes-the-file-in-2726:
+  id: eb5ec6e5-3dac-42f3-b1ff-bd8a5d6ff946
+  path: testing.testcasesketch.group-content-changes-says-code-names-a-changed-file-only-when-what-it-names-takes-the-file-in-2726
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: groupContentChanges > says code names a changed file only when what it names takes the file in (#2726)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/store-candidates.test.ts
+        symbol: groupContentChanges > says code names a changed file only when what it names takes the file in (#2726)
+  metadata:
+    created_at: 2026-12-30T10:58:51.196Z
+    updated_at: 2026-12-30T10:58:51.196Z
     version: 1
 testing.testcasesketch.hand-over-central-process-2369-drains-then-closes-and-gives-up-the-record-together:
   id: 22aba7f5-ae60-4304-91f9-ec14a85f5d82
@@ -92720,6 +92934,24 @@ testing.testcasesketch.scan-viewer-processes-pairs-each-dr-server-with-the-launc
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.scan-written-directories-counts-a-change-to-the-line-that-defines-the-path-and-a-removal-from-a-b2c64490:
+  id: 42f3b095-b1eb-4790-b874-c1f35ebd2212
+  path: testing.testcasesketch.scan-written-directories-counts-a-change-to-the-line-that-defines-the-path-and-a-removal-from-a-b2c64490
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: scanWrittenDirectories > counts a change to the line that defines the path, and a removal from a file that writes it (#2726)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/store-candidates.test.ts
+        symbol: scanWrittenDirectories > counts a change to the line that defines the path, and a removal from a file that writes it (#2726)
+  metadata:
+    created_at: 2026-12-30T11:34:56.603Z
+    updated_at: 2026-12-30T11:34:56.603Z
+    version: 1
 testing.testcasesketch.scan-written-directories-counts-source-files-it-did-not-reach-past-the-deadline:
   id: 3158fb7f-9997-47c1-bd90-2e807f3e218d
   path: testing.testcasesketch.scan-written-directories-counts-source-files-it-did-not-reach-past-the-deadline
@@ -92773,6 +93005,24 @@ testing.testcasesketch.scan-written-directories-leaves-tests-out-and-lists-write
   metadata:
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
+    version: 1
+testing.testcasesketch.scan-written-directories-marks-the-lines-the-range-changed-and-nothing-of-a-directory-it-did-not-683dee2a:
+  id: 73c08d44-c4cc-49eb-92f7-b1fda9e4e058
+  path: testing.testcasesketch.scan-written-directories-marks-the-lines-the-range-changed-and-nothing-of-a-directory-it-did-not-683dee2a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: scanWrittenDirectories > marks the lines the range changed, and nothing of a directory it did not touch (#2726)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/store-candidates.test.ts
+        symbol: scanWrittenDirectories > marks the lines the range changed, and nothing of a directory it did not touch (#2726)
+  metadata:
+    created_at: 2026-12-30T10:58:51.197Z
+    updated_at: 2026-12-30T10:58:51.197Z
     version: 1
 testing.testcasesketch.scan-written-directories-reads-a-python-writer-with-a-hashlib-key-behind-a-module-variable:
   id: 630fe8cb-f443-44ce-8f78-c70255e670e2
@@ -116024,6 +116274,60 @@ testing.testcasesketch.web-socket-subscription-management-should-reject-messages
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.what-a-named-path-covers-reads-brackets-as-written-before-it-reads-them-as-a-glob:
+  id: 7e61d22f-a364-4db3-a4ff-5b29f5239266
+  path: testing.testcasesketch.what-a-named-path-covers-reads-brackets-as-written-before-it-reads-them-as-a-glob
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: what a named path covers > reads brackets as written before it reads them as a glob
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/store-candidates.test.ts
+        symbol: what a named path covers > reads brackets as written before it reads them as a glob
+  metadata:
+    created_at: 2026-12-30T11:34:56.603Z
+    updated_at: 2026-12-30T11:34:56.603Z
+    version: 1
+testing.testcasesketch.what-a-named-path-covers-still-names-the-folder-of-a-data-file-beside-the-naming-file-once-it-is-ce2a9fd4:
+  id: a0648f86-c80f-44ea-9c6b-810be30de001
+  path: testing.testcasesketch.what-a-named-path-covers-still-names-the-folder-of-a-data-file-beside-the-naming-file-once-it-is-ce2a9fd4
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: what a named path covers > still names the folder of a data file beside the naming file once it is deleted, and counts the line once
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/store-candidates.test.ts
+        symbol: what a named path covers > still names the folder of a data file beside the naming file once it is deleted, and counts the line once
+  metadata:
+    created_at: 2026-12-30T11:34:56.603Z
+    updated_at: 2026-12-30T11:34:56.603Z
+    version: 1
+testing.testcasesketch.what-a-named-path-covers-takes-a-folder-named-like-a-property-of-every-object:
+  id: 1133940b-4655-472b-8178-83d3819bc03c
+  path: testing.testcasesketch.what-a-named-path-covers-takes-a-folder-named-like-a-property-of-every-object
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: what a named path covers > takes a folder named like a property of every object
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/store-candidates.test.ts
+        symbol: what a named path covers > takes a folder named like a property of every object
+  metadata:
+    created_at: 2026-12-30T11:34:56.603Z
+    updated_at: 2026-12-30T11:34:56.603Z
     version: 1
 testing.testcasesketch.what-a-restart-reads-from-the-record-2369-keeps-how-the-process-was-started-and-drops-what-it-5116342b:
   id: a66979a7-e8a0-49d9-a917-2cf2515fb311

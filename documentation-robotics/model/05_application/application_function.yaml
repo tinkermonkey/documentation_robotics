@@ -16932,7 +16932,7 @@ application.applicationfunction.find-content-folders:
   type: applicationfunction
   layer_id: application
   name: findContentFolders
-  description: Finds the content folders source code names by path, with the referencing code (reads, writes or only names), what each folder holds and a suggested FILE_STORE database; lists source files it could not read.
+  description: 'Finds the content folders source code names by path, with the referencing code (reads, writes or only names), what each folder holds and a suggested FILE_STORE database; lists source files it could not read. A literal names a folder only when it holds a name of its own: a lone separator or a newline escape is no path, and a path read from the naming file''s folder has to lead below that folder ("application/json" names none), except to a data file beside the naming file, gone or not (#2726). With a range, says which folders it touched: a changed or deleted file in the folder, or a changed line that names it. Returns every reference''s file, line and target, for groupContentChanges.'
   source_reference:
     provenance: manual
     locations:
@@ -16940,8 +16940,8 @@ application.applicationfunction.find-content-folders:
         symbol: findContentFolders
   metadata:
     created_at: 2026-12-03T17:29:19.819Z
-    updated_at: 2026-12-03T17:29:19.819Z
-    version: 1
+    updated_at: 2026-12-30T12:54:43.281Z
+    version: 2
 application.applicationfunction.find-dangling-relationships:
   id: de48cf35-a1b7-4537-8938-bde2b700d352
   path: application.applicationfunction.find-dangling-relationships
@@ -19428,7 +19428,7 @@ application.applicationfunction.group-content-changes:
   type: applicationfunction
   layer_id: application
   name: groupContentChanges
-  description: Groups the files a range changed that no card reads under the content folder they sit in, or their own folder, with the code that names that folder.
+  description: Groups the files a range changed that no card reads under the content folder they sit in when what the code names takes them in (the path as written, a folder above it, or a glob that matches it; a folder's name does not take in its README), else under their own folder, with the files and the count of lines that name one of the group's files (#2726).
   source_reference:
     provenance: manual
     locations:
@@ -19436,8 +19436,8 @@ application.applicationfunction.group-content-changes:
         symbol: groupContentChanges
   metadata:
     created_at: 2026-12-03T17:29:19.819Z
-    updated_at: 2026-12-03T17:29:19.819Z
-    version: 1
+    updated_at: 2026-12-30T12:54:43.281Z
+    version: 2
 application.applicationfunction.group-gaps-by-reason:
   id: a309e161-e30b-4fb4-8705-8a1c99ba0c3e
   path: application.applicationfunction.group-gaps-by-reason
@@ -22500,6 +22500,23 @@ application.applicationfunction.kind-rows:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-11-24T21:42:21.516Z
     version: 1
+application.applicationfunction.kinds-not-read:
+  id: 708e1e72-38a3-49f1-83c2-7da3ed284b07
+  path: application.applicationfunction.kinds-not-read
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: kindsNotRead
+  description: "The kinds (extensions) of the changed files the run read nothing from, most files first: ` (by kind: 3 yml, 1 j2)` (#2808)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract.ts
+        symbol: kindsNotRead
+  metadata:
+    created_at: 2026-12-30T10:58:51.195Z
+    updated_at: 2026-12-30T10:58:51.195Z
+    version: 1
 application.applicationfunction.label-default-suggestion:
   id: ece867b9-2287-4938-9fbc-fcc61d9d0b62
   path: application.applicationfunction.label-default-suggestion
@@ -23045,6 +23062,23 @@ application.applicationfunction.last-reconciling-commit:
   metadata:
     created_at: 2026-11-20T15:06:30.044Z
     updated_at: 2026-11-20T15:06:30.044Z
+    version: 1
+application.applicationfunction.latest-run:
+  id: 7a87f8d7-0b2b-42a9-bf0e-fea926ba4181
+  path: application.applicationfunction.latest-run
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: latestRun
+  description: "The as-built record this worktree read last, at whatever commit: staged, or kept (recorded) after its plan landed. A codebase_extract view or list with no changeset names it, with the call that reads it, instead of saying no run was made (#2904)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-changeset.ts
+        symbol: latestRun
+  metadata:
+    created_at: 2026-12-30T10:58:51.195Z
+    updated_at: 2026-12-30T10:58:51.195Z
     version: 1
 application.applicationfunction.latest-run-at:
   id: b492f22b-216a-43d4-82ff-00cebd39c990
@@ -31088,7 +31122,7 @@ application.applicationfunction.plan-relationships:
   type: applicationfunction
   layer_id: application
   name: planRelationships
-  description: "The relationships the edge mapping gives the mapped CBM edges between two elements, at least one of them a symbol in scope or a call in a file in scope. A symbol counts as the element whose source names it (the implementing one when several do), else as the element of the function a closure is written in, of its class or module, or of an element sourced to its whole file, never as one whose code is in another file or as another function or class that shares the file. Who makes a call is read from its line. A call through a private helper rejected as not an element counts as its modelled caller's (CALL_VIA_HELPER); what a helper too widely shared or too many steps away calls is listed in helperCallsLeftOut. An edge onto a member (field or method) of a class the caller's file never refers to, resolved by name only (WRITES, USAGE, unique_name or suffix_match calls), is a name collision: it is listed in weakCallPairs for the agent to check, not staged. A call to a symbol no element names is listed in unmodelledCalls for the agent to decide, with how many of the calls only a name matched, builtins left out, and reads, writes and one- or two-letter names that only a name matched counted instead of listed. A suggested link's evidence names each end it rolled up and to what."
+  description: "The relationships the edge mapping gives the mapped CBM edges between two elements, at least one of them a symbol in scope or a call in a file in scope. A symbol counts as the element whose source names it (the implementing one when several do), else as the element of the function a closure is written in, of its class or module, or of an element sourced to its whole file, never as one whose code is in another file or as another function or class that shares the file. Who makes a call is read from its line. A call through a private helper rejected as not an element counts as its modelled caller's (CALL_VIA_HELPER); what a helper too widely shared or too many steps away calls is listed in helperCallsLeftOut. An edge onto a member (field or method) of a class the caller's file never refers to, resolved by name only (WRITES, USAGE, unique_name or suffix_match calls), is a name collision: it is listed in weakCallPairs for the agent to check, not staged. A call to a symbol no element names is listed in unmodelledCalls for the agent to decide, with how many of the calls only a name matched, builtins left out, and reads, writes and one- or two-letter names that only a name matched counted instead of listed. With the changed symbols of a range (seeds), or, when the analyzer names none, the symbols its changed lines say it changed (rangeSymbols), the callees no changed symbol calls or is are named in unmodelledUntouched and sort after the rest (#2726). A suggested link's evidence names each end it rolled up and to what."
   source_reference:
     provenance: extracted
     locations:
@@ -31096,8 +31130,8 @@ application.applicationfunction.plan-relationships:
         symbol: planRelationships
   metadata:
     created_at: 2026-11-20T15:04:45.123Z
-    updated_at: 2026-12-29T05:27:25.094Z
-    version: 3
+    updated_at: 2026-12-30T12:54:43.308Z
+    version: 4
 application.applicationfunction.plan-to-proposal-document:
   id: 5ac4bdb9-aee1-4f62-b4b9-0a65a9d26708
   path: application.applicationfunction.plan-to-proposal-document
@@ -32742,6 +32776,23 @@ application.applicationfunction.range-coverage:
     created_at: 2026-12-21T20:10:02.068Z
     updated_at: 2026-12-28T15:40:32.514Z
     version: 3
+application.applicationfunction.range-first:
+  id: e69d7a93-ea98-4851-a1d4-219d0200ff2f
+  path: application.applicationfunction.range-first
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: rangeFirst
+  description: "The items the range touched ahead of the rest, each half in its own order: a list cut short, and a `list:` read, give the range's first."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/cards/store-candidates.ts
+        symbol: rangeFirst
+  metadata:
+    created_at: 2026-12-30T10:58:51.194Z
+    updated_at: 2026-12-30T10:58:51.194Z
+    version: 1
 application.applicationfunction.range-left-out:
   id: c67bd21e-2f62-4cc8-8bff-093a07893441
   path: application.applicationfunction.range-left-out
@@ -32775,6 +32826,23 @@ application.applicationfunction.range-read-counts:
   metadata:
     created_at: 2026-12-28T15:18:04.680Z
     updated_at: 2026-12-28T15:18:04.680Z
+    version: 1
+application.applicationfunction.range-section:
+  id: e1391e75-dcdc-4a97-ac2c-1ff087bc98cf
+  path: application.applicationfunction.range-section
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: rangeSection
+  description: A since run's list of what the range touched, and the count of the rest with the call that reads it (#2726). The list's record holds the range's items first, so the rest start after them; after a narrowed pass the lists are merged, so no offset is given. A run of some files says the rest are not in its files or not touched. A section listing none names the one `list:` call once, for both.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract.ts
+        symbol: rangeSection
+  metadata:
+    created_at: 2026-12-30T10:58:51.195Z
+    updated_at: 2026-12-30T10:58:51.195Z
     version: 1
 application.applicationfunction.range-size:
   id: 8e4bfb52-4091-43a1-baab-78690b6380f2
@@ -39175,7 +39243,7 @@ application.applicationfunction.scan-written-directories:
   type: applicationfunction
   layer_id: application
   name: scanWrittenDirectories
-  description: Finds directories source code (not tests) writes, with the writers, the readers of the same directory, the lines that digest values near a writer (the key derivation) and eviction lines, and a suggested FILE_STORE database, collection and access pattern. Lists writes whose directory it cannot place.
+  description: "Finds directories source code (not tests) writes, with the writers, the readers of the same directory, the lines that digest values near a writer (the key derivation) and eviction lines, and a suggested FILE_STORE database, collection and access pattern. Lists writes whose directory it cannot place. With a range, says which directories and unplaced writes it touched: a changed line it lists, a changed line that defines the directory's path, or lines removed from a file that holds one (#2726)."
   source_reference:
     provenance: manual
     locations:
@@ -39183,8 +39251,8 @@ application.applicationfunction.scan-written-directories:
         symbol: scanWrittenDirectories
   metadata:
     created_at: 2026-12-03T17:39:34.429Z
-    updated_at: 2026-12-03T17:39:34.429Z
-    version: 1
+    updated_at: 2026-12-30T12:54:43.281Z
+    version: 2
 application.applicationfunction.schema-commands:
   id: f779b271-a7a7-4c1c-b30d-690186030671
   path: application.applicationfunction.schema-commands
@@ -46224,6 +46292,23 @@ application.applicationfunction.total-cost:
     created_at: 2026-12-14T15:36:17.942Z
     updated_at: 2026-12-14T15:36:17.942Z
     version: 1
+application.applicationfunction.touched-by-range:
+  id: c8d4f84e-f4f0-4f44-b49b-b16f8189cdc2
+  path: application.applicationfunction.touched-by-range
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: touchedByRange
+  description: "Whether a `since` range touched a candidate: its files, a line that names, writes, reads or keys it, a line that defines its path, or lines removed from a file that does (#2726)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/cards/store-candidates.ts
+        symbol: touchedByRange
+  metadata:
+    created_at: 2026-12-30T10:58:51.194Z
+    updated_at: 2026-12-30T10:58:51.194Z
+    version: 1
 application.applicationfunction.touches-outside-model:
   id: 12f76627-31b7-4876-a6c3-8f5851070f1e
   path: application.applicationfunction.touches-outside-model
@@ -46545,7 +46630,7 @@ application.applicationfunction.undecided-section:
   type: applicationfunction
   layer_id: application
   name: undecidedSection
-  description: 'The undecided section of a codebase_extract answer: the page of cards, how it was fitted to the one 15 KB budget (40 KB with an explicit detail: "full", #2589), and how to read on from the first card not shown (#2431).'
+  description: 'The undecided section of a codebase_extract answer: the page of cards, how it was fitted to the one 15 KB budget (40 KB with an explicit detail: "full", #2589), and how to read on from the first card not shown (#2431). The run-wide lists give way to their counts before a page of cards is cut, and a cut page or a read by offset gives offset and nextOffset in place of page and pages, so no page number passes over a card (#2879).'
   source_reference:
     provenance: extracted
     locations:
@@ -46553,8 +46638,8 @@ application.applicationfunction.undecided-section:
         symbol: undecidedSection
   metadata:
     created_at: 2026-12-01T21:03:01.112Z
-    updated_at: 2026-12-29T00:10:54.394Z
-    version: 4
+    updated_at: 2026-12-30T12:54:43.281Z
+    version: 5
 application.applicationfunction.undecided-suggestions-note:
   id: 10d6db20-52d7-473f-9469-d5fea4e722fb
   path: application.applicationfunction.undecided-suggestions-note
