@@ -5,7 +5,7 @@
  * are. Neither a plan nor a landing is known here: a landing compares a plan with the base, a merge two models.
  */
 
-import { sameField } from "./landing-merge.js";
+import { sameField } from "./field-values.js";
 
 /** A link as one side has it: its properties, or null where there is no link. */
 export type LinkState = { properties?: Record<string, unknown> } | null;

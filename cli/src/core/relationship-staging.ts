@@ -15,7 +15,7 @@
 
 import type { ChangesetGraph, GraphRelationship } from "./changeset-graph.js";
 import { type Changeset, sequenceOf, type StagedChange } from "./changeset.js";
-import { carriedTo, type LinkEnds, madeOnEnds } from "./link-ends.js";
+import { carriedLinks, type LinkEnds, madeOnEnds } from "./link-ends.js";
 import type { StagingAreaManager } from "./staging-area.js";
 import { RelationshipCatalog } from "./relationship-catalog.js";
 import { explainRule, loadSpecRuleText, type SpecRuleText } from "./spec-rule-text.js";
@@ -203,18 +203,29 @@ export interface MadeInBase {
 }
 
 /**
- * The staged changes with nothing left to do once the changeset removes or moves a link the base has made too: kept, the
+ * For a link, the staged changes with nothing left to do once the changeset removes or moves a link the base has made too: kept, the
  * add would make it again (#2866). A link moved on takes the plan's `properties` along.
  */
-export function madeInBase(graph: ChangesetGraph, changeset: Changeset, rel: GraphRelationship): MadeInBase {
-  if (!rel.alreadyInBase) return { staged: [] };
+export function madeInBase(graph: ChangesetGraph, changeset: Changeset): (rel: GraphRelationship) => MadeInBase {
   const propertiesOf = (record: unknown) => (record as { properties?: Record<string, unknown> } | undefined)?.properties;
-  const adds = stagedRelationshipKeys(graph, changeset, "relationship-add", rel, graph.linkEnds(rel));
-  const inOrder = [...(changeset.changes as StagedChange[])].sort((a, b) => a.sequenceNumber - b.sequenceNumber);
-  const removals = inOrder.filter((change) => change.type === "relationship-delete" && adds.includes(carriedTo(change, inOrder)!));
-  const [found, given] = [propertiesOf(removals[0]?.before), propertiesOf(adds.at(-1)?.after)];
-  const changes = removals.length > 0 && stableJson(found ?? null) !== stableJson(given ?? null);
-  return { staged: [...adds, ...removals], ...(changes ? { properties: { found, given } } : {}) };
+  // Read once, and only when the base has such a link: a call can remove or move thousands.
+  let moved: Map<StagedChange, StagedChange[]> | undefined;
+  const removalsOf = (add: StagedChange): StagedChange[] => {
+    if (!moved) {
+      moved = new Map();
+      const inOrder = [...(changeset.changes as StagedChange[])].sort((a, b) => a.sequenceNumber - b.sequenceNumber);
+      for (const [removal, to] of carriedLinks(inOrder)) moved.set(to, [...(moved.get(to) ?? []), removal]);
+    }
+    return moved.get(add) ?? [];
+  };
+  return (rel) => {
+    if (!rel.alreadyInBase) return { staged: [] };
+    const adds = stagedRelationshipKeys(graph, changeset, "relationship-add", rel, graph.linkEnds(rel));
+    const removals = adds.flatMap(removalsOf).sort((a, b) => a.sequenceNumber - b.sequenceNumber);
+    const [found, given] = [propertiesOf(removals[0]?.before), propertiesOf(adds.at(-1)?.after)];
+    const changes = removals.length > 0 && stableJson(found ?? null) !== stableJson(given ?? null);
+    return { staged: [...adds, ...removals], ...(changes ? { properties: { found, given } } : {}) };
+  };
 }
 
 /**
@@ -229,13 +240,14 @@ export async function stageRelationshipDeletes(
 ): Promise<StagedRelationshipDeleteResult[]> {
   const results: StagedRelationshipDeleteResult[] = [];
   const [removals, deletes]: [StagedChange[], Array<Omit<StagedChange, "sequenceNumber">>] = [[], []];
+  const made = madeInBase(graph, changeset);
   for (const rel of relationships) {
     if (rel.status === "added") {
       removals.push(...stagedRelationshipKeys(graph, changeset, "relationship-add", rel));
       results.push({ predicate: rel.predicate, status: "unstaged" });
       continue;
     }
-    removals.push(...madeInBase(graph, changeset, rel).staged);
+    removals.push(...made(rel).staged);
     deletes.push(relationshipDeleteChange(rel));
     results.push({ predicate: rel.predicate, status: "staged" });
   }

@@ -489,7 +489,8 @@ supposed to confirm it, and git already shows everything that changed.
 
   What is not seen (#2866): a link staged before 0.26.0, or in a changeset an older dr has written to since, says nothing of its elements, so it lands
   on whatever has the id. An element whose model file holds no stored id is known by one made from its path, so two such elements that changed places
-  look like themselves. In a changeset without the records, two elements created at the same moment can be taken for each other. A link on an element the plan adds goes
+  look like themselves, and one the base renamed away and back can't be told from another: the plan's links on it are refused, and land once they are
+  unstaged and staged again. In a changeset without the records, two elements created at the same moment can be taken for each other. A link on an element the plan adds goes
   to the base's when the base has since renamed another to the same id and the same name; where another plan landed one there first, an edit of it is seen by its `updated_at`, which a rename
   written by hand in the model file doesn't set, and one that was edited before the link lands is refused: unstage the link and add it again. And `changeset_merge` compares two branches by id, so what it stages from a branch that moved elements, links included, can be
   on the wrong one: read the merge's changes before landing.
@@ -497,7 +498,7 @@ supposed to confirm it, and git already shows everything that changed.
 - A part of a plan (`ids`, `milestone`, `withSourceReference`) takes both halves of a move or neither: the change that puts the element at its
   new id and the one that takes it from the old. A part with one half is refused with the id to add, and `crossing: "include"` brings the other.
   A link that goes along with a moved element is two changes, the removal at its old id and the add at its new one. A part takes both or neither, and
-  `changeset_unstage` keeps the removal, and says so, while the add stays (#2866).
+  `changeset_unstage` keeps the removal, and says so, while the add stays; `leaveStaged` with one of the two is refused (#2866).
 
 - A plan that lands after the slices built from it lands with `onConflict: "keep-base"`
   (`changeset_commit` and `changeset_commit_preview`, parts and `changesets: [...]` included;

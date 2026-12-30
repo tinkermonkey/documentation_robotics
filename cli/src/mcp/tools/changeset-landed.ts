@@ -11,7 +11,8 @@
 import { readdir } from "node:fs/promises";
 import path from "node:path";
 import type { Change, Changeset } from "../../core/changeset.js";
-import { fieldsOf, sameField } from "../../core/landing-merge.js";
+import { sameField } from "../../core/field-values.js";
+import { fieldsOf } from "../../core/landing-merge.js";
 import { countStagedChanges } from "../../core/changeset-summary.js";
 import { readStagedSourceReference } from "../../core/staged-source-reference.js";
 import { typeToSnakeStem, type Model } from "../../core/model.js";

@@ -29,7 +29,7 @@ import { ChangesetGraph } from "./changeset-graph.js";
 import type { Model } from "./model.js";
 import { milestoneScope, scopeViewOfGraph } from "./milestone-scope.js";
 import { plannedMoves, takerOf } from "./landing-merge.js";
-import { carriedTo, linkEnds } from "./link-ends.js";
+import { carriedLinks, linkEnds } from "./link-ends.js";
 import { CLIError, ErrorCategory } from "../utils/errors.js";
 
 /** What to do with links that cross the boundary of the part. */
@@ -298,11 +298,18 @@ export async function planPartialLanding(model: Model, changeset: Changeset, sel
   }
   // A link the plan moves along with an element lands whole or not at all (#2866): without its removal the landing
   // couldn't tell that the base has changed it since, and without its add it would be lost.
-  const inOrder = open.map((link) => link.change).sort((a, b) => a.sequenceNumber - b.sequenceNumber);
-  for (const removal of open) {
-    const to = removal.op === "relationship-delete" ? carriedTo(removal.change, inOrder) : undefined;
-    const add = open.find((link) => link.change === to);
-    if (!add || taken.includes(add) === taken.includes(removal)) continue;
+  const byChange = new Map(links.map((link) => [link.change, link]));
+  for (const [from, to] of carriedLinks(links.map((link) => link.change).sort((a, b) => a.sequenceNumber - b.sequenceNumber))) {
+    const [removal, add] = [byChange.get(from)!, byChange.get(to)!];
+    if (taken.includes(add) === taken.includes(removal)) continue;
+    const kept = [removal, add].find((link) => held.has(link));
+    if (kept) {
+      throw new CLIError(
+        `leaveStaged names ${linkName(kept)}, and the plan moves that link along with an element of the part: its removal at the old id and its add at the new one land together`,
+        ErrorCategory.USER,
+        ["Take it out of leaveStaged, or name both of its changes there", "Or take the element it moves with out of the part"]
+      );
+    }
     if (taken.includes(add)) taken.push(removal);
     else taken.splice(taken.indexOf(removal), 1);
   }

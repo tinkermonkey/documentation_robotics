@@ -30,7 +30,8 @@ import { BASE_INDEX_IGNORE, writeBaseIndexIgnore } from "./changeset-base-index-
 import { BaseSnapshotManager, CONTENT_SNAPSHOT_PREFIX, isContentSnapshot } from "./base-snapshot-manager.js";
 import { ChangesetGraph, elementFromRecord, relationshipKey, type GraphElement } from "./changeset-graph.js";
 import type { Model } from "./model.js";
-import { elementAt, isElementRecord, isUnclear, KEEP_BASE_HINT, keptHint, mergeSummary, readLandingMerges, unsentFields, type FieldMerge, type KeptField, type LandingMerge, type OnConflict, sameField, UNCLEAR_HINT, takerOf } from "./landing-merge.js";
+import { sameField } from "./field-values.js";
+import { elementAt, isElementRecord, isUnclear, KEEP_BASE_HINT, keptHint, mergeSummary, readLandingMerges, unsentFields, type FieldMerge, type KeptField, type LandingMerge, type OnConflict, UNCLEAR_HINT, takerOf } from "./landing-merge.js";
 
 export const BASE_INDEX_FILE = "base-index.json";
 

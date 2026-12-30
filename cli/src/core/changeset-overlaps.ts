@@ -21,7 +21,8 @@ import { countStagedChanges } from "./changeset-summary.js";
 import { sequenceOf } from "./changeset.js";
 import { contentHash, overlapConsequence, type BaseIndex, type ElementOverlapReason, type RelationshipOverlapReason } from "./changeset-base-index.js";
 import { elementFromRecord, relationshipKey, type GraphElement } from "./changeset-graph.js";
-import { fieldsOf as recordFields, mergeStagedUpdate, recordedBefore, sameField, type BaseElement, takerOf } from "./landing-merge.js";
+import { sameField } from "./field-values.js";
+import { fieldsOf as recordFields, mergeStagedUpdate, recordedBefore, type BaseElement, takerOf } from "./landing-merge.js";
 
 export type OverlapReason = ElementOverlapReason | RelationshipOverlapReason | "endpoint-changed-elsewhere" | "endpoint-added-elsewhere";
 

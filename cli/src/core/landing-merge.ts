@@ -38,6 +38,7 @@
 import { deterministicUUID, namesShareAnId, sameStoredId, standInId } from "../utils/id-generator.js";
 import { readStagedSourceReference, setStagedSourceReference } from "./staged-source-reference.js";
 import { foldStackedUpdates } from "./staged-snapshot-fold.js";
+import { isAbsent, isPlainObject, sameField, stable } from "./field-values.js";
 import { type LinkedModel, misplacedLinks } from "./link-ends.js";
 import type { Change, Changeset, StagedChange } from "./changeset.js";
 import type { Model } from "./model.js";
@@ -61,32 +62,6 @@ function removedByOmission(field: string): boolean {
 
 /** An element's fields by name: `attributes.<key>` for an attribute, the record's own key otherwise. */
 export type Fields = Map<string, unknown>;
-
-function isPlainObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function stable(value: unknown): string {
-  if (value === undefined) return "null";
-  if (value === null || typeof value !== "object") return JSON.stringify(value);
-  if (Array.isArray(value)) return `[${value.map(stable).join(",")}]`;
-  const entries = Object.keys(value as Record<string, unknown>)
-    .sort()
-    .map((key) => `${JSON.stringify(key)}:${stable((value as Record<string, unknown>)[key])}`);
-  return `{${entries.join(",")}}`;
-}
-
-/** A field with nothing in it: how a serialized element writes "not set" (toJSON leaves these out). */
-function isAbsent(value: unknown): boolean {
-  if (value === undefined || value === null || value === "") return true;
-  if (Array.isArray(value)) return value.length === 0;
-  return isPlainObject(value) && Object.keys(value).length === 0;
-}
-
-export function sameField(a: unknown, b: unknown): boolean {
-  if (isAbsent(a) || isAbsent(b)) return isAbsent(a) && isAbsent(b);
-  return stable(a) === stable(b);
-}
 
 /** The fields of an element record (an element's `toJSON`, or a staged change's `before` or `after`). */
 export function fieldsOf(record: Record<string, unknown>): Fields {
@@ -699,7 +674,7 @@ export const UNCLEAR_HINT =
   "read the elements named as the base has them now (model_show with base: true). Then changeset_unstage the plan's changes to those ids, " +
   "with the links a rename moved (each relationship change on either id: changeset_show lists them), and stage again what is still to do: " +
   "the delete or the rename (model_delete, model_update with newId), an edit of the element there now (model_update), or a link " +
-  "(changeset_unstage takes one by source and target, and relationship_add or relationship_delete stages it). " +
+  "(changeset_unstage takes one by source and target, again while the plan still has a change to it, and relationship_add or relationship_delete stages it). " +
   "When only a part is landing, adding the other element named to it can be enough";
 
 /**

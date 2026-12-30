@@ -3,7 +3,8 @@
 
 import type { Change } from "./changeset.js";
 // landing-merge.ts imports this module too: neither may use the other while it loads, only inside functions.
-import { fieldsOf, isElementRecord, landingOver, sameField, setBackFields, takeFields, withUsableBefore, type RebasedField, takerOf } from "./landing-merge.js";
+import { sameField } from "./field-values.js";
+import { fieldsOf, isElementRecord, landingOver, setBackFields, takeFields, withUsableBefore, type RebasedField, takerOf } from "./landing-merge.js";
 import { readStagedSourceReference, setStagedSourceReference } from "./staged-source-reference.js";
 
 type Snapshot = Record<string, unknown>;

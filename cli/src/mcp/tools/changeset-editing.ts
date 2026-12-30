@@ -25,7 +25,7 @@ import { StagingAreaManager } from "../../core/staging-area.js";
 import { stagedRelationshipChangesAtEnds, stagedRelationshipTriple } from "../../core/relationship-staging.js";
 import { LANDED_PLAN_NEXT_STEP } from "../../core/changeset-write-refusal.js";
 import { takerOf } from "../../core/landing-merge.js";
-import { carriedTo, linkEnds } from "../../core/link-ends.js";
+import { carriedLinks, linkEnds } from "../../core/link-ends.js";
 import { CLIError, ErrorCategory, getErrorMessage } from "../../utils/errors.js";
 import { jsonResult, loadModel, reloadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
 import { assertChangesetsExist, changesetArg, changesetArgFields, dependsOnField, intentArg, intentFields, resolveChangeset } from "./changeset-shared.js";
@@ -378,9 +378,11 @@ function selectUnstage(
     const deliberate = touching.filter((c) => !goes.includes(c));
     // The removal of a link that a rename put at the element's new id goes only with that add: the two are one move (#2866).
     const inOrder = [...changes].sort((a, b) => seq(a) - seq(b));
+    const moves = goes.some((c) => c.type === "relationship-delete") ? carriedLinks(inOrder) : new Map<StagedChange, StagedChange>();
+    const going = new Set(goes);
     const carried = goes.filter((c) => {
-      const to = c.type === "relationship-delete" ? carriedTo(c, inOrder) : undefined;
-      return !!to && !goes.includes(to) && !call.has(to);
+      const to = moves.get(c);
+      return !!to && !going.has(to) && !call.has(to);
     });
     const dependent = goes.filter((c) => !carried.includes(c));
     if (carried.length > 0) {

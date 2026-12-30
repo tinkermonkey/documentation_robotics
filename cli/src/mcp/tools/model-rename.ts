@@ -246,6 +246,7 @@ export async function renameElementId(model: Model, layerName: string, element: 
     }
     const baseLinks = base.getBaseRelationships?.() ?? [];
     const pathOf = await endReader(base, baseLinks);
+    const inBaseToo = madeInBase(graph, active);
     for (const rel of touching) {
       // Who staged the link goes with it under its new ids: an accepted suggestion doesn't become the agent's own edit.
       let origin: (typeof staged)[number]["origin"];
@@ -262,7 +263,7 @@ export async function renameElementId(model: Model, layerName: string, element: 
       } else {
         const source = rel.raw?.source ?? rel.source;
         const target = rel.raw?.target ?? rel.target;
-        const made = madeInBase(graph, active, rel);
+        const made = inBaseToo(rel);
         removals.push(...made.staged);
         if (made.properties) [found, properties] = [made.properties.found, made.properties.given];
         changes.push({

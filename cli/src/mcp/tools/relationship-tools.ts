@@ -452,6 +452,7 @@ export async function deleteRelationshipBatch(
     const graph = await ChangesetGraph.build(model, active);
     const toStage: Array<Omit<StagedChange, "sequenceNumber">> = [];
     const toUnstage: StagedChange[] = [];
+  const inBaseToo = madeInBase(graph, active);
     for (const [index, item] of items.entries()) {
       const asSent = { index, source: item.source, target: item.target, ...(item.predicate ? { predicate: item.predicate } : {}) };
       const from = graph.resolve(item.source);
@@ -488,7 +489,7 @@ export async function deleteRelationshipBatch(
         if (rel.status === "added") {
           toUnstage.push(...stagedRelationshipKeys(graph, active, "relationship-add", rel));
         } else {
-          toUnstage.push(...madeInBase(graph, active, rel).staged);
+          toUnstage.push(...inBaseToo(rel).staged);
           toStage.push(relationshipDeleteChange(rel));
           staged++;
         }
