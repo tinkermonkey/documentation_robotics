@@ -745,14 +745,14 @@ motivation.requirement.a-suggested-tests-link-is-a-call-the-tests-own-code-makes
   type: requirement
   layer_id: motivation
   name: A suggested tests link is a call the test's own code makes
-  description: "A test case is suggested a tests link to each modelled function its own code calls: directly, through a helper of its file visible where the call is made, or, for a call of what a factory returned, to the factory. A new test case in a range is suggested its links too (#2137). A mock, a parameter or a same-named helper elsewhere in the file is not taken for the production function (#2755). Where the code graph ties a call to no case (no line, and no case names it), every case of the file is offered it, and the link says it was found by file. A call that can't be followed is listed on an open card."
+  description: 'A test case is suggested a tests link to each modelled function its own code calls: directly, through a helper of its file visible where the call is made, or, for a call of what a factory returned, to the factory. A new test case in a range is suggested its links too (#2137). A mock, a parameter or a same-named helper elsewhere in the file is not taken for the production function (#2755). Where the code graph ties a call to no case (no line, and no case names it), every case of the file is offered it, and the link says it was found by file. A call that can''t be followed is listed on an open card, and by list: "notFollowed" after the case is decided (#2789). A pytest test''s call through an imported name that the graph has no edge for is read from its text (#2790).'
   attributes:
     requirementType: functional
     priority: high
   metadata:
     created_at: 2026-12-29T06:04:59.423Z
-    updated_at: 2026-12-29T06:04:59.423Z
-    version: 1
+    updated_at: 2026-12-30T21:37:21.780Z
+    version: 2
 motivation.requirement.a-test-case-without-a-sketch-is-named-at-pr-time:
   id: 9dc5a599-055f-41ab-b661-a320d6aa6c8b
   path: motivation.requirement.a-test-case-without-a-sketch-is-named-at-pr-time
@@ -1136,14 +1136,14 @@ motivation.requirement.extraction-names-the-elements-a-range-changed:
   type: requirement
   layer_id: motivation
   name: Extraction names the elements a range changed
-  description: A since extraction names, not only counts, the elements whose code its range changed and the elements the changed code uses differently though their own code is unchanged. Each is a lead for the agent to read, never a change to make.
+  description: A since extraction names, not only counts, the elements whose code its range changed, the elements the changed code uses differently though their own code is unchanged, and the symbols decided not to be elements whose code it changed, newly exported ones first, each with its recorded reason. Each is a lead for the agent to read, never a change to make.
   attributes:
     requirementType: functional
     priority: high
   metadata:
     created_at: 2026-12-30T05:19:44.121Z
-    updated_at: 2026-12-30T05:19:44.121Z
-    version: 1
+    updated_at: 2026-12-30T21:37:21.736Z
+    version: 2
 motivation.requirement.extraction-never-replaces-an-active-plan:
   id: accb5d0c-2e07-4648-bfeb-ee1b90626dbf
   path: motivation.requirement.extraction-never-replaces-an-active-plan
@@ -1199,14 +1199,14 @@ motivation.requirement.extraction-suggests-the-links-the-code-plainly-makes:
   type: requirement
   layer_id: motivation
   name: Extraction suggests the links the code plainly makes
-  description: "When code plainly calls something the model has, the link is a suggestion the agent can accept, not one it has to find and add by hand: a call made in a private method counts as the modelled method's that calls it, and a test's call on an instance counts as a call of its class's method (#2774). A link that can't be read from the code is missed rather than guessed."
+  description: "When code plainly calls something the model has, the link is a suggestion the agent can accept, not one it has to find and add by hand: a call made in a private method counts as the modelled method's that calls it, a test's call on an instance counts as a call of its class's method (#2774), and a Python test's call through an imported name counts as a call of that module's function. A link that can't be read from the code is missed rather than guessed."
   attributes:
     requirementType: functional
     priority: high
   metadata:
     created_at: 2026-12-30T15:22:47.657Z
-    updated_at: 2026-12-30T15:22:47.657Z
-    version: 1
+    updated_at: 2026-12-30T21:37:21.736Z
+    version: 2
 motivation.requirement.extraction-ties-code-by-the-name-it-uses:
   id: a8dbbdfa-b174-4f3f-a721-4053f83c444c
   path: motivation.requirement.extraction-ties-code-by-the-name-it-uses

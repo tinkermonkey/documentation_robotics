@@ -1001,3 +1001,30 @@ describe("test cases through extraction and the plan", () => {
     expect(method.changedInRange).toBeUndefined();
   });
 });
+
+describe("helpers deeper than a case is followed (#2789)", () => {
+  it("says so on the case, rather than leave the calls out in silence", async () => {
+    const root = mkdtempSync(join(tmpdir(), "dr-deep-"));
+    const file = "deep.test.ts";
+    const helpers = [1, 2, 3, 4, 5, 6];
+    writeFileSync(join(root, file), `${helpers.map((n) => `function h${n}() { ${n < 6 ? `h${n + 1}` : "work"}(); }`).join("\n")}\nit("goes deep", () => { h1(); });\nit("calls the deep one too", () => { h1(); h5(); });\n`);
+    const qn = (name: string) => `${P}.deep.test.${name}`;
+    const graph: CardGraph = {
+      project: P,
+      search: async () => [],
+      snippet: async () => null,
+      rows: async (cypher) => {
+        if (cypher.startsWith("MATCH (m:Module)")) return [[file, `${P}.deep.test`, true]];
+        if (!cypher.startsWith("MATCH (a)-[r:CALLS]->(b) WHERE")) return [];
+        const call = (from: string, to: string, toFile: string, line: number) => [qn(from), "Function", file, qn(to), "Function", to, toFile, to, line, ""];
+        const own = (name: string, line: number) => [`${P}.deep.test`, "Module", file, qn(name), "Function", name, file, name, line, ""];
+        return [own("h1", 7), own("h5", 8), ...helpers.slice(0, -1).map((n) => call(`h${n}`, `h${n + 1}`, file, n)), call("h6", "work", "src/work.ts", 6)];
+      },
+    };
+    const read = await collectJsTestCases(graph, (q) => q, { sourceRoot: root, edgeTypes: new Set(["CALLS"]) });
+    const card = read.symbols.find((s) => s.card.name === "goes deep")!.card;
+    expect(card.notFollowed).toEqual([{ call: "h5", reason: expect.stringContaining("more than 4 helpers deep") }]);
+    // A helper the case also calls nearer is followed from there, so nothing is said of it.
+    expect(read.symbols.find((s) => s.card.name === "calls the deep one too")!.card.notFollowed).toBeUndefined();
+  });
+});
