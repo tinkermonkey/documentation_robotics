@@ -194,6 +194,8 @@ describe("inCliTerms on a named call", () => {
     expect(inCliTerms('discard it: dr changeset delete "built" --model /w/model_list', here)).toBe(
       'discard it: dr changeset delete "built" --model /w/model_list'
     );
+    const sibling = { program, args: { rootPath: "/w/my" } };
+    expect(inCliTerms("another checkout at /w/my_model_list holds it", sibling)).toBe("another checkout at /w/my_model_list holds it");
   });
 
   it("runs a relayout a sentence writes out bare from the project's folder", () => {

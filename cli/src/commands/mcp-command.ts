@@ -239,7 +239,10 @@ export function inCliTerms(text: string, context: CliContext = {}): string {
     ...(typeof rootPath === "string" && rootPath.length > 1 ? [rootPath] : []),
     ...(typeof changeset === "string" && changeset.includes('"') ? [changeset] : []),
   ];
-  const mask = (value: string) => known.reduce((out, literal, i) => out.replaceAll(literal, `\uE000${i}\uE001`), value);
+  // The path ends where it ends: a sibling folder whose name starts with it is another path.
+  const spelt = (literal: string) =>
+    new RegExp(literal.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + (literal === rootPath ? "(?![\\w-])" : ""), "g");
+  const mask = (value: string) => known.reduce((out, literal, i) => out.replace(spelt(literal), `\uE000${i}\uE001`), value);
   const unmask = (value: string) => value.replace(/\uE000(\d+)\uE001/g, (_, i: string) => known[Number(i)]);
   const readArgs = (args: Record<string, unknown>) =>
     Object.fromEntries(Object.entries(args).map(([key, value]) => [key, typeof value === "string" ? unmask(value) : value]));

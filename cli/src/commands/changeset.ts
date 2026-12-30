@@ -391,10 +391,9 @@ export async function landsOverOverlaps(
     const name = quotedName(changeset.name);
     const at = modelOption(options.model);
     // The message writes the command bare, which lands whatever changeset is active where it is run.
-    const said = conflictMessage(conflicts).replaceAll(
-      "dr changeset commit --on-conflict keep-base",
-      `dr changeset commit ${name} --on-conflict keep-base${at}`
-    );
+    // A function, not a string: a `$` in the name or the path is no replacement pattern.
+    const command = `dr changeset commit ${name} --on-conflict keep-base${at}`;
+    const said = conflictMessage(conflicts).replaceAll("dr changeset commit --on-conflict keep-base", () => command);
     throw new CLIError(`Changeset '${changeset.name}' was not committed. ${said}`, ErrorCategory.USER, conflicts.every(isUnclear) ? [] : [
       `dr changeset commit ${name} --on-conflict keep-base${at} lands it keeping the base's value for those fields`,
       `Or read each element in the base (dr changeset deactivate${at}, then dr show <id>${at}), then dr changeset activate ${name}${at} and send the named fields again, whole (dr update${at}), with the values that should stand`,
