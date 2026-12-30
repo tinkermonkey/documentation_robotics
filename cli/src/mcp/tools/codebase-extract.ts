@@ -1613,20 +1613,24 @@ const RANGE_FILES_NOTE =
   "outsidePass (code a narrower pass left out), vendored, notCode, deleted. Never counted as missing or as drift.";
 
 /** A since run's account of its range as its answer's `scope` gives it (#2520, #2632): compact, the first few files of each list. */
-export function compactRangeRead(coverage: RangeCoverage): Pick<RangeCoverage, "read" | "notRead"> {
-  return shortRangeRead(coverage, COMPACT_ATTENTION);
+export function compactRangeRead(coverage: RangeCoverage, listCall?: string): Pick<RangeCoverage, "read" | "notRead"> {
+  return shortRangeRead(coverage, COMPACT_ATTENTION, listCall);
 }
 
+/** How a shortened file list's rest is read: a run waiting for Tier 1 saves no record, so only the repeated call has one. */
+const FILES_CALL = 'call codebase_extract with list: "rangeFiles"';
+const WARMING_FILES_CALL = `repeat the call once Tier 1's cache is filled, then ${FILES_CALL}`;
+
 /** The files read and not read, at most `limit` of each list: every total whole, a shortened list with the call for the rest. */
-function shortRangeRead({ read, notRead }: Pick<RangeCoverage, "read" | "notRead">, limit: number): Pick<RangeCoverage, "read" | "notRead"> {
+function shortRangeRead({ read, notRead }: Pick<RangeCoverage, "read" | "notRead">, limit: number, listCall?: string): Pick<RangeCoverage, "read" | "notRead"> {
   return {
-    ...(read ? { read: someFiles(read, limit) } : {}),
-    ...(notRead ? { notRead: Object.fromEntries(Object.entries(notRead).map(([reason, list]) => [reason, someFiles<unknown>(list, limit)])) as RangeCoverage["notRead"] } : {}),
+    ...(read ? { read: someFiles(read, limit, listCall) } : {}),
+    ...(notRead ? { notRead: Object.fromEntries(Object.entries(notRead).map(([reason, list]) => [reason, someFiles<unknown>(list, limit, listCall)])) as RangeCoverage["notRead"] } : {}),
   };
 }
 
 /** A file list's first `limit` files, its total whole and the call for the rest: what an answer keeps of it. */
-function someFiles<T>(list: RangeFileList<T>, limit = COMPACT_ATTENTION): RangeFileList<T> & { filesNotListed?: number; more?: string } {
+function someFiles<T>(list: RangeFileList<T>, limit = COMPACT_ATTENTION, listCall = FILES_CALL): RangeFileList<T> & { filesNotListed?: number; more?: string } {
   const files = list.files.slice(0, limit);
   const left = list.total - files.length;
   return {
@@ -1634,7 +1638,7 @@ function someFiles<T>(list: RangeFileList<T>, limit = COMPACT_ATTENTION): RangeF
     files,
     // The note says what the flags on a file mean (cbmignored, modelElements): it stays with the list a compact answer keeps.
     ...(list.note ? { note: list.note } : {}),
-    ...(left > 0 ? { filesNotListed: left, more: `${left} more: call codebase_extract with list: "rangeFiles".` } : {}),
+    ...(left > 0 ? { filesNotListed: left, more: `${left} more: ${listCall}.` } : {}),
   };
 }
 
@@ -1827,9 +1831,8 @@ const SIZE_FOLDS: Array<{
     fold: (answer) => {
       const scope = answer.scope as Pick<RangeCoverage, "read" | "notRead"> | undefined;
       const lists = [scope?.read, ...Object.values(scope?.notRead ?? {})];
-      // A run waiting for Tier 1 saves no record, so it has no list to read the files from.
-      if (answer.warming || !lists.some((list) => (list?.files.length ?? 0) > COMPACT_ATTENTION)) return undefined;
-      return { ...answer, scope: { ...scope, ...shortRangeRead(scope!, COMPACT_ATTENTION) } };
+      if (!lists.some((list) => (list?.files.length ?? 0) > COMPACT_ATTENTION)) return undefined;
+      return { ...answer, scope: { ...scope, ...shortRangeRead(scope!, COMPACT_ATTENTION, answer.warming ? WARMING_FILES_CALL : undefined) } };
     },
   },
   {
@@ -1952,10 +1955,9 @@ const SIZE_FOLDS: Array<{
     lastInFull: true,
     fold: (answer) => {
       const scope = answer.scope as (Pick<RangeCoverage, "read" | "notRead"> & Record<string, unknown>) | undefined;
-      // A run waiting for Tier 1 saves no record, so it has no list to read them from.
-      if (answer.warming || (!scope?.read && !scope?.notRead)) return undefined;
+      if (!scope?.read && !scope?.notRead) return undefined;
       const { read: _read, notRead: _notRead, ...counts } = scope;
-      return { ...answer, scope: { ...counts, filesList: RANGE_FILES_CALL } };
+      return { ...answer, scope: { ...counts, filesList: answer.warming ? WARMING_FILES_CALL : RANGE_FILES_CALL } };
     },
   },
 ];
@@ -6404,7 +6406,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           changedFiles: rangeChanges!.changed.size,
           deletedFiles: rangeRead!.counts.deleted ?? 0,
           files: rangeRead!.counts,
-          ...(lists === "counts" ? { filesList: RANGE_FILES_CALL } : lists === "compact" ? compactRangeRead(rangeRead!) : shortRangeRead(rangeRead!, Infinity)),
+          ...(lists === "counts" ? { filesList: RANGE_FILES_CALL } : lists === "compact" ? compactRangeRead(rangeRead!, heldForWarming && !preview ? WARMING_FILES_CALL : undefined) : shortRangeRead(rangeRead!, Infinity)),
         });
         const kept = new Set(adds);
         for (const add of plan.adds) {

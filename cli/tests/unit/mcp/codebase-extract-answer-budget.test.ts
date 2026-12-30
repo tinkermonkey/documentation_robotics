@@ -217,9 +217,12 @@ describe("a large run fits 15 KB (#2911)", () => {
     expect(folded.scope.files).toEqual({ read: 292 });
     expect(folded.scope.filesList).toContain('list: "rangeFiles"');
     expect(bytesOf(folded)).toBeLessThanOrEqual(1024);
-    // A run waiting for Tier 1 saves no record, so no fold points at its list.
-    const warming = foldForSize({ ...answer, warming: true, scope: { read: { total: 30, files: [...files, ...files, ...files] } } }, 1024) as any;
-    expect(warming.scope.read.files).toHaveLength(30);
+    // A run waiting for Tier 1 saves no record: its file lists are still shortened, and say the call is for after the repeated run.
+    const warming = { warming: true, scope: { read: { total: 30, files: [...files, ...files, ...files] } } };
+    const short = foldForSize(warming, 2000) as any;
+    expect(short.scope.read.files).toHaveLength(10);
+    expect(short.scope.read.more).toContain("repeat the call once Tier 1's cache is filled");
+    expect((foldForSize(warming, 200) as any).scope.filesList).toContain("repeat the call once Tier 1's cache is filled");
   });
 
   it("says once what an answer says twice before it is over", () => {
