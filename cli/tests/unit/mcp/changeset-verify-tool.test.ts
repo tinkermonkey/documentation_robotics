@@ -453,7 +453,7 @@ describe("changeset_verify sized pages (#1350)", () => {
     expect(Buffer.byteLength(compactJson(asked.interpret))).toBeLessThan(Buffer.byteLength(compactJson(first.interpret)) / 2);
   });
 
-  it("changeset_verify compact pages to the 15 KB compact budget (#2541), each page naming the exact call for the next, and detail full keeps the whole report", async () => {
+  it("changeset_verify compact pages to the 15 KB compact budget (#2541), each page naming the exact call for the next, and detail full pages past one tool result", async () => {
     // A plan of 150 functions with long names, against a build that has none of them.
     await ok(await changesetCreateHandler({ name: "big-plan", rootPath }));
     const names = Array.from({ length: 150 }, (_, i) => `export-orders-to-the-warehouse-system-and-confirm-delivery-number-${i}`);
