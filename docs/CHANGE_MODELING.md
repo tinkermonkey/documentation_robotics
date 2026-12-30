@@ -850,7 +850,12 @@ An element that cites a file through a secondary source location holds a helper 
 location names what encloses the helper, and never a test
 ([#2233](https://github.com/tinkermonkey/documentation_robotics/issues/2233)). A card says `sharedUse`
 only when at least two other files use the symbol and the graph ties each to that definition (an
-import of its file, the same package, or a resolved call; imports tie files, not names). Where name
+import of it, the same package, or a resolved call). In JavaScript and TypeScript the import is matched
+by name and followed through any file that passes the name on
+([#2714](https://github.com/tinkermonkey/documentation_robotics/issues/2714)). The graph gives only the
+local name of an import, so a default, namespace or renamed import, a `require` and a bare import still
+tie the file, and in other languages every import does. It gives none for `import()`, an inline
+`import("...")` type or a package it can't resolve. Where name
 matches would make the difference, a card that is not nested, local or private lists them apart as
 `unconfirmedUse` ([#2430](https://github.com/tinkermonkey/documentation_robotics/issues/2430)).
 Freshness is the shared
@@ -1259,8 +1264,8 @@ differ: a condition around it changed, or, for a call made for what it does, an 
 before it changed, or a condition reads what a changed function returns. `why: "changedLine"` says it is
 called, or run as a program, on a changed line. A program is tied to the `technology.systemsoftware` element named for it. A
 callee that more than 8 symbols outside test files call is listed last with `callers`. Calls the index
-matched by name alone are left out, test files are not read, a removed condition leaves nothing to read,
-and outside JavaScript and TypeScript only calls on changed lines are found. A run answer shows up to 10
+matched by name alone, or in JavaScript and TypeScript to a function the file doesn't import, are left
+out, test files are not read, a removed condition leaves nothing to read, and outside JavaScript and TypeScript only calls on changed lines are found. A run answer shows up to 10
 of each list, and the counts alone when they would take room from the cards; `list:` reads them all. Both
 lists are leads to read, never staged: most need no edit.
 

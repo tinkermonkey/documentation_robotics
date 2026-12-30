@@ -715,22 +715,55 @@
     {
       "tool": "query_graph",
       "args": {
-        "query": "MATCH (a)-[r:CALLS]->(b) RETURN a.qualified_name, b.qualified_name",
+        "query": "MATCH (a)-[r:CALLS]->(b) RETURN a.qualified_name, a.file_path, a.name, b.qualified_name, b.file_path, b.name, r.strategy, r.confidence, r.candidates, r.callee, b.importance, r.line",
         "project": "docs-repo",
         "max_rows": 99998,
         "max_output_tokens": 1000000,
         "format": "json"
       },
       "response": {
-        "columns": ["a.qualified_name", "b.qualified_name"],
+        "columns": [
+          "a.qualified_name",
+          "a.file_path",
+          "a.name",
+          "b.qualified_name",
+          "b.file_path",
+          "b.name",
+          "r.strategy",
+          "r.confidence",
+          "r.candidates",
+          "r.callee",
+          "b.importance",
+          "r.line"
+        ],
         "rows": [
           [
             "docs-repo.src.orders.OrderService.placeOrder",
-            "docs-repo.src.store.OrderStore.insert"
+            "src/orders.ts",
+            "placeOrder",
+            "docs-repo.src.store.OrderStore.insert",
+            "src/store.ts",
+            "insert",
+            "lsp_ts_method",
+            "0.95",
+            "1",
+            "this.store.insert",
+            "1.000000",
+            "10"
           ],
           [
             "docs-repo.src.orders.OrderService.listOrders",
-            "docs-repo.src.store.OrderStore.byCustomer"
+            "src/orders.ts",
+            "listOrders",
+            "docs-repo.src.store.OrderStore.byCustomer",
+            "src/store.ts",
+            "byCustomer",
+            "lsp_ts_method",
+            "0.95",
+            "1",
+            "this.store.byCustomer",
+            "10.000000",
+            "14"
           ]
         ],
         "returned": 2,
@@ -743,15 +776,33 @@
     {
       "tool": "query_graph",
       "args": {
-        "query": "MATCH (a)-[r:IMPORTS]->(b) RETURN a.file_path, b.qualified_name, b.file_path",
+        "query": "MATCH (a)-[r:IMPORTS]->(b) RETURN a.qualified_name, a.file_path, a.name, b.qualified_name, b.file_path, b.name, r.local_name",
         "project": "docs-repo",
         "max_rows": 99998,
         "max_output_tokens": 1000000,
         "format": "json"
       },
       "response": {
-        "columns": ["a.file_path", "b.qualified_name", "b.file_path"],
-        "rows": [["src/orders.ts", "docs-repo.src.store", "src/store.ts"]],
+        "columns": [
+          "a.qualified_name",
+          "a.file_path",
+          "a.name",
+          "b.qualified_name",
+          "b.file_path",
+          "b.name",
+          "r.local_name"
+        ],
+        "rows": [
+          [
+            "docs-repo.src.orders.ts.__file__",
+            "src/orders.ts",
+            "orders.ts",
+            "docs-repo.src.store",
+            "src/store.ts",
+            "src/store.ts",
+            "OrderStore"
+          ]
+        ],
         "returned": 1,
         "total": 1,
         "total_relation": "eq",
@@ -907,25 +958,6 @@
     {
       "tool": "query_graph",
       "args": {
-        "query": "MATCH (a)-[r:IMPORTS]->(b) RETURN a.file_path, b.file_path",
-        "project": "docs-repo",
-        "max_rows": 99998,
-        "max_output_tokens": 1000000,
-        "format": "json"
-      },
-      "response": {
-        "columns": ["a.file_path", "b.file_path"],
-        "rows": [["src/orders.ts", "src/store.ts"]],
-        "returned": 1,
-        "total": 1,
-        "total_relation": "eq",
-        "has_more": false,
-        "truncated": false
-      }
-    },
-    {
-      "tool": "query_graph",
-      "args": {
         "query": "MATCH (a)-[r:DEFINES_METHOD]->(m) RETURN a.qualified_name, m.qualified_name",
         "project": "docs-repo",
         "max_rows": 99998,
@@ -966,18 +998,73 @@
     {
       "tool": "query_graph",
       "args": {
-        "query": "MATCH (a)-[r:USAGE]->(b) RETURN a.file_path, b.qualified_name, b.file_path",
+        "query": "MATCH (f:File) RETURN f.file_path",
         "project": "docs-repo",
         "max_rows": 99998,
         "max_output_tokens": 1000000,
         "format": "json"
       },
       "response": {
-        "columns": ["a.file_path", "b.qualified_name", "b.file_path"],
+        "columns": ["f.file_path"],
         "rows": [
-          ["src/store.ts", "docs-repo.src.store.OrderRow", "src/store.ts"],
-          ["src/store.ts", "docs-repo.src.store.OrderRow", "src/store.ts"],
-          ["src/store.ts", "docs-repo.src.store.OrderRow", "src/store.ts"]
+          ["README.md"],
+          ["src/orders.ts"],
+          ["src/store.ts"],
+          ["docs/adr/0002-store-orders-in-sqlite.md"],
+          ["docs/adr/0001-record-architecture-decisions.md"],
+          ["docs/adr/0004-order-totals-must-be-positive.md"],
+          ["docs/adr/0003-store-orders-in-postgresql.md"]
+        ],
+        "returned": 7,
+        "total": 7,
+        "total_relation": "eq",
+        "has_more": false,
+        "truncated": false
+      }
+    },
+    {
+      "tool": "query_graph",
+      "args": {
+        "query": "MATCH (a)-[r:USAGE]->(b) RETURN a.qualified_name, a.file_path, a.name, b.qualified_name, b.file_path, b.name",
+        "project": "docs-repo",
+        "max_rows": 99998,
+        "max_output_tokens": 1000000,
+        "format": "json"
+      },
+      "response": {
+        "columns": [
+          "a.qualified_name",
+          "a.file_path",
+          "a.name",
+          "b.qualified_name",
+          "b.file_path",
+          "b.name"
+        ],
+        "rows": [
+          [
+            "docs-repo.src.store",
+            "src/store.ts",
+            "src/store.ts",
+            "docs-repo.src.store.OrderRow",
+            "src/store.ts",
+            "OrderRow"
+          ],
+          [
+            "docs-repo.src.store.OrderStore.insert",
+            "src/store.ts",
+            "insert",
+            "docs-repo.src.store.OrderRow",
+            "src/store.ts",
+            "OrderRow"
+          ],
+          [
+            "docs-repo.src.store.OrderStore.byCustomer",
+            "src/store.ts",
+            "byCustomer",
+            "docs-repo.src.store.OrderRow",
+            "src/store.ts",
+            "OrderRow"
+          ]
         ],
         "returned": 3,
         "total": 3,
@@ -1521,49 +1608,6 @@
     {
       "tool": "query_graph",
       "args": {
-        "query": "MATCH (a)-[r:CALLS]->(b) RETURN a.qualified_name, a.file_path, a.name, b.qualified_name, b.file_path, b.name",
-        "project": "docs-repo",
-        "max_rows": 99998,
-        "max_output_tokens": 1000000,
-        "format": "json"
-      },
-      "response": {
-        "columns": [
-          "a.qualified_name",
-          "a.file_path",
-          "a.name",
-          "b.qualified_name",
-          "b.file_path",
-          "b.name"
-        ],
-        "rows": [
-          [
-            "docs-repo.src.orders.OrderService.placeOrder",
-            "src/orders.ts",
-            "placeOrder",
-            "docs-repo.src.store.OrderStore.insert",
-            "src/store.ts",
-            "insert"
-          ],
-          [
-            "docs-repo.src.orders.OrderService.listOrders",
-            "src/orders.ts",
-            "listOrders",
-            "docs-repo.src.store.OrderStore.byCustomer",
-            "src/store.ts",
-            "byCustomer"
-          ]
-        ],
-        "returned": 2,
-        "total": 2,
-        "total_relation": "eq",
-        "has_more": false,
-        "truncated": false
-      }
-    },
-    {
-      "tool": "query_graph",
-      "args": {
         "query": "MATCH (a)-[r:HANDLES]->(b) RETURN a.qualified_name, a.file_path, a.name, b.qualified_name, b.file_path, b.name",
         "project": "docs-repo",
         "max_rows": 99998,
@@ -1658,41 +1702,6 @@
     {
       "tool": "query_graph",
       "args": {
-        "query": "MATCH (a)-[r:IMPORTS]->(b) RETURN a.qualified_name, a.file_path, a.name, b.qualified_name, b.file_path, b.name",
-        "project": "docs-repo",
-        "max_rows": 99998,
-        "max_output_tokens": 1000000,
-        "format": "json"
-      },
-      "response": {
-        "columns": [
-          "a.qualified_name",
-          "a.file_path",
-          "a.name",
-          "b.qualified_name",
-          "b.file_path",
-          "b.name"
-        ],
-        "rows": [
-          [
-            "docs-repo.src.orders.ts.__file__",
-            "src/orders.ts",
-            "orders.ts",
-            "docs-repo.src.store",
-            "src/store.ts",
-            "src/store.ts"
-          ]
-        ],
-        "returned": 1,
-        "total": 1,
-        "total_relation": "eq",
-        "has_more": false,
-        "truncated": false
-      }
-    },
-    {
-      "tool": "query_graph",
-      "args": {
         "query": "MATCH (a)-[r:CALL_REFERENCE]->(b) RETURN a.qualified_name, a.file_path, a.name, b.qualified_name, b.file_path, b.name",
         "project": "docs-repo",
         "max_rows": 99998,
@@ -1747,7 +1756,7 @@
     {
       "tool": "query_graph",
       "args": {
-        "query": "MATCH (a)-[r:USAGE]->(b) RETURN a.qualified_name, a.file_path, a.name, b.qualified_name, b.file_path, b.name",
+        "query": "MATCH (a)-[r:WRITES]->(b) RETURN a.qualified_name, a.file_path, a.name, b.qualified_name, b.file_path, b.name, a.start_line, a.end_line",
         "project": "docs-repo",
         "max_rows": 99998,
         "max_output_tokens": 1000000,
@@ -1760,58 +1769,9 @@
           "a.name",
           "b.qualified_name",
           "b.file_path",
-          "b.name"
-        ],
-        "rows": [
-          [
-            "docs-repo.src.store",
-            "src/store.ts",
-            "src/store.ts",
-            "docs-repo.src.store.OrderRow",
-            "src/store.ts",
-            "OrderRow"
-          ],
-          [
-            "docs-repo.src.store.OrderStore.insert",
-            "src/store.ts",
-            "insert",
-            "docs-repo.src.store.OrderRow",
-            "src/store.ts",
-            "OrderRow"
-          ],
-          [
-            "docs-repo.src.store.OrderStore.byCustomer",
-            "src/store.ts",
-            "byCustomer",
-            "docs-repo.src.store.OrderRow",
-            "src/store.ts",
-            "OrderRow"
-          ]
-        ],
-        "returned": 3,
-        "total": 3,
-        "total_relation": "eq",
-        "has_more": false,
-        "truncated": false
-      }
-    },
-    {
-      "tool": "query_graph",
-      "args": {
-        "query": "MATCH (a)-[r:WRITES]->(b) RETURN a.qualified_name, a.file_path, a.name, b.qualified_name, b.file_path, b.name",
-        "project": "docs-repo",
-        "max_rows": 99998,
-        "max_output_tokens": 1000000,
-        "format": "json"
-      },
-      "response": {
-        "columns": [
-          "a.qualified_name",
-          "a.file_path",
-          "a.name",
-          "b.qualified_name",
-          "b.file_path",
-          "b.name"
+          "b.name",
+          "a.start_line",
+          "a.end_line"
         ],
         "rows": [],
         "returned": 0,
@@ -2139,17 +2099,17 @@
         ],
         "rows": [
           [
-            "docs-repo.__branch__.claude-2030-route-cards-b25e7c",
+            "docs-repo.__branch__.2714-ties-by-imported-name",
             "{}",
-            "claude/2030-route-cards-b25e7c",
+            "2714-ties-by-imported-name",
             "docs-repo.src",
             "src",
             "src"
           ],
           [
-            "docs-repo.__branch__.claude-2030-route-cards-b25e7c",
+            "docs-repo.__branch__.2714-ties-by-imported-name",
             "{}",
-            "claude/2030-route-cards-b25e7c",
+            "2714-ties-by-imported-name",
             "docs-repo.docs",
             "docs",
             "docs"
@@ -2228,6 +2188,424 @@
         "returned": 7,
         "total": 7,
         "total_relation": "eq",
+        "has_more": false,
+        "truncated": false
+      }
+    },
+    {
+      "tool": "search_graph",
+      "args": {
+        "project": "docs-repo",
+        "label": "Class",
+        "file_pattern": "src/store.ts",
+        "fields": [
+          "docstring",
+          "base_classes",
+          "is_exported",
+          "is_entry_point",
+          "complexity",
+          "start_line",
+          "end_line"
+        ],
+        "limit": 500,
+        "offset": 0,
+        "max_output_tokens": 1000000,
+        "format": "json"
+      },
+      "response": {
+        "qn_rule": "qn = qn_prefix == \"\" ? name : qn_prefix + \".\" + name",
+        "cols": [
+          "name",
+          "label",
+          "lines",
+          "in",
+          "out",
+          "docstring",
+          "base_classes",
+          "is_exported",
+          "is_entry_point",
+          "complexity",
+          "start_line",
+          "end_line"
+        ],
+        "groups": [
+          {
+            "qn_prefix": "docs-repo.src.store",
+            "file": "src/store.ts",
+            "rows": [
+              [
+                "OrderStore",
+                "Class",
+                "7-18",
+                0,
+                0,
+                "/** Keeps orders in PostgreSQL. */",
+                null,
+                true,
+                false,
+                0,
+                null,
+                null
+              ]
+            ]
+          }
+        ],
+        "total": 1,
+        "returned": 1,
+        "count": 1,
+        "has_more": false,
+        "truncated": false
+      }
+    },
+    {
+      "tool": "search_graph",
+      "args": {
+        "project": "docs-repo",
+        "label": "Interface",
+        "file_pattern": "src/store.ts",
+        "fields": [
+          "docstring",
+          "base_classes",
+          "is_exported",
+          "start_line",
+          "end_line"
+        ],
+        "limit": 500,
+        "offset": 0,
+        "max_output_tokens": 1000000,
+        "format": "json"
+      },
+      "response": {
+        "qn_rule": "qn = qn_prefix == \"\" ? name : qn_prefix + \".\" + name",
+        "cols": [
+          "name",
+          "label",
+          "lines",
+          "in",
+          "out",
+          "docstring",
+          "base_classes",
+          "is_exported",
+          "start_line",
+          "end_line"
+        ],
+        "groups": [
+          {
+            "qn_prefix": "docs-repo.src.store",
+            "file": "src/store.ts",
+            "rows": [
+              [
+                "OrderRow",
+                "Interface",
+                "1-4",
+                3,
+                0,
+                null,
+                null,
+                true,
+                null,
+                null
+              ]
+            ]
+          }
+        ],
+        "total": 1,
+        "returned": 1,
+        "count": 1,
+        "has_more": false,
+        "truncated": false
+      }
+    },
+    {
+      "tool": "search_graph",
+      "args": {
+        "project": "docs-repo",
+        "label": "Function",
+        "file_pattern": "src/store.ts",
+        "fields": [
+          "signature",
+          "docstring",
+          "is_exported",
+          "is_entry_point",
+          "complexity",
+          "return_type",
+          "start_line",
+          "end_line"
+        ],
+        "limit": 500,
+        "offset": 0,
+        "max_output_tokens": 1000000,
+        "format": "json"
+      },
+      "response": {
+        "qn_rule": "qn = qn_prefix == \"\" ? name : qn_prefix + \".\" + name",
+        "cols": [
+          "name",
+          "label",
+          "lines",
+          "in",
+          "out",
+          "signature",
+          "docstring",
+          "is_exported",
+          "is_entry_point",
+          "complexity",
+          "return_type",
+          "start_line",
+          "end_line"
+        ],
+        "groups": [],
+        "hint": "No results match the current filters; broaden or remove filters and retry.",
+        "total": 0,
+        "returned": 0,
+        "count": 0,
+        "has_more": false,
+        "truncated": false
+      }
+    },
+    {
+      "tool": "search_graph",
+      "args": {
+        "project": "docs-repo",
+        "label": "Method",
+        "file_pattern": "src/store.ts",
+        "fields": [
+          "signature",
+          "docstring",
+          "parent_class",
+          "is_exported",
+          "is_entry_point",
+          "complexity",
+          "return_type",
+          "start_line",
+          "end_line"
+        ],
+        "limit": 500,
+        "offset": 0,
+        "max_output_tokens": 1000000,
+        "format": "json"
+      },
+      "response": {
+        "qn_rule": "qn = qn_prefix == \"\" ? name : qn_prefix + \".\" + name",
+        "cols": [
+          "name",
+          "label",
+          "lines",
+          "in",
+          "out",
+          "signature",
+          "docstring",
+          "parent_class",
+          "is_exported",
+          "is_entry_point",
+          "complexity",
+          "return_type",
+          "start_line",
+          "end_line"
+        ],
+        "groups": [
+          {
+            "qn_prefix": "docs-repo.src.store.OrderStore",
+            "file": "src/store.ts",
+            "rows": [
+              [
+                "byCustomer",
+                "Method",
+                "15-17",
+                1,
+                1,
+                "(customerId: string)",
+                null,
+                "docs-repo.src.store.OrderStore",
+                true,
+                false,
+                0,
+                ": OrderRow[]",
+                null,
+                null
+              ],
+              [
+                "insert",
+                "Method",
+                "10-13",
+                1,
+                1,
+                "(row: OrderRow)",
+                null,
+                "docs-repo.src.store.OrderStore",
+                true,
+                false,
+                0,
+                ": string",
+                null,
+                null
+              ]
+            ]
+          }
+        ],
+        "total": 2,
+        "returned": 2,
+        "count": 2,
+        "has_more": false,
+        "truncated": false
+      }
+    },
+    {
+      "tool": "search_graph",
+      "args": {
+        "project": "docs-repo",
+        "label": "Variable",
+        "file_pattern": "src/store.ts",
+        "fields": ["signature", "is_exported", "start_line", "end_line"],
+        "limit": 500,
+        "offset": 0,
+        "max_output_tokens": 1000000,
+        "format": "json"
+      },
+      "response": {
+        "qn_rule": "qn = qn_prefix == \"\" ? name : qn_prefix + \".\" + name",
+        "cols": [
+          "name",
+          "label",
+          "lines",
+          "in",
+          "out",
+          "signature",
+          "is_exported",
+          "start_line",
+          "end_line"
+        ],
+        "groups": [],
+        "hint": "No results match the current filters; broaden or remove filters and retry.",
+        "total": 0,
+        "returned": 0,
+        "count": 0,
+        "has_more": false,
+        "truncated": false
+      }
+    },
+    {
+      "tool": "search_graph",
+      "args": {
+        "project": "docs-repo",
+        "label": "Channel",
+        "file_pattern": "src/store.ts",
+        "fields": ["transport"],
+        "limit": 500,
+        "offset": 0,
+        "max_output_tokens": 1000000,
+        "format": "json"
+      },
+      "response": {
+        "qn_rule": "qn = qn_prefix == \"\" ? name : qn_prefix + \".\" + name",
+        "cols": ["name", "label", "lines", "in", "out", "transport"],
+        "groups": [],
+        "hint": "No results match the current filters; broaden or remove filters and retry.",
+        "total": 0,
+        "returned": 0,
+        "count": 0,
+        "has_more": false,
+        "truncated": false
+      }
+    },
+    {
+      "tool": "search_graph",
+      "args": {
+        "project": "docs-repo",
+        "label": "Type",
+        "file_pattern": "src/store.ts",
+        "fields": ["docstring", "is_exported", "start_line", "end_line"],
+        "limit": 500,
+        "offset": 0,
+        "max_output_tokens": 1000000,
+        "format": "json"
+      },
+      "response": {
+        "qn_rule": "qn = qn_prefix == \"\" ? name : qn_prefix + \".\" + name",
+        "cols": [
+          "name",
+          "label",
+          "lines",
+          "in",
+          "out",
+          "docstring",
+          "is_exported",
+          "start_line",
+          "end_line"
+        ],
+        "groups": [],
+        "hint": "No results match the current filters; broaden or remove filters and retry.",
+        "total": 0,
+        "returned": 0,
+        "count": 0,
+        "has_more": false,
+        "truncated": false
+      }
+    },
+    {
+      "tool": "search_graph",
+      "args": {
+        "project": "docs-repo",
+        "label": "Enum",
+        "file_pattern": "src/store.ts",
+        "fields": ["docstring", "is_exported", "start_line", "end_line"],
+        "limit": 500,
+        "offset": 0,
+        "max_output_tokens": 1000000,
+        "format": "json"
+      },
+      "response": {
+        "qn_rule": "qn = qn_prefix == \"\" ? name : qn_prefix + \".\" + name",
+        "cols": [
+          "name",
+          "label",
+          "lines",
+          "in",
+          "out",
+          "docstring",
+          "is_exported",
+          "start_line",
+          "end_line"
+        ],
+        "groups": [],
+        "hint": "No results match the current filters; broaden or remove filters and retry.",
+        "total": 0,
+        "returned": 0,
+        "count": 0,
+        "has_more": false,
+        "truncated": false
+      }
+    },
+    {
+      "tool": "search_graph",
+      "args": {
+        "project": "docs-repo",
+        "label": "Trait",
+        "file_pattern": "src/store.ts",
+        "fields": ["docstring", "is_exported", "start_line", "end_line"],
+        "limit": 500,
+        "offset": 0,
+        "max_output_tokens": 1000000,
+        "format": "json"
+      },
+      "response": {
+        "qn_rule": "qn = qn_prefix == \"\" ? name : qn_prefix + \".\" + name",
+        "cols": [
+          "name",
+          "label",
+          "lines",
+          "in",
+          "out",
+          "docstring",
+          "is_exported",
+          "start_line",
+          "end_line"
+        ],
+        "groups": [],
+        "hint": "No results match the current filters; broaden or remove filters and retry.",
+        "total": 0,
+        "returned": 0,
+        "count": 0,
         "has_more": false,
         "truncated": false
       }
