@@ -1,11 +1,11 @@
 id: changeset-1798604230897-djc826aw4
 name: verify-since-marking-speed
 description: |-
-  `codebase_verify` with `since` marks `difference_at_base` in about the time a call without the marking takes, with the same marks (#2748).
+  `codebase_verify` with `since` spends less time marking `difference_at_base`, with the same marks (#2748). What is left of the marking is mostly the parse of the base model, which this change does not speed up.
 
   **In scope:**
   - `modelSideAtRef` takes only the base's `documentation-robotics/model/` out of git, not the whole folder with its committed changesets.
-  - The base's files are read in one `git cat-file --batch` call (`fileAtBase` answers as before).
+  - The base's files are read together with `git cat-file --batch`, one call per 500 files, instead of one `git show` each (`fileAtBase` answers as before, and reads a new file named like a pattern as not there).
   - `suiteNamedBy` reads an index of each file's symbols instead of every element per test suite card (13 to 16 s of every verify call on this repository).
 
   **Done when:** the full marks on a small and a large range of this repository are the same before and after, and the marking's added time is mostly the parse of the base model.
