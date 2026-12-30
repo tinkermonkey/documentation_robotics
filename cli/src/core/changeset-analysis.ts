@@ -1316,8 +1316,12 @@ function descriptionMentions(graph: ChangesetGraph): DescriptionMentions | undef
   const description = graph.changeset.description ?? "";
   const named = new Set(
     [...description.matchAll(NAMED_ID)]
-      // A star after it with none before is a glob (`…service.dr*`), not emphasis.
-      .filter((match) => NODE_TYPES.has(match[3] as SpecNodeId) && (match[1] === "*" || description[match.index + match[0].length] !== "*"))
+      .filter((match) => {
+        // One star after it and none before is a glob (`…service.dr*`); two close a bold phrase.
+        const end = match.index + match[0].length;
+        const glob = match[1] !== "*" && description[end] === "*" && description[end + 1] !== "*";
+        return !glob && NODE_TYPES.has(match[3] as SpecNodeId);
+      })
       .map((match) => match[2])
   );
   if (named.size === 0) return undefined;

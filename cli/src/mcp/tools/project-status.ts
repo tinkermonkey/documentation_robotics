@@ -997,7 +997,9 @@ function branchSentence(codeDrift: CodeDrift): string {
   const branch = codeDrift.branch;
   if (!branch) return "";
   const at = branch.mergeBase.slice(0, 7);
-  const read = reconcileRead(codeDrift);
+  // The purpose is said: a since run alone reconciles only from the very commit the base's model was last reconciled with,
+  // which a model without one has not, and which the base may have moved past.
+  const read = `with since "${(codeDrift.countedFrom ?? codeDrift.modelCommit).sha.slice(0, 7)}" and purpose: "reconcile"`;
   const own = branch.sinceBase;
   const files = (n: number) => `${n} referenced file${n === 1 ? "" : "s"}`;
   const commits = (n: number) => `${n} code commit${n === 1 ? "" : "s"}`;
@@ -1014,21 +1016,10 @@ function branchSentence(codeDrift: CodeDrift): string {
   const beforePart =
     before.referencedFilesChanged > 0
       ? ` The other ${files(before.referencedFilesChanged)} (${commits(before.commits)}) changed before the branch left ${branch.base}: ` +
-        `no PR's verify clears them, only one reconcile on ${branch.base} (codebase_extract ${read}, no plan active, ` +
-        "landed as the as-built changeset it makes), a session of its own."
+        `no PR's verify clears them, only one reconcile on ${branch.base} (codebase_extract ${read}, an intent and no plan active, ` +
+        "landed as the as-built changeset it makes, empty or not), a session of its own."
       : "";
   return ` ${ownPart}${beforePart}${branch.sinceWarning ? ` ${branch.sinceWarning}` : ""}`;
-}
-
-/**
- * What the reconcile's codebase_extract reads, as the model's history allows: a since run from where
- * the count began, which without a reconciled commit makes a verification record unless its purpose
- * says otherwise, or the whole code when the history the count should start from is not there.
- */
-function reconcileRead(codeDrift: CodeDrift): string {
-  if (codeDrift.incompleteHistory !== undefined) return "with no since";
-  const from = (codeDrift.countedFrom ?? codeDrift.modelCommit).sha.slice(0, 7);
-  return codeDrift.basis === "last-reconciling-commit" ? `with since "${from}"` : `with since "${from}" and purpose: "reconcile"`;
 }
 
 /** What an upkeep step adds when the session didn't say what it is for (#1301). */

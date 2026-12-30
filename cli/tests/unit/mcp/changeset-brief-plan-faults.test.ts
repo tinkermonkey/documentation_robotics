@@ -113,6 +113,12 @@ describe("changeset_brief descriptionMentions (#2710)", () => {
     expect((await brief({ detail: "full" })).descriptionMentions).toEqual({ unchanged: [PARSE, READ, WRITE], notInModel: [MISSING] });
   });
 
+  it("reads an id that closes a bold phrase", async () => {
+    await plan(`**Context: ${READ}**`);
+
+    expect((await brief({ detail: "full" })).descriptionMentions?.unchanged).toEqual([READ]);
+  });
+
   it("is not narrowed by layers or ids, which pick changed elements", async () => {
     await plan(`See ${READ} and ${MISSING}.`);
     await fn("export-orders");

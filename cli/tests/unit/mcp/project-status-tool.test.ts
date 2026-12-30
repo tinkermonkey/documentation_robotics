@@ -2457,7 +2457,7 @@ describe("project_status", () => {
               expect(data.nextStep.info).toContain(`None of it is this branch's own (it left ${base} at ${mergeBase.slice(0, 7)})`);
               expect(data.nextStep.info).toContain(`The other 1 referenced file (`);
               // This model has no reconciled commit, so a since run alone would only make a verification record.
-              expect(data.nextStep.info).toContain(`only one reconcile on ${base} (codebase_extract with since "${modelSha.slice(0, 7)}" and purpose: "reconcile", no plan active`);
+              expect(data.nextStep.info).toContain(`only one reconcile on ${base} (codebase_extract with since "${modelSha.slice(0, 7)}" and purpose: "reconcile", an intent and no plan active`);
             });
 
             it("reads a local base branch ahead of its remote as the base, not as a branch", async () => {
