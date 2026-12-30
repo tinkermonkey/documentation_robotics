@@ -474,3 +474,27 @@ export function elementUnderEarlierId<T extends { id: string; name?: string }>(
 export function generateUUID(): string {
   return crypto.randomUUID();
 }
+
+/**
+ * Derive a deterministic UUID from a path string using SHA-256.
+ * Produces a stable UUID4-like value so migration doesn't regenerate UUIDs on every load.
+ */
+export function deterministicUUID(path: string): string {
+  const hash = crypto.createHash("sha256").update(path).digest("hex");
+  return [
+    hash.slice(0, 8),
+    hash.slice(8, 12),
+    "4" + hash.slice(13, 16), // version 4 marker
+    ((parseInt(hash.slice(16, 18), 16) & 0x3f) | 0x80).toString(16) + hash.slice(18, 20), // variant
+    hash.slice(20, 32),
+  ].join("-");
+}
+
+/**
+ * The stored id an element has at `path` when it can't have its own (`id`): a landing that gives it
+ * another's id while the model still holds it under its old one. The same every time, so the element is
+ * known by it (`elementAt`, landing-merge.ts).
+ */
+export function standInId(id: string, path: string): string {
+  return deterministicUUID(`${id}@${path}`);
+}

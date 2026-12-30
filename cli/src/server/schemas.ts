@@ -703,18 +703,20 @@ const ChangesetOverlappingSchema = (description: string) => z.object({
   elements: z.array(z.object({
     id: z.string().describe('The element (dotted id)'),
     reason: z.enum(['already-in-base', 'already-removed', 'changed-in-base', 'removed-in-base', 'linked-in-base'] as const)
-      .describe('already-in-base: a staged add of an element the base now has; already-removed: a staged delete of one the base no longer has; changed-in-base: any staged change (an update, a delete, a delete then an add) of one whose base content is not what that change was staged on (an update restaged on the current base is not one); removed-in-base: a staged update or recreate of one the base removed; linked-in-base: a staged delete of one the base has since linked, whose new relationship the delete would remove'),
+      .describe('already-in-base: a staged add of an element the base now has; already-removed: a staged delete of one the base no longer has; changed-in-base: any staged change (an update, a delete, a delete then an add) of one whose base content is not what that change was staged on (an update restaged on the current base is not one); removed-in-base: a staged update or recreate of one the base removed; linked-in-base: a staged delete of one the base has since linked, whose new relationship the delete would remove, or a staged update that gives the element\'s id to another, which then keeps that relationship'),
     ...overlapOutcomeShape,
     merge: z.object({
       plan: z.array(z.string()).describe('Fields only the plan changed: the plan\'s value lands on the base\'s element'),
       base: z.array(z.string()).describe('Fields only the base changed: the base\'s value stays'),
-      conflicts: z.array(z.string()).describe('Fields both changed to different values: a commit is refused (409) until the plan\'s change to them is restaged on the base\'s. Fields are the element\'s top-level keys, and each key of attributes as attributes.<key>'),
+      conflicts: z.array(z.string()).describe('Fields both changed to different values: a commit is refused (409) until the plan\'s change to them is restaged on the base\'s. With unclear, the base\'s edits at stake, or the fields where its element differs from the plan\'s. Fields are the element\'s top-level keys, and each key of attributes as attributes.<key>'),
       kept: keptFieldsSchema('To land the plan\'s, send the field again in the changeset before it is committed'),
       conflicting: z.array(z.object({
         field: z.string(),
         base: z.string().nullable(),
         plan: z.string().nullable(),
       })).optional().describe('Each field of conflicts with both values, shortened, null when none'),
+      unclear: z.string().optional()
+        .describe('Only when elements were moved or replaced and landing would put an edit on one it was not made to, or lose one: which, in words. A commit is refused (409), with onConflict: keep-base too, until the changes to them are unstaged and staged again'),
     }).optional().describe('On a changed-in-base update that recorded what it was made on: how a commit merges it onto the base\'s edit, by field'),
   })),
   relationships: z.array(z.object({
@@ -882,6 +884,9 @@ export const ChangeOriginSchema = z.object({
 }).describe('Who decided this change (codebase_extract, and the relationship deletes of an upgrade record); absent on changes staged otherwise and in older changesets')
   .openapi('ChangeOrigin');
 
+const MadeOnSchema = z.record(z.string(), z.unknown()).optional()
+  .describe('The element the change was made on, as the plan found it, where before does not say it: on the add or update a rename stages, the element whose content it carries. On an update where it is another element than before (another stored id), that element takes the id and replaces the one there. Absent in older changesets');
+
 /** A change as stored in a tombstone (compact: no `before` on an add). */
 const CompactChangeSchema = z.object({
   type: ChangeTypeSchema,
@@ -891,6 +896,7 @@ const CompactChangeSchema = z.object({
   before: z.unknown().optional(),
   after: z.unknown().optional(),
   origin: ChangeOriginSchema.optional(),
+  madeOn: MadeOnSchema,
 });
 
 export const UnstagedChangeSchema = z.object({
@@ -926,7 +932,7 @@ export const ChangesetActionResultSchema = z.object({
     .describe('Commit only, when the base had drifted under the changeset: it landed all the same, and this says what the base overlapped'),
   merged: z.array(z.object({
     element: z.string().describe('The element (dotted id) the base had edited after the plan was staged'),
-    landedFromPlan: z.array(z.string()).describe('The fields only the plan changed: the plan\'s value landed'),
+    landedFromPlan: z.array(z.string()).describe('The fields only the plan changed: the plan\'s value landed.'),
     keptFromBase: z.array(z.string()).describe('The fields only the base changed: the base\'s value stayed'),
     kept: keptFieldsSchema('If the plan\'s should stand, change the field in a new changeset'),
   })).optional()
@@ -990,6 +996,7 @@ export const ChangesetDetailSchema = z.object({
     before: z.unknown().optional().describe('Previous element state (for update/delete operations)'),
     after: z.unknown().optional().describe('New element state (for add/update operations)'),
     origin: ChangeOriginSchema.optional(),
+    madeOn: MadeOnSchema,
     blockers: z.array(DeleteBlockerSchema).optional()
       .describe('Delete changes of a staged changeset only: relationships in the projected model that still reference the deleted element and that the changeset does not delete'),
   })),
