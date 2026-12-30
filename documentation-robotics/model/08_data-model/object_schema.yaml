@@ -1857,7 +1857,7 @@ data-model.objectschema.batch-attention-group-item:
   type: objectschema
   layer_id: data-model
   name: BatchAttentionGroupItem
-  description: "One item of an attention group: its position, its id when written, and its own values"
+  description: "One item of an attention group: its position, its id when written, its own values and, when its write settled a landing conflict, what the base held or its size (resolvedConflicts)"
   attributes:
     type: object
   source_reference:
@@ -1867,8 +1867,8 @@ data-model.objectschema.batch-attention-group-item:
         symbol: BatchAttentionGroupItem
   metadata:
     created_at: 2026-11-20T17:38:25.474Z
-    updated_at: 2026-11-20T17:38:25.474Z
-    version: 1
+    updated_at: 2026-12-30T03:12:34.070Z
+    version: 2
 data-model.objectschema.batch-cause:
   id: 6fafd502-7bac-4e57-967b-b9afbdde7500
   path: data-model.objectschema.batch-cause
@@ -3112,6 +3112,25 @@ data-model.objectschema.cardinality-info:
   metadata:
     created_at: 2026-11-20T15:04:09.767Z
     updated_at: 2026-11-20T15:04:09.767Z
+    version: 1
+data-model.objectschema.carried-conflict:
+  id: f45603c4-2d43-4fc3-b4f9-12e44cb5d4b9
+  path: data-model.objectschema.carried-conflict
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: CarriedConflict
+  description: "A settled landing conflict as a batch's listed item carries it: the base's value, or its size in bytes when it was too long"
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/batch-result.ts
+        symbol: CarriedConflict
+  metadata:
+    created_at: 2026-12-30T01:33:04.167Z
+    updated_at: 2026-12-30T01:33:04.167Z
     version: 1
 data-model.objectschema.carried-decisions:
   id: f1c98a53-c3e6-42ad-8e67-71e5467df09b

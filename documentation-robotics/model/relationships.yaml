@@ -11821,6 +11821,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.batch-report
+  target: application.applicationfunction.carry-resolved-conflicts
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.batch-report
   target: application.applicationfunction.reason-parts
   predicate: depends-on
   layer: application
@@ -13486,6 +13491,45 @@
   category: structural
 - source: application.applicationfunction.carry-decisions
   target: motivation.requirement.extraction-stages-only-what-an-agent-decided
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
+- source: application.applicationfunction.carry-resolved-conflicts
+  target: data-model.objectschema.batch-cause
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.carry-resolved-conflicts
+  target: data-model.objectschema.batch-item-result
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.carry-resolved-conflicts
+  target: data-model.objectschema.carried-conflict
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.carry-resolved-conflicts
+  target: application.applicationservice.gap-accept-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.carry-resolved-conflicts
+  target: application.applicationservice.gap-reopen-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.carry-resolved-conflicts
+  target: application.applicationservice.model-update-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.carry-resolved-conflicts
+  target: motivation.requirement.a-batch-write-answer-carries-what-its-warnings-point-at
   predicate: satisfies
   layer: application
   targetLayer: motivation
@@ -45882,6 +45926,27 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.relationship-page
+  target: application.applicationfunction.cap-relationship-rows
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.relationship-page
+  target: application.applicationfunction.lists-pager
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.relationship-page
+  target: application.applicationservice.model-show-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.relationship-page
+  target: motivation.requirement.model-reads-fit-one-result-and-agree
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.relationship-ref-of
   target: data-model.objectschema.codebase-extract-relationship-ref
   predicate: accesses
@@ -51479,7 +51544,7 @@
   layer: application
   category: structural
 - source: application.applicationfunction.show-sections
-  target: application.applicationfunction.cap-relationship-rows
+  target: application.applicationfunction.with-relationships
   predicate: depends-on
   layer: application
   category: structural
@@ -61374,6 +61439,27 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.with-relationships
+  target: application.applicationfunction.cap-relationship-rows
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.with-relationships
+  target: application.applicationfunction.relationship-page
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.with-relationships
+  target: application.applicationservice.model-show-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.with-relationships
+  target: motivation.requirement.model-reads-fit-one-result-and-agree
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.with-result-checkout
   target: data-model.objectschema.mcp-result-checkout
   predicate: accesses
@@ -66008,6 +66094,11 @@
   predicate: influence
   layer: motivation
   category: structural
+- source: motivation.requirement.a-batch-write-answer-carries-what-its-warnings-point-at
+  target: motivation.principle.the-mcp-server-is-the-gateway-to-the-model
+  predicate: realizes
+  layer: motivation
+  category: structural
 - source: motivation.requirement.a-call-reads-only-the-folder-it-names
   target: motivation.goal.one-dr-per-user
   predicate: realizes
@@ -66562,6 +66653,12 @@
   target: product.softwarecapability.change-modeling
   predicate: realizes
   layer: product
+  category: structural
+- source: product.feature.accepted-gaps
+  target: motivation.requirement.a-batch-write-answer-carries-what-its-warnings-point-at
+  predicate: satisfies
+  layer: product
+  targetLayer: motivation
   category: structural
 - source: product.feature.accepted-gaps
   target: motivation.requirement.a-write-can-name-its-changeset
@@ -68082,6 +68179,12 @@
   target: product.softwarecapability.change-modeling
   predicate: realizes
   layer: product
+  category: structural
+- source: product.feature.stage-element-changes
+  target: motivation.requirement.a-batch-write-answer-carries-what-its-warnings-point-at
+  predicate: satisfies
+  layer: product
+  targetLayer: motivation
   category: structural
 - source: product.feature.stage-element-changes
   target: motivation.requirement.a-staged-edit-reads-back-as-written
@@ -73217,6 +73320,54 @@
   category: structural
 - source: testing.testcasesketch.a-model-on-the-releases-spec-passes-whatever-cli-last-wrote-it-2229-2505
   target: application.applicationfunction.model-currency-rows
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-model-update-list-that-settles-conflicts-2863-carries-a-long-value-whole-when-the-plan-depends-on-c4fd531e
+  target: application.applicationservice.model-update-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-model-update-list-that-settles-conflicts-2863-carries-what-the-base-held-on-each-item-every-one-2d1ed94d
+  target: application.applicationfunction.batch-causes
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-model-update-list-that-settles-conflicts-2863-carries-what-the-base-held-on-each-item-every-one-2d1ed94d
+  target: application.applicationservice.model-update-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-model-update-list-that-settles-conflicts-2863-cuts-short-base-values-too-when-a-list-of-them-9b9bc94d
+  target: application.applicationfunction.carry-resolved-conflicts
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-model-update-list-that-settles-conflicts-2863-gives-a-long-base-value-as-its-size-with-the-call-14314919
+  target: application.applicationfunction.carry-resolved-conflicts
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-model-update-list-that-settles-conflicts-2863-gives-a-long-base-value-as-its-size-with-the-call-14314919
+  target: application.applicationservice.model-update-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-model-update-list-that-settles-conflicts-2863-names-the-id-the-base-has-for-an-element-the-same-1bee82ee
+  target: application.applicationfunction.carry-resolved-conflicts
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-model-update-list-that-settles-conflicts-2863-names-the-id-the-base-has-for-an-element-the-same-1bee82ee
+  target: application.applicationservice.model-update-handler
   predicate: tests
   layer: testing
   targetLayer: application
@@ -109017,6 +109168,24 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.gap-lists-that-settle-conflicts-2863-gap-accept-carries-them-too-when-it-lands-a-gap-again-that-the-05ba103e
+  target: application.applicationservice.gap-accept-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.gap-lists-that-settle-conflicts-2863-gap-reopen-carries-the-bases-accepted-gaps-on-the-item-a-long-66c8374e
+  target: application.applicationfunction.carry-resolved-conflicts
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.gap-lists-that-settle-conflicts-2863-gap-reopen-carries-the-bases-accepted-gaps-on-the-item-a-long-66c8374e
+  target: application.applicationservice.gap-reopen-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.get-api-tier1-a-cap-of-0-capped-from-the-start-percent-used-null-never-near-cap
   target: application.applicationfunction.git-with-timeout
   predicate: tests
@@ -115732,6 +115901,150 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.model-show-sections-2320-with-ids-one-entry-per-element-ten-a-page-with-ids-not-in-the-model-listed
+  target: application.applicationservice.model-show-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-show-with-one-id-2795-cuts-a-hubs-relationship-lists-at-detail-full-and-the-calls-it-names-2e48037a
+  target: application.applicationfunction.relationship-page
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-show-with-one-id-2795-cuts-a-hubs-relationship-lists-at-detail-full-and-the-calls-it-names-2e48037a
+  target: application.applicationservice.model-show-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-show-with-one-id-2795-keeps-a-default-reads-relationships-when-the-elements-own-text-is-past-36fa3a5e
+  target: application.applicationfunction.with-relationships
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-show-with-one-id-2795-keeps-a-default-reads-relationships-when-the-elements-own-text-is-past-36fa3a5e
+  target: application.applicationservice.model-show-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-show-with-one-id-2795-keeps-an-element-whole-when-it-fits-with-no-page
+  target: application.applicationservice.model-show-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-show-with-one-id-2795-lists-no-relationship-next-to-text-that-fits-with-no-room-for-one-and-71251c02
+  target: application.applicationfunction.with-relationships
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-show-with-one-id-2795-lists-no-relationship-next-to-text-that-fits-with-no-room-for-one-and-71251c02
+  target: application.applicationservice.model-show-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-show-with-one-id-2795-lowers-a-default-reads-cap-when-the-element-is-too-long-for-it-and-3c89fb29
+  target: application.applicationfunction.with-relationships
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-show-with-one-id-2795-lowers-a-default-reads-cap-when-the-element-is-too-long-for-it-and-3c89fb29
+  target: application.applicationservice.model-show-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-show-with-one-id-2795-names-the-call-for-the-connections-a-card-read-with-id-only-counts
+  target: application.applicationservice.model-show-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-show-with-one-id-2795-names-the-call-for-what-max-connections-leaves-off-every-page
+  target: application.applicationfunction.relationship-page
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-show-with-one-id-2795-names-the-call-for-what-max-connections-leaves-off-every-page
+  target: application.applicationservice.model-show-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-show-with-one-id-2795-pages-an-elements-relationships-with-limit-and-offset
+  target: application.applicationfunction.relationship-page
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-show-with-one-id-2795-pages-an-elements-relationships-with-limit-and-offset
+  target: application.applicationservice.model-show-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-show-with-one-id-2795-says-when-a-limit-was-lowered-to-fit
+  target: application.applicationfunction.with-relationships
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-show-with-one-id-2795-says-when-a-limit-was-lowered-to-fit
+  target: application.applicationservice.model-show-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-show-with-several-ids-2795-counts-ids-that-are-not-in-the-model-in-the-page-it-took-them-from
+  target: application.applicationservice.model-show-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-show-with-several-ids-2795-cuts-an-element-too-big-for-a-page-on-its-own-and-gives-it-its-own-b849d68e
+  target: application.applicationservice.model-show-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-show-with-several-ids-2795-does-not-repeat-a-long-list-of-ids-in-the-next-pages-call
+  target: application.applicationservice.model-show-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-show-with-several-ids-2795-honours-a-larger-limit-as-far-as-the-answer-allows-and-says-so
+  target: application.applicationservice.model-show-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-show-with-several-ids-2795-keeps-a-page-of-25-cards-whole-when-it-fits-and-cuts-a-larger-one-4fb53969
+  target: application.applicationservice.model-show-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-show-with-several-ids-2795-pages-the-ids-by-size-and-the-next-pages-call-reads-the-rest
+  target: application.applicationservice.model-show-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-show-with-several-ids-2795-pages-unknown-ids-too-which-the-answer-lists-back
+  target: application.applicationservice.model-show-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-show-with-several-ids-2795-starts-a-new-page-for-an-element-the-unknown-ids-ahead-of-it-leave-0f01fd94
   target: application.applicationservice.model-show-handler
   predicate: tests
   layer: testing
@@ -131771,6 +132084,24 @@
   category: structural
 - source: testing.testcasesketch.the-site-names-no-version-in-writing-every-span-and-release-link-is-a-placeholder-2825
   target: application.applicationcomponent.site-versions
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-size-of-a-lists-answer-with-settled-conflicts-2863-keeps-a-value-whose-call-would-be-longer-ae1de6f9
+  target: application.applicationfunction.carry-resolved-conflicts
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-size-of-a-lists-answer-with-settled-conflicts-2863-keeps-values-too-short-to-be-worth-a-second-beaab1f8
+  target: application.applicationfunction.carry-resolved-conflicts
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-size-of-a-lists-answer-with-settled-conflicts-2863-stays-within-the-clients-limit-wherever-the-e8d70663
+  target: application.applicationfunction.carry-resolved-conflicts
   predicate: tests
   layer: testing
   targetLayer: application

@@ -413,7 +413,10 @@ describe("model_show ids: several elements in one call (#1395)", () => {
       await addFunctions(rootPath, 8, "base");
       const fromIds = parse(await modelShowHandler({ ids: [SERVICE], rootPath })).elements[0];
       const compact = parse(await modelShowHandler({ id: SERVICE, detail: "compact", rootPath }));
-      expect(compact).toEqual(fromIds);
+      // The same card, and alone it names the call for what it only counts (ids says that once for every card).
+      const { message, ...card } = compact;
+      expect(card).toEqual(fromIds);
+      expect(message).toContain("model_show");
       expect(compact.connectionCounts).toBeDefined();
       const wide = parse(await modelShowHandler({ id: SERVICE, detail: "compact", maxConnections: 20, rootPath }));
       expect(wide.connections).toHaveLength(compact.connectionTotal);
