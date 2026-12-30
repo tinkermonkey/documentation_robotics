@@ -6,7 +6,7 @@ import ansis from "ansis";
 import { Model } from "../core/model.js";
 import { createExportManager } from "../export/default-exporters.js";
 import { Validator } from "../validators/validator.js";
-import { writeFile } from "../utils/file-io.js";
+import { writeOutput } from "../utils/file-io.js";
 import * as path from "path";
 import { startSpan, endSpan } from "../telemetry/index.js";
 import { getErrorMessage } from "../utils/errors.js";
@@ -94,7 +94,7 @@ export async function exportCommand(options: ExportOptions): Promise<void> {
         ? options.output
         : path.join(process.cwd(), options.output);
 
-      await writeFile(outputPath, result);
+      await writeOutput(outputPath, result);
 
       console.log(ansis.green(`✓ Exported to ${ansis.cyan(outputPath)}`));
     } else {

@@ -18,6 +18,7 @@ import type { ChangesetHistoryEntry, ReconciledStamp } from "../types/index.js";
 import { readChangesetHistoryEntry } from "./manifest.js";
 import { readReconciledStamp } from "./reconciliation.js";
 import { stringifyDrYaml } from "./dr-yaml.js";
+import { writeFile } from "../utils/file-io.js";
 
 /** What one landing file holds. */
 export interface LandingRecord {
@@ -181,7 +182,7 @@ export async function writeLanding(
     }
   }
   await fs.mkdir(dir, { recursive: true });
-  await fs.writeFile(
+  await writeFile(
     file,
     stringifyDrYaml({
       name: entry.name,
@@ -281,7 +282,7 @@ async function manifestHistoryOf(rootPath: string, name: string, since: string) 
     const kept = history.filter((_, i) => !at.has(i));
     const next = { ...manifest, changeset_history: kept };
     if (kept.length === 0) delete (next as Record<string, unknown>).changeset_history;
-    await fs.writeFile(file, stringifyDrYaml(next));
+    await writeFile(file, stringifyDrYaml(next));
   };
   return { own, drop };
 }

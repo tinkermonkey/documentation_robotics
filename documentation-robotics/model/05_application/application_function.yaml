@@ -2273,6 +2273,23 @@ application.applicationfunction.assess-selected-index:
     created_at: 2026-11-25T17:00:03.724Z
     updated_at: 2026-11-25T17:00:03.724Z
     version: 1
+application.applicationfunction.atomic-copy:
+  id: ace8e3a5-ea87-490e-91ad-511153b055ea
+  path: application.applicationfunction.atomic-copy
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: atomicCopy
+  description: "Copy a file over a destination atomically, through the same temporary file and rename as atomicWrite, keeping the destination's mode: what a backup and its restore copy the model's files with."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/utils/file-io.ts
+        symbol: atomicCopy
+  metadata:
+    created_at: 2026-12-30T03:26:43.933Z
+    updated_at: 2026-12-30T03:26:43.933Z
+    version: 1
 application.applicationfunction.atomic-write:
   id: b7c8ead8-6b2b-4d81-a471-8ea7baaff245
   path: application.applicationfunction.atomic-write
@@ -2280,7 +2297,7 @@ application.applicationfunction.atomic-write:
   type: applicationfunction
   layer_id: application
   name: atomicWrite
-  description: "Write content to a file atomically: to a temporary file unique to the call (so two writers of one file never share a temp file), then rename it over the target. A reader sees the old file or the new one, never a half-written one; a failed write removes its temp file."
+  description: "Write content to a file atomically: to a temporary file unique to the call (so two writers of one file never share a temp file), then rename it over the target. A reader sees the old file or the new one, never a partial or mixed one; a symlink, the file's mode, the refusal of a read-only file and, as far as the process may set them, its owner and group are kept, a folder, pipe or device is written as a plain write would, and a failed write removes its temp file."
   source_reference:
     provenance: extracted
     locations:
@@ -2288,8 +2305,8 @@ application.applicationfunction.atomic-write:
         symbol: atomicWrite
   metadata:
     created_at: 2026-11-20T15:08:14.665Z
-    updated_at: 2026-11-20T15:08:14.665Z
-    version: 1
+    updated_at: 2026-12-30T05:25:56.003Z
+    version: 2
 application.applicationfunction.attach-route-edge-types:
   id: 99153d9f-e1ec-48ba-988a-2055b669c468
   path: application.applicationfunction.attach-route-edge-types
@@ -7504,7 +7521,7 @@ application.applicationfunction.checkout-context-watch:
   type: applicationfunction
   layer_id: application
   name: CheckoutContext.watch
-  description: Watches the checkout's documentation-robotics/model/, changesets/ and annotations/ and its active-changeset marker in .dr/, and reports each change to the handler for its part.
+  description: Watches the checkout's documentation-robotics/model/, changesets/ and annotations/ and its active-changeset marker in .dr/, and reports each change to the handler for its part. A write's temporary file is not reported, only the rename over the real file.
   source_reference:
     provenance: extracted
     locations:
@@ -7512,8 +7529,8 @@ application.applicationfunction.checkout-context-watch:
         symbol: CheckoutContext.watch
   metadata:
     created_at: 2026-11-24T21:42:21.516Z
-    updated_at: 2026-11-24T21:42:21.516Z
-    version: 1
+    updated_at: 2026-12-30T05:25:56.058Z
+    version: 2
 application.applicationfunction.checkout-context-with-annotations:
   id: 63a754c4-9658-42f3-84d8-946580682e67
   path: application.applicationfunction.checkout-context-with-annotations
@@ -14593,7 +14610,7 @@ application.applicationfunction.ensure-changeset-merge-rule:
   type: applicationfunction
   layer_id: application
   name: ensureChangesetMergeRule
-  description: Writes documentation-robotics/changesets/.gitattributes with merge=union for */changes.yaml and */unstaged.yaml so two branches staging into one changeset merge without a conflict (#1705)
+  description: Writes documentation-robotics/changesets/.gitattributes with merge=union for */changes.yaml and */unstaged.yaml so two branches staging into one changeset merge in git, and documentation-robotics/.gitignore with *.tmp so a temporary file a cut-short write leaves is never committed; keeps the lines already there.
   source_reference:
     provenance: manual
     locations:
@@ -14601,8 +14618,8 @@ application.applicationfunction.ensure-changeset-merge-rule:
         symbol: ensureChangesetMergeRule
   metadata:
     created_at: 2026-12-05T10:32:49.094Z
-    updated_at: 2026-12-05T10:32:49.094Z
-    version: 1
+    updated_at: 2026-12-30T05:25:56.003Z
+    version: 2
 application.applicationfunction.ensure-dir:
   id: 692f0351-e527-46ef-a23f-5301fa2d772a
   path: application.applicationfunction.ensure-dir
@@ -14644,7 +14661,7 @@ application.applicationfunction.ensure-merge-rules-for-write:
   type: applicationfunction
   layer_id: application
   name: ensureMergeRulesForWrite
-  description: "What a changeset write keeps in place: the changesets' union merge rule and the model merge driver registration (best effort, debug-logged)."
+  description: "What a changeset write keeps in place on the way to something else: the changesets' union rule, the .gitignore line for temporary files (both by ensureChangesetMergeRule) and the model merge driver."
   source_reference:
     provenance: extracted
     locations:
@@ -14652,8 +14669,8 @@ application.applicationfunction.ensure-merge-rules-for-write:
         symbol: ensureMergeRulesForWrite
   metadata:
     created_at: 2026-12-16T12:08:55.177Z
-    updated_at: 2026-12-16T12:08:55.177Z
-    version: 1
+    updated_at: 2026-12-30T05:25:56.062Z
+    version: 2
 application.applicationfunction.ensure-model-merge-driver:
   id: a35b569f-d4ab-40d0-8be5-f8d4324c8e79
   path: application.applicationfunction.ensure-model-merge-driver
@@ -22765,7 +22782,7 @@ application.applicationfunction.large-drift-step:
   type: applicationfunction
   layer_id: application
   name: largeDriftStep
-  description: "nextStep when model drift reaches LARGE_DRIFT (referenced files or commits) on a fresh index, for plan and review: reconcile with codebase_extract since, flagged gating."
+  description: "nextStep for a review when model drift reaches LARGE_DRIFT (referenced files or commits) on a fresh index (a plan is never gated): off a branch, reconcile with codebase_extract since and purpose reconcile; on a branch, check the branch's own part with codebase_extract since its merge base. Flagged gating."
   source_reference:
     provenance: manual
     locations:
@@ -22773,8 +22790,8 @@ application.applicationfunction.large-drift-step:
         symbol: largeDriftStep
   metadata:
     created_at: 2026-12-12T19:01:03.171Z
-    updated_at: 2026-12-12T19:01:03.171Z
-    version: 1
+    updated_at: 2026-12-30T05:25:56.058Z
+    version: 2
 application.applicationfunction.large-file-hook:
   id: f7bc5467-8ffe-413e-b2e0-0a3b8c25c1fe
   path: application.applicationfunction.large-file-hook
@@ -33968,7 +33985,7 @@ application.applicationfunction.reconcile-call:
   type: applicationfunction
   layer_id: application
   name: reconcileCall
-  description: The drift sentence and the reconcile call that clears it (what codebase_extract to run, with or without since).
+  description: The drift sentence and the reconcile call that clears it. A call with since names purpose reconcile, so it reconciles also when the stamp's read commit is not in the repository (#2876); with only part of the history it says to run with no since.
   source_reference:
     provenance: extracted
     locations:
@@ -33976,8 +33993,8 @@ application.applicationfunction.reconcile-call:
         symbol: reconcileCall
   metadata:
     created_at: 2026-12-14T15:35:40.405Z
-    updated_at: 2026-12-14T15:35:40.405Z
-    version: 1
+    updated_at: 2026-12-30T05:25:56.003Z
+    version: 2
 application.applicationfunction.reconciled-through:
   id: 8d5cf9ff-7e3c-454e-8baf-7a094c2589ed
   path: application.applicationfunction.reconciled-through
@@ -36058,6 +36075,23 @@ application.applicationfunction.reopen-batch:
   metadata:
     created_at: 2026-12-30T00:01:13.159Z
     updated_at: 2026-12-30T00:01:13.159Z
+    version: 1
+application.applicationfunction.replace-file:
+  id: 32ec617b-7589-4c16-8898-c556a7d765e1
+  path: application.applicationfunction.replace-file
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: replaceFile
+  description: "Replace a file's content atomically: `fill` writes a temporary file beside it, then a rename puts that over it. A reader sees the old file or the new one, never a truncated, half-written or mixed one (#2132, #2869), which writing the target in place allows."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/utils/file-io.ts
+        symbol: replaceFile
+  metadata:
+    created_at: 2026-12-30T03:45:08.548Z
+    updated_at: 2026-12-30T03:45:08.548Z
     version: 1
 application.applicationfunction.replaced-by-nothing:
   id: 6e7fc536-cc43-4f61-868f-50672ef19b94
@@ -49282,7 +49316,7 @@ application.applicationfunction.write-file:
   type: applicationfunction
   layer_id: application
   name: writeFile
-  description: Write content to a file
+  description: "atomicWrite under its older name: what the writers of the manifest, the layer files, relationships.yaml, landing files and the migrations write with."
   source_reference:
     provenance: extracted
     locations:
@@ -49290,8 +49324,8 @@ application.applicationfunction.write-file:
         symbol: writeFile
   metadata:
     created_at: 2026-11-20T15:08:14.665Z
-    updated_at: 2026-11-20T15:08:14.665Z
-    version: 1
+    updated_at: 2026-12-30T05:25:56.003Z
+    version: 2
 application.applicationfunction.write-index-meta:
   id: 297c7338-3abf-4f74-973b-b76eeb1dc623
   path: application.applicationfunction.write-index-meta
@@ -49393,6 +49427,23 @@ application.applicationfunction.write-lock-root:
   metadata:
     created_at: 2026-12-12T13:00:20.949Z
     updated_at: 2026-12-12T13:00:20.949Z
+application.applicationfunction.write-output:
+  id: 3552ff4d-3b6b-40d0-9b68-8e891599e49f
+  path: application.applicationfunction.write-output
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: writeOutput
+  description: "Write a file the user named (`--output`) in place, as any tool does: a device, a pipe or a redirected stdout gets the content, and the file keeps its owner, its links and a folder that can't be written."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/utils/file-io.ts
+        symbol: writeOutput
+  metadata:
+    created_at: 2026-12-30T04:22:42.174Z
+    updated_at: 2026-12-30T04:22:42.174Z
+    version: 1
 application.applicationfunction.write-schema-file:
   id: a8da0394-9961-4600-a30c-46e5bf026b1c
   path: application.applicationfunction.write-schema-file
@@ -49494,6 +49545,23 @@ application.applicationfunction.write-status:
   metadata:
     created_at: 2026-11-20T15:04:45.124Z
     updated_at: 2026-11-20T15:04:45.124Z
+    version: 1
+application.applicationfunction.write-target:
+  id: 60f8f019-4d10-48fa-8875-97d374e855e4
+  path: application.applicationfunction.write-target
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: writeTarget
+  description: Where a write to `path` lands and the mode it keeps; `inPlace` where a rename can't stand in for it.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/utils/file-io.ts
+        symbol: writeTarget
+  metadata:
+    created_at: 2026-12-30T03:45:08.548Z
+    updated_at: 2026-12-30T03:45:08.548Z
     version: 1
 application.applicationfunction.write-tier1file:
   id: 49691657-2556-405a-a263-fdd66e3cc094

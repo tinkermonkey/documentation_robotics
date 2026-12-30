@@ -3,7 +3,7 @@
  */
 
 import ansis from "ansis";
-import { writeFile, ensureDir } from "../utils/file-io.js";
+import { writeOutput, ensureDir } from "../utils/file-io.js";
 import { Model } from "../core/model.js";
 import { ReportDataModel } from "../core/report-data-model.js";
 import { formatReport, ReportFormat } from "../export/report-formatters.js";
@@ -91,7 +91,7 @@ export async function reportCommand(options: ReportOptions): Promise<void> {
       await ensureDir(outputDir);
 
       // Write file
-      await writeFile(outputPath, output);
+      await writeOutput(outputPath, output);
 
       console.log(ansis.green(`✓ Report written to ${options.output}`));
     } else {

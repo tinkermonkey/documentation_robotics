@@ -16,7 +16,7 @@ only what changed since the model was last reconciled) when it does.
 Follow the `dr_extract` skill. In short, and in order, through the `dr` MCP server:
 
 1. `project_status` with `task: "reconcile"`: it says which job this is and what to call next.
-2. `codebase_index`, then `codebase_extract` (with `since` when reconciling): read `interpret`
+2. `codebase_index`, then `codebase_extract` (with `since` and `purpose: "reconcile"` when reconciling): read `interpret`
    first. The cascade only suggests; **you decide every card**, accepting suggestions in bulk where
    you judge them right (`decide`, `as: "suggestion"`), placing the rest yourself and adding what no
    card shows. What a tool can't confirm is yours to check in the code, never accepted away.

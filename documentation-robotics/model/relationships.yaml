@@ -11071,8 +11071,24 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.atomic-copy
+  target: application.applicationfunction.replace-file
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.atomic-copy
+  target: motivation.requirement.a-model-file-is-read-whole
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.atomic-write
   target: application.applicationfunction.end-span
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.atomic-write
+  target: application.applicationfunction.replace-file
   predicate: depends-on
   layer: application
   category: structural
@@ -11080,6 +11096,12 @@
   target: application.applicationfunction.start-span
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.atomic-write
+  target: motivation.requirement.a-model-file-is-read-whole
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.attach-route-edge-types
   target: data-model.objectschema.cbm-graph-node
@@ -35245,6 +35267,11 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.migrate-element-types
+  target: application.applicationfunction.write-file
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.migrate-farm-manifest
   target: data-model.objectschema.dropped-name
   predicate: accesses
@@ -35387,6 +35414,11 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.migrate-interface-protocols
+  target: application.applicationfunction.write-file
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.migrate-relationships-file
   target: data-model.objectschema.relationship-migration-result
   predicate: accesses
@@ -35422,6 +35454,11 @@
   category: structural
 - source: application.applicationfunction.migrate-relationships-file
   target: application.applicationfunction.stringify-dr-yaml
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.migrate-relationships-file
+  target: application.applicationfunction.write-file
   predicate: depends-on
   layer: application
   category: structural
@@ -36014,6 +36051,11 @@
   category: structural
 - source: application.applicationfunction.model-audit-orchestrator-run-audit
   target: application.applicationfunction.model-load
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.model-create-backup
+  target: application.applicationfunction.atomic-copy
   predicate: depends-on
   layer: application
   category: structural
@@ -36703,6 +36745,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.model-restore-from-backup
+  target: application.applicationfunction.atomic-copy
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.model-restore-from-backup
   target: application.applicationfunction.model-load
   predicate: depends-on
   layer: application
@@ -36764,6 +36811,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.model-save-layer
+  target: application.applicationfunction.write-file
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.model-save-layer
   target: application.applicationservice.repair-attribute-collision-command
   predicate: realizes
   layer: application
@@ -36780,12 +36832,22 @@
   layer: application
   category: structural
 - source: application.applicationfunction.model-save-manifest
+  target: application.applicationfunction.write-file
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.model-save-manifest
   target: application.applicationfunction.write-landing
   predicate: depends-on
   layer: application
   category: structural
 - source: application.applicationfunction.model-save-relationships
   target: application.applicationfunction.track-model-write
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.model-save-relationships
+  target: application.applicationfunction.write-file
   predicate: depends-on
   layer: application
   category: structural
@@ -46106,6 +46168,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.relayout-model-files
+  target: application.applicationfunction.write-file
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.relayout-model-files
   target: application.applicationservice.project-upgrade-handler
   predicate: realizes
   layer: application
@@ -46817,6 +46884,11 @@
 - source: application.applicationfunction.reopen-batch
   target: application.applicationservice.gap-reopen-handler
   predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.replace-file
+  target: application.applicationfunction.write-target
+  predicate: depends-on
   layer: application
   category: structural
 - source: application.applicationfunction.replaced-by-nothing
@@ -49837,6 +49909,11 @@
   category: structural
 - source: application.applicationfunction.save-project-rule
   target: application.applicationfunction.stringify-dr-yaml
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.save-project-rule
+  target: application.applicationfunction.write-file
   predicate: depends-on
   layer: application
   category: structural
@@ -61901,6 +61978,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.write-export-file
+  target: application.applicationfunction.write-output
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.write-export-file
   target: application.applicationservice.model-export-handler
   predicate: realizes
   layer: application
@@ -61924,6 +62006,11 @@
   category: structural
 - source: application.applicationfunction.write-extraction-summary
   target: application.applicationfunction.summarize
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.write-file
+  target: application.applicationfunction.atomic-write
   predicate: depends-on
   layer: application
   category: structural
@@ -62017,6 +62104,11 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.write-landing
+  target: application.applicationfunction.write-file
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.write-lock-root
   target: application.applicationfunction.current-project-root
   predicate: depends-on
@@ -62035,6 +62127,16 @@
 - source: application.applicationfunction.write-lock-root
   target: application.applicationservice.changeset-overlaps-handler
   predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.write-output
+  target: application.applicationfunction.end-span
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.write-output
+  target: application.applicationfunction.start-span
+  predicate: depends-on
   layer: application
   category: structural
 - source: application.applicationfunction.write-server-record
@@ -66236,6 +66338,11 @@
   category: structural
 - source: motivation.requirement.a-migration-takes-the-route-the-catalog-offers
   target: motivation.goal.model-stays-as-built
+  predicate: realizes
+  layer: motivation
+  category: structural
+- source: motivation.requirement.a-model-file-is-read-whole
+  target: motivation.goal.one-dr-per-user
   predicate: realizes
   layer: motivation
   category: structural
@@ -106822,6 +106929,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.farm-commands
+  target: application.applicationfunction.write-file
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.farm-commands-json-output-format-support-adopting-self-hosted-models-962-adopts-a-model-from-a-a2485da9
   target: application.applicationfunction.ensure-dir
   predicate: tests
@@ -120754,6 +120867,18 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.project-status-in-a-git-repository-after-an-as-built-landing-suggests-a-call-that-reconciles-when-ca1a4fea
+  target: application.applicationfunction.decide-extraction-purpose
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.project-status-in-a-git-repository-after-an-as-built-landing-suggests-a-call-that-reconciles-when-ca1a4fea
+  target: application.applicationservice.project-status-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.project-status-in-a-git-repository-answers-a-drifted-repository-compact-in-a-small-answer-that-d20db2d7
   target: application.applicationfunction.project-status
   predicate: tests
@@ -128116,6 +128241,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.staging-area-manager-commit-refuses-a-verification-record-with-force-or-without-dry-run-included-45befb83
+  target: application.applicationfunction.staging-area-manager-commit
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.staging-area-manager-update-keeps-staged-changes-and-the-active-marker
   target: application.applicationcomponent.staging-area-manager
   predicate: tests
@@ -132456,6 +132587,42 @@
   category: structural
 - source: testing.testcasesketch.the-write-guard-refuses-with-both-versions-and-the-restart-once-drift-is-found-and-keeps-refusing
   target: application.applicationfunction.assert-running-code-installed
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-writers-of-the-models-files-2869-keep-the-lines-of-a-gitignore-that-cant-be-read
+  target: application.applicationfunction.ensure-changeset-merge-rule
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-writers-of-the-models-files-2869-leave-nothing-a-crash-could-strand-where-dr-would-read-it-or-e8286a71
+  target: application.applicationfunction.ensure-changeset-merge-rule
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-writers-of-the-models-files-2869-replace-the-manifest-the-layer-files-and-relationships-yaml
+  target: application.applicationfunction.model-save-manifest
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-writers-of-the-models-files-2869-replace-the-manifest-the-layer-files-and-relationships-yaml
+  target: application.applicationfunction.model-save-relationships
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-writers-of-the-models-files-2869-replace-them-when-a-backup-is-restored
+  target: application.applicationfunction.model-create-backup
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-writers-of-the-models-files-2869-replace-them-when-a-backup-is-restored
+  target: application.applicationfunction.model-restore-from-backup
   predicate: tests
   layer: testing
   targetLayer: application
@@ -137992,6 +138159,24 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.watching-a-checkout-whose-files-are-replaced-2869-reports-each-write-of-the-manifest-not-only-the-62d65f57
+  target: application.applicationcomponent.checkout-context
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.watching-a-checkout-whose-files-are-replaced-2869-reports-each-write-of-the-manifest-not-only-the-62d65f57
+  target: application.applicationfunction.atomic-write
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.watching-a-checkout-whose-files-are-replaced-2869-reports-each-write-of-the-manifest-not-only-the-62d65f57
+  target: application.applicationfunction.checkout-context-watch
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.web-socket-authentication-edge-cases-should-reject-empty-token-parameter
   target: api.operation.get-ws
   predicate: tests
@@ -139518,6 +139703,66 @@
   category: structural
 - source: testing.testcasesketch.write-server-record-read-server-record-writes-the-record-and-its-token-and-reads-them-back
   target: application.applicationfunction.write-server-record
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.writing-the-files-dr-keeps-2869-copies-over-a-file-the-same-way-keeping-the-destinations-mode
+  target: application.applicationfunction.atomic-copy
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.writing-the-files-dr-keeps-2869-fails-on-a-link-to-a-folder-as-a-plain-write-does-and-keeps-the-link
+  target: application.applicationfunction.atomic-write
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.writing-the-files-dr-keeps-2869-keeps-the-files-group
+  target: application.applicationfunction.atomic-write
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.writing-the-files-dr-keeps-2869-keeps-the-files-mode-and-creates-a-new-file-with-the-usual-one
+  target: application.applicationfunction.atomic-write
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.writing-the-files-dr-keeps-2869-never-shows-a-reader-in-another-process-a-partial-or-mixed-file
+  target: motivation.requirement.a-model-file-is-read-whole
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.writing-the-files-dr-keeps-2869-never-shows-a-reader-in-another-process-a-partial-or-mixed-file
+  target: application.applicationfunction.write-file
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.writing-the-files-dr-keeps-2869-refuses-a-read-only-file-as-a-plain-write-does
+  target: application.applicationfunction.atomic-write
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.writing-the-files-dr-keeps-2869-writes-an-output-the-user-named-in-place
+  target: application.applicationfunction.write-output
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.writing-the-files-dr-keeps-2869-writes-through-a-symlink-relative-or-not-yet-pointing-at-a-file
+  target: application.applicationfunction.atomic-write
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.writing-the-files-dr-keeps-2869-writes-to-a-device-or-a-pipe-never-replaces-it
+  target: application.applicationfunction.atomic-write
   predicate: tests
   layer: testing
   targetLayer: application
