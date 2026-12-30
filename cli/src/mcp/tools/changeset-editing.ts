@@ -387,6 +387,9 @@ function selectUnstage(
       return !!to && !going.has(to) && !call.has(to);
     });
     const dependent = goes.filter((c) => !carried.includes(c));
+    // An older version's add doesn't say which element it was made on: one of a link whose removal goes, goes with it.
+    const restored = new Set(dependent.filter((c) => c.type === "relationship-delete").map((c) => c.elementId));
+    dependent.push(...changes.filter((c) => c.type === "relationship-add" && !c.madeOn && restored.has(c.elementId)));
     if (carried.length > 0) {
       notes.push(
         `${carried.length} relationship removal(s) on ${spec.elementId} were kept (${carried.map((c) => c.elementId).join(", ")}): ` +

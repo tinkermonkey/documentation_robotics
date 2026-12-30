@@ -359,6 +359,17 @@ export class ChangesetGraph {
     });
   }
 
+  /** Whether the base has the link a staged removal names, between the elements it was made on (#2866). */
+  baseHasLinkOf(removal: StagedChange): boolean {
+    const data = (removal.before ?? removal.after) as Partial<GraphRelationship> | undefined;
+    if (!data?.source || !data.predicate || !data.target) return false;
+    const row = { source: this.resolve(data.source), predicate: data.predicate, target: this.resolve(data.target) };
+    const own = [this.relationshipsByKey.get(relationshipKey(row)), this.covered.get(relationshipKey(row))].map((rel) => rel && this.baseEnds.get(rel)).find(Boolean);
+    if (!own) return false;
+    const end = (id: unknown) => (id ? { id: String(id), name: "" } : undefined);
+    return madeOnEnds(removal, { source: end(own.source), target: end(own.target) }, row);
+  }
+
   /** Every relationship in the projection, including the ones the changeset deletes. */
   relationships(): GraphRelationship[] {
     return [...this.relationshipsByKey.values()];

@@ -605,3 +605,49 @@ it.each([["as it was", "old"], ["with other properties", "mine"]])("a link the p
   expect(await land()).toBe("landed");
   expect(await rows()).toEqual([[SPARE, SELLER, note]]);
 });
+
+it.each([
+  ["", THIRD, async () => {}],
+  [", moved again by both", EXTRA, async () => {
+    await base(() => rename(THIRD, EXTRA));
+    await w.ok("model_delete", { id: SPARE });
+    await rename(EXTRA, SPARE);
+    await unlink(SPARE);
+  }],
+])("a link the plan makes again on an element it moved%s lands when the base has removed its own", async (_, at, moves) => {
+  await base(() => link(THIRD, "old"));
+  await rename(THIRD, SPARE);
+  await unlink(SPARE);
+  await moves();
+  await base(() => unlink(at));
+  await link(SPARE, "mine");
+  expect(await land()).toBe("landed");
+  expect(await rows()).toEqual([[SPARE, SELLER, "mine"]]);
+});
+
+it.each([[{}], [{ crossing: "leave" }]])("a part takes the link made on an element the base has moved to the same id itself (%j)", async (args) => {
+  const take = async () => {
+    await w.ok("model_delete", { id: THIRD });
+    await rename(OTHER, THIRD);
+  };
+  await take();
+  await w.ok("model_update", { id: THING, description: "the plan's" });
+  await link(THING, "mine", THIRD);
+  await base(take);
+  expect(await land({ ids: [THING], ...args })).toBe("landed");
+  expect(await rows()).toEqual([[THING, THIRD, "mine"]]);
+});
+
+it("unstaging a delete in an older version's plan leaves no link of the element that had taken the id", async () => {
+  await base(() => link(THIRD, "old"));
+  await w.ok("model_delete", { id: THIRD });
+  await rename(OTHER, THIRD);
+  await w.forgetElements();
+  await w.ok("model_delete", { id: THIRD });
+  await w.ok("changeset_unstage", { elementId: THIRD });
+  await land();
+  clearModelCache();
+  const model = await Model.load(w.rootPath);
+  const third = (await model.getBaseLayer("product"))!.getElement(THIRD)!;
+  expect(model.getBaseRelationships().filter((r) => r.predicate === "realizes" && [THIRD, third.id].includes(r.target))).toEqual([]);
+});

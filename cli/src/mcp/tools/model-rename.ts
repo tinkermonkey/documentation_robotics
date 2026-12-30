@@ -232,10 +232,10 @@ export async function renameElementId(model: Model, layerName: string, element: 
         adds.push(...restoringUpdate(deletedTarget, found, renamed, layerName, from));
       } else {
         // Back at its id: what the plan found is what it had when the plan moved it, whatever the base did before the delete.
-        const own = isElementRecord(source) ? { ...source, path: newId } : found;
-        const changed = new Set(changedFields(own, renamed.toJSON() as unknown as Record<string, unknown>));
-        keptFromBase = changedFields(own, now).filter((field) => !changed.has(field) && !field.startsWith("metadata"));
-        adds.push(...restoringUpdate(deletedTarget, own, renamed, layerName));
+        const left = isElementRecord(source) ? { ...source, path: newId } : found;
+        const changed = new Set(changedFields(left, renamed.toJSON() as unknown as Record<string, unknown>));
+        keptFromBase = changedFields(left, now).filter((field) => !changed.has(field) && !field.startsWith("metadata"));
+        adds.push(...restoringUpdate(deletedTarget, left, renamed, layerName));
       }
     } else {
       adds.push({

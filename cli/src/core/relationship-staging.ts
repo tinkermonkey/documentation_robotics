@@ -15,7 +15,7 @@
 
 import type { ChangesetGraph, GraphRelationship } from "./changeset-graph.js";
 import { type Changeset, sequenceOf, type StagedChange } from "./changeset.js";
-import { carriedLinks, type LinkEnds, madeOnEnds, outdatedRemovals } from "./link-ends.js";
+import { carriedLinks, type LinkEnds, madeOnEnds, removalsByLink } from "./link-ends.js";
 import type { StagingAreaManager } from "./staging-area.js";
 import { RelationshipCatalog } from "./relationship-catalog.js";
 import { explainRule, loadSpecRuleText, type SpecRuleText } from "./spec-rule-text.js";
@@ -132,16 +132,17 @@ export function planRelationshipAdd(
   graph: ChangesetGraph,
   changeset: Changeset,
   triple: RelationshipTriple,
-  properties?: Record<string, unknown>
+  properties?: Record<string, unknown>,
+  removalsOf = removalsByLink(changeset.changes as StagedChange[])
 ): RelationshipAddPlan {
   const existing = graph.getRelationship(triple.source, triple.predicate, triple.target);
   if (!existing) {
-    // Kept beside the add, the removal would read as a change of a link the base has removed, and one of where the base
-    // had it before as a removal that the add only carries along (#2866).
+    // A removal of a link the base doesn't have there any more has nothing left to do. Kept beside the add, it would
+    // read as a change of a link the base has removed, or as one the add only carries along (#2866).
     const ends = graph.linkEnds(triple);
     const here = stagedRelationshipKeys(graph, changeset, "relationship-delete", triple, ends);
-    const inOrder = [...(changeset.changes as StagedChange[])].sort((a, b) => a.sequenceNumber - b.sequenceNumber);
-    return { action: "stage", done: [...new Set([...here, ...outdatedRemovals(inOrder, triple, ends)])] };
+    const outdated = removalsOf(triple, ends).filter((removal) => !graph.baseHasLinkOf(removal));
+    return { action: "stage", done: [...new Set([...here, ...outdated])] };
   }
   if (existing.status !== "deleted") return { action: "duplicate" };
   const deletes = stagedRelationshipKeys(graph, changeset, "relationship-delete", existing);
@@ -621,6 +622,7 @@ export async function planRelationshipBatch(
   const unstageKeys: StagedChange[] = [];
   const results: RelationshipBatchResult[] = [];
   const seen = new Set<string>();
+  const removalsOf = removalsByLink(changeset.changes as StagedChange[]);
 
   const isLive = (id: string): boolean => {
     const element = graph.getElement(id);
@@ -830,7 +832,7 @@ export async function planRelationshipBatch(
 
     // Ends this batch adds are checked in the projection too: one the changeset deleted and the
     // batch re-adds may have relationships whose deletion is staged, which are restored.
-    const plan = planRelationshipAdd(graph, changeset, triple, item.properties);
+    const plan = planRelationshipAdd(graph, changeset, triple, item.properties, removalsOf);
     if (plan.action === "duplicate") {
       // Already there: a no-op, unless it was sent with other properties, which an add never changes.
       const there = graph.getRelationship(triple.source, triple.predicate, triple.target);

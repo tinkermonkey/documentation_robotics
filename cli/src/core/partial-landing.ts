@@ -28,7 +28,7 @@ import { countStagedChanges } from "./changeset-summary.js";
 import { ChangesetGraph } from "./changeset-graph.js";
 import type { Model } from "./model.js";
 import { milestoneScope, scopeViewOfGraph } from "./milestone-scope.js";
-import { plannedMoves, takerOf } from "./landing-merge.js";
+import { asItLands, plannedMoves, takerOf } from "./landing-merge.js";
 import { carriedLinks, linkEnds } from "./link-ends.js";
 import { CLIError, ErrorCategory } from "../utils/errors.js";
 
@@ -207,8 +207,16 @@ export async function planPartialLanding(model: Model, changeset: Changeset, sel
     );
   }
 
-  // Elements the plan gives an id that another has in the base: a link made on one needs that change, like one to an element it adds (#2866).
-  const takers = new Map(changes.flatMap((change) => (change.type === "update" && takerOf(change) ? [[graph.resolve(change.elementId), takerOf(change)!.id] as const] : [])));
+  // Elements the plan gives an id that another has in the base: a link made on one needs that change, like one to an
+  // element it adds (#2866). Where the base has given it that id itself, the link needs nothing of the plan's.
+  const takers = new Map<string, unknown>();
+  for (const change of changes) {
+    if (change.type !== "update" || !takerOf(change)) continue;
+    const id = graph.resolve(change.elementId);
+    const there = (await model.getBaseLayer(change.layerName))?.getElement(id)?.toJSON() as Record<string, unknown> | undefined;
+    const taker = takerOf(there ? asItLands(change, there) : change);
+    if (taker) takers.set(id, taker.id);
+  }
 
   // The links that cross the boundary: one end chosen, the other a staged add that is not.
   const inPart = (part: Set<string>, id: string) => part.has(id) || linkedOnly.has(id);
