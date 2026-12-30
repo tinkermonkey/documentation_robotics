@@ -610,7 +610,8 @@ describe("codebase_extract", () => {
     expect(result.storeCandidates).toMatchObject({ total: 1, outsideRange: { count: 1 }, unplacedWrites: { total: 0, outsideRange: { count: 1 } } });
     expect(result.storeCandidates.items.map((c: any) => c.folder)).toEqual(["b"]);
     expect(result.storeCandidates.outsideRange.more).toContain('list: "storeCandidates" and offset: 1');
-    expect(result.storeCandidates.unplacedWrites.outsideRange.more).toContain('list: "unplacedWrites" reads them');
+    // Nothing of the range to list: one sentence names the call for both.
+    expect(result.storeCandidates.unplacedWrites.more).toContain('list: "unplacedWrites" lists the 1 the range did not touch');
     // The record holds them all, the range's first.
     expect(ok(await handler({ list: "storeCandidates", offset: 1, rootPath })).items.map((c: any) => c.folder)).toEqual(["a"]);
     expect(ok(await handler({ list: "storeCandidates", rootPath })).items.map((c: any) => c.folder)).toEqual(["b", "a"]);

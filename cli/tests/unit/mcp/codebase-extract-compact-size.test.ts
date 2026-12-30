@@ -297,7 +297,7 @@ describe("compact answers stay within their size budget (#2235, #2370, #2406)", 
       // The writes it could not place are a could-not-check list: a total and the call that reads them.
       // The range didn't touch the script, so they are counted outside it (#2726).
       expect(run.storeCandidates.unplacedWrites.total).toBe(0);
-      expect(run.storeCandidates.unplacedWrites.outsideRange.more).toContain('list: "unplacedWrites"');
+      expect(run.storeCandidates.unplacedWrites.more).toContain('list: "unplacedWrites"');
       expect(run.storeCandidates.unplacedWrites.items).toEqual([]);
       // What changed is still listed.
       expect(run.contentChanges.items.length).toBeGreaterThan(0);

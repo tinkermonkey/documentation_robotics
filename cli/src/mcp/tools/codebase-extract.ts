@@ -1257,13 +1257,19 @@ function capped<T>(items: T[], limit = MAX_LISTED, name?: RunListName) {
 }
 
 /**
- * What a since run's list holds out as not the range's (#2726): the count, and the call that reads them. The list's record has the range's
- * items first, so the rest start at `inRange`, and `list:` with no offset reads them all.
+ * A since run's list of what the range touched, and the count of the rest with the call that reads it (#2726). The list's record holds
+ * the range's items first, so the rest start after them. A section listing none names the one `list:` call once, for both.
  */
-function outsideRangeOf(name: RunListName, inRange: number, all: number): { outsideRange?: { count: number; more: string } } {
-  const count = all - inRange;
-  if (!count) return {};
-  return { outsideRange: { count, more: `${count} the range did not touch: list: "${name}"${inRange ? ` and offset: ${inRange}` : ""} reads them.` } };
+function rangeSection<T>(inRange: T[], all: number, limit: number | undefined, name: RunListName) {
+  const section = capped(inRange, limit, name);
+  const count = all - inRange.length;
+  if (!count) return section;
+  const call = `list: "${name}"`;
+  if (!section.items.length) {
+    const first = inRange.length ? `the range's ${inRange.length}, then ` : "";
+    return { ...section, more: `None are listed here: ${call} lists ${first}the ${count} the range did not touch.`, outsideRange: { count } };
+  }
+  return { ...section, outsideRange: { count, more: `${count} the range did not touch: ${call} and offset: ${inRange.length} reads them.` } };
 }
 
 /** The kinds (extensions) of the changed files the run read nothing from, most files first: ` (by kind: 3 yml, 1 j2)` (#2808). */
@@ -1503,8 +1509,11 @@ function fitCards(
     }
     // Cards are cut only once the notes are out too.
     if (!lastLevel) continue;
-    // The whole page doesn't fit beside lists of this length: they give way before a card is cut (#2879).
-    for (const limit of LIST_LIMITS.filter((l) => l < (lists.listLimit ?? MAX_LISTED))) {
+    // The whole page doesn't fit beside lists of this length: they give way before a card is cut (#2879). Only where that
+    // saves more than saying they were shortened: a view's read has no other list.
+    const weight = (fit: PageFit) => Buffer.byteLength(compactJson(draw([], { ...fit, noLeads: true })), "utf-8");
+    const shorter = LIST_LIMITS.filter((l) => l < (lists.listLimit ?? MAX_LISTED) && weight({ listLimit: l }) < weight(lists));
+    for (const limit of shorter) {
       for (const detail of options.compact ? (["compact"] as const) : (["full", "shortened", "compact"] as const)) {
         const fit: PageFit = { listLimit: limit, noLeads: true, ...(detail === "full" ? {} : { detail, note: PAGE_NOTES[detail] }) };
         result = fitted(draw(cards.map((c) => cardAt(c, detail)), fit));
@@ -1512,7 +1521,7 @@ function fitCards(
       }
     }
     for (let shown = compact.length - 1; shown >= 1; shown--) {
-      result = fitted(draw(compact.slice(0, shown), { listLimit: 0, noLeads: true, detail: "compact", note: PAGE_NOTES.compact, shown, readOn: cutInstruction(p, shown, prefix) }));
+      result = fitted(draw(compact.slice(0, shown), { ...(shorter.includes(0) ? { listLimit: 0 } : lists), noLeads: true, detail: "compact", note: PAGE_NOTES.compact, shown, readOn: cutInstruction(p, shown, prefix) }));
       if (result) return result;
     }
   }
@@ -7897,14 +7906,12 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             ...(storeCandidates.length || storeReadError
               ? {
                   storeCandidates: {
-                    ...capped(rangeStores, bulk, "storeCandidates"),
-                    ...outsideRangeOf("storeCandidates", rangeStores.length, storeCandidates.length),
+                    ...rangeSection(rangeStores, storeCandidates.length, bulk, "storeCandidates"),
                     // Shortened with the other lists (bulk): 10 at most, none in a compact answer or a shortened one (#2589).
                     ...(unplacedWrites.length
                       ? {
                           unplacedWrites: {
-                            ...capped(rangeWrites, Math.min(bulk ?? 10, 10), "unplacedWrites"),
-                            ...outsideRangeOf("unplacedWrites", rangeWrites.length, unplacedWrites.length),
+                            ...rangeSection(rangeWrites, unplacedWrites.length, Math.min(bulk ?? 10, 10), "unplacedWrites"),
                             note: "Write calls whose directory the reader could not place (a bare file name, an argument): listed to check, not candidates.",
                           },
                         }
@@ -8083,8 +8090,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                     unmodelledCalls: {
                       ...(planned.unmodelledNameMatches ? { nameMatchesLeftOut: planned.unmodelledNameMatches } : {}),
                       ...(planned.helperCallsLeftOut.length ? { helperCallsLeftOut: { total: planned.helperCallsLeftOut.length, first: planned.helperCallsLeftOut.slice(0, fit.compact ? 3 : 10) } } : {}),
-                      ...capped(rangeUnmodelled, fit.compact ? 0 : Math.min(fit.listLimit ?? 20, 20), "unmodelledCalls"),
-                      ...outsideRangeOf("unmodelledCalls", rangeUnmodelled.length, planned.unmodelledCalls.length),
+                      ...rangeSection(rangeUnmodelled, planned.unmodelledCalls.length, fit.compact ? 0 : Math.min(fit.listLimit ?? 20, 20), "unmodelledCalls"),
                       note:
                         "Calls from an element's code to code no element names and no element contains (its class or module, or an element sourced at its whole file), so no link is suggested: " +
                         "a function or class that only shares the callee's file is not what the call reaches. With since, items and total are the callees a changed symbol calls or is; outsideRange counts the rest. nameOnlyCalls counts the calls the index matched by the name alone, with no import of the callee's file that it resolved: read the caller before you believe those (callees with only such calls sort last). nameMatchesLeftOut counts the uses not listed because only a variable's name, or a name of one or two letters, matched them. helperCallsLeftOut names private helpers you rejected whose calls to elements (reaches) or to callees no element names (unmodelled) are not suggested for the callers listed, because more than three elements call the helper (shared) or these do only through more than three helpers (deep): read them, and relationship_add a link that is real. Read the callee: model it (model_add), or leave it out when it is a detail of its callers.",
