@@ -1252,7 +1252,7 @@ application.applicationfunction.answer-in-cli-terms:
   type: applicationfunction
   layer_id: application
   name: answerInCliTerms
-  description: "A tool's successful answer as a CLI user should read it: the prose in it (fix, summary, info, more, note) goes through inCliTerms, keeping the answer's layout and leaving tool, args and data alone."
+  description: "A tool's successful answer as a CLI user should read it: the prose in it (fix, summary, info, more, note, rows, staleNext) goes through inCliTerms with what the command was run with, keeping the answer's layout and leaving tool, args, data, the reviewer's words and the model's own (attributes, properties, before, after) alone."
   source_reference:
     provenance: extracted
     locations:
@@ -1260,8 +1260,8 @@ application.applicationfunction.answer-in-cli-terms:
         symbol: answerInCliTerms
   metadata:
     created_at: 2026-12-15T02:00:32.964Z
-    updated_at: 2026-12-15T02:00:32.964Z
-    version: 1
+    updated_at: 2026-12-30T11:54:32.800Z
+    version: 2
 application.applicationfunction.answered-stages-of:
   id: 2ee03311-9f19-444e-869a-b08f8b6f6ae2
   path: application.applicationfunction.answered-stages-of
@@ -8945,6 +8945,23 @@ application.applicationfunction.collecting-call-notes:
   metadata:
     created_at: 2026-12-28T23:12:41.797Z
     updated_at: 2026-12-28T23:12:41.797Z
+    version: 1
+application.applicationfunction.command-for-call:
+  id: 27a83ceb-b03a-4ce2-a9b1-8426f8b65536
+  path: application.applicationfunction.command-for-call
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: commandForCall
+  description: The shell command that runs a tool call, from the option and argument definitions of the command the tool-to-command table names; undefined when an argument has no option, or the value can't be written for one.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/commands/cli-call.ts
+        symbol: commandForCall
+  metadata:
+    created_at: 2026-12-30T09:21:07.217Z
+    updated_at: 2026-12-30T09:21:07.217Z
     version: 1
 application.applicationfunction.command-path:
   id: 490b148e-11c8-4f14-881b-b1d6be7ed0ed
@@ -20214,7 +20231,7 @@ application.applicationfunction.in-cli-terms:
   type: applicationfunction
   layer_id: application
   name: inCliTerms
-  description: "Rewrites the text of an MCP tool's answer for the CLI: each tool name becomes the command the tool-to-command table gives it (or says that no CLI command does it), and rootPath reads --model. Used for a refusal and, through answerInCliTerms, for the prose of a successful answer; the one table also serves nextStep.cli of dr project status."
+  description: "Rewrites the text of an MCP tool's answer for the CLI: a call it names with arguments becomes the command that runs it (commandForCall), or stays the tool call, whole, with the project's rootPath when the command was pointed at one; a tool named alone becomes the command the tool-to-command table gives it (or says that no CLI command does it), and rootPath reads --model. Quoted names and paths are left as written, but for a tool name quoted alone. Used for a refusal, for the prose of a successful answer (answerInCliTerms), for the warnings, errors and suggestions of dr changeset commit, the notes, confidence reasons, next and errors of dr changeset verify, and the `more` of dr changeset show --json; the one table also serves nextStep.cli of dr project status."
   source_reference:
     provenance: manual
     locations:
@@ -20222,8 +20239,8 @@ application.applicationfunction.in-cli-terms:
         symbol: inCliTerms
   metadata:
     created_at: 2026-12-14T02:12:49.301Z
-    updated_at: 2026-12-14T02:12:49.301Z
-    version: 1
+    updated_at: 2026-12-30T11:54:32.800Z
+    version: 2
 application.applicationfunction.in-dirs:
   id: 642426f2-cc25-4da2-b245-6a04cab0a43d
   path: application.applicationfunction.in-dirs
@@ -32674,6 +32691,23 @@ application.applicationfunction.quote-setting:
     created_at: 2026-11-20T15:07:47.609Z
     updated_at: 2026-11-20T15:07:47.609Z
     version: 1
+application.applicationfunction.quoted-name:
+  id: d807f686-88fd-4b52-b49d-cb7bfee8bc65
+  path: application.applicationfunction.quoted-name
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: quotedName
+  description: "A name as a suggested command quotes it: in double quotes while a shell reads that back unchanged, else as shellWord writes it."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/commands/cli-call.ts
+        symbol: quotedName
+  metadata:
+    created_at: 2026-12-30T11:22:42.659Z
+    updated_at: 2026-12-30T11:22:42.659Z
+    version: 1
 application.applicationfunction.quotes-url:
   id: 1d0b538e-f266-4fdf-b86f-5b10f88f4132
   path: application.applicationfunction.quotes-url
@@ -38231,7 +38265,7 @@ application.applicationfunction.run-changeset-analysis:
   type: applicationfunction
   layer_id: application
   name: runChangesetAnalysis
-  description: "Runs the handler of an MCP tool for a CLI command (changeset_brief, changeset_impact, project_status): the model root from --model, the answer printed as the tool returns it, with the prose of a successful answer (fix, summary, info, more, note) in CLI terms through answerInCliTerms. The handler runs as the CLI surface, so a refusal prints no [mcp] stderr line and is reported as the CLI's own error (JSON with --json, exit code 1) with its message and suggestions in CLI terms: each MCP tool name becomes the command from the tool-to-command table, or says no CLI command does it, and rootPath reads --model."
+  description: "Runs the handler of an MCP tool for a CLI command (changeset_brief, changeset_impact, project_status): the model root from --model, the answer printed as the tool returns it, with the prose of a successful answer (fix, summary, info, more, note, rows, staleNext) in CLI terms through answerInCliTerms. It is given what the command was run with, so that a next call the answer names is written as the command that makes it. The handler runs as the CLI surface, so a refusal prints no [mcp] stderr line and is reported as the CLI's own error (JSON with --json, exit code 1) with its message and suggestions in CLI terms: each MCP tool name becomes the command from the tool-to-command table, or says no CLI command does it, and rootPath reads --model."
   source_reference:
     provenance: manual
     locations:
@@ -38239,8 +38273,8 @@ application.applicationfunction.run-changeset-analysis:
         symbol: runChangesetAnalysis
   metadata:
     created_at: 2026-12-13T19:39:39.622Z
-    updated_at: 2026-12-13T19:39:39.622Z
-    version: 1
+    updated_at: 2026-12-30T11:54:32.801Z
+    version: 2
 application.applicationfunction.run-check:
   id: b6158f2d-7f9d-4878-b4ee-70c34429888e
   path: application.applicationfunction.run-check
@@ -40421,6 +40455,23 @@ application.applicationfunction.shared-words:
   metadata:
     created_at: 2026-12-23T13:02:03.975Z
     updated_at: 2026-12-23T13:02:03.975Z
+    version: 1
+application.applicationfunction.shell-word:
+  id: 6d3d6fe8-553e-4a78-ad63-95f0ea2132f9
+  path: application.applicationfunction.shell-word
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: shellWord
+  description: A word written so that a POSIX shell reads it back unchanged; undefined for one that would not stay on the line.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/commands/cli-call.ts
+        symbol: shellWord
+  metadata:
+    created_at: 2026-12-30T11:22:42.659Z
+    updated_at: 2026-12-30T11:22:42.659Z
     version: 1
 application.applicationfunction.shipped-entries:
   id: 3c120935-403d-444a-9507-b522e9b6bf5a
@@ -46105,6 +46156,23 @@ application.applicationfunction.to-short-direction:
     created_at: 2026-11-20T15:06:32.643Z
     updated_at: 2026-11-20T15:06:32.643Z
     version: 1
+application.applicationfunction.tool-calls-in:
+  id: d4fc8e13-c3c4-41f1-832f-61cdb648ed38
+  path: application.applicationfunction.tool-calls-in
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: toolCallsIn
+  description: "Finds the MCP tool calls a text names, with their arguments: tool {JSON}, tool with key: value, tool (key: value). A tool named inside quotes is no call. An argument that is a placeholder, a shorthand or not fully readable leaves the call without arguments, so no command is printed for it."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/commands/cli-call.ts
+        symbol: toolCallsIn
+  metadata:
+    created_at: 2026-12-30T09:21:07.217Z
+    updated_at: 2026-12-30T09:21:07.217Z
+    version: 1
 application.applicationfunction.tools-dir:
   id: 29e86a52-ae85-4be8-9871-0bedad94c97b
   path: application.applicationfunction.tools-dir
@@ -48840,7 +48908,7 @@ application.applicationfunction.with-cli-commands:
   type: applicationfunction
   layer_id: application
   name: withCliCommands
-  description: "Adds `cli` to the status's nextStep: `commands` has, for every dr MCP tool the step names (tool, then, also, or in its sentences), the CLI command that does the same thing, or that none does and the dr MCP tools are needed; `notes` says where a command differs from its tool (no --model or --wait, preview instead of apply); `options` says how the tools' arguments are written. The tool-to-command table lists every MCP tool, and tests fail when a tool has no entry or an entry names a command the CLI lacks."
+  description: "Gives the status's answer its CLI commands. nextStep gets `cli`: `commands` has, for every dr MCP tool the step names (tool, then, also, or in its sentences), the command that does the same thing, with the step's arguments where the command takes them all and without them where it runs so, else the command to fill in, or says that none does and the dr MCP tools are needed; when the status was asked for with --model each command names that project (--model, or cd to it where the command has no such option); `notes` says where a command differs from its tool (no --model or --wait, preview instead of apply); `options` says how the tools' arguments are written. A structured `next` call elsewhere in the answer gets its command as `next.cli` when one takes its arguments; otherwise it is left as it is. The tool-to-command table lists every MCP tool, and tests fail when a tool has no entry or an entry names a command the CLI lacks."
   source_reference:
     provenance: manual
     locations:
@@ -48848,8 +48916,8 @@ application.applicationfunction.with-cli-commands:
         symbol: withCliCommands
   metadata:
     created_at: 2026-12-13T20:55:49.698Z
-    updated_at: 2026-12-13T20:55:49.698Z
-    version: 1
+    updated_at: 2026-12-30T11:54:32.801Z
+    version: 2
 application.applicationfunction.with-console-on-stderr:
   id: 8a0d0ac3-efb5-4997-9965-2bc112497050
   path: application.applicationfunction.with-console-on-stderr

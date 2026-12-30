@@ -10,7 +10,8 @@ description: |-
 
   **Done when:** for each command that can name a next call, a test runs the printed line and gets the next page; MCP answers are unchanged.
 created: 2026-12-30T09:17:39.003Z
-status: staged
+modified: 2026-12-30T11:54:46.781Z
+status: committed
 baseSnapshot: v2:sha256:240722c1dd583e3523d4bfcc187d14e91f24e376d9a7bdf81deae762f0d8ba97
 origin:
   kind: plan

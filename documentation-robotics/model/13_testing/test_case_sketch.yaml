@@ -7361,6 +7361,204 @@ testing.testcasesketch.a-new-modules-hand-added-component-does-not-lower-confide
     created_at: 2026-12-30T07:49:45.788Z
     updated_at: 2026-12-30T07:49:45.788Z
     version: 1
+testing.testcasesketch.a-next-call-a-dr-answer-names-runs-as-printed-dr-changeset-brief-a-call-that-keeps-the-callers-long-96db6c6e:
+  id: fed52094-6bbf-4f6d-9212-00e1afc151d8
+  path: testing.testcasesketch.a-next-call-a-dr-answer-names-runs-as-printed-dr-changeset-brief-a-call-that-keeps-the-callers-long-96db6c6e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "a next call a dr answer names runs as printed > dr changeset brief: a call that keeps the caller's long list of ids names them all"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/named-calls-cli.test.ts
+        symbol: "a next call a dr answer names runs as printed > dr changeset brief: a call that keeps the caller's long list of ids names them all"
+  metadata:
+    created_at: 2026-12-30T09:52:01.051Z
+    updated_at: 2026-12-30T09:52:01.051Z
+    version: 1
+testing.testcasesketch.a-next-call-a-dr-answer-names-runs-as-printed-dr-changeset-brief-the-calls-that-read-the-lists-a-f497fa8e:
+  id: ff52fa51-4cca-4879-886d-1122d0394fb7
+  path: testing.testcasesketch.a-next-call-a-dr-answer-names-runs-as-printed-dr-changeset-brief-the-calls-that-read-the-lists-a-f497fa8e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "a next call a dr answer names runs as printed > dr changeset brief: the calls that read the lists a small answer cuts"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/named-calls-cli.test.ts
+        symbol: "a next call a dr answer names runs as printed > dr changeset brief: the calls that read the lists a small answer cuts"
+  metadata:
+    created_at: 2026-12-30T09:52:01.051Z
+    updated_at: 2026-12-30T09:52:01.051Z
+    version: 1
+testing.testcasesketch.a-next-call-a-dr-answer-names-runs-as-printed-dr-changeset-brief-the-next-connections-of-an-element-f887d7fd:
+  id: 316cf6bf-52a0-4009-9f18-45ac5a931553
+  path: testing.testcasesketch.a-next-call-a-dr-answer-names-runs-as-printed-dr-changeset-brief-the-next-connections-of-an-element-f887d7fd
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "a next call a dr answer names runs as printed > dr changeset brief: the next connections of an element (--connection-offset)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/named-calls-cli.test.ts
+        symbol: "a next call a dr answer names runs as printed > dr changeset brief: the next connections of an element (--connection-offset)"
+  metadata:
+    created_at: 2026-12-30T09:52:01.051Z
+    updated_at: 2026-12-30T09:52:01.051Z
+    version: 1
+testing.testcasesketch.a-next-call-a-dr-answer-names-runs-as-printed-dr-changeset-brief-the-next-page-of-its-lists:
+  id: 5fa0f980-9ef7-4aed-8d0f-c3d2b82170f0
+  path: testing.testcasesketch.a-next-call-a-dr-answer-names-runs-as-printed-dr-changeset-brief-the-next-page-of-its-lists
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "a next call a dr answer names runs as printed > dr changeset brief: the next page of its lists"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/named-calls-cli.test.ts
+        symbol: "a next call a dr answer names runs as printed > dr changeset brief: the next page of its lists"
+  metadata:
+    created_at: 2026-12-30T09:52:01.051Z
+    updated_at: 2026-12-30T09:52:01.051Z
+    version: 1
+testing.testcasesketch.a-next-call-a-dr-answer-names-runs-as-printed-dr-changeset-commit-a-refusals-commands-name-the-82c895db:
+  id: 3801553a-5d09-45b2-832c-400db99bc24f
+  path: testing.testcasesketch.a-next-call-a-dr-answer-names-runs-as-printed-dr-changeset-commit-a-refusals-commands-name-the-82c895db
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "a next call a dr answer names runs as printed > dr changeset commit: a refusal's commands name the project it was pointed at"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/named-calls-cli.test.ts
+        symbol: "a next call a dr answer names runs as printed > dr changeset commit: a refusal's commands name the project it was pointed at"
+  metadata:
+    created_at: 2026-12-30T10:45:12.510Z
+    updated_at: 2026-12-30T10:45:12.510Z
+    version: 1
+testing.testcasesketch.a-next-call-a-dr-answer-names-runs-as-printed-dr-changeset-commit-a-warnings-call-that-no-command-e4f7125c:
+  id: e443fa95-9575-4876-a30a-bd9a4cb21f80
+  path: testing.testcasesketch.a-next-call-a-dr-answer-names-runs-as-printed-dr-changeset-commit-a-warnings-call-that-no-command-e4f7125c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "a next call a dr answer names runs as printed > dr changeset commit: a warning's call that no command takes stays the tool call, whole"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/named-calls-cli.test.ts
+        symbol: "a next call a dr answer names runs as printed > dr changeset commit: a warning's call that no command takes stays the tool call, whole"
+  metadata:
+    created_at: 2026-12-30T09:52:01.051Z
+    updated_at: 2026-12-30T09:52:01.051Z
+    version: 1
+testing.testcasesketch.a-next-call-a-dr-answer-names-runs-as-printed-dr-changeset-impact-the-next-page-of-the-walk-of-the-a5b1638a:
+  id: 2e8691ba-8364-423f-b780-92af65233270
+  path: testing.testcasesketch.a-next-call-a-dr-answer-names-runs-as-printed-dr-changeset-impact-the-next-page-of-the-walk-of-the-a5b1638a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "a next call a dr answer names runs as printed > dr changeset impact: the next page of the walk, of the hubs (--list) and of the unknown ids"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/named-calls-cli.test.ts
+        symbol: "a next call a dr answer names runs as printed > dr changeset impact: the next page of the walk, of the hubs (--list) and of the unknown ids"
+  metadata:
+    created_at: 2026-12-30T09:52:01.051Z
+    updated_at: 2026-12-30T09:52:01.051Z
+    version: 1
+testing.testcasesketch.a-next-call-a-dr-answer-names-runs-as-printed-dr-changeset-verify-a-call-in-the-reasons-for-its-632c5c1f:
+  id: a3dc4782-92f1-4c5a-87a1-9f9e9294874f
+  path: testing.testcasesketch.a-next-call-a-dr-answer-names-runs-as-printed-dr-changeset-verify-a-call-in-the-reasons-for-its-632c5c1f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "a next call a dr answer names runs as printed > dr changeset verify: a call in the reasons for its confidence reads in CLI terms"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/named-calls-cli.test.ts
+        symbol: "a next call a dr answer names runs as printed > dr changeset verify: a call in the reasons for its confidence reads in CLI terms"
+  metadata:
+    created_at: 2026-12-30T10:26:11.213Z
+    updated_at: 2026-12-30T10:26:11.213Z
+    version: 1
+testing.testcasesketch.a-next-call-a-dr-answer-names-runs-as-printed-dr-project-status-a-drifted-plans-next-call-has-its-0e84aafe:
+  id: 5a3f1f0b-bae6-441e-ad70-40c6ed592636
+  path: testing.testcasesketch.a-next-call-a-dr-answer-names-runs-as-printed-dr-project-status-a-drifted-plans-next-call-has-its-0e84aafe
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "a next call a dr answer names runs as printed > dr project status: a drifted plan's next call has its command, as cli"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/named-calls-cli.test.ts
+        symbol: "a next call a dr answer names runs as printed > dr project status: a drifted plan's next call has its command, as cli"
+  metadata:
+    created_at: 2026-12-30T09:52:01.052Z
+    updated_at: 2026-12-30T09:52:01.052Z
+    version: 1
+testing.testcasesketch.a-next-call-a-dr-answer-names-runs-as-printed-dr-project-status-each-list-it-only-counts-and-each-0c7e975e:
+  id: d489ed52-00d4-4416-b3f4-d7f244521c5b
+  path: testing.testcasesketch.a-next-call-a-dr-answer-names-runs-as-printed-dr-project-status-each-list-it-only-counts-and-each-0c7e975e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "a next call a dr answer names runs as printed > dr project status: each list it only counts, and each it cuts, has its call"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/named-calls-cli.test.ts
+        symbol: "a next call a dr answer names runs as printed > dr project status: each list it only counts, and each it cuts, has its call"
+  metadata:
+    created_at: 2026-12-30T09:52:01.052Z
+    updated_at: 2026-12-30T09:52:01.052Z
+    version: 1
+testing.testcasesketch.a-next-call-a-dr-answer-names-runs-as-printed-dr-project-status-list-the-next-page-of-a-list:
+  id: bad44d5b-ae18-4f23-9194-71df91a8cf99
+  path: testing.testcasesketch.a-next-call-a-dr-answer-names-runs-as-printed-dr-project-status-list-the-next-page-of-a-list
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "a next call a dr answer names runs as printed > dr project status --list: the next page of a list"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/named-calls-cli.test.ts
+        symbol: "a next call a dr answer names runs as printed > dr project status --list: the next page of a list"
+  metadata:
+    created_at: 2026-12-30T09:52:01.052Z
+    updated_at: 2026-12-30T09:52:01.052Z
+    version: 1
 testing.testcasesketch.a-paired-tests-call-never-decides-on-fewer-than-six-discordant-items-and-decides-at-p-0-05:
   id: 4e9cae3d-8920-4bc3-a5b5-3781cc4f5b8a
   path: testing.testcasesketch.a-paired-tests-call-never-decides-on-fewer-than-six-discordant-items-and-decides-at-p-0-05
@@ -42619,6 +42817,60 @@ testing.testcasesketch.collect-untracked-landings-names-landing-records-that-are
     created_at: 2026-12-29T02:05:26.968Z
     updated_at: 2026-12-29T02:05:26.968Z
     version: 1
+testing.testcasesketch.command-for-call-gives-no-command-where-one-would-fail-or-do-something-else:
+  id: c7ecee6e-a511-4904-a1ba-f6f7af7c5e82
+  path: testing.testcasesketch.command-for-call-gives-no-command-where-one-would-fail-or-do-something-else
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: commandForCall > gives no command where one would fail or do something else
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/commands/cli-call.test.ts
+        symbol: commandForCall > gives no command where one would fail or do something else
+  metadata:
+    created_at: 2026-12-30T09:52:01.052Z
+    updated_at: 2026-12-30T09:52:01.052Z
+    version: 1
+testing.testcasesketch.command-for-call-gives-the-command-its-argument-and-options-with-root-path-as-model:
+  id: a392881d-4795-4ba3-b8b1-8ec3e7bd61b3
+  path: testing.testcasesketch.command-for-call-gives-the-command-its-argument-and-options-with-root-path-as-model
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: commandForCall > gives the command its argument and options, with rootPath as --model
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/commands/cli-call.test.ts
+        symbol: commandForCall > gives the command its argument and options, with rootPath as --model
+  metadata:
+    created_at: 2026-12-30T09:52:01.052Z
+    updated_at: 2026-12-30T09:52:01.052Z
+    version: 1
+testing.testcasesketch.command-for-call-has-an-option-or-an-argument-for-every-argument-the-analysis-tools-and-project-9e094ba7:
+  id: 96d5badd-36cd-43f0-a92d-6cf6dd5f9042
+  path: testing.testcasesketch.command-for-call-has-an-option-or-an-argument-for-every-argument-the-analysis-tools-and-project-9e094ba7
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: commandForCall > has an option or an argument for every argument the analysis tools and project_status take
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/commands/cli-call.test.ts
+        symbol: commandForCall > has an option or an argument for every argument the analysis tools and project_status take
+  metadata:
+    created_at: 2026-12-30T09:52:01.052Z
+    updated_at: 2026-12-30T09:52:01.052Z
+    version: 1
 testing.testcasesketch.command-lines-does-not-take-list-stop-or-other-commands-for-a-viewer:
   id: 6e11d684-f999-4c89-b58a-3f89ef59e7fe
   path: testing.testcasesketch.command-lines-does-not-take-list-stop-or-other-commands-for-a-viewer
@@ -49385,6 +49637,24 @@ testing.testcasesketch.dr-changeset-commit-on-conflict-keep-base-2337-keeps-the-
     created_at: 2026-12-29T03:19:33.127Z
     updated_at: 2026-12-29T03:19:33.127Z
     version: 1
+testing.testcasesketch.dr-changeset-commit-on-conflict-keep-base-2337-names-the-plan-and-the-project-in-every-keep-base-f900b23c:
+  id: f9393929-a370-4533-9b4f-7cde13b4087e
+  path: testing.testcasesketch.dr-changeset-commit-on-conflict-keep-base-2337-names-the-plan-and-the-project-in-every-keep-base-f900b23c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr changeset commit --on-conflict keep-base (#2337) > names the plan and the project in every keep-base command the refusal prints
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/changeset-conflict-remedy-cli.test.ts
+        symbol: dr changeset commit --on-conflict keep-base (#2337) > names the plan and the project in every keep-base command the refusal prints
+  metadata:
+    created_at: 2026-12-30T11:11:04.996Z
+    updated_at: 2026-12-30T11:11:04.996Z
+    version: 1
 testing.testcasesketch.dr-changeset-commit-on-conflict-keep-base-2337-refuses-a-value-it-doesnt-know:
   id: 74ff1d66-0116-41a8-9fea-06dc2b004bda
   path: testing.testcasesketch.dr-changeset-commit-on-conflict-keep-base-2337-refuses-a-value-it-doesnt-know
@@ -49402,6 +49672,24 @@ testing.testcasesketch.dr-changeset-commit-on-conflict-keep-base-2337-refuses-a-
   metadata:
     created_at: 2026-12-29T03:19:33.127Z
     updated_at: 2026-12-29T03:19:33.127Z
+    version: 1
+testing.testcasesketch.dr-changeset-commit-on-conflict-keep-base-2337-writes-a-plans-name-with-a-in-it-into-the-command-as-6c36bab4:
+  id: 5509006b-cfef-471e-be2e-e32703035352
+  path: testing.testcasesketch.dr-changeset-commit-on-conflict-keep-base-2337-writes-a-plans-name-with-a-in-it-into-the-command-as-6c36bab4
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr changeset commit --on-conflict keep-base (#2337) > writes a plan's name with a $ in it into the command as it is
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/changeset-conflict-remedy-cli.test.ts
+        symbol: dr changeset commit --on-conflict keep-base (#2337) > writes a plan's name with a $ in it into the command as it is
+  metadata:
+    created_at: 2026-12-30T11:11:04.996Z
+    updated_at: 2026-12-30T11:11:04.996Z
     version: 1
 testing.testcasesketch.dr-changeset-commit-when-the-plan-and-the-base-changed-the-same-field-2072-merges-an-update-to-40a6374e:
   id: a64eaf45-6792-49be-a003-989890de77cb
@@ -63829,6 +64117,294 @@ testing.testcasesketch.in-cli-terms-names-the-command-for-each-mcp-tool-in-the-t
   metadata:
     created_at: 2026-12-14T02:34:25.716Z
     updated_at: 2026-12-14T02:34:25.716Z
+    version: 1
+testing.testcasesketch.in-cli-terms-on-a-named-call-keeps-a-call-in-parentheses-that-a-quoted-name-hides-the-end-of-rather-4f0f2de0:
+  id: 74299dc3-d4c5-4846-aebc-5208012f8a27
+  path: testing.testcasesketch.in-cli-terms-on-a-named-call-keeps-a-call-in-parentheses-that-a-quoted-name-hides-the-end-of-rather-4f0f2de0
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: inCliTerms on a named call > keeps a call in parentheses that a quoted name hides the end of, rather than dropping it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/commands/cli-call.test.ts
+        symbol: inCliTerms on a named call > keeps a call in parentheses that a quoted name hides the end of, rather than dropping it
+  metadata:
+    created_at: 2026-12-30T11:11:04.996Z
+    updated_at: 2026-12-30T11:11:04.996Z
+    version: 1
+testing.testcasesketch.in-cli-terms-on-a-named-call-keeps-a-call-whole-when-a-name-with-a-quote-in-it-hides-where-its-3b763d85:
+  id: 69652b82-6876-4fde-b5da-436b242cf16f
+  path: testing.testcasesketch.in-cli-terms-on-a-named-call-keeps-a-call-whole-when-a-name-with-a-quote-in-it-hides-where-its-3b763d85
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: inCliTerms on a named call > keeps a call whole when a name with a quote in it hides where its value ends
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/commands/cli-call.test.ts
+        symbol: inCliTerms on a named call > keeps a call whole when a name with a quote in it hides where its value ends
+  metadata:
+    created_at: 2026-12-30T10:45:12.510Z
+    updated_at: 2026-12-30T10:45:12.510Z
+    version: 1
+testing.testcasesketch.in-cli-terms-on-a-named-call-keeps-a-call-whole-with-what-follows-when-it-cant-read-every-argument:
+  id: be62b587-98f0-43af-9375-9bea5e3e2291
+  path: testing.testcasesketch.in-cli-terms-on-a-named-call-keeps-a-call-whole-with-what-follows-when-it-cant-read-every-argument
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: inCliTerms on a named call > keeps a call whole, with what follows, when it can't read every argument
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/commands/cli-call.test.ts
+        symbol: inCliTerms on a named call > keeps a call whole, with what follows, when it can't read every argument
+  metadata:
+    created_at: 2026-12-30T10:26:11.213Z
+    updated_at: 2026-12-30T10:26:11.213Z
+    version: 1
+testing.testcasesketch.in-cli-terms-on-a-named-call-leaves-a-call-no-command-takes-whole-root-path-and-all-and-says-why:
+  id: d0e4dade-086d-4421-a853-7568bd2249f6
+  path: testing.testcasesketch.in-cli-terms-on-a-named-call-leaves-a-call-no-command-takes-whole-root-path-and-all-and-says-why
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: inCliTerms on a named call > leaves a call no command takes whole, rootPath and all, and says why
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/commands/cli-call.test.ts
+        symbol: inCliTerms on a named call > leaves a call no command takes whole, rootPath and all, and says why
+  metadata:
+    created_at: 2026-12-30T09:52:01.052Z
+    updated_at: 2026-12-30T09:52:01.052Z
+    version: 1
+testing.testcasesketch.in-cli-terms-on-a-named-call-leaves-the-models-own-data-in-a-brief-as-it-is:
+  id: ba52276a-55e6-4b6d-a4b5-f30f7d16e19a
+  path: testing.testcasesketch.in-cli-terms-on-a-named-call-leaves-the-models-own-data-in-a-brief-as-it-is
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: inCliTerms on a named call > leaves the model's own data in a brief as it is
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/commands/cli-call.test.ts
+        symbol: inCliTerms on a named call > leaves the model's own data in a brief as it is
+  metadata:
+    created_at: 2026-12-30T10:26:11.213Z
+    updated_at: 2026-12-30T10:26:11.213Z
+    version: 1
+testing.testcasesketch.in-cli-terms-on-a-named-call-leaves-the-projects-path-as-it-is-though-a-folder-of-it-is-named-as-a-ca09a989:
+  id: 3bf80c09-84d1-476d-8662-e65a3286b5ca
+  path: testing.testcasesketch.in-cli-terms-on-a-named-call-leaves-the-projects-path-as-it-is-though-a-folder-of-it-is-named-as-a-ca09a989
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: inCliTerms on a named call > leaves the project's path as it is, though a folder of it is named as a tool is
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/commands/cli-call.test.ts
+        symbol: inCliTerms on a named call > leaves the project's path as it is, though a folder of it is named as a tool is
+  metadata:
+    created_at: 2026-12-30T11:11:04.996Z
+    updated_at: 2026-12-30T11:11:04.996Z
+    version: 1
+testing.testcasesketch.in-cli-terms-on-a-named-call-leaves-what-is-quoted-as-someone-wrote-it-a-name-is-not-the-answers-bdbf5cae:
+  id: 4e46f682-cdee-4185-b28e-fe8a8ff8984e
+  path: testing.testcasesketch.in-cli-terms-on-a-named-call-leaves-what-is-quoted-as-someone-wrote-it-a-name-is-not-the-answers-bdbf5cae
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "inCliTerms on a named call > leaves what is quoted as someone wrote it: a name is not the answer's words"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/commands/cli-call.test.ts
+        symbol: "inCliTerms on a named call > leaves what is quoted as someone wrote it: a name is not the answer's words"
+  metadata:
+    created_at: 2026-12-30T10:26:11.213Z
+    updated_at: 2026-12-30T10:26:11.213Z
+    version: 1
+testing.testcasesketch.in-cli-terms-on-a-named-call-names-the-command-to-fill-in-for-a-placeholder-and-for-a-landing-that-521dbe06:
+  id: 09d9e0ed-bd31-4bb0-8cbc-833dc238547e
+  path: testing.testcasesketch.in-cli-terms-on-a-named-call-names-the-command-to-fill-in-for-a-placeholder-and-for-a-landing-that-521dbe06
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: inCliTerms on a named call > names the command to fill in for a placeholder, and for a landing that names no plan
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/commands/cli-call.test.ts
+        symbol: inCliTerms on a named call > names the command to fill in for a placeholder, and for a landing that names no plan
+  metadata:
+    created_at: 2026-12-30T09:52:01.052Z
+    updated_at: 2026-12-30T09:52:01.052Z
+    version: 1
+testing.testcasesketch.in-cli-terms-on-a-named-call-names-the-project-beside-a-call-it-cant-read:
+  id: 7efa02fe-b13a-4cdb-bb68-0a3a9a064f3d
+  path: testing.testcasesketch.in-cli-terms-on-a-named-call-names-the-project-beside-a-call-it-cant-read
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: inCliTerms on a named call > names the project beside a call it can't read
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/commands/cli-call.test.ts
+        symbol: inCliTerms on a named call > names the project beside a call it can't read
+  metadata:
+    created_at: 2026-12-30T10:45:12.510Z
+    updated_at: 2026-12-30T10:45:12.510Z
+    version: 1
+testing.testcasesketch.in-cli-terms-on-a-named-call-names-the-project-in-a-call-that-stays-a-tool-call:
+  id: 09ad4266-415c-4118-9992-6f6d0478b5de
+  path: testing.testcasesketch.in-cli-terms-on-a-named-call-names-the-project-in-a-call-that-stays-a-tool-call
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: inCliTerms on a named call > names the project in a call that stays a tool call
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/commands/cli-call.test.ts
+        symbol: inCliTerms on a named call > names the project in a call that stays a tool call
+  metadata:
+    created_at: 2026-12-30T10:26:11.213Z
+    updated_at: 2026-12-30T10:26:11.213Z
+    version: 1
+testing.testcasesketch.in-cli-terms-on-a-named-call-quotes-the-folder-of-the-farms-register-call-for-a-shell:
+  id: 3f7ff124-ca7e-42fb-bbbf-3ec79e98ea34
+  path: testing.testcasesketch.in-cli-terms-on-a-named-call-quotes-the-folder-of-the-farms-register-call-for-a-shell
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: inCliTerms on a named call > quotes the folder of the farm's register call for a shell
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/commands/cli-call.test.ts
+        symbol: inCliTerms on a named call > quotes the folder of the farm's register call for a shell
+  metadata:
+    created_at: 2026-12-30T11:11:04.996Z
+    updated_at: 2026-12-30T11:11:04.996Z
+    version: 1
+testing.testcasesketch.in-cli-terms-on-a-named-call-reads-a-project-path-with-a-quote-in-it-and-prints-no-command-where-a-9ce88ac6:
+  id: 9ee8f645-02ba-4e52-894e-5062a87cbf9e
+  path: testing.testcasesketch.in-cli-terms-on-a-named-call-reads-a-project-path-with-a-quote-in-it-and-prints-no-command-where-a-9ce88ac6
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: inCliTerms on a named call > reads a project path with a quote in it, and prints no command where a value's end can't be told
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/commands/cli-call.test.ts
+        symbol: inCliTerms on a named call > reads a project path with a quote in it, and prints no command where a value's end can't be told
+  metadata:
+    created_at: 2026-12-30T10:26:11.213Z
+    updated_at: 2026-12-30T10:26:11.213Z
+    version: 1
+testing.testcasesketch.in-cli-terms-on-a-named-call-runs-a-command-with-no-model-from-the-projects-folder:
+  id: 93ea2c8a-2d15-4902-9223-f2979b348c06
+  path: testing.testcasesketch.in-cli-terms-on-a-named-call-runs-a-command-with-no-model-from-the-projects-folder
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: inCliTerms on a named call > runs a command with no --model from the project's folder
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/commands/cli-call.test.ts
+        symbol: inCliTerms on a named call > runs a command with no --model from the project's folder
+  metadata:
+    created_at: 2026-12-30T10:45:12.510Z
+    updated_at: 2026-12-30T10:45:12.510Z
+    version: 1
+testing.testcasesketch.in-cli-terms-on-a-named-call-runs-a-relayout-a-sentence-writes-out-bare-from-the-projects-folder:
+  id: ae8b25e9-e0eb-49ad-bed5-700a217566ba
+  path: testing.testcasesketch.in-cli-terms-on-a-named-call-runs-a-relayout-a-sentence-writes-out-bare-from-the-projects-folder
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: inCliTerms on a named call > runs a relayout a sentence writes out bare from the project's folder
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/commands/cli-call.test.ts
+        symbol: inCliTerms on a named call > runs a relayout a sentence writes out bare from the project's folder
+  metadata:
+    created_at: 2026-12-30T11:11:04.996Z
+    updated_at: 2026-12-30T11:11:04.996Z
+    version: 1
+testing.testcasesketch.in-cli-terms-on-a-named-call-writes-out-the-calls-a-sentence-leaves-in-shorthand:
+  id: fe0a33c8-2d48-40bd-9c89-7a2ea17e28d5
+  path: testing.testcasesketch.in-cli-terms-on-a-named-call-writes-out-the-calls-a-sentence-leaves-in-shorthand
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: inCliTerms on a named call > writes out the calls a sentence leaves in shorthand
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/commands/cli-call.test.ts
+        symbol: inCliTerms on a named call > writes out the calls a sentence leaves in shorthand
+  metadata:
+    created_at: 2026-12-30T09:52:01.052Z
+    updated_at: 2026-12-30T09:52:01.052Z
+    version: 1
+testing.testcasesketch.in-cli-terms-on-a-named-call-writes-the-command-with-the-changeset-and-root-the-call-left-out:
+  id: e9e879ee-cb80-4c1b-ae46-c77a38bceaea
+  path: testing.testcasesketch.in-cli-terms-on-a-named-call-writes-the-command-with-the-changeset-and-root-the-call-left-out
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: inCliTerms on a named call > writes the command, with the changeset and root the call left out
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/commands/cli-call.test.ts
+        symbol: inCliTerms on a named call > writes the command, with the changeset and root the call left out
+  metadata:
+    created_at: 2026-12-30T09:52:01.052Z
+    updated_at: 2026-12-30T09:52:01.052Z
     version: 1
 testing.testcasesketch.in-cli-terms-reads-the-root-path-argument-as-model-and-leaves-other-words-alone:
   id: c93f8cd4-105b-436e-9335-c01df97f8e5c
@@ -84940,6 +85516,24 @@ testing.testcasesketch.proposal-to-spec-changes-uses-the-reviewers-edits-in-plac
     created_at: 2026-12-12T17:09:03.928Z
     updated_at: 2026-12-12T17:09:03.928Z
     version: 1
+testing.testcasesketch.quoted-name-keeps-the-double-quotes-a-suggestion-shows-unless-a-shell-would-read-the-name-as-more-70131787:
+  id: 78a1c9fd-d0a1-4109-8052-78a3f1f24095
+  path: testing.testcasesketch.quoted-name-keeps-the-double-quotes-a-suggestion-shows-unless-a-shell-would-read-the-name-as-more-70131787
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: quotedName > keeps the double quotes a suggestion shows, unless a shell would read the name as more than a name
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/commands/cli-call.test.ts
+        symbol: quotedName > keeps the double quotes a suggestion shows, unless a shell would read the name as more than a name
+  metadata:
+    created_at: 2026-12-30T10:26:11.213Z
+    updated_at: 2026-12-30T10:26:11.213Z
+    version: 1
 testing.testcasesketch.quotes-url-matches-cbms-parameters-against-a-template-substitution-or-a-literal-segment:
   id: 27af5bba-1dd5-49d3-b070-7a911e0fe82b
   path: testing.testcasesketch.quotes-url-matches-cbms-parameters-against-a-template-substitution-or-a-literal-segment
@@ -93687,6 +94281,24 @@ testing.testcasesketch.shared-use-on-a-card-2362-says-nothing-of-a-symbol-one-fi
   metadata:
     created_at: 2026-12-22T21:07:45.183Z
     updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
+testing.testcasesketch.shell-word-writes-a-word-a-posix-shell-reads-back-as-it-was:
+  id: 00a06178-d6ca-45e7-b539-a24678f0c44a
+  path: testing.testcasesketch.shell-word-writes-a-word-a-posix-shell-reads-back-as-it-was
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: shellWord > writes a word a POSIX shell reads back as it was
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/commands/cli-call.test.ts
+        symbol: shellWord > writes a word a POSIX shell reads back as it was
+  metadata:
+    created_at: 2026-12-30T09:52:01.052Z
+    updated_at: 2026-12-30T09:52:01.052Z
     version: 1
 testing.testcasesketch.shipped-integration-entries-holds-every-dr-named-entry-the-current-integrations-ship-so-a-later-8c799b34:
   id: bcd55fb4-6ffd-4c3c-b5f3-1e3c7e493932
@@ -105130,6 +105742,78 @@ testing.testcasesketch.to-plugin-agent-keeps-the-sources-tool-list-as-it-is-rena
   metadata:
     created_at: 2026-12-13T20:57:21.821Z
     updated_at: 2026-12-13T20:57:21.821Z
+    version: 1
+testing.testcasesketch.tool-calls-in-finds-a-call-with-a-placeholder-or-a-shorthand-and-reads-no-arguments-from-it:
+  id: e1cb2ba7-cfb4-4be5-91e6-4905e34f70b4
+  path: testing.testcasesketch.tool-calls-in-finds-a-call-with-a-placeholder-or-a-shorthand-and-reads-no-arguments-from-it
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: toolCallsIn > finds a call with a placeholder or a shorthand, and reads no arguments from it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/commands/cli-call.test.ts
+        symbol: toolCallsIn > finds a call with a placeholder or a shorthand, and reads no arguments from it
+  metadata:
+    created_at: 2026-12-30T09:52:01.052Z
+    updated_at: 2026-12-30T09:52:01.052Z
+    version: 1
+testing.testcasesketch.tool-calls-in-reads-a-call-written-as-json-with-the-ids-or-from-it-leaves-to-the-caller:
+  id: c191a1e6-9afe-4796-aacc-d7a232b25e5a
+  path: testing.testcasesketch.tool-calls-in-reads-a-call-written-as-json-with-the-ids-or-from-it-leaves-to-the-caller
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: toolCallsIn > reads a call written as JSON, with the ids or from it leaves to the caller
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/commands/cli-call.test.ts
+        symbol: toolCallsIn > reads a call written as JSON, with the ids or from it leaves to the caller
+  metadata:
+    created_at: 2026-12-30T09:52:01.052Z
+    updated_at: 2026-12-30T09:52:01.052Z
+    version: 1
+testing.testcasesketch.tool-calls-in-reads-a-call-written-as-prose-or-in-parentheses:
+  id: 5af6e2a7-2d29-4f66-8205-37575815033b
+  path: testing.testcasesketch.tool-calls-in-reads-a-call-written-as-prose-or-in-parentheses
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: toolCallsIn > reads a call written as prose or in parentheses
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/commands/cli-call.test.ts
+        symbol: toolCallsIn > reads a call written as prose or in parentheses
+  metadata:
+    created_at: 2026-12-30T09:52:01.052Z
+    updated_at: 2026-12-30T09:52:01.052Z
+    version: 1
+testing.testcasesketch.tool-calls-in-takes-a-tool-named-alone-or-with-a-hint-about-an-argument-for-no-call:
+  id: aab63778-18cb-4a00-b0c9-fcbafdf6cc0c
+  path: testing.testcasesketch.tool-calls-in-takes-a-tool-named-alone-or-with-a-hint-about-an-argument-for-no-call
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: toolCallsIn > takes a tool named alone, or with a hint about an argument, for no call
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/commands/cli-call.test.ts
+        symbol: toolCallsIn > takes a tool named alone, or with a hint about an argument, for no call
+  metadata:
+    created_at: 2026-12-30T09:52:01.052Z
+    updated_at: 2026-12-30T09:52:01.052Z
     version: 1
 testing.testcasesketch.tool-descriptions-state-the-accepted-shapes-1742-changeset-create-names-its-arguments-and-says-it-150214b0:
   id: 376527b3-cf66-4f56-ad47-2b4c0e886206
