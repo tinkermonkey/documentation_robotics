@@ -133,6 +133,11 @@ describe("a landing keeps each element's values its own, in any order of moves a
           mine.set(link, { from, to, places: [...(mine.get(link)?.places ?? []), at], ...(to === null && step?.includes(": move ") ? { hidden: true } : {}) });
         }
       }
+      // What an unstage took back is no edit any more. Only then: one that staging lost must show.
+      if (/^(plan|next): (half-swap|unstage)/.test(order.findLast((line) => /^(plan|next): /.test(line)) ?? "")) {
+        const notes = (await w.staged(changeset)).map((change) => change.after?.properties?.note);
+        for (const [link, { to }] of mine) if (to && !notes.includes(to)) mine.delete(link);
+      }
     };
 
     const act = async (side: "plan" | "base", kinds: string[], changeset = "plan"): Promise<void> => {

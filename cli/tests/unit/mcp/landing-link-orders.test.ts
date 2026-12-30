@@ -184,6 +184,19 @@ describe("a link the base made on an element the plan replaced", () => {
   });
 });
 
+describe("a link of an element the plan moves back to its first id", () => {
+  it("comes along when the base has moved the element away since", async () => {
+    await link(THING, "theirs");
+    await w.ok("changeset_commit", { changeset: "plan" });
+    await w.ok("changeset_create", { name: "back", description: "There and back" });
+    await rename(THING, SPARE);
+    await base(() => rename(THING, SPARE), "back");
+    await rename(SPARE, THING);
+    expect(await land({ changeset: "back" })).toBe("landed");
+    expect(await rows()).toEqual([[THING, SELLER, "theirs"]]);
+  });
+});
+
 describe("a link whose removal is left of a swap taken back in part", () => {
   it("is not lost when the base made the swap and the plan then moves its element", async () => {
     await link(THING, "theirs");
@@ -226,6 +239,17 @@ describe("a part takes a move whole", () => {
     expect(await land({ ids: [THIRD] })).toContain(SPARE);
     expect(await land({ ids: [THIRD], crossing: "include" })).toBe("landed");
     expect(Object.keys(await w.places("base"))).toContain(SPARE);
+  });
+});
+
+describe("a part of a move onto an id the plan deletes and the base has emptied", () => {
+  it("is refused with the other half's id", async () => {
+    await w.ok("model_delete", { id: THING });
+    await base(() => w.ok("model_delete", { id: THING }));
+    await rename(OTHER, THING);
+    expect(await land({ ids: [OTHER] })).toContain(THING);
+    expect(await land({ ids: [OTHER], crossing: "include" })).toBe("landed");
+    expect(await w.places("base")).toMatchObject({ [THING]: { who: "other" } });
   });
 });
 

@@ -19,7 +19,7 @@ import { ChangesetGraph } from "../../core/changeset-graph.js";
 import { changedFields } from "../../core/changeset-summary.js";
 import type { Changeset, StagedChange } from "../../core/changeset.js";
 import { Element } from "../../core/element.js";
-import { type LinkEnds, linkEnds, madeOnEnds } from "../../core/link-ends.js";
+import { endReader, type LinkEnds, linkEnds, madeOnEnds, rowsOfLink } from "../../core/link-ends.js";
 import type { StagedKey } from "../../core/staged-changeset-storage.js";
 import { asItLands, landedId, createdAt, fieldsOf, isElementRecord, landingConflicts, mergeStagedChange, takeFields, readLandingMerges, unsentFields, isUnclear, UNCLEAR_HINT, takerOf } from "../../core/landing-merge.js";
 import { Layer } from "../../core/layer.js";
@@ -244,6 +244,8 @@ export async function renameElementId(model: Model, layerName: string, element: 
         ...(source ? { madeOn: source } : {}),
       });
     }
+    const baseLinks = base.getBaseRelationships?.() ?? [];
+    const pathOf = await endReader(base, baseLinks);
     for (const rel of touching) {
       // Who staged the link goes with it under its new ids: an accepted suggestion doesn't become the agent's own edit.
       let origin: (typeof staged)[number]["origin"];
@@ -276,7 +278,8 @@ export async function renameElementId(model: Model, layerName: string, element: 
       );
       if (removed.length > 0) {
         removals.push(...removed);
-        continue;
+        // The base may have moved the link away since, with its element: then there is none there to come back.
+        if (rowsOfLink(baseLinks, after, pathOf).length > 0) continue;
       }
       adds.push({
         type: "relationship-add",

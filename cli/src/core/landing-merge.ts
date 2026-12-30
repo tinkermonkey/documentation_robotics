@@ -431,8 +431,10 @@ export interface PlannedMove<T extends Staged = Staged> {
 export function plannedMoves<T extends Staged>(changes: ReadonlyArray<T>): Array<PlannedMove<T>> {
   const folded = foldStackedUpdates(changes);
   const first = firstChanges(folded);
-  return [...first].flatMap(([path, change]) => {
-    if (!change.after) return [];
+  return [...first].flatMap(([path, earliest]) => {
+    // Where the plan first deleted the element at the new id, and the base had by then none there, the move is an add of its own.
+    const change = earliest.type === "delete" ? folded.find((other) => other.elementId === path && other.type === "add") : earliest;
+    if (!change?.after) return [];
     const from = change.type === "add" ? (change.madeOn ?? movedUnnamed(change, first)) : change.type === "update" ? (takerOf(change) ?? (replacesUnnamed(change) ? movedUnnamed(change, first) : undefined)) : undefined;
     if (!from?.id || !from.path || from.path === path) return [];
     // An edit staged there before it was moved is not what takes it away.
