@@ -1931,7 +1931,7 @@ application.applicationservice.model-update-handler:
   type: applicationservice
   layer_id: application
   name: modelUpdateHandler
-  description: "model_update: updates one element or a list; source fields settle against the element's reference, sourceFile/sourceSymbol (the primary reference) together with addSourceLocation or removeSourceLocation (another); descriptionPatch edits part of a description, and cannot be sent with description; a refusal says where a misplaced field belongs (description and sourceFile are top-level, not under properties) and, for an element a refused add never staged, that it was never staged and to model_add it with its attributes. A field sent again whole that a staged update and the base both changed settles that landing conflict, also when the value is the one the plan already has, and is named in resolvedConflicts (#2711); so does a field set back to the value the plan first found over a newer base value, by a patch too (#2732)."
+  description: "model_update: updates one element or a list; source fields settle against the element's reference, sourceFile/sourceSymbol (the primary reference) together with addSourceLocation or removeSourceLocation (another); descriptionPatch edits part of a description, and cannot be sent with description; a refusal says where a misplaced field belongs (description and sourceFile are top-level, not under properties) and, for an element a refused add never staged, that it was never staged and to model_add it with its attributes. A field sent again whole that a staged update and the base both changed settles that landing conflict, also when the value is the one the plan already has, and is named in resolvedConflicts (#2711); so does a field set back to the value the plan first found over a newer base value, by a patch too (#2732). A refused update, alone or in a list, rereads the cached model once the call ends, so reads show what is stored (#2893); later items of the same list still see what the refused one left (#2905)."
   attributes:
     serviceType: synchronous
   source_reference:
@@ -1941,8 +1941,8 @@ application.applicationservice.model-update-handler:
         symbol: modelUpdateHandler
   metadata:
     created_at: 2026-11-20T15:05:59.974Z
-    updated_at: 2026-12-29T02:37:59.434Z
-    version: 4
+    updated_at: 2026-12-30T11:19:54.738Z
+    version: 5
 application.applicationservice.model-validate-handler:
   id: 7c10c265-c707-4edc-8243-793f3aa6ed24
   path: application.applicationservice.model-validate-handler
