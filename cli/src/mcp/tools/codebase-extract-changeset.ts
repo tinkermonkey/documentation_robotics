@@ -146,7 +146,8 @@ export async function earlierRecordNotUpdated(call: {
   const { head, base, since, plan, layers } = call;
   for (const { id, name, record, purpose, plan: of } of await asBuiltRuns(call.projectRoot, call.manager)) {
     if (id === call.current || (record.since !== since && record.base !== base)) continue;
-    if (name === call.named) continue;
+    // With the whole range's record named, an older one of the whole range is one that record took over from.
+    if (call.named && !record.limitedTo) continue;
     const inHistory = record.gitHead === head || call.isAncestor(record.gitHead, head);
     // A commit the base already had is another branch's work, unless the record was read from this very base.
     const ofThisWork = inHistory ? record.base === base || record.gitHead === head || !call.isAncestor(record.gitHead, base) : call.wasTip(record.gitHead);

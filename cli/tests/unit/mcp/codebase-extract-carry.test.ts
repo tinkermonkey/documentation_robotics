@@ -917,6 +917,12 @@ describe("an earlier record a run leaves as it was is named (#2914)", () => {
     const limited = await run({ files: [SERVICE_FILE] });
     expect(limited.changesetChosen).toContain(`'${first.changeset.name}' holds an earlier record of this range`);
     expect(limited.changesetChosen).toContain("it is of the whole range, and this run is limited by files");
+    // Once a later run of the whole range made its own record, the message names that one and the earlier one is left out.
+    const second = await run({ changeset: "second", decide: [ENTITY] });
+    await commitCode();
+    const after = await run({ files: [SERVICE_FILE] });
+    expect(after.message).toContain(`'${second.changeset.name}', the record of the whole range, is unchanged`);
+    expect(after.changesetChosen ?? "").not.toContain("earlier record");
   }, SLOW);
 
   it("says nothing of a record of another range", async () => {

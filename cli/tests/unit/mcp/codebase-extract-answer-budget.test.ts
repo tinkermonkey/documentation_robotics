@@ -217,6 +217,9 @@ describe("a large run fits 15 KB (#2911)", () => {
     expect(folded.scope.files).toEqual({ read: 292 });
     expect(folded.scope.filesList).toContain('list: "rangeFiles"');
     expect(bytesOf(folded)).toBeLessThanOrEqual(1024);
+    // A run waiting for Tier 1 saves no record, so no fold points at its list.
+    const warming = foldForSize({ ...answer, warming: true, scope: { read: { total: 30, files: [...files, ...files, ...files] } } }, 1024) as any;
+    expect(warming.scope.read.files).toHaveLength(30);
   });
 
   it("says once what an answer says twice before it is over", () => {

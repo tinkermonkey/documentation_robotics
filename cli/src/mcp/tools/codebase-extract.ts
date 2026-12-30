@@ -1827,7 +1827,8 @@ const SIZE_FOLDS: Array<{
     fold: (answer) => {
       const scope = answer.scope as Pick<RangeCoverage, "read" | "notRead"> | undefined;
       const lists = [scope?.read, ...Object.values(scope?.notRead ?? {})];
-      if (!lists.some((list) => (list?.files.length ?? 0) > COMPACT_ATTENTION)) return undefined;
+      // A run waiting for Tier 1 saves no record, so it has no list to read the files from.
+      if (answer.warming || !lists.some((list) => (list?.files.length ?? 0) > COMPACT_ATTENTION)) return undefined;
       return { ...answer, scope: { ...scope, ...shortRangeRead(scope!, COMPACT_ATTENTION) } };
     },
   },
@@ -6601,7 +6602,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                 "Nothing was staged or recorded. Read the held items' counts and symbols, then call codebase_extract again with the same decide items and confirm: true to apply them, or with narrower items.",
               ],
           };
-          return jsonResult(args.detail === "full" ? onlyHeld : foldedCompact(onlyHeld, "send fewer decide items in a call"), { compact: true });
+          return jsonResult(args.detail === "full" ? onlyHeld : foldedCompact(onlyHeld, "send fewer decide items in a call, or a smaller limit"), { compact: true });
         }
 
         // Everything staged in one write: adds, updates (an update of an element this changeset
@@ -7341,7 +7342,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           // Held to the budget as a run's answer is (#2911): its pointers are made the preview's own before the fold, and after it.
           const heldToBudget = (answer: Record<string, unknown>) => {
             if (args.detail === "full") return asPreviewReads(preview, foldForSize(asPreviewReads(preview, answer), FULL_BUDGET_BYTES, { full: true }));
-            return asPreviewReads(preview, foldedCompact(asPreviewReads(preview, answer), "read a section at a time with list"));
+            const instead = preview ? "preview fewer decide items at a time, without verbose or a large limit" : "repeat the call once Tier 1's cache is filled";
+            return asPreviewReads(preview, foldedCompact(asPreviewReads(preview, answer), instead));
           };
           return jsonResult(
             heldToBudget({
