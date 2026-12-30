@@ -395,7 +395,7 @@ function names(text: string | null | undefined, symbol: string): boolean {
  * and names its title (the last segment of `suite > case`) or class, or it names only a file. Null
  * when the file no longer names it: that is drift.
  */
-function testSketchStillThere(files: string[], symbol: string | undefined, input: LayerVerifyInput, matched: ReadonlyMap<string, LayerVerifyEntry>): { reason: string; to_check: string } | null {
+function testSketchStillThere(files: string[], symbol: string | undefined, input: LayerVerifyInput, matched: ReadonlyMap<string, LayerVerifyEntry>): Omit<NotCheckedElement, "id"> | null {
   if (!files.some((f) => input.fileExists(f))) return null;
   if (!symbol) {
     return {
@@ -405,14 +405,21 @@ function testSketchStillThere(files: string[], symbol: string | undefined, input
   }
   const title = (symbol.split(/\s*>\s*/).filter(Boolean).pop() ?? symbol).trim();
   // Another sketch that already pairs the case: the check pairs a case with one sketch, so this one is a duplicate of it (#2098).
+  // Its name is the last segment of `suite > case`. A dot splits only a symbol that is one code name (`OwnerTests.testShowOwner`):
+  // split in a title, "reads > a.yaml" and "reads > b.yaml" would read as one case, and a deleted test as the other's duplicate.
+  const tail = (t: string) => {
+    const parts = /[\s>]/.test(t.trim()) ? t.split(/\s*>\s*/) : t.split(".");
+    return (parts.filter(Boolean).pop() ?? t).trim();
+  };
   for (const [id, other] of matched) {
     if (!other.symbol || !other.files.some((f) => files.includes(f))) continue;
-    const tail = (t: string) => (t.split(/\s*>\s*|\./).filter(Boolean).pop() ?? t).trim();
     const reads = (a: string, b: string) => ["same", "trailing"].includes(testTitleMatches(a, b) ?? "");
-    if (reads(symbol, other.symbol) || reads(other.symbol, symbol) || tail(symbol) === tail(other.symbol)) {
+    // `Class.method` beside the method's own name, which may hold spaces (a Kotlin backtick name).
+    if (reads(symbol, other.symbol) || reads(other.symbol, symbol) || symbol.endsWith(`.${other.symbol}`) || tail(symbol) === tail(other.symbol)) {
       return {
-        reason: `another sketch (${id}) already pairs this case: the check pairs a case with one sketch, so this one, which names the same case, is left unpaired`,
-        to_check: "keep one of the two sketches for the case, or give this one a title of its own if it covers a different test",
+        reason: "another sketch already pairs this case: the check pairs a case with one sketch, so this one, which names the same case, is left unpaired",
+        to_check: "keep one of the two sketches for the case (duplicate_of, printed as \"duplicate of\", names the other), or give this one a title of its own if it covers a different test",
+        duplicate_of: id,
       };
     }
   }

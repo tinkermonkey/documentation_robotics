@@ -944,3 +944,29 @@ describe("Verify formatters: layers beyond the API layer (#1082)", () => {
     expect(output).toContain("## Summary");
   });
 });
+
+describe("a duplicate test case sketch that was not checked (#2912)", () => {
+  const report: VerifyReport = {
+    ...sampleReport,
+    layers: [
+      {
+        layer: "testing",
+        status: "not_checked",
+        status_text: "Checked none of 2 test case sketches.",
+        coverage: { model_elements: 2, checked: 0, not_checked: 2, code_entries: 0 },
+        checks: "test cases against test case sketches",
+        not_checked: [
+          { reason: "another sketch already pairs this case", count: 2, ids: ["testing.testcasesketch.again", "testing.testcasesketch.other"], duplicate_of: { "testing.testcasesketch.again": "testing.testcasesketch.first" } },
+        ],
+        buckets: { matched: [], in_graph_only: [], in_model_only: [], not_indexed: [], ignored: [] },
+        summary: { matched_count: 0, gap_count: 0, drift_count: 0, not_indexed_count: 0, elements_without_source_ref: 0, elements_not_checked: 2 },
+      },
+    ],
+  };
+
+  it("is printed with the sketch it duplicates, in text and markdown", () => {
+    for (const output of [plain(formatVerifyText(report)), formatVerifyMarkdown(report).replace(/\\/g, "")]) {
+      expect(output).toContain("testing.testcasesketch.again (duplicate of testing.testcasesketch.first), testing.testcasesketch.other");
+    }
+  });
+});

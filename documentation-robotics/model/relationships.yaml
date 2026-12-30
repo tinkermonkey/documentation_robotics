@@ -29037,6 +29037,23 @@
   layer: application
   targetLayer: motivation
   category: structural
+- source: application.applicationfunction.group-page
+  target: data-model.objectschema.not-checked-group
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.group-page
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.group-page
+  target: motivation.requirement.a-verify-answer-spends-its-size-budget-on-the-entries
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.group-planned-test-file-sketch
   target: data-model.objectschema.planned-element-change
   predicate: accesses
@@ -39630,6 +39647,11 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.page-layer-report
+  target: application.applicationfunction.group-page
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.page-layer-report
   target: application.applicationfunction.group-suggestions
@@ -57520,6 +57542,12 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.test-sketch-still-there
+  target: data-model.objectschema.not-checked-element
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.test-sketch-still-there
   target: application.applicationfunction.test-title-matches
   predicate: depends-on
   layer: application
@@ -73114,6 +73142,18 @@
   category: structural
 - source: testing.testcasesketch.a-direct-call-into-modelled-code-is-a-suggested-link-2387-keeps-a-call-the-range-changed-among-the-b26846fb
   target: application.applicationfunction.plan-relationships
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-duplicate-test-case-sketch-that-was-not-checked-2912-is-printed-with-the-sketch-it-duplicates-in-f58810d9
+  target: application.applicationfunction.format-layers-markdown
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-duplicate-test-case-sketch-that-was-not-checked-2912-is-printed-with-the-sketch-it-duplicates-in-f58810d9
+  target: application.applicationfunction.format-layers-text
   predicate: tests
   layer: testing
   targetLayer: application
@@ -100118,6 +100158,30 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.codebase-verify-on-a-large-model-with-many-duplicate-test-case-sketches-2912-holds-as-many-entries-4fa42ff5
+  target: application.applicationfunction.verify-layers
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-verify-on-a-large-model-with-many-duplicate-test-case-sketches-2912-holds-as-many-entries-4fa42ff5
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-verify-on-a-large-model-with-many-duplicate-test-case-sketches-2912-says-which-sketch-each-280e042b
+  target: application.applicationfunction.verify-layers
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-verify-on-a-large-model-with-many-duplicate-test-case-sketches-2912-says-which-sketch-each-280e042b
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.codebase-verify-on-an-index-stale-in-some-files-2603-answers-holds-the-entries-in-stale-files-out-154de5d5
   target: application.applicationservice.create-codebase-verify-handler
   predicate: tests
@@ -114452,6 +114516,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.layer-verify-1082-does-not-take-a-titles-last-dot-as-the-start-of-its-name-a-deleted-test-stays-ed2c0c73
+  target: application.applicationfunction.verify-layers
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.layer-verify-1082-has-a-check-for-every-verifiable-layer-but-api
   target: application.applicationfunction.verify-layers
   predicate: tests
@@ -114501,6 +114571,12 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.layer-verify-1082-lists-a-test-sketch-the-file-still-names-and-one-that-names-only-a-file-as-not-4cde2d6e
+  target: application.applicationfunction.verify-layers
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.layer-verify-1082-reads-a-duplicate-class-method-sketch-as-one-when-the-methods-name-holds-spaces-cfd45f34
   target: application.applicationfunction.verify-layers
   predicate: tests
   layer: testing
