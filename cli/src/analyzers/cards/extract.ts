@@ -360,6 +360,8 @@ export interface ExtractionGraph {
   testFiles?: string[];
   /** Test files that are there and could not be read: none of their cases is extracted. */
   testFilesNotRead?: string[];
+  /** Why git couldn't list the project's files, so a full run looked for no test file the graph holds no node for. */
+  testFilesUnlisted?: string;
   /** For each of those files: the titles of its cases alone, so a title that is only a suite's is not a test (#1589). */
   testCaseTitles?: Record<string, string[]>;
   /** And the titles of their suites alone (a `describe`). */

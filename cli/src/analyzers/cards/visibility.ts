@@ -155,7 +155,7 @@ export function isExportedIn(fileText: string, name: string, member = false): bo
     if (!declared.length) return undefined;
     return !declared.some((m) => m[2] === "#" || /\bprivate\b/.test(m[1]));
   }
-  const declared = [...fileText.matchAll(new RegExp(`^[ \\t]*(export[ \\t]+(?:default[ \\t]+)?)?(?:(?:declare|async|abstract)[ \\t]+)*(?:function\\b[ \\t]*\\*?|class|interface|type|enum|namespace|const|let|var)[ \\t]*${n}(?![\\w$])`, "gm"))];
+  const declared = [...fileText.matchAll(new RegExp(`^[ \\t]*(export[ \\t]+(?:default[ \\t]+)?)?(?:(?:declare|async|abstract)[ \\t]+)*(?:function\\b[ \\t]*\\*?|class|interface|type|enum|namespace|const[ \\t]+enum\\b|const|let|var)[ \\t]*${n}(?![\\w$])`, "gm"))];
   if (!declared.length) return undefined;
   return declared.some((m) => !!m[1]) || exportedElsewhere(fileText, name);
 }

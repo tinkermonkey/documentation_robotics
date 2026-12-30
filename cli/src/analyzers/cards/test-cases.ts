@@ -289,7 +289,7 @@ export function quotesUrl(source: string, routePath: string, method: string | nu
   return false;
 }
 
-const NOT_INDEXED: NotFollowed = { reason: "the code graph holds no node for this file, so the calls its cases make are not read: index the code again (codebase_index), or read them and add the links" };
+const NOT_INDEXED: NotFollowed = { reason: "the code graph holds no node for this file, so the calls its cases make are not read: read them and add the links (indexing again helps only if the file is newer than the index)" };
 
 function note(card: SymbolCard, call: string, reason: string): void {
   if (!card.notFollowed?.some((n) => n.call === call && n.reason === reason)) (card.notFollowed ??= []).push({ call, reason });
@@ -569,11 +569,12 @@ export async function collectJsTestCases(
      * this file, never the production function of the same name; a value or an import, never the helper;
      * a parameter or a factory's value, never the production function that happens to share the name.
      */
-    const expand = (r: CallRow, body: ScopedBody | undefined, depth: number, seen: Set<unknown>, out: CallRow[], unsure?: (name: string, reason: string) => void): void => {
+    const expand = (r: CallRow, body: ScopedBody | undefined, depth: number, seen: Set<unknown>, out: CallRow[], unsure?: (name: string, reason: string) => void, helperAt?: (calleeQn: string, name: string, followed: boolean) => void): void => {
       const name = r.type === "CALLS" && r.callee && !r.callee.includes(".") ? r.callee : null;
       const meaning = name ? body?.means(name) : undefined;
       if (r.type === "CALLS" && r.calleeFile === file) {
-        if (depth >= HELPER_DEPTH) return unsure?.(name ?? r.calleeName, `it is a helper more than ${HELPER_DEPTH} helpers deep from the case, so what it calls is not followed`);
+        if (depth >= HELPER_DEPTH) return helperAt?.(r.calleeQn, name ?? r.calleeName, false);
+        helperAt?.(r.calleeQn, name ?? r.calleeName, true);
         const spelled = r.callee ? calledName(r.callee) : "";
         // Called on an object: the graph drops a receiver it can't name, and then writes the bare name.
         const onObject = !name || (!!body && !meaning);
@@ -597,7 +598,7 @@ export async function collectJsTestCases(
           for (const h of rowsByCaller.get(r.calleeQn) ?? []) {
             // The graph's node holds the calls of every function of this name: only those this one makes.
             if (helper && defined > 1 && !makes(helper, h)) continue;
-            expand(h, helper, depth + 1, seen, out, unsure);
+            expand(h, helper, depth + 1, seen, out, unsure, helperAt);
           }
         }
         return;
@@ -678,6 +679,9 @@ export async function collectJsTestCases(
       targetsOf.get(symbol)!.set(key, p);
       wayOf.get(symbol)!.set(key, by);
     };
+    // The helpers each case's calls go into, and the ones only reached past the depth: a case that also calls one nearer follows it.
+    const followed = new Set<string>();
+    const tooDeep = new Map<string, { symbol: ExtractedSymbol; name: string }>();
     for (const r of moduleRows) {
       let way: "byName" | "byLine" | "byFile" = "byName";
       const route = r.type === "HTTP_CALLS" ? routeOf(r) : null;
@@ -696,9 +700,17 @@ export async function collectJsTestCases(
       }
       for (const hit of hits) {
         const out: CallRow[] = [];
-        expand(r, scopes.bodyOf(hit.call), 0, new Set(), out, (name, reason) => note(hit.symbol.card, name, reason));
+        const helperAt = (calleeQn: string, name: string, near: boolean) => {
+          const key = `${hit.symbol.qualifiedName}\u0000${calleeQn}`;
+          if (near) followed.add(key);
+          else tooDeep.set(key, { symbol: hit.symbol, name });
+        };
+        expand(r, scopes.bodyOf(hit.call), 0, new Set(), out, (name, reason) => note(hit.symbol.card, name, reason), helperAt);
         for (const p of out) link(p, hit.symbol, way, byName.includes(hit) ? "byName" : byLine.includes(hit) ? "byLine" : "byFile");
       }
+    }
+    for (const [key, { symbol, name }] of tooDeep) {
+      if (!followed.has(key)) note(symbol.card, name, `it is a helper more than ${HELPER_DEPTH} helpers deep from the case, so what it calls is not followed`);
     }
     /** Whether the file mocks the module a class is imported from, or the one it is in. */
     const mocked = (from: string, classFile: string): boolean =>

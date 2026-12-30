@@ -71,7 +71,7 @@
 import { recordedRejections } from "../../analyzers/recorded-rejections.js";
 import { ignoreRecordBaseIndex } from "../../core/changeset-base-index.js";
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { mkdir, readdir, rename, rm, writeFile } from "node:fs/promises";
 import { atomicWrite } from "../../utils/file-io.js";
 import path from "node:path";
@@ -2786,23 +2786,29 @@ function changedSections(
   };
 }
 
-/** When a commit was made (epoch ms); undefined outside git. */
-function committedAt(codebaseRoot: string, commit: string | null | undefined): number | undefined {
-  const r = commit ? spawnSync("git", [...GIT_READ_CONFIG, "show", "-s", "--format=%ct", commit], { cwd: codebaseRoot, encoding: "utf-8", stdio: "pipe", timeout: 15_000 }) : undefined;
-  return r && !r.error && r.status === 0 ? Number(r.stdout.trim()) * 1000 : undefined;
+/** When a file was last written (epoch ms): by an edit, committed or not, or by a checkout. Undefined when it isn't there. */
+function writtenAt(codebaseRoot: string, file: string): number | undefined {
+  try {
+    return statSync(path.join(codebaseRoot, file)).mtimeMs;
+  } catch {
+    return undefined;
+  }
 }
 
-/** The JS/TS test files of a codebase that `.cbmignore` doesn't leave out: what a full run is asked to read. None outside git. */
-function codebaseTestFiles(codebaseRoot: string, list: typeof readCodebaseFiles = readCodebaseFiles): string[] {
-  const tests = list(codebaseRoot).files.filter((file) => isJsTestFile(file, false));
+/** The JS/TS test files of a codebase that `.cbmignore` doesn't leave out: what a full run is asked to read. None, with git's reason, when git can't list them. */
+function codebaseTestFiles(codebaseRoot: string, list: typeof readCodebaseFiles = readCodebaseFiles): { files: string[]; error?: string } {
+  const listed = list(codebaseRoot);
+  const tests = listed.files.filter((file) => isJsTestFile(file, false));
   const ignored = cbmIgnored(codebaseRoot, tests);
-  return tests.filter((file) => !ignored.has(file));
+  return { files: tests.filter((file) => !ignored.has(file)), ...(listed.error ? { error: listed.error } : {}) };
 }
 
-/** A run's test files that could not be read, so it says which cases it lacks (#2790). */
-function testFilesNotRead(files: string[] | undefined): Record<string, unknown> {
-  if (!files?.length) return {};
-  return { testFilesNotRead: { total: files.length, files: files.slice(0, 5), ...(files.length > 5 ? { more: 'list: "testFilesNotRead" has them all.' } : {}), note: "These test files are there and could not be read (permissions, or a link out of the project): their test cases are not in this run." } };
+/** A run's test files that could not be read or looked for, so it says which cases it may lack (#2790). */
+function testFilesNotRead({ testFilesNotRead: files, testFilesUnlisted: unlisted }: ExtractionGraph): Record<string, unknown> {
+  const notListed = unlisted ? `Git couldn't list the project's files (${unlisted.slice(0, 200)}), so test files the code graph holds no node for were not looked for: their test cases are not in this run.` : undefined;
+  if (!files?.length) return notListed ? { testFilesNotRead: { note: notListed } } : {};
+  const notReadNote = "These test files are there and could not be read (permissions, or a link out of the project): their test cases are not in this run.";
+  return { testFilesNotRead: { total: files.length, files: files.slice(0, 5), ...(files.length > 5 ? { more: 'list: "testFilesNotRead" has them all.' } : {}), note: notListed ? `${notReadNote} ${notListed}` : notReadNote } };
 }
 
 /** The next step for symbols recorded as not elements that the range made reachable from other files (#2800): read, nothing staged. */
@@ -5928,11 +5934,12 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             extraction = await startActiveSpan(
               "codebase_extract.read",
               async (span) => {
+                // A full run reads every test file of the codebase, the ones the graph holds no node for too (#2790).
+                const tests = searched ? undefined : codebaseTestFiles(codebaseRoot, deps.codebaseFiles);
                 const read = await backend!.extract!(projectRoot, {
                   codebaseRoot,
                   ...(searched ? { files: searched } : {}),
-                  // A full run reads every test file of the codebase, the ones the graph holds no node for too (#2790).
-                  ...(searched ? {} : { alsoReadTestFiles: codebaseTestFiles(codebaseRoot, deps.codebaseFiles) }),
+                  ...(tests ? { alsoReadTestFiles: tests.files } : {}),
                   ...(carriedNodes ? { carried: carriedNodes } : {}),
                   checkFiles: [...checkFiles],
                   // The whole range's code files, so a run over some of them can still say whether a callee's own code changed (#2721).
@@ -5943,6 +5950,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                   ...(crossRepo ? { crossModel: true } : {}),
                 });
                 setSpanAttribute(span, "extract.symbols", read.symbols.length);
+                if (tests?.error) read.testFilesUnlisted = tests.error;
                 return read;
               },
               {
@@ -6002,6 +6010,14 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                 return text;
               },
             };
+            // What the base held of every changed file with a symbol: a symbol decided after this run is compared with it too (#2800).
+            const renamed = new Map([...changes.deleted].flatMap(([from, to]) => (to ? [[to, from] as const] : [])));
+            const compared = new Set(extraction.symbols.flatMap((s) => {
+              const file = normFile(s.card.file_path);
+              return file && changes!.changed.has(file) ? [renamed.get(file) ?? file] : [];
+            }));
+            changes.readAtBase?.(compared);
+            for (const file of compared) changes.fileAtBase!(file);
           }
         }
         const dirtyNow = saves ? await uncommittedFileHashes(codebaseRoot, (f) => savedRunSees(f) || f in reader.files) : null;
@@ -6130,7 +6146,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
               decidedBefore,
               rangeChanged,
               saved ? (file) => saved.run.files[file]?.text : (file) => reader.text(file),
-              committedAt(codebaseRoot, head)
+              (file) => writtenAt(codebaseRoot, file)
             )
           : null;
         const leftOut = inRangeNotElements && leftOutOfRange(inRangeNotElements);
@@ -7525,7 +7541,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
               ...rejectSection(),
               ...helpersSection(),
               ...notFollowedSection(),
-              ...testFilesNotRead(extraction.testFilesNotRead),
+              ...testFilesNotRead(extraction),
               ...(ignore ? { ignoreCandidates: ignore } : {}),
               ...notElementsResult(onDisk, plan.skipped, [], 0, MAX_LISTED, undefined, leftOut),
               ...notRelationshipsResult(onDisk, relationshipsSkipped, [], 0),
@@ -8535,7 +8551,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                   layout
                 ),
             ...notFollowedSection(),
-            ...testFilesNotRead(extraction.testFilesNotRead),
+            ...testFilesNotRead(extraction),
             ...(planned.unwiredTests.length || inferredTests || planned.sharedTestHelpers.length
               ? {
                   testLinks: {
@@ -8882,7 +8898,7 @@ export const codebaseExtractTool: McpToolDefinition<typeof inputSchema> = {
     "Stages only what you decided and what differs from the model (matched by source file and symbol): new symbols are cards with a suggestion, and what the code says about an element the model has is a suggested update (suggestedUpdates), neither staged until you decide. " +
     "A run saves what it read, in this checkout's git-ignored .dr/ (source text of the files it read included): a later call that decides, accepts, rejects or previews is planned from it and reads no code (scope.savedRun), unless the code was indexed again at the same commit with no file it read changed. " +
     "What it decides on a file that changed since that run waits, listed in waiting with the call that reads the file, and the call's other decisions apply; unjudged lists elements whose files that run did not read. " +
-    "Relationships (from calls and other CBM edges, and tests links inferred from a test file's name) and deletions are suggestions: suggested.links lists each relationship with its evidence (the edge, call sites, resolution confidence) and candidateDeletes each element with code that is gone (file-deleted, symbol-missing, ...), and nothing is staged for either until you accept it, in bulk, with acceptLinks (by edge, predicate, files, source, target, minConfidence, keys or all) or acceptDeletes (by evidence, files, ids or all), as your own decision (origin agent); list: \"suggestedLinks\" with linkFilter reads them by the same conditions. A test case's tests links are calls its code makes, so setup calls are among them, and notFollowed (on an open card; list: \"notFollowed\" after it is decided) names calls that could not be followed, not all of them: read the case. A since run also says, on each suggested delete, where its symbol is declared now (movedTo) or which of its locations are not found gone (otherLocations), why each element the plan deletes is not suggested (plannedDeletesNotSuggested), and lists the model's links that a call supported at since and none does now (linksToCheck): to check against the code, never drift and never staged. since (a git ref) limits it to " +
+    "Relationships (from calls and other CBM edges, and tests links inferred from a test file's name) and deletions are suggestions: suggested.links lists each relationship with its evidence (the edge, call sites, resolution confidence) and candidateDeletes each element with code that is gone (file-deleted, symbol-missing, ...), and nothing is staged for either until you accept it, in bulk, with acceptLinks (by edge, predicate, files, source, target, minConfidence, keys or all) or acceptDeletes (by evidence, files, ids or all), as your own decision (origin agent); list: \"suggestedLinks\" with linkFilter reads them by the same conditions. A test case's tests links are calls its code makes, so setup calls are among them, and notFollowed (on an open card; list: \"notFollowed\" after it is decided) names calls that could not be followed, not all of them: read the case. testFilesNotRead names test files a full run could not read. A since run also says, on each suggested delete, where its symbol is declared now (movedTo) or which of its locations are not found gone (otherLocations), why each element the plan deletes is not suggested (plannedDeletesNotSuggested), and lists the model's links that a call supported at since and none does now (linksToCheck): to check against the code, never drift and never staged. It counts in notElements.inRange the changed symbols decided not to be elements (list: \"notElementsInRange\"; read nowExported first). since (a git ref) limits it to " +
     "files changed since then, for verifying a branch (read the diff and the code too: a change no card shows is yours to find and stage): its cards are the symbols the range changed, and the symbols it did not touch are counted " +
     "(undecided.untouched; view: {changed: false} lists them). With a plan active before a since run, or named with plan (a staged changeset's id or name), planCoverage pairs the plan's elements with the as-built side as changeset_verify does (id, name, source file and symbol; a probable pairing says why) and lists those with " +
     "no as-built element yet, with the cards that could be them. " +

@@ -1089,8 +1089,9 @@ AI (@cf/cloudflare/clef, account …3f9a)`); `next` tells the agent to relay it.
    run waits. When a `since` run has fewer cards than its range changed, `notElements.inRange` counts the
    symbols of the range that earlier decisions left out, and `list: "notElementsInRange"` gives each with
    its recorded reason and what changed: `now exported` (a JS/TS symbol the base declared without
-   exporting it, also named in `inRange.nowExported`), `added` or `edited`. The records stand: read the
-   ones that may be elements now and decide them again. `files` is a file, a folder or a
+   exporting it), `added` or `edited`. `inRange.nowExported` names the newly exported ones decided before
+   their file was last written. The records stand: read the ones that may be elements now and decide
+   them again. `files` is a file, a folder or a
    glob relative to the codebase root (`docs/**`, `scripts/`): every undecided card of the last run
    in matching files is recorded, as if each were named; an element the extraction already staged for
    a card in those files is decided, so it stays staged and the item counts it (`staged`; reject its
@@ -1154,7 +1155,7 @@ What it stages is only what differs from the model, the base plus the extraction
   `notFollowed` what could not be followed (not all of it); `list: "notFollowed"` reads it after the case is
   decided, as something to check, never drift. A pytest test's call through an import of its own
   (`from tools import docker as d`, then `d.container_logs()`) is read from its text, since the code graph
-  holds no edge for some of them. A link says the
+  holds no edge for some of them; a name the test binds or patches itself suggests nothing. A link says the
   case's code makes the call, not that the call is what the case tests.
 - **A route is matched to the operation its handler already names.** A model often names an operation
   by its handler function (`list_proposals`) with `http_method` and `http_path` attributes. The route

@@ -722,7 +722,7 @@ async function verifyLayer(
       notChecked++;
       uncompared.push({
         id: e.id,
-        reason: "JavaScript and TypeScript test cases are read only from the test files the analyzer indexed, and the check did not read this one",
+        reason: "the check reads JavaScript and TypeScript test cases only from the test files the analyzer indexed, and it did not read this one",
         to_check: "read the test file for the case, then check the sketch against it",
       });
       continue;

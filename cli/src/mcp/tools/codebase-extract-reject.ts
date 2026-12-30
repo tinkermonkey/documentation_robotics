@@ -167,8 +167,8 @@ export function notElementsInRange(
   notElements: DecisionsFile["notElements"],
   range: Pick<CodeChangesResult, "changed" | "deleted" | "fileAtBase" | "readAtBase">,
   textNow: (file: string) => string | null | undefined,
-  /** When the range's last commit was made (epoch ms): a decision recorded after it was made with this code to read. */
-  committedAt?: number
+  /** When a file was last written (epoch ms): a decision recorded after that was made with this code to read. */
+  writtenAt: (file: string) => number | undefined = () => undefined
 ): { rows: LeftOutSymbol[]; answered: Set<LeftOutSymbol> } {
   const renamedFrom = new Map([...range.deleted].flatMap(([from, to]) => (to ? [[to, from] as const] : [])));
   const atBase = (file: string) => renamedFrom.get(file) ?? file;
@@ -199,8 +199,8 @@ export function notElementsInRange(
     const { symbol, how, reason, at } = notElements[key];
     const row = { symbol, file: r.file, how, reason, changed };
     rows.push(row);
-    // A commit's time is to the second: a record within that second may be from just before it.
-    if (committedAt !== undefined && Date.parse(at) >= committedAt + 1000) answered.add(row);
+    const written = writtenAt(r.file);
+    if (written !== undefined && Date.parse(at) >= written) answered.add(row);
   }
   const order = (row: LeftOutSymbol) => RANGE_CHANGES.indexOf(row.changed);
   return { rows: rows.sort((a, b) => order(a) - order(b) || a.file.localeCompare(b.file) || a.symbol.localeCompare(b.symbol)), answered };

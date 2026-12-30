@@ -153,8 +153,13 @@ truly does not apply with `gap_accept` and the reason (several in one call: `gap
 
 A test case's `tests` links are the calls its code makes, followed through the file's helpers and the
 factories that made what it calls, so setup calls are among them: read the case before you accept. An open
-card says in `notFollowed` calls that could not be followed. It doesn't list every one: a method called on a
-value, or a factory imported from a package, may not be seen.
+card says in `notFollowed` calls that could not be followed, and `list: "notFollowed"` still reads them once
+the case is decided: check them in the test, they are not drift. It doesn't list every one: a method called
+on a value, or a factory imported from a package, may not be seen.
+
+A `since` run also counts, in `notElements.inRange`, the symbols it changed that were decided not to be
+elements. `list: "notElementsInRange"` gives each with its reason and what changed. Read the ones now
+exported first (`inRange.nowExported`): model the one that is an element now.
 
 A `since` run also lists `linksToCheck`: links of the model that a call supported at `since` and none
 does now. Read each caller (`stillUsed` says what may still hold the link) and `relationship_delete`

@@ -102,15 +102,36 @@ describe("recorded not-an-element decisions a range changed (#2800)", () => {
   }, SLOW);
 });
 
-describe("a decision made after the range's commit (#2800)", () => {
+describe("a decision made with the range's code to read (#2800)", () => {
   it("is not asked about again as newly exported", async () => {
-    // A commit's time is to the second: the decision must be clearly after it.
-    await Bun.sleep(1100);
+    await Bun.sleep(20);
     await call({ clearRejected: ["src/helpers.ts#inline"] });
     await call({ reject: [{ card: "src/helpers.ts#inline", reason: "exported for a test only" }] });
     const r = await call({ since: "base", detail: "full" });
     expect(r.notElements.inRange.nowExported).toMatchObject({ total: 1, first: [{ symbol: "listed" }] });
     expect((await call({ list: "notElementsInRange" })).items.map((i: any) => i.symbol)).toContain("inline");
+  }, SLOW);
+});
+
+describe("a decision a later edit or run goes past (#2800)", () => {
+  it("asks again about an export made after the decision, committed or not", async () => {
+    await Bun.sleep(20);
+    await call({ clearRejected: ["src/helpers.ts#left"] });
+    await call({ reject: [{ card: "src/helpers.ts#left", reason: "internal" }] });
+    await Bun.sleep(20);
+    await writeFile(join(root, "src/helpers.ts"), BUILT.replace("export { listed };", "export { listed, left };"));
+    const r = await call({ since: "base", detail: "full" });
+    expect(r.notElements.inRange.nowExported.first.map((i: any) => i.symbol)).toContain("left");
+  }, SLOW);
+
+  it("is compared with the base when the run is planned again from what it saved", async () => {
+    await call({ clearRejected: ["src/helpers.ts#inline", "src/helpers.ts#listed", "src/helpers.ts#edited", "src/helpers.ts#left"] });
+    await call({ since: "base", changeset: "c" });
+    await call({ reject: ["inline", "listed", "edited", "left"].map((name) => ({ card: `src/helpers.ts#${name}`, reason: `internal helper ${name}` })) });
+    const again = await call({ since: "base", changeset: "c", preview: true, detail: "full" });
+    expect(again.scope.savedRun).toBeDefined();
+    expect(again.notElements.inRange).toMatchObject({ total: 3, rejected: 3 });
+    expect((await call({ since: "base", changeset: "c", preview: true, list: "notElementsInRange" })).items.map((i: any) => i.changed)).toEqual(["now exported", "now exported", "edited"]);
   }, SLOW);
 });
 
@@ -168,6 +189,13 @@ it("calls edited", () => { edited("a"); });
     const after = await call({ list: "notFollowed", changeset: "c" });
     expect(after.items).toEqual([{ ...list.items[0], element: expect.stringMatching(/^testing\.testcasesketch\./) }]);
     expect((await call({ list: "notFollowed", files: ["src"], changeset: "c" })).total).toBe(0);
+  }, SLOW);
+
+  it("says when git couldn't list the project's files", async () => {
+    clearModelCache();
+    const unlisted = { ...deps, codebaseFiles: () => ({ files: [], read: () => undefined, error: "not a git repository" }) } as CodebaseToolDeps;
+    const result: any = await createCodebaseExtractHandler(unlisted)({ rootPath: root, changeset: "c", detail: "full" } as any);
+    expect(JSON.parse(result.content[0].text).testFilesNotRead.note).toContain("Git couldn't list the project's files (not a git repository)");
   }, SLOW);
 
   it("a test file that can't be read is said", async () => {
