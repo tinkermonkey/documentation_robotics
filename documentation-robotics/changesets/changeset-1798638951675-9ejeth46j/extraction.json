@@ -2,11 +2,11 @@
   "version": 1,
   "changesetId": "changeset-1798638951675-9ejeth46j",
   "changesetName": "tie-uses-by-imported-name-as-built",
-  "gitHead": "07cd8a00b479009fc4cdb17ae5f6803ef10eff52",
+  "gitHead": "1029ac430df9533cd7a5e7806e1d93f511c1d2f9",
   "since": "origin/main",
   "base": "5f4773082cfb68913fc19bbde8790f8acb700e32",
   "layers": null,
-  "writtenAt": "2026-12-30T14:18:32.747Z",
+  "writtenAt": "2026-12-30T14:27:42.464Z",
   "staged": [
     {
       "id": "application.applicationfunction.assigns-bare-name",
@@ -184,6 +184,15 @@
       "file": "cli/tests/unit/analyzers/extraction-ties.test.ts",
       "symbol": "the ties of an extraction's edges > #2714: a name imported from one file is no evidence for a call matched to another file the caller imports whole",
       "name": "the ties of an extraction's edges > #2714: a name imported from one file is no evidence for a call matched to another file the caller imports whole",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.file-reach-by-the-imported-name-2714-does-not-follow-what-each-component-on-the-way-imports-for-its-e84b58ff",
+      "file": "cli/tests/unit/analyzers/call-evidence-reach.test.ts",
+      "symbol": "fileReach by the imported name (#2714) > does not follow what each component on the way imports for its own use",
+      "name": "fileReach by the imported name (#2714) > does not follow what each component on the way imports for its own use",
       "origin": {
         "by": "agent"
       }
