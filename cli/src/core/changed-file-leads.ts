@@ -1,6 +1,6 @@
 /**
- * Leads for changeset_verify's `onChangedFiles` (#2175, #2605): the model elements sourced to a file the
- * as-built range changed, placed against the lines git says changed.
+ * Leads for `onChangedFiles`, which changeset_verify (#2175, #2605) and codebase_extract (#2835) answer: the
+ * model elements sourced to a file a range changed, placed against the lines git says changed.
  *
  * A file is too coarse to read a PR with: one edit to a 7,500-line source file would make every element sourced
  * to it a lead. Each element is read by its own source symbol instead, with the symbol's lines from the code
@@ -87,6 +87,37 @@ function readLocation(
   return named.some((s) => changedInRange(ranges, s.start, s.end))
     ? { reading: "changed", symbols: [location.symbol] }
     : { reading: "unchanged", symbols: [] };
+}
+
+/**
+ * {@link placeChangedFileLeads} with the symbols' lines read only for the files that need them: those git gave
+ * changed lines for that an element names a symbol in. `unplacedWhy` says why no lead could be placed by line.
+ */
+export async function leadsOnChangedFiles(
+  candidates: Iterable<LeadCandidate>,
+  changedFiles: ReadonlySet<string>,
+  hunks: ReadonlyMap<string, LineRanges> | undefined,
+  symbolLines?: (files: string[]) => Promise<ReadonlyMap<string, readonly SymbolLines[]>>
+): Promise<{ leads: ChangedFileLead[]; unplacedWhy?: string }> {
+  const inChanged = [...candidates].filter((c) => c.locations.some((l) => changedFiles.has(l.file)));
+  let lines: ReadonlyMap<string, readonly SymbolLines[]> | undefined;
+  let unplacedWhy: string | undefined;
+  // The graph's lines are placed against git's: only for a file whose symbols the range's changed lines can be read against.
+  if (inChanged.length > 0 && hunks && symbolLines) {
+    if (inChanged.some((c) => c.locations.some((l) => l.symbol && changedFiles.has(l.file)))) {
+      const files = [...new Set(inChanged.flatMap((c) => c.locations.map((l) => l.file)).filter((f) => changedFiles.has(f) && hunks.get(f) !== "all"))];
+      try {
+        lines = await symbolLines(files);
+      } catch (error) {
+        unplacedWhy = `the code graph's symbol lines could not be read (${error instanceof Error ? error.message : String(error)})`;
+      }
+    }
+  } else if (inChanged.length > 0 && !hunks) {
+    unplacedWhy = "git gave no changed lines for the range";
+  } else if (inChanged.length > 0) {
+    unplacedWhy = "no code analyzer was given to read symbol lines";
+  }
+  return { leads: placeChangedFileLeads(inChanged, changedFiles, hunks, lines), ...(unplacedWhy ? { unplacedWhy } : {}) };
 }
 
 /** How a changed file no element references stands in the range (#2613). */

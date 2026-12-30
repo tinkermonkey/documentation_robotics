@@ -2879,7 +2879,7 @@ function callsNestedFromOutside(e: ExtractedEdge, nested: ReadonlySet<string>): 
 }
 
 /** The language family a source file is in (`ts`, `tsx` and `js` are one), or undefined for a file of no known one. */
-function languageFamily(file: string | null | undefined): string | undefined {
+export function languageFamily(file: string | null | undefined): string | undefined {
   if (!file) return undefined;
   const ext = file.slice(file.lastIndexOf(".") + 1).toLowerCase();
   return LANGUAGE_FAMILIES[ext];

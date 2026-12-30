@@ -1,0 +1,16 @@
+id: changeset-1798607980132-1rzn8umlg
+name: extraction-names-what-the-range-changed
+description: |-
+  A since extraction names the elements its range changed, not just counts them (#2835, #2721). Both are leads to read, never staged.
+
+  **In scope:**
+  - `onChangedFiles` in `codebase_extract`, the same list and reading `changeset_verify` answers, from one shared function.
+  - `usedByChanged`: elements whose own code is unchanged but that the changed code calls, calls under a changed condition, or runs as a program.
+
+  **Done when:** an extraction over a range answers both lists, paged, within the compact budget, and the #2719 range names `autoIndexIfMissing`.
+created: 2026-12-30T05:19:40.269Z
+status: staged
+baseSnapshot: v2:sha256:eff5f014d356b13d71c5f63535c014e594847024013772eda1411bd969c643b9
+origin:
+  kind: plan
+purpose: plan

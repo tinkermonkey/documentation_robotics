@@ -171,6 +171,8 @@ import { Element } from "../../core/element.js";
 import type { Model } from "../../core/model.js";
 import { setStagedSourceReference } from "../../core/staged-source-reference.js";
 import { StagingAreaManager } from "../../core/staging-area.js";
+import { leadsOnChangedFiles, type ChangedFileLead } from "../../core/changed-file-leads.js";
+import { usedByChanged, type ChangedUse } from "../../analyzers/changed-uses.js";
 import { PLANNED_DELETES_NOTE, linksStep, linksToCheck, linksToCheckNote, markPlanned, plannedDeletesNotSuggested, plannedSide, whyNotSuggested, type SuggestionContext } from "./codebase-extract-deletes.js";
 import type { ElementRebase } from "../../core/staged-changeset-storage.js";
 import { builtFromGraph, fileHoldsSymbol, planFromModel, type BuiltElement, type Plan } from "../../core/changeset-verify.js";
@@ -445,6 +447,8 @@ const RUN_LISTS = [
   "updated",
   "retyped",
   "impacted",
+  "onChangedFiles",
+  "usedByChanged",
   "ruleDecided",
   "sharedHelpers",
   "sharedTestHelpers",
@@ -911,7 +915,7 @@ const PREVIEW_POINTER = new RegExp(
 );
 
 /** The keys of an answer whose text is quoted from the code, the model or the call, never a pointer the answer writes. */
-const QUOTED_KEYS: ReadonlySet<string> = new Set(["signature", "docstring", "description", "name", "symbol", "symbols", "sample", "title", "qualifiedName", "intent", "label", "file", "files", "before", "after"]);
+const QUOTED_KEYS: ReadonlySet<string> = new Set(["signature", "docstring", "description", "name", "symbol", "symbols", "sample", "title", "qualifiedName", "intent", "label", "file", "files", "before", "after", "via", "viaFile", "program"]);
 
 /**
  * A preview's response, with every call it names for the rest (a `more`, a `next` step's view or
@@ -2480,6 +2484,57 @@ function impactStep(hints: ImpactHint[]): string[] {
     `${hints.length} existing element(s) call code this range changed (impacted: ${shown}${hints.length > 5 ? ", ..." : ""}). ` +
       "Review whether their descriptions and relationships still hold; nothing was staged for them, and model_update is only for one that is now wrong.",
   ];
+}
+
+const ON_CHANGED_FILES_LEADS_NOTE =
+  "Not staged: the model's elements sourced to a file this range changed (this run's adds and deletes left out), read against the changed lines. " +
+  "reading: changed (a symbol it names holds a changed line, or it names the whole file; symbols lists them), unplaced (its symbol could not be placed, so the file is the grain), " +
+  "unchanged (its file changed elsewhere). Leads to read, not edits to make: most changes leave a description true.";
+
+const USED_BY_CHANGED_NOTE =
+  "Not staged: elements whose own code didn't change but that the changed code calls or runs. why: condition (the call's condition changed, or reads what a changed function returns, " +
+  "so when it happens may differ), changedLine (called, or run as a program, on a changed line). A common helper (callers: how many symbols call it) is listed last. " +
+  "Leads to read: most need no edit. impacted lists the callers of changed code, linksToCheck the calls the range removed. Outside JavaScript and TypeScript only calls on changed lines are found.";
+
+/** The answer's `onChangedFiles` and `usedByChanged` (#2835, #2721): counts and the first items, or the call that lists them. */
+function changedSections(
+  leads: ChangedFileLead[],
+  uses: ChangedUse[],
+  why: { unplacedWhy?: string; notComputed?: string },
+  limit: number | undefined,
+  repeated: { onChangedFiles?: boolean; usedByChanged?: boolean; changeset?: string } = {}
+): Record<string, unknown> {
+  const unchanged = (name: "onChangedFiles" | "usedByChanged", total: number) => `The same ${total} element(s) as the last run of '${repeated.changeset}': list: "${name}" lists them.`;
+  const reading = (of: ChangedFileLead["reading"]) => leads.filter((l) => l.reading === of).length;
+  const onChanged = { total: leads.length, changed: reading("changed"), unplaced: reading("unplaced"), unchanged: reading("unchanged") };
+  const condition = uses.filter((u) => u.why === "condition").length;
+  const common = uses.filter((u) => u.callers !== undefined).length;
+  const used = { total: uses.length, condition, changedLine: uses.length - condition, ...(common ? { commonHelpers: common } : {}) };
+  return {
+    ...(leads.length
+      ? {
+          onChangedFiles: repeated.onChangedFiles
+            ? { ...onChanged, same: unchanged("onChangedFiles", leads.length) }
+            : { ...capped(leads, limit, "onChangedFiles"), ...onChanged, ...(why.unplacedWhy ? { unplacedWhy: why.unplacedWhy } : {}), note: ON_CHANGED_FILES_LEADS_NOTE },
+        }
+      : {}),
+    ...(why.notComputed
+      ? { usedByChanged: { notComputed: why.notComputed } }
+      : uses.length
+        ? { usedByChanged: repeated.usedByChanged ? { ...used, same: unchanged("usedByChanged", uses.length) } : { ...capped(uses, limit, "usedByChanged"), ...used, note: USED_BY_CHANGED_NOTE } }
+        : {}),
+  };
+}
+
+/** The next step for the leads a range's own changes give: read, not stage. */
+function changedStep(leads: ChangedFileLead[], uses: ChangedUse[]): string[] {
+  const changed = leads.filter((l) => l.reading === "changed");
+  const some = (ids: Array<{ id: string }>) => `${ids.slice(0, 3).map((i) => i.id).join(", ")}${ids.length > 3 ? ", ..." : ""}`;
+  const parts = [
+    ...(changed.length ? [`${changed.length} element(s) whose own code this range changed (onChangedFiles: ${some(changed)})`] : []),
+    ...(uses.length ? [`${uses.length} that the changed code calls or runs (usedByChanged: ${some(uses)})`] : []),
+  ];
+  return parts.length ? [`Leads to read, nothing staged: ${parts.join(" and ")}. model_update only one that no longer says what its code does.`] : [];
 }
 
 /**
@@ -5529,6 +5584,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                   ...(searched ? { files: searched } : {}),
                   ...(carriedNodes ? { carried: carriedNodes } : {}),
                   checkFiles: [...checkFiles],
+                  ...(changes ? { changedFiles: changes.changed } : {}),
                   deadline,
                   // A preview counts what would be staged; cluster evidence is never staged, so it isn't asked for.
                   ...(args.clusters && !preview ? { clusters: true } : {}),
@@ -6416,6 +6472,36 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           });
         }
 
+        // What the range changed, named (#2835): the model's elements sourced to its changed files, read against the changed lines. And
+        // what the changed code uses (#2721): elements whose own code it left alone but calls or runs. Both are leads, never staged.
+        let changedLeads: ChangedFileLead[] = [];
+        let changedUses: ChangedUse[] = [];
+        let leadsUnplacedWhy: string | undefined;
+        let usesNotComputed: string | undefined;
+        if (since && changes) {
+          const renames = renamesOf(changes);
+          // What this run adds or deletes is said where it is staged or suggested.
+          const going = new Set([...adds.map((a) => a.id), ...suggestedDeletes.map((d) => d.id), ...stagedDeletes.map((d) => d.id)]);
+          const candidates = [...before.elements.values()]
+            .filter((e) => e.status !== "deleted" && e.status !== "added" && !going.has(e.id) && (!layers || layers.includes(e.layer)))
+            .map((e) => ({ id: e.id, locations: elementLocations(e, { renames }) }));
+          const symbolLines = extraction.symbolLines;
+          const placed = await leadsOnChangedFiles(candidates, changes.changed, changes.hunksError ? undefined : changes.hunks, symbolLines && (async () => symbolLines));
+          changedLeads = placed.leads;
+          leadsUnplacedWhy = placed.unplacedWhy;
+          const used = usedByChanged({
+            changes,
+            textOf: saved ? (file) => saved.run.files[file]?.text : (file) => reader.text(file),
+            extraction,
+            graph: before,
+            renames,
+            exclude: new Set([...going, ...changedLeads.filter((l) => l.reading === "changed").map((l) => l.id), ...[...before.elements.values()].filter((e) => e.status === "added").map((e) => e.id)]),
+            ...(layers ? { layers } : {}),
+          });
+          changedUses = used.uses;
+          usesNotComputed = used.notComputed;
+        }
+
         // Cross-model references to the configured repositories' models, on the callers' elements.
         let crossModel: {
           plan: CrossModelPlan;
@@ -6824,6 +6910,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         keepList("updated", updatedList);
         keepList("suggestedUpdates", suggestedUpdatesList);
         keepList("impacted", impactedList);
+        keepList("onChangedFiles", changedLeads);
+        keepList("usedByChanged", changedUses);
         keepList("rules", ruleReports);
         keepList("sharedHelpers", helpers.helpers);
         keepList("sharedTestHelpers", planned.sharedTestHelpers);
@@ -6988,6 +7076,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                     },
                   }
                 : {}),
+              ...changedSections(changedLeads, changedUses, { unplacedWhy: leadsUnplacedWhy, notComputed: usesNotComputed }, 0),
               ...(range ? { range } : {}),
               wouldStage: {
                 adds: summary.adds,
@@ -7496,8 +7585,10 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         const changesetRef = changeset ? { id: changeset.id!, name: changeset.name } : null;
         const viewArg = viewCallArgs(args, args.changeset ?? (active ? undefined : (changesetRef?.name ?? name)));
         // The impacted list in full once per extraction: a later run with the same list gives its count (#1350).
-        const impactedRepeated =
-          impactedList.length > 0 && !!storedBefore?.lists?.impacted && JSON.stringify(storedBefore.lists.impacted) === JSON.stringify(impactedList);
+        const sameAsBefore = (list: "impacted" | "onChangedFiles" | "usedByChanged", items: unknown[]) =>
+          items.length > 0 && !!storedBefore?.lists?.[list] && JSON.stringify(storedBefore.lists[list]) === JSON.stringify(items);
+        const impactedRepeated = sameAsBefore("impacted", impactedList);
+        const leadsRepeated = { onChangedFiles: sameAsBefore("onChangedFiles", changedLeads), usedByChanged: sameAsBefore("usedByChanged", changedUses) };
         const verifyMode = !!since && !!recordedPrevious;
         // Relationships held back because an accepted gap says they are absent: the model and the
         // code disagree, so a run that stages nothing else must not say they agree.
@@ -7723,6 +7814,10 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                     : { ...capped(impactedList, bulk, "impacted"), note: IMPACT_NOTE },
                 }
               : {}),
+            ...changedSections(changedLeads, changedUses, { unplacedWhy: leadsUnplacedWhy, notComputed: usesNotComputed }, bulk, {
+              ...leadsRepeated,
+              changeset: changesetRef?.name ?? name,
+            }),
             cards: {
               // The cards left for you to decide: undecided.total, budget.open and interpret.cards say the same number (#2160, #2226).
               open: shown.length,
@@ -8091,6 +8186,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                       ...(ignore ? [ignoreStep(ignore)] : []),
                     ]
                   )),
+              ...changedStep(leadsRepeated.onChangedFiles ? [] : changedLeads, leadsRepeated.usedByChanged ? [] : changedUses),
               ...(impactedRepeated ? [] : impactStep(impactHints)),
               ...suggestionSteps({
                 links: suggestedLinks.length,

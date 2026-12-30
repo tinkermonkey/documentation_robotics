@@ -61,7 +61,7 @@ import { StagedChangesetStorage } from "./staged-changeset-storage.js";
 import { loadDependencyChain } from "./changeset-dependencies.js";
 import { PagedLists, type MultiListPage } from "./list-page.js";
 import { nextPageCall } from "./paging.js";
-import { placeChangedFileLeads, placeUnreferencedFiles, type ChangedFileLead, type UnreferencedFileLead } from "./changed-file-leads.js";
+import { leadsOnChangedFiles, placeUnreferencedFiles, type ChangedFileLead, type UnreferencedFileLead } from "./changed-file-leads.js";
 import { casesTitled, elementLocations, testTitleFound } from "./code-matcher.js";
 import { JS_SOURCE } from "../analyzers/cards/js-tests.js";
 import { testNamesIn, TITLE_SEPARATOR } from "../analyzers/cards/test-cases.js";
@@ -4454,25 +4454,7 @@ export async function verifyChangesetInModel(
   if ("changeset" in options.against && changedBuildFiles.size > 0) {
     const touched = new Set([...plan.elements.map((e) => e.id), ...(built.changedElements ?? []).map((e) => e.id)]);
     const candidates = built.elements.filter((e) => !touched.has(e.id)).map((e) => ({ id: e.id, locations: elementLocations(e) }));
-    const inChanged = candidates.filter((c) => c.locations.some((l) => changedBuildFiles.has(l.file)));
-    let lines: Map<string, SymbolLines[]> | undefined;
-    let placedWhy: string | undefined;
-    // The graph's lines are placed against git's: only for a file whose symbols the range's changed lines can be read against.
-    if (inChanged.length > 0 && changedBuildHunks && options.symbolLines) {
-      const files = [...new Set(inChanged.flatMap((c) => c.locations.map((l) => l.file)).filter((f) => changedBuildFiles.has(f) && changedBuildHunks!.get(f) !== "all"))];
-      if (inChanged.some((c) => c.locations.some((l) => l.symbol && changedBuildFiles.has(l.file)))) {
-        try {
-          lines = await options.symbolLines(files);
-        } catch (error) {
-          placedWhy = `the code graph's symbol lines could not be read (${error instanceof Error ? error.message : String(error)})`;
-        }
-      }
-    } else if (inChanged.length > 0 && !changedBuildHunks) {
-      placedWhy = "git gave no changed lines for the range";
-    } else if (inChanged.length > 0 && !options.symbolLines) {
-      placedWhy = "no code analyzer was given to read symbol lines";
-    }
-    const leads = placeChangedFileLeads(inChanged, changedBuildFiles, changedBuildHunks, lines);
+    const { leads, unplacedWhy: placedWhy } = await leadsOnChangedFiles(candidates, changedBuildFiles, changedBuildHunks, options.symbolLines);
     if (leads.length > 0) {
       report.onChangedFiles = leads;
       const count = (reading: ChangedFileLead["reading"]) => leads.filter((l) => l.reading === reading).length;
