@@ -72,7 +72,7 @@ const impactInputSchema = {
     ),
   limit: limitArgument(
       `How many reached elements to list, nearest first (default ${IMPACT_LIMITS.compact} compact, ${IMPACT_LIMITS.full} full). ` +
-        "A page size: reached, reachedByLayer, perHop and hubs always count everything the walk reaches, and page has " +
+        "A page size: reached, reachedByLayer and perHop always count everything the walk reaches, and page has " +
         "total, returned, offset and, when more are left, nextOffset. maxElements is the older name."
     ),
   maxElements: z
@@ -93,7 +93,7 @@ const impactInputSchema = {
     .describe(
       "List only the reached elements in these layers (canonical names): layers: [\"testing\"] lists every reached test " +
         "sketch, which the compact answer otherwise counts and lists " +
-        `${IMPACT_TEST_SKETCHES} of. reached, reachedByLayer, perHop and hubs still count everything.`
+        `${IMPACT_TEST_SKETCHES} of. reached, reachedByLayer and perHop still count everything.`
     ),
   from: z
     .array(z.string())
@@ -144,16 +144,28 @@ export async function changesetImpactHandler(args: ChangesetImpactArgs): Promise
     const budget = detail === "compact" ? COMPACT_ANSWER_BYTES : DEFAULT_ANSWER_BYTES;
     // The answer with a page of `maxElements`; `sized` says the budget set it, not the caller or the default.
     const answer = (maxElements: number, sized = false): CallToolResult => {
-    const report = walk(maxElements);
+    const walked = walk(maxElements);
+    // A sized answer holds hubs to a quarter of it, nearest first: on a large walk they outweigh the elements (#2699).
+    const hubs = sized ? walked.hubs.slice(0, hubsThatFit(walked.hubs)) : walked.hubs;
+    const hubsCut = hubs.length < walked.hubs.length;
+    const report = { ...walked, hubs, ...(hubsCut ? { hubTotal: walked.hubs.length } : {}) };
     // When the page is not the whole list, say so and name the call that continues it.
     const { page } = report;
     const notes: string[] = [];
     if (page.nextOffset !== undefined) {
       notes.push(
         `byLayer lists ${page.returned} of the ${page.total} elements ${page.total === report.reached ? "reached" : "it can list"}` +
-          `${page.offset ? ` (from ${page.offset})` : ""}; reached, reachedByLayer, perHop and hubs count them all. ` +
+          `${page.offset ? ` (from ${page.offset})` : ""}; reached, reachedByLayer and perHop count them all. ` +
           `Next page: ${nextPageCall("changeset_impact", { ...args }, page.nextOffset)}.` +
           (sized ? ` The page is sized to keep the answer near ${Math.round(budget / 1024)} KB: pass limit for more at once.` : "")
+      );
+    }
+    if (hubsCut) {
+      // An explicit limit is never sized, so this call has every hub.
+      const { offset: _offset, ...own } = args;
+      notes.push(
+        `hubs lists ${hubs.length} of the ${walked.hubs.length} hubs, nearest first; the walk did not go through the others either. ` +
+          `Every hub: changeset_impact ${JSON.stringify({ ...own, limit: FEWEST_REACHED })}.`
       );
     }
     if (detail === "full") {
@@ -175,9 +187,11 @@ export async function changesetImpactHandler(args: ChangesetImpactArgs): Promise
     );
     return jsonResult({ ...head, detail, ...report, byLayer, more: notes.join(" ") }, { compact: true });
     };
+    const size = (result: CallToolResult) => Buffer.byteLength((result.content[0] as { text: string }).text, "utf-8");
+    const hubsThatFit = (all: unknown[]) =>
+      largestFitting(0, all.length, (n) => size(jsonResult(all.slice(0, n), { compact: detail === "compact" })) <= budget / 4);
     const explicit = args.limit ?? args.maxElements;
     if (explicit !== undefined) return answer(explicit);
-    const size = (result: CallToolResult) => Buffer.byteLength((result.content[0] as { text: string }).text, "utf-8");
     const whole = answer(IMPACT_LIMITS[detail]);
     if (size(whole) <= budget) return whole;
     // Fewer elements at once, but never so few that a page is mostly the counts around them.
@@ -194,7 +208,7 @@ export const changesetImpactTool: McpToolDefinition<typeof impactInputSchema> = 
     "hop reached (perHop). These are what the change can break " +
     "or must update. Compact by default: byLayer lists the reached elements' ids, nearest first; detail: \"full\" " +
     "lists each with how it was reached and its source files. The walk is never cut short: reached, reachedByLayer " +
-    "(per layer and type), perHop and hubs count everything, byLayer lists a page (limit: default " +
+    "(per layer and type) and perHop count everything, hubs is cut when long (hubTotal), byLayer lists a page (limit: default " +
     `${IMPACT_LIMITS.compact} ids, ${IMPACT_LIMITS.full} in full), page says where that list sits (total, returned, offset, nextOffset when ` +
     "more are left), and more names the call for the next page. Hubs (elements with more than hubThreshold relationships) are listed with their degree and " +
     "not walked through unless expandHubs is set. A plan that stages no change has nothing to walk: the answer says so " +

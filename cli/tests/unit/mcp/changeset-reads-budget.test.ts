@@ -237,4 +237,18 @@ describe("changeset_show and changeset_impact size their pages by bytes (#2699)"
     const limited = answer(await changesetImpactHandler({ changeset: changesetId, limit: BASE, rootPath } as any));
     expect(limited.json.page.returned).toBe(BASE);
   }, 60_000);
+
+  it("changeset_impact cuts a long hubs list, and the call it names lists every hub", async () => {
+    // Every element with a relationship is a hub here, so there are far more hubs than an answer holds.
+    const args = { changeset: changesetId, hubThreshold: 0, expandHubs: true, rootPath };
+    const sized = answer(await changesetImpactHandler(args as any));
+    expect(sized.bytes).toBeLessThanOrEqual(COMPACT_ANSWER_BYTES);
+    expect(sized.json.hubTotal).toBeGreaterThan(sized.json.hubs.length);
+    expect(sized.json.page.returned).toBeGreaterThan(25);
+
+    const named = /Every hub: changeset_impact (\{.*?\})\./.exec(sized.json.more);
+    const all = answer(await changesetImpactHandler(JSON.parse(named![1])));
+    expect(all.json.hubs).toHaveLength(sized.json.hubTotal);
+    expect(all.json.hubTotal).toBeUndefined();
+  }, 60_000);
 });
