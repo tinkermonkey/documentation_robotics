@@ -10,7 +10,6 @@ import { mkdir, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Model } from "../../../src/core/model.js";
-import { clearModelCache } from "../../../src/mcp/tools/shared.js";
 import { modelAddHandler } from "../../../src/mcp/tools/model-add.js";
 import { gapAcceptHandler } from "../../../src/mcp/tools/gap-tools.js";
 import { recordSnapshot, snapshotOf } from "../../../src/analyzers/suggestion-drift.js";

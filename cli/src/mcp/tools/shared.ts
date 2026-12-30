@@ -163,13 +163,18 @@ export function clearModelCache(): void {
   modelCache.clear();
 }
 
-/** The Models that have written to disk in this process. */
+/** The Models that writes in this process have worked on. */
 const writtenModels = new WeakSet<object>();
 
+/** Says a write works on `model`: from here, what it holds in memory may not be what a read of its files gives. */
+export function markModelForWrite(model: Model): void {
+  writtenModels.add(model);
+}
+
 /**
- * `model` when it is still as it was read, else undefined. A cached model that made its own writes stays in the
- * cache and holds what they wrote, but not in the order a fresh read gives it: a reader whose answer depends on
- * that order reads the files.
+ * `model` when no write has worked on it, else undefined. A cached model that made its own writes stays in the
+ * cache and holds what they wrote, but not in the order a fresh read gives it, and a refused write can leave in
+ * it what was never stored: a reader that must answer as the files do reads them.
  */
 export function modelAsRead(model: Model): Model | undefined {
   return writtenModels.has(model) ? undefined : model;
@@ -292,7 +297,12 @@ function modelFingerprint(projectRoot: string): string | null {
       const ids = [activeId];
       // Grows as it is walked: each changeset once, so a cycle of dependencies ends.
       for (let i = 0; i < ids.length; i++) {
-        const dir = storage.getChangesetPath(ids[i]);
+        let dir: string;
+        try {
+          dir = storage.getChangesetPath(ids[i]);
+        } catch {
+          continue; // An id no folder can have names nothing, as in Model.load.
+        }
         hash.update(`changeset\t${ids[i]}\n`);
         for (const stamp of fileStamps(dir, CHANGESET_FILES)) hash.update(`c\t${stamp}\n`);
         for (const stamp of fileStamps(path.join(dir, LANDED_DIR))) hash.update(`l\t${stamp}\n`);
@@ -440,7 +450,16 @@ export async function writeLockRoot(rootPath: string | undefined): Promise<strin
  * the other way round. Read-only tools don't take it.
  */
 export async function withProjectWriteLock<T>(rootPath: string | undefined, fn: () => Promise<T>): Promise<T> {
-  return withModelWriteLock(await writeLockRoot(rootPath), fn);
+  const root = await writeLockRoot(rootPath);
+  return withModelWriteLock(root, async () => {
+    try {
+      return await fn();
+    } catch (error) {
+      // A write that failed may have changed the cached model and stored nothing: read it again.
+      for (const [key, entry] of modelCache) if (key === modelCacheKey(rootPath) || entry.root === root) modelCache.delete(key);
+      throw error;
+    }
+  });
 }
 
 /**

@@ -15,6 +15,7 @@ import {
   clearModelCache,
   runTool,
   jsonResult,
+  withProjectWriteLock,
   modelAsRead,
 } from "../../../src/mcp/tools/shared.js";
 import { CLIError, ModelNotFoundError, ErrorCategory } from "../../../src/utils/errors.js";
@@ -221,6 +222,29 @@ describe("MCP shared tool helpers", () => {
       }
     });
 
+    it("gives no model as read once a write has had it, and reads again after one that fails (#2893)", async () => {
+      const workdir = await createTestWorkdir();
+      try {
+        // A write that stores nothing still had the model.
+        const tried = await loadModel(workdir.path);
+        const dry = await modelAddHandler({ rootPath: workdir.path, layer: "motivation", type: "goal", name: "Only Tried", attributes: { priority: "low" }, dry_run: true });
+        expect(dry.isError).toBeUndefined();
+        expect(await loadModel(workdir.path)).toBe(tried);
+        expect(modelAsRead(tried)).toBeUndefined();
+
+        // One that fails may have changed it in memory: the next caller reads the files.
+        const failed = await withProjectWriteLock(workdir.path, async () => {
+          throw new Error("refused");
+        }).then(() => null, (error: Error) => error.message);
+        expect(failed).toBe("refused");
+        const reread = await loadModel(workdir.path);
+        expect(reread).not.toBe(tried);
+        expect(modelAsRead(reread)).toBe(reread);
+      } finally {
+        await workdir.cleanup();
+      }
+    });
+
     it("keeps a model whose active changeset depends on one with damaged metadata (#2893)", async () => {
       const workdir = await createTestWorkdir();
       const changesets = join(workdir.path, "documentation-robotics", "changesets");
@@ -231,7 +255,7 @@ describe("MCP shared tool helpers", () => {
         }
         await writeFile(
           join(changesets, "top-plan", "metadata.yaml"),
-          stringifyYaml({ id: "top-plan", name: "top-plan", created: "2026-01-01T00:00:00.000Z", status: "staged", baseSnapshot: "", dependsOn: ["torn-plan"] })
+          stringifyYaml({ id: "top-plan", name: "top-plan", created: "2026-01-01T00:00:00.000Z", status: "staged", baseSnapshot: "", dependsOn: ["torn-plan", "???"] })
         );
         await writeFile(join(changesets, "torn-plan", "metadata.yaml"), "<<<<<<< HEAD\ndependsOn: [\n=======\n");
         await writeFile(join(changesets, ".active"), "top-plan\n");

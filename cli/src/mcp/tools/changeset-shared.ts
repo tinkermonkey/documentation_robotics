@@ -16,7 +16,7 @@ import { UpgradeRecordActivationError } from "../../core/changeset-purpose.js";
 import { LANDED_PLAN_NEXT_STEP } from "../../core/changeset-write-refusal.js";
 import { CLIError, ErrorCategory, findSimilar } from "../../utils/errors.js";
 import { DESCRIPTION_IS_MARKDOWN } from "../../core/changeset-description.js";
-import { loadModel, writeLockRoot } from "./shared.js";
+import { loadModel, markModelForWrite, writeLockRoot } from "./shared.js";
 
 /** What a tool's older name for its changeset argument says about itself. */
 export const CHANGESET_ALIAS_DESCRIPTION = "Older name for 'changeset'; accepted until the next release.";
@@ -280,6 +280,7 @@ export async function resolveWriteChangeset(manager: StagingAreaManager, named: 
  */
 export async function loadModelFor(target: WriteTarget): Promise<Model> {
   const model = await loadModel(target.rootPath);
+  markModelForWrite(model);
   if (target.changeset === undefined) return model;
   const changeset = await resolveWriteChangeset(new StagingAreaManager(model.rootPath, model), target.changeset);
   addCallNote(namedChangesetNote(target.changeset));

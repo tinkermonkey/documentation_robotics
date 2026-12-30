@@ -763,8 +763,9 @@ export class CbmAnalyzer implements AnalyzerBackend {
     // an analyzer that didn't answer is not waited for twice.
     let unanswered: unknown;
     const named = await tools.indexStatus(codebaseRoot).catch((error: unknown) => {
+      if (error instanceof CbmToolError) return null;
       if (error instanceof Error && error.message.includes("timed out after")) throw error;
-      if (!(error instanceof CbmToolError)) unanswered = error;
+      unanswered = error;
       return null;
     });
     if (named && named.root_path === codebaseRoot && typeof named.project === "string" && named.project) return named.project;
