@@ -1,0 +1,19 @@
+id: changeset-1798661444991-ewpecwut1
+name: extraction-says-what-it-left-out
+description: |-
+  `codebase_extract` says what it left out and why (#2800, #2789, #2790, #2922).
+
+  **In scope:**
+  - A since run names the symbols decided "not an element" whose code the range changed, with the recorded reason and what changed (now exported, added, edited): `list: "notElementsInRange"`, the newly exported first in `notElements.inRange`.
+  - The calls a test case card says could not be followed stay readable after the card is decided or modelled: `list: "notFollowed"`. Something to check, never drift, nothing staged.
+  - A full run reads every JS/TS test file git lists, the ones the code graph has no node for included.
+  - A Python test's call through an imported name, which the graph has no edge for, counts as the test's call.
+  - `files` beside a list it does not filter is refused, naming what does filter.
+
+  **Done when:** each shape reproduced on main has a test, and no answer passes its 15 KB budget.
+created: 2026-12-30T20:10:45.082Z
+status: staged
+baseSnapshot: v2:sha256:2f083b0da76ed968abfded0c9c268fe0c74ec7b7918534c1f0bb5eb0ee65bad1
+origin:
+  kind: plan
+purpose: plan
