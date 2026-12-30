@@ -2705,8 +2705,8 @@ export interface RelationshipPlan {
   unwiredTests: Array<{ file: string; cases: number; candidates?: string[] }>;
   /**
    * Elements that test files reach by call but that are shared helpers (called from several test
-   * files none of which is named after them): no `tests` link is staged for them, they are not
-   * the subject. By files reached, most first.
+   * files none of which is named after them): no `tests` link is suggested for them, they are not
+   * the subject, except from a case whose title names one. By files reached, most first.
    */
   sharedTestHelpers: Array<{ id: string; files: number }>;
   /**
@@ -3269,7 +3269,7 @@ export function planRelationships(
     const s = symbolOf(qualifiedName);
     if (!s || !["Function", "Method"].includes(s.card.label) || !["local", "private"].includes(s.triage?.visibility ?? "")) return false;
     const rejected = options.notElements?.has(decisionKey(s.card.file_path, sourceSymbolOf(s))) || (isAgentDecision(s.tier0) && s.tier0?.kind === "reject");
-    if (!rejected && s.tier0?.kind === "decide") return false;
+    if (!rejected && (s.tier0?.kind === "decide" || s.tier0?.kind === "narrow")) return false;
     return resolve({ qualifiedName, name: s.card.name, file: s.card.file_path }, false).every((r) => s.card.label === "Method" && !!r.rolledUp);
   };
   const callerOf = (edge: ExtractedEdge) => {
@@ -3331,14 +3331,18 @@ export function planRelationships(
   const sharedTestHelpers = [...helperIds].map((id) => ({ id, files: testFilesOf.get(id)! })).sort((x, y) => y.files - x.files || x.id.localeCompare(y.id));
   // A case whose title names the function is about it, however many files call it (#2774).
   const titleOf = new Map<string, string>();
+  const namesOf = new Map<string, Set<string>>();
   for (const s of extraction.symbols) {
     const id = elementOf.get(s.qualifiedName);
     if (id && testFileOf.has(id)) titleOf.set(id, s.card.name);
+    // By symbol too: an element this run adds is not in the index.
+    else if (id && helperIds.has(id)) add(namesOf, id, sourceSymbolOf(s));
   }
   const titled = (testId: string, id: string) => {
     const title = titleOf.get(testId);
     const element = index.byId.get(id);
-    return !!title && !!element && locationsOf(element).some((l) => !!l.symbol && titleNames(title, l.symbol));
+    const symbols = [...(namesOf.get(id) ?? []), ...(element ? locationsOf(element) : []).flatMap((l) => l.symbol ?? [])];
+    return !!title && symbols.some((symbol) => titleNames(title, symbol));
   };
   const holds = (testId: string, id: string) => {
     const held = existing.getRelationship(testId, "tests", id);
@@ -3365,12 +3369,14 @@ export function planRelationships(
   const ownPackageHit = new Set<string>();
   for (const r of afterHelpers) {
     const file = r.relationship.predicate === "tests" ? testFileOf.get(r.sourceId) : undefined;
+    // A shared helper kept for its title, or because the model holds the link, says nothing of the case's other calls.
+    if (file && helperIds.has(r.destinationId) && !namedAfter(file, r.destinationId)) continue;
     if (file && packageOf(file) && insidePackage(file, r.destinationId)) ownPackageHit.add(r.sourceId);
   }
   found.length = 0;
   for (const r of afterHelpers) {
     const file = r.relationship.predicate === "tests" ? testFileOf.get(r.sourceId) : undefined;
-    if (file && ownPackageHit.has(r.sourceId) && !insidePackage(file, r.destinationId)) {
+    if (file && ownPackageHit.has(r.sourceId) && !insidePackage(file, r.destinationId) && !holds(r.sourceId, r.destinationId)) {
       candidate(file, r.destinationId);
       continue;
     }

@@ -339,6 +339,14 @@ function callKey(callee: string): string {
   return parts.length >= 2 ? parts.slice(-2).join(".") : callee;
 }
 
+/** Whether a module specifier written in `from` names `file`: by its path, or by the end of it for an alias (`@/core/storage`). */
+function names(specifier: string, from: string, file: string): boolean {
+  const bare = (f: string) => f.replace(/\.[cm]?[jt]sx?$/, "").replace(/(^|\/)index$/, "");
+  if (specifier.startsWith(".")) return bare(path.posix.join(path.posix.dirname(from), specifier)) === (bare(file) || ".");
+  const end = bare(specifier.replace(/^(@\/|~\/|#\/?)/, ""));
+  return !!end && `/${bare(file)}`.endsWith(`/${end}`);
+}
+
 /**
  * Test support outside test files: `testing/` and `test-utils/` folders, `testing.ts` and
  * `foo.testing.ts`, mocks and fixtures. Calls into them are not tests of production code.
@@ -505,9 +513,9 @@ export async function collectJsTestCases(
       calls: scopes.calls.flatMap((call) => (call.kind === "case" ? (scopes.bodyOf(call)?.instances() ?? []) : [])),
       exported: (local) => {
         const name = aliases.get(local);
-        return name && name !== "default" && name !== "*" ? name : local;
+        return name === "default" ? undefined : name && name !== "*" ? name : local;
       },
-      imports: imports.get(file) ?? new Set(),
+      at: (specifier) => [...(imports.get(file) ?? [])].filter((f) => names(specifier, file, f)),
       reaches: (callee) =>
         (rowsIn.get(file) ?? [])
           .filter((r) => r.type === "CALLS" && !!r.callee && callKey(r.callee) === callKey(callee) && production(r) && !unimported(r) && !misbound(r))

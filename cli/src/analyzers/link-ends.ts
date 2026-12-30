@@ -124,7 +124,7 @@ export function titleNames(title: string, symbol: string): boolean {
   const words = (s: string) => s.split(/[^A-Za-z0-9]+/).filter(Boolean).map(toKebabCase).join("-");
   const name = symbol.slice(symbol.lastIndexOf(".") + 1);
   const said = `-${words(title)}-`;
-  return [words(symbol), words(name), words(name).replace(/^create-|-handler$/g, "")].some((w) => w.includes("-") && said.includes(`-${w}-`));
+  return [words(symbol), words(name), words(name).replace(/^(?:create-)?(.*)-handler$/, "$1")].some((w) => w.includes("-") && said.includes(`-${w}-`));
 }
 
 /** How many helpers in a row a call is followed through. */

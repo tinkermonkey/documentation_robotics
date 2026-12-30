@@ -452,7 +452,7 @@ describe("an instance's method called in a test (#2774)", () => {
   const METHODS = [method("Storage", "load", CORE), method("Storage", "save", CORE), method("Storage", "load", OTHER), method("Storage", "wipe", OTHER)];
 
   /** The methods each case links, by title. `users` are other test files that import Storage's file. */
-  async function linked(source: string, users: Record<string, string> = {}, returns = ": Promise<Storage | null>") {
+  async function linked(source: string, users: Record<string, string> = {}, returns = ": Promise<Storage | null>", world: { calls?: Row[]; imports?: Row[] } = {}) {
     const root = mkdtempSync(join(tmpdir(), "dr-instance-"));
     mkdirSync(join(root, "tests"), { recursive: true });
     const files: Record<string, string> = { [FILE]: source, ...users };
@@ -466,11 +466,12 @@ describe("an instance's method called in a test (#2774)", () => {
       async rows(cypher): Promise<Row[]> {
         queries.push(cypher);
         if (cypher.startsWith("MATCH (m:Module) RETURN")) return Object.keys(files).map((f) => [f, `${P}.${f.replace(/\.ts$/, "").replaceAll("/", ".")}`, "true"]);
-        if (cypher.startsWith("MATCH (a)-[r:CALLS]->(b) WHERE a.file_path IN")) return [[T, "Module", FILE, `${P}.src.core.open.openStorage`, "Function", "openStorage", "src/core/open.ts", "openStorage", 1, "import_map"]];
-        if (cypher.startsWith("MATCH (a)-[r:IMPORTS]->(b) WHERE a.file_path IN")) return [[FILE, CORE], [FILE, "src/core/open.ts"]];
+        if (cypher.startsWith("MATCH (a)-[r:CALLS]->(b) WHERE a.file_path IN")) return world.calls ?? [[T, "Module", FILE, `${P}.src.core.open.openStorage`, "Function", "openStorage", "src/core/open.ts", "openStorage", 1, "import_map"]];
+        if (cypher.startsWith("MATCH (a)-[r:IMPORTS]->(b) WHERE a.file_path IN")) return world.imports?.filter(([from]) => from === FILE) ?? [[FILE, CORE], [FILE, "src/core/open.ts"]];
         if (cypher.startsWith("MATCH (m:Method)")) return METHODS;
         if (cypher.includes("f.return_type")) return [[`${P}.src.core.open.openStorage`, returns]];
         if (cypher.includes("WHERE a.file_path IN")) return [["src/core/open.ts", CORE]];
+        if (cypher.includes("WHERE b.file_path IN") && world.imports) return world.imports.filter(([, to]) => cypher.includes(`'${to}'`));
         if (cypher.includes("WHERE b.file_path IN")) return Object.keys(files).map((f) => [f, CORE]);
         return [];
       },
@@ -508,6 +509,22 @@ describe("an instance's method called in a test (#2774)", () => {
         'it("either", () => { const s = flag ? new Storage() : other; s.load(); });\nit("shadowed", () => { const Storage = Fake; new Storage().load(); });\nit("elsewhere", () => { new Storage().wipe(); });\n'
     );
     expect(calls).toEqual({});
+  });
+
+  it("reads the class from the module its name is imported by, not from another the file imports", async () => {
+    const constructed = (cls: string, file: string): Row => [T, "Module", FILE, `${P}.${file.replace(/\.ts$/, "").replaceAll("/", ".")}.${cls}`, "Class", cls, file, "Storage", 1, "import_map"];
+    const both = { imports: [[FILE, CORE], [FILE, OTHER]] as Row[], calls: [constructed("Storage", OTHER)] };
+    const other = 'import { Storage } from "../src/other/storage.js";\nimport { helper } from "../src/core/storage.js";\n';
+    // `save` is inherited there: whose it is, is not said.
+    expect((await linked(`${other}it("a", () => { const s = new Storage(); s.load(); s.save(); });\n`, {}, undefined, both)).calls).toEqual({ a: ["src.other.storage.Storage.load"] });
+    const stub = 'import Storage from "./memory-storage.js";\nimport { Storage as Real } from "../src/core/storage.js";\n';
+    expect((await linked(`${stub}it("a", () => { new Storage().load(); });\n`, {}, undefined, { imports: [[FILE, CORE], [FILE, "tests/memory-storage.ts"]], calls: [] })).calls).toEqual({});
+    const index = 'import { Storage } from "../src/index.js";\nit("a", () => { new Storage().load(); });\n';
+    const users = Object.fromEntries(["b", "c", "d"].map((f) => [`tests/${f}.test.ts`, index]));
+    const imports = [FILE, ...Object.keys(users)].map((f): Row => [f, "src/index.ts"]);
+    const { calls, testFiles } = await linked(index, users, undefined, { imports, calls: [constructed("Storage", CORE)] });
+    expect(calls).toEqual({ a: [LOAD] });
+    expect(testFiles.get(`${P}.${LOAD}`)).toBe(4);
   });
 
   it("counts the project's test files that call the method, and asks nothing of the graph for a file that calls none", async () => {

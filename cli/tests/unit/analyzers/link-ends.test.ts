@@ -395,6 +395,8 @@ describe("a call made in a private method (#2774)", () => {
     expect(pairs(planned(helper))).toContain(`${MANIFEST} > ${SAVE}`);
     const suggested = { ...helper, tier0: { kind: "decide", rule: "x", layer: "application", type: "applicationfunction" } };
     expect(pairs(planned(suggested))).not.toContain(`${MANIFEST} > ${SAVE}`);
+    const narrowed = { ...helper, tier0: { kind: "narrow", rule: "x", candidates: [{ layer: "ux", type: "view" }] } };
+    expect(pairs(planned(narrowed))).not.toContain(`${MANIFEST} > ${SAVE}`);
     // The same for a plain function of the file.
     const fn: Fn = { name: "changedFields", file: A, lines: [50, 60], visibility: "private" };
     const r = plan([run, fn, save], [call(run, fn), call(fn, save)], [{ id: RUN, file: A, symbol: "run" }, { id: SAVE, file: B, symbol: "save" }], { run: RUN, save: SAVE });
@@ -436,11 +438,50 @@ describe("a shared handler a test case names (#2774)", () => {
     expect(r.present!.map((x) => `${x.source} > ${x.target} ${x.edge}`).sort()).toEqual([`${cases[0].id} > ${OWNER} TEST_FILE_NAME`, `${cases[1].id} > ${LOAD} CALLS`]);
   });
 
+  it("leaves a case's calls into another package as they were", () => {
+    const shared: Fn = { name: "setupShared", file: "packages/a/src/h.ts", lines: [1, 9] };
+    const other: Fn = { name: "other", file: "packages/b/src/o.ts", lines: [1, 9] };
+    const SHARED = "application.applicationfunction.setup-shared";
+    const OTHER = "application.applicationfunction.other";
+    const planned = (title: string, held: string[] = [], inModel = true) => {
+      const cases = [title, "y", "z"].map((name, i) => ({ id: `testing.testcasesketch.c${i}`, file: `packages/a/tests/t${i}.test.ts`, name }));
+      const symbols = [symbol(shared), symbol(other), ...cases.map((c) => ({ ...symbol({ ...c, lines: [1, 5] }), card: { label: "TestCase", name: c.name, file_path: c.file, start_line: 1, end_line: 5, parent_class: null } }))];
+      const extraction = { analyzer: "cbm", project: "p", config: CONFIG, symbols, edges: [...cases.map((c) => call(c, shared)), call(cases[0], other)], fileSymbols: {}, routes: [], summary: {} } as unknown as ExtractionGraph;
+      const els = [{ id: SHARED, file: shared.file, symbol: shared.name }, { id: OTHER, file: other.file, symbol: other.name }, ...cases.map((c) => ({ id: c.id, file: c.file, symbol: c.name }))];
+      const live = new Map((inModel ? els : []).map((e) => [e.id, { ...typeOf(e.id), id: e.id, status: "unchanged", attributes: {}, sourceReference: { locations: [{ file: e.file, symbol: e.symbol }] } }]));
+      const links = held.map((target) => ({ source: cases[0].id, predicate: "tests", target, status: "unchanged" }));
+      const model = { elements: live, relationships: () => links, getRelationship: (a: string, q: string, b: string) => links.find((r) => r.source === a && r.predicate === q && r.target === b) } as any;
+      const r = planRelationships(extraction, model, new Map([[qn(shared), SHARED], [qn(other), OTHER], ...cases.map((c) => [qn(c), c.id] as [string, string])]), new Map(els.map((e) => [e.id, typeOf(e.id)])), hasTriple, undefined, { includePresent: true });
+      return { suggested: r.relationships.map((x) => x.target).sort(), present: r.present!.map((x) => x.target).sort() };
+    };
+    expect(planned("x")).toEqual({ suggested: [OTHER], present: [] });
+    expect(planned("x", [SHARED])).toEqual({ suggested: [OTHER], present: [SHARED] });
+    expect(planned("x", [SHARED, OTHER])).toEqual({ suggested: [], present: [OTHER, SHARED] });
+    // Named by its title, also while the element is only planned by this run.
+    expect(planned("setup_shared works").suggested).toEqual([OTHER, SHARED]);
+    expect(planned("setup_shared works", [], false).suggested).toEqual([OTHER, SHARED]);
+  });
+
+  it("counts the project's test files for a method called on an instance, not only the run's", () => {
+    const load: Fn = { name: "load", file: B, lines: [1, 9] };
+    const c = { id: "testing.testcasesketch.c", file: "tests/t.test.ts", name: "case" };
+    const LOAD = "application.applicationfunction.load";
+    const planned = (files: number) => {
+      const symbols = [symbol(load), { ...symbol({ ...c, lines: [1, 5] }), card: { label: "TestCase", name: c.name, file_path: c.file, start_line: 1, end_line: 5, parent_class: null } }];
+      const extraction = { analyzer: "cbm", project: "p", config: CONFIG, symbols, edges: [call(c, load)], fileSymbols: {}, routes: [], summary: {}, methodTestFiles: new Map([[qn(load), files]]) } as unknown as ExtractionGraph;
+      return planRelationships(extraction, { elements: new Map(), getRelationship: () => undefined } as any, new Map([[qn(load), LOAD], [qn(c), c.id]]), new Map([[LOAD, typeOf(LOAD)], [c.id, typeOf(c.id)]]), hasTriple);
+    };
+    expect(pairs(planned(2))).toEqual([`${c.id} > ${LOAD}`]);
+    expect(pairs(planned(3))).toEqual([]);
+    expect(planned(3).sharedTestHelpers).toEqual([{ id: LOAD, files: 3 }]);
+  });
+
   it("is named by its words in a row, never by one word alone", () => {
     expect(titleNames("changeset_brief names > keeps to 15 KB", "changesetBriefHandler")).toBe(true);
     expect(titleNames("inCliTerms on a named call", "inCliTerms")).toBe(true);
     expect(titleNames("Storage.load > reads", "Storage.load")).toBe(true);
     expect(titleNames("codebase_verify answers", "createCodebaseVerifyHandler")).toBe(true);
+    expect(titleNames("builds a test model", "createTestModel")).toBe(false);
     expect(titleNames("loads a model", "load")).toBe(false);
     expect(titleNames("we load what storage has", "Storage.load")).toBe(false);
     expect(titleNames("a brief of the changeset", "changesetBriefHandler")).toBe(false);

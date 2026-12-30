@@ -152,6 +152,24 @@ describe("codebase_tests", () => {
     expect(out.clusters.map((c) => c.key)).toEqual(["file:tests/a.test.ts", "file:tests/b.test.ts", "file:tests/c.test.ts"]);
   });
 
+  it("keeps a shared function for the case whose title names it (#2774)", () => {
+    const titles: Record<string, string> = { a: "resetCache > empties it", b: "x", c: "y" };
+    const files = ["a", "b", "c"].map((n) => {
+      const file = `tests/${n}.test.ts`;
+      return [file, { file, calls: [{ kind: "case", callee: "it", title: titles[n], suites: [], startLine: 1, endLine: 1, calls: ["resetCache"], parameterized: false, skipped: false }] as any, imports: [{ module: "../src/cache", local: "resetCache", imported: "resetCache" }] }] as const;
+    });
+    const out = suggestTests({
+      sketches: ["a", "b", "c"].map((n) => ({ id: `sk-${n}`, name: n, file: `tests/${n}.test.ts`, symbol: titles[n] })),
+      subjects: [{ id: "application.applicationfunction.reset-cache", layer: "application", type: "applicationfunction", name: "resetCache", file: "src/cache.ts", symbol: "resetCache" }],
+      files: new Map(files),
+      canTest: () => true,
+      linked: new Set(),
+      removed: new Set(),
+    });
+    expect(out.stats.sharedHelpers).toBe(1);
+    expect(out.links.map((l) => l.sketch)).toEqual(["sk-a"]);
+  });
+
   it("does not suggest a link the model has or had", async () => {
     await seed();
     ok(await relationshipAddHandler({ rootPath, source: "testing.testcasesketch.reach-summarises", predicate: "tests", target: "application.applicationfunction.reach-summary-text" }));

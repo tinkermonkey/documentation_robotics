@@ -549,3 +549,33 @@ describe("collectJsTestCases with shapes a reader could get wrong", () => {
     expect(new Set(tc.symbols.map((s) => s.qualifiedName)).size).toBe(2);
   });
 });
+
+describe("ScopedBody.instances (#2774)", () => {
+  const IMPORTS = 'import { Storage, openStorage } from "../src/storage.js";\nimport { FakeStorage } from "./fakes.js";\n';
+  const read = async (text: string) => {
+    const scopes = readTestScopes(await loadTypeScript(), "t.test.ts", IMPORTS + text);
+    return scopes.calls.filter((c) => c.kind === "case").flatMap((c) => scopes.bodyOf(c)!.instances().map((i) => `${i.callee} of ${Object.values(i.of).join(" from ")}`));
+  };
+
+  it("says what a value was constructed from or returned by, and the module that name comes from", async () => {
+    expect(await read('it("a", async () => { const s = new Storage(); s.load(); (await openStorage()).save(); });')).toEqual(["s.load of Storage from ../src/storage.js", "save of openStorage from ../src/storage.js"]);
+    expect(await read('describe("a", () => { let s; beforeEach(() => { s = new Storage(); }); it("x", () => { s.load(); }); });\ndescribe("b", () => { let s; beforeEach(() => { s = new FakeStorage(); }); it("y", () => { s.load(); }); });')).toEqual([
+      "s.load of Storage from ../src/storage.js",
+      "s.load of FakeStorage from ./fakes.js",
+    ]);
+  });
+
+  const none: Record<string, string> = {
+    "a suite's hook replaces what a helper above the suites uses": 'let s = new Storage();\nfunction use() { s.load(); }\ndescribe("fake", () => { beforeEach(() => { s = new FakeStorage(); }); it("x", () => { use(); }); });',
+    "a property is assigned another": 'const ctx = { s: new Storage() };\nbeforeEach(() => { ctx.s = new FakeStorage(); });\nit("x", () => { ctx.s.load(); });',
+    "the method is replaced": 'it("x", () => { const s = new Storage(); s.load = () => 1; s.load(); });',
+    "the method is mocked": 'it("x", () => { const s = new Storage(); vi.spyOn(s, "load").mockReturnValue(1); s.load(); });',
+    "the module is mocked": 'vi.mock("../src/storage.js");\nit("x", () => { new Storage().load(); });',
+    "a pattern assigns it": 'let s = new Storage();\nit("x", () => { ({ s } = fakes()); s.load(); });',
+    "&&= assigns it": 'let s = new Storage();\nit("x", () => { s &&= new FakeStorage(); s.load(); });',
+    "a second var gives it a value": 'it("x", () => { var s = new Storage(); if (1) { var s = new FakeStorage(); } s.load(); });',
+    "the function that makes it is replaced": 'let make = () => new Storage();\nmake = flag ? a : b;\nit("x", () => { make().load(); });',
+    "a wrapper also passes what the text doesn't show": 'function withS(body) { body({ s: openStorage() }); body(fakes()); }\nit("x", () => { withS(({ s }) => { s.load(); }); });',
+  };
+  for (const [when, text] of Object.entries(none)) it(`says nothing when ${when}`, async () => expect(await read(text)).toEqual([]));
+});
