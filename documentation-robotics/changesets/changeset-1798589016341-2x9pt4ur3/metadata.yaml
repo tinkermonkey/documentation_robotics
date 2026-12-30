@@ -1,0 +1,18 @@
+id: changeset-1798589016341-2x9pt4ur3
+name: compact-decide-answers
+description: |-
+  A `codebase_extract` decide answer stays compact however many cards it decides, counts only what the call changed, and rests on the current code graph (#2705, #2720, #2785, #2856).
+
+  **In scope:**
+  - Same-file neighbours of what a decide staged are said once per file for the whole call, not per item (`decideResultsOf`, `besideWarning`).
+  - A compact answer of a call that decides or accepts gives plan coverage as counts, with `list: "planCoverage"` for the elements; a planned update with no record says whether the range changed its code; each planned element is listed once after a narrowed re-run.
+  - A rule's Tier 0 override count covers only cards the call decides, not symbols that already have an element or a recorded decision (`applyProjectRules`).
+  - A saved run made on another index than the current one is not used for a call that would otherwise plan from unchanged code; a run without the index's time counts as stale (`savedRunFor`).
+
+  **Done when:** each issue has a test that failed before the change and passes after, and the tool description, docs and skills say what the answers now hold.
+created: 2026-12-30T00:03:36.464Z
+status: staged
+baseSnapshot: v2:sha256:40c74767604e7cb217b39cb46d860d5110c117f019286452c79a43ac2de3a43e
+origin:
+  kind: plan
+purpose: plan
