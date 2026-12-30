@@ -316,6 +316,20 @@ describe("a landing goes through", () => {
     expect(await rows()).toEqual([[SPARE, SELLER, "newer"]]);
   });
 
+  it("when both sides swap two elements and the plan then renames one again", async () => {
+    const swap = async () => {
+      await rename(THIRD, SPARE);
+      await rename(THING, THIRD);
+      await rename(SPARE, THING);
+    };
+    await base(() => link(THIRD, "old"));
+    await swap();
+    await base(swap);
+    await rename(THING, SPARE);
+    expect(await land()).toBe("landed");
+    expect(await rows()).toEqual([[SPARE, SELLER, "old"]]);
+  });
+
   it.each([
     ["renames its element", () => rename(THIRD, SPARE), [[SPARE, SELLER, "new"]]],
     ["removes the link", () => unlink(THIRD), []],
