@@ -200,13 +200,15 @@ function nameReach(edges: Iterable<ImportEdge>, named: NamedSymbols, indexOf: Re
   }
   /** Whether an import carries no name of its own, as far as the graph says. */
   const namesNothing = (e: Edge): boolean => e.name === null || isPathEnd(e.name, e.to);
+  /** Whether a file with this import may export from it unnamed: one whose name the imported file defines is an import for the file's own use. */
+  const passesUnnamed = (e: Edge): boolean => namesNothing(e) && !(e.name !== null && e.files.some((f) => defined.get(f)?.has(e.name!)));
   /** Whether importing `name` from one of these files gives a name some file defines, as far as the graph says. */
   const provided = (files: readonly string[], name: string, seen: Set<string>): boolean =>
     files.some((file) => {
       if (seen.has(file)) return false;
       seen.add(file);
       const of = byFile.get(file);
-      return !!defined.get(file)?.has(name) || !!of?.edges.some((e) => (e.name === name || namesNothing(e)) && provided(e.files, name, seen));
+      return !!defined.get(file)?.has(name) || !!of?.edges.some((e) => (e.name === name || passesUnnamed(e)) && provided(e.files, name, seen));
     });
   /** The imports of a file that may bring any name. */
   const looseOf = (file: string): Edge[] => {
@@ -232,7 +234,7 @@ function nameReach(edges: Iterable<ImportEdge>, named: NamedSymbols, indexOf: Re
       const explicit = passesAll ? byFile.get(file)?.byName.get(name) : undefined;
       if (explicit) return explicit.some((e) => leadsTo(e, name, definer, asked, via, seen));
       if (defined.get(file)?.has(name)) return false;
-      const onward = looseOf(file).filter((e) => passesAll || namesNothing(e) || e.name === via);
+      const onward = looseOf(file).filter((e) => passesAll || passesUnnamed(e) || e.name === via);
       return onward.some((e) => leadsTo(e, name, definer, asked, via, seen));
     });
   };

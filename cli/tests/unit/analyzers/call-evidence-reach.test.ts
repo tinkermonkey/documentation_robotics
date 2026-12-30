@@ -185,6 +185,15 @@ describe("fileReach by the imported name (#2714)", () => {
     expect(tied("src/b.ts", "load")).toBe(false);
   });
 
+  it("does not follow what each component on the way imports for its own use", () => {
+    const [page, button, theme] = ["src/Page.tsx", "src/Button.tsx", "src/theme.ts"];
+    const tied = tie([["src/App.tsx", page, "Page"], [page, button, "Button"], [button, theme, "theme"]],
+      [[page, qn(page, "Page")], [button, qn(button, "Button")], [button, qn(button, "size")], [theme, qn(theme, "theme")], [theme, qn(theme, "color")]]);
+    expect(tied("src/App.tsx", "size", button)).toBe(false);
+    expect(tied("src/App.tsx", "color", theme)).toBe(false);
+    expect(tied(button, "color", theme)).toBe(true);
+  });
+
   it("goes to a file directly in an imported folder that has no index file", () => {
     const tied = tie([["src/a.ts", "src/raw", "load"]], [["src/raw/one.ts", qn("src/raw/one.ts", "load")], ["src/raw/deep/two.ts", qn("src/raw/deep/two.ts", "load")]]);
     expect(tied("src/a.ts", "load", "src/raw/one.ts")).toBe(true);

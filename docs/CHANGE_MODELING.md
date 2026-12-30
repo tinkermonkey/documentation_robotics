@@ -856,7 +856,7 @@ by name and followed through any file that passes the name on
 local name of an import, so a default, namespace or renamed import, a `require`, a bare import and an
 import named like its file (`./format` for `format`) still tie the file, and in other languages every import
 does. A function nested in an imported one, or a key of an imported object, reads as a name of its own: it
-is tied only where the file is. It gives none for `import()`, an inline
+is tied only where the file is. The graph gives no import for `import()`, an inline
 `import("...")` type or a package it can't resolve. Where name
 matches would make the difference, a card that is not nested, local or private lists them apart as
 `unconfirmedUse` ([#2430](https://github.com/tinkermonkey/documentation_robotics/issues/2430)).
