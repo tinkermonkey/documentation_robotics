@@ -47,8 +47,9 @@ const placeOf = (held: Places, who: string) => Object.keys(held).find((id) => he
 function hasReason(edits: NoteEdits, moved: ReadonlyArray<[string, Notes]>, before: Notes, held: Places, shown: Places, view: Notes): boolean {
   const clash = [...edits].some(([link, { from, to, places, hidden }]) => {
     const had = noteOf(before, link);
-    const [moves, apart] = [whoOf(link).some((who) => placeOf(shown, who) !== placeOf(held, who)), whoOf(link).some((who) => places.some((at) => placeOf(at, who) !== placeOf(held, who)))];
-    // Both made it, and the plan's goes to the element's new id, where the base's is not found.
+    const [moves, apart] = [whoOf(link).some((who) => placeOf(shown, who) !== placeOf(held, who) || moved.some(([other]) => other === who)), whoOf(link).some((who) => places.some((at) => placeOf(at, who) !== placeOf(held, who)))];
+    // Both made it, and the plan's goes to the element's new id, where the base's is not found. Moved and back, the plan
+    // has a removal at its id, of another's link, that would take the base's.
     if (from === null && to !== null && had !== null && had !== to && moves) return true;
     return !!hidden || apart || (had !== from && had !== to && !(from === null && to !== null));
   });
