@@ -217,11 +217,12 @@ export async function codeChangesSince(codeRoot: string, since: string): Promise
     for (const [named, text] of readBlobsAtCommit(topDir, base, [...unread.keys()])) read.set(unread.get(named)!, text);
   };
   const fileAtBase = (file: string): string | null | undefined => {
-    // `git show` reads a path it can't find as a pattern when it holds one of these, and prints nothing
-    // where it should say the file was not there (a `[id]` route that is new): the batch read says so.
-    if (/[*?[\\]/.test(file)) readAtBase([file]);
     if (!read.has(file)) {
-      const r = git(["show", `${base}:${fromTop(file)}`], topDir);
+      const spec = `${base}:${fromTop(file)}`;
+      let r = git(["show", spec], topDir);
+      // `git show` reads a path it can't find as a pattern when it holds `[`, `*`, `?` or `\`, and prints
+      // nothing where it should say the file was not there (a new `[id]` route): `cat-file` says which.
+      if (r.ok && r.out === "") r = git(["cat-file", "blob", spec], topDir);
       // Absent at the base, or a failure git can't explain (too big, git broken): can't tell.
       read.set(file, r.ok ? r.out : /does not exist in|exists on disk, but not in/.test(r.error) ? null : undefined);
     }

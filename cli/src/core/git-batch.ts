@@ -12,7 +12,8 @@ const GIT_OUTPUT_LIMIT = 64 * 1024 * 1024;
 /** One git call with the pinned settings, `input` on stdin: its stdout as bytes, or null when the call failed. */
 export function gitBytes(repository: string, args: string[], input?: string): Buffer | null {
   const r = spawnSync("git", [...GIT_READ_CONFIG, ...args], { cwd: repository, timeout: 30_000, maxBuffer: GIT_OUTPUT_LIMIT, ...(input === undefined ? {} : { input }) });
-  return r.status === 0 ? r.stdout : null;
+  // Output past the limit can leave git's status 0 and the output cut short: the error says so.
+  return !r.error && r.status === 0 ? r.stdout : null;
 }
 
 /** Files asked of one `cat-file` call, so that one that fails (too much output) leaves only its own to read alone. */
@@ -56,6 +57,8 @@ export function readBlobsAtCommit(top: string, commit: string, files: string[]):
         continue;
       }
       const size = Number(object[2]);
+      // Content that is not all there is not the file: left out.
+      if (at + size > out.length) break;
       if (file !== undefined && object[1] === "blob") read.set(file, out.toString("utf-8", at, at + size));
       // The content is followed by a newline of git's own.
       at += size + 1;

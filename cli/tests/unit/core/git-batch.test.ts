@@ -68,6 +68,21 @@ describe("reading many files at a commit (#2748)", () => {
     expect(readBlobsAtCommit(root, "f".repeat(40), ["src/a.ts", "src/never.ts"]).size).toBe(0);
   });
 
+  it("believes nothing of output cut short, whatever git's status says", () => {
+    const whole = childProcess.spawnSync("git", ["cat-file", "--batch"], { cwd: root, input: `${base}^{commit}\n${base}:src/a.ts\n` }).stdout as Buffer;
+    const cut = { status: 0, stdout: whole.subarray(0, whole.length - 8) };
+    const spawned = spyOn(childProcess, "spawnSync");
+    try {
+      // git had written all it would: its status is 0, and the error says the buffer ran out
+      spawned.mockImplementationOnce((() => ({ ...cut, error: new Error("ENOBUFS") })) as never);
+      expect(readBlobsAtCommit(root, base, ["src/a.ts"]).size).toBe(0);
+      spawned.mockImplementationOnce((() => cut) as never);
+      expect(readBlobsAtCommit(root, base, ["src/a.ts"]).size).toBe(0);
+    } finally {
+      spawned.mockRestore();
+    }
+  });
+
   it("asks in more than one call where there are many files", () => {
     const many = [...Array.from({ length: 1200 }, (_, i) => `src/never-${i}.ts`), "src/a.ts"];
     const read = readBlobsAtCommit(root, base, many);
@@ -90,7 +105,17 @@ describe("reading many files at a commit (#2748)", () => {
     const changes = await codeChangesSince(root, base);
     if ("error" in changes) throw new Error("no range");
     expect(changes.fileAtBase("src/[slug]/page.tsx")).toBeNull();
+    // a name the batch is not asked about
+    expect(changes.fileAtBase("src/[名]/page.tsx")).toBeNull();
     expect(changes.fileAtBase("src/[id]/page.tsx")).toBe(HELD["src/[id]/page.tsx"]);
+    expect(changes.fileAtBase("src/empty.ts")).toBe("");
+  });
+
+  it("says so too for a codebase root below a folder named like a pattern", async () => {
+    write("apps/[tenant]/new.ts", "export const n = 1;\n");
+    const changes = await codeChangesSince(path.join(root, "apps/[tenant]"), base);
+    if ("error" in changes) throw new Error("no range");
+    expect(changes.fileAtBase("new.ts")).toBeNull();
   });
 
   it("reads them without starting git for each", async () => {
