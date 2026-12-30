@@ -488,6 +488,11 @@ supposed to confirm it, and git already shows everything that changed.
   When both sides have renamed an element to the same id and the plan then renames it on and back again, the delete of its first id stays staged and the landing is
   refused for it, since it can't be told from one meant: unstage that delete, with the link removals at that id.
 
+  A link removal doesn't say that it was staged with an element's delete (#2866). When renames onto that id have taken the delete back, and the base has moved the
+  element itself, its link removals look meant and the landing is refused, naming the element at both ids: take each removal off with `changeset_unstage`
+  (`source`, `predicate` and `target`, as `changeset_show` lists them). For the same reason, unstaging the delete of an element whose id the plan gave away more than
+  once may not bring back a link the plan had made on it: make it again with `relationship_add`.
+
   What is not seen (#2866): a link staged before 0.26.0, or in a changeset an older dr has written to since, says nothing of its elements, so it lands
   on whatever has the id. An element whose model file holds no stored id is known by one made from its path, so two such elements that changed places
   look like themselves, and one the base renamed away and back can't be told from another: the plan's links on it are refused, and land once they are
