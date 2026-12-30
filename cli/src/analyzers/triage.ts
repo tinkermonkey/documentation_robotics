@@ -474,7 +474,7 @@ export function planCoverage(
       const ranked = byType ? [...found.values()].map((c) => ({ c, ...sharedWords(nameWords, descriptionWords, c) })) : [];
       const alike = ranked.filter((r) => r.score > 0).sort((a, b) => b.score - a.score || a.c.symbol.localeCompare(b.c.symbol));
       const narrowed = alike.length > 0 && alike.length < found.size;
-      // Symbols that hold the planned name, or are held in it, come first: a compact answer shows only the first few, and a
+      // Symbols that hold the planned name come first: a compact answer shows only the first few, and a
       // planned `differenceAtBase` built as `readDifferenceAtBase` belongs among them (#2720).
       const nearName = (c: UndecidedCard) => Number(nameSlug.length >= 4 && slug(c.symbol).includes(nameSlug));
       const listed = narrowed ? alike : [...found.values()].sort((a, b) => nearName(b) - nearName(a)).map((c) => ({ c, words: [] as string[], score: 0 }));

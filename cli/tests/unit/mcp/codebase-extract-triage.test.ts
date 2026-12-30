@@ -929,8 +929,13 @@ describe("codebase_extract intent and plan coverage", () => {
     expect(loaded).toMatchObject({ planned: "application.applicationfunction.load-plan", op: "update", status: "none", reason: expect.stringContaining("did not change its code") });
     // A narrower pass that reads another file leaves what the run that read them said.
     clearModelCache();
-    const narrow = ok(await createCodebaseExtractHandler(h.deps)({ changeset: "planner-as-built", files: ["src/app/plan.test.ts"], detail: "full", rootPath }));
+    const narrow = ok(await createCodebaseExtractHandler(h.deps)({ since: "main", changeset: "planner-as-built", files: ["src/app/plan.test.ts"], detail: "full", rootPath }));
     expect(narrow.planCoverage.items.items).toEqual(run.planCoverage.items.items);
+    // A "none" said before the range reached the file is not carried: it may not hold now.
+    h.changes.value = { base: "abc123", changed: new Set(["src/app/plan.ts", "src/app/plan.test.ts", "src/app/load.ts"]), deleted: new Map(), hunks: new Map([["src/app/plan.ts", "all"], ["src/app/plan.test.ts", "all"], ["src/app/load.ts", "all"]]) };
+    clearModelCache();
+    const later = ok(await createCodebaseExtractHandler(h.deps)({ since: "main", changeset: "planner-as-built", files: ["src/app/plan.test.ts"], detail: "full", rootPath }));
+    expect(later.planCoverage.items.items[1]).toMatchObject({ status: "none", reason: expect.stringContaining("limited to other files") });
   }, SLOW);
 
   it("does not say an update's code is unchanged when the range deleted its file, or the run didn't read it (#2720)", async () => {

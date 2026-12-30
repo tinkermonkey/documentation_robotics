@@ -1767,7 +1767,9 @@ const SIZE_FOLDS: Array<{
       const section = decide?.sameFile;
       if (!section?.items?.length) return undefined;
       const { items: _items, returned: _returned, nextOffset: _next, offset: _offset, ...rest } = section;
-      return { ...answer, decide: { ...decide, sameFile: { ...rest, returned: 0, items: [], more: foldedMore("sameFile", section.total ?? section.items.length, "Rows of same-file neighbours:") } } };
+      // A preview's list call reads its own record: naming a range or a changeset would preview again without the decide items.
+      const more = `${foldedMore("sameFile", section.total ?? section.items.length, "Rows of same-file neighbours:")}${answer.preview === true ? " After a preview, call it with preview: true and no since or changeset." : ""}`;
+      return { ...answer, decide: { ...decide, sameFile: { ...rest, returned: 0, items: [], more } } };
     },
   },
   {
@@ -3609,7 +3611,18 @@ async function savedRunFor(call: {
     // edit to a file the run read, the cards of those files wait instead. A run that doesn't say when its index was taken counts
     // as read from another one.
     const reindexed = !!meta && run.index.freshness?.meta?.timestamp !== meta.timestamp;
-    const read = new Set(run.readFiles ?? run.checkedFiles);
+    // Every file a decision could be put to: the range's (none listed for the whole codebase), and those with a card, an element's
+    // code, a link's end or a decision record in them.
+    const read = new Set(
+      [
+        ...(run.readFiles ?? []),
+        ...run.checkedFiles,
+        ...Object.keys(run.graph.fileSymbols),
+        ...run.graph.symbols.map((s) => s.card.file_path),
+        ...run.graph.edges.flatMap((e) => [e.from.file, e.to.file]),
+        ...(run.graph.decisions ?? []).map((d) => d.file),
+      ].flatMap((f) => (f ? [normFile(f)] : []))
+    );
     if (reindexed && run.head === headNow && ![...since.changed].some((f) => read.has(f))) {
       call.indexedAgain();
       return null;
@@ -7256,9 +7269,10 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             suggested: new Set(plan.suggestedUpdates.map((u) => u.id)),
             changed: changedOf || undefined,
           }, rejectionOf);
-          // Of an update a narrower pass didn't read, what the run that did read it said stands (#2720).
+          // Of an update a narrower pass didn't read, the candidates the run that did read it gave stand (#2720). Only those: what is
+          // staged is counted afresh, and a "none" said then may not hold now.
           if (narrowing && changedOf) {
-            const earlier = new Map(((carrySource?.lists?.planCoverage ?? []) as PlanCoverageItem[]).map((c) => [c.planned, c]));
+            const earlier = new Map(((carrySource?.lists?.planCoverage ?? []) as PlanCoverageItem[]).flatMap((c) => (c.status === "candidates" ? [[c.planned, c] as const] : [])));
             const unread = new Set(plannedRefs.filter((p) => p.op === "update" && changedOf(p) === "unread").map((p) => p.id));
             coverage = coverage.map((c) => (c.status === "none" && unread.has(c.planned) ? (earlier.get(c.planned) ?? c) : c));
           }

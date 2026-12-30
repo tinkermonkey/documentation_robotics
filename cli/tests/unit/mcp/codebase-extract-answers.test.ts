@@ -477,6 +477,7 @@ describe("codebase_extract answers keep to the one 15 KB budget (#2589)", () => 
     expect(folded.decide.counts).toEqual({ applied: 301 });
     expect(folded.decide.sameFile).toMatchObject({ elements: 301, total: 31, returned: 0, items: [], more: expect.stringContaining('list: "sameFile"') });
     expect(Buffer.byteLength(compactJson(folded), "utf-8")).toBeLessThanOrEqual(BUDGET);
+    expect((foldForSize({ preview: true, decide: { ...section } }, 100) as any).decide.sameFile.more).toContain("preview: true and no since or changeset");
     // A preview's list call names no range and no changeset, which would preview again without the decide items.
     expect((sameFileSection(rows, {}, true) as any).sameFile.next).toContain('preview: true, list: "sameFile" and no since or changeset');
     expect((sameFileSection(rows, {}, false) as any).sameFile.next).toContain('list: "sameFile" for every id');

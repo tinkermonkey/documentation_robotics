@@ -193,6 +193,16 @@ describe("codebase_extract: a decision is planned from the saved run (#2670)", (
     expect(answer.decide.counts).toEqual({ applied: 1 });
   }, SLOW);
 
+  it("waits on an edited file of a whole-codebase run, re-indexed or not (#2856, #2670)", async () => {
+    const first = ok(await run({ changeset: "as-built" }));
+    expect(cardOf(first, "OwnerService")).toBeDefined();
+    await changeService();
+    await index();
+    const answer = ok(await run({ changeset: "as-built", decide: [{ card: cardOf(first, "OwnerService").cardId, as: "application.applicationservice", reason: "a service" }] }));
+    expect(answer.scope.savedRun.indexedSince).toBeDefined();
+    expect(answer.waiting).toBeDefined();
+  }, SLOW);
+
   it("reads the code for a saved run that doesn't say when its index was taken (#2856)", async () => {
     ok(await run({ since: "base", changeset: "as-built", purpose: "reconcile" }));
     const [name] = await savedRuns();
