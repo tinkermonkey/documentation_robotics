@@ -136,7 +136,7 @@ motivation.requirement.a-decision-reads-no-code:
   type: requirement
   layer_id: motivation
   name: A decision reads no code
-  description: "Once a run is saved, a decision, an accepted link, a reject and a preview are planned from it: no graph query and no source file is read to plan them. The one look at the checkout is whether a file changed: git's list, and the content of the files it names, compared with what the run read. A plain preview after a change, and a decision whose record names no saved run, read the code. Measured on DR's own model (#2670), a decision over a range takes 2 to 3 seconds instead of 18 to 24."
+  description: "Once a run is saved, a decision, an accepted link, a reject and a preview are planned from it: no graph query and no source file is read to plan them. The one look at the checkout is whether a file changed (git's list, and the content of the files it names, compared with what the run read) and whether the index was taken again. A plain preview after a change, a decision whose record names no saved run, and a decision or preview after the index was taken again at the same commit with none of the files the run read changed (the graph may hold other symbols, #2856) read the code. Measured on DR's own model (#2670), a decision over a range takes 2 to 3 seconds instead of 18 to 24."
   attributes:
     requirementType: non-functional
     priority: high
@@ -152,8 +152,8 @@ motivation.requirement.a-decision-reads-no-code:
       changeset: changeset-1798469486803-l67rc437m
   metadata:
     created_at: 2026-12-28T14:52:58.072Z
-    updated_at: 2026-12-28T14:52:58.072Z
-    version: 1
+    updated_at: 2026-12-30T01:47:08.126Z
+    version: 2
 motivation.requirement.a-developers-git-settings-dont-change-what-dr-reads:
   id: 9788740b-0125-496a-b355-734bfe96de84
   path: motivation.requirement.a-developers-git-settings-dont-change-what-dr-reads
