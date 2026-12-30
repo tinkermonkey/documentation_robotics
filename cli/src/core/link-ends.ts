@@ -88,22 +88,22 @@ export function carriedLinks<T extends Change>(changes: ReadonlyArray<T>): Map<T
   return carried;
 }
 
-/** Finds the removals among a plan's changes of the link between these elements, whatever ids they had then. */
-export function removalsByLink<T extends Change>(changes: ReadonlyArray<T>): (row: Row, ends: LinkEnds) => T[] {
-  // Read once, and only when asked: a call can add thousands of links.
+/** Finds a plan's adds or removals of the link between these elements, in order, whatever ids they had then. */
+export function changesByLink<T extends Change>(changes: ReadonlyArray<T>, type: "relationship-add" | "relationship-delete"): (row: Row, ends: LinkEnds) => T[] {
+  // Read once, and only when asked: a call can add or move thousands of links.
   let byKey: Map<string, T[]> | undefined;
   return (row, ends) => {
     if (!byKey) {
       byKey = new Map();
-      for (const change of changes) if (change.type === "relationship-delete") for (const key of linkKeys(change)) byKey.set(key, [...(byKey.get(key) ?? []), change]);
+      for (const change of changes) if (change.type === type) for (const key of linkKeys(change)) byKey.set(key, [...(byKey.get(key) ?? []), change]);
     }
     const found = byKey;
-    return [...new Set(linkKeys({ type: "relationship-add", elementId: "", layerName: "", after: { ...row }, madeOn: { ...ends } }).flatMap((key) => found.get(key) ?? []))];
+    return [...new Set(linkKeys({ type, elementId: "", layerName: "", after: { ...row }, madeOn: { ...ends } }).flatMap((key) => found.get(key) ?? []))];
   };
 }
 
 /** What a staged link is looked up by: its elements, each by its stored id and by the one a landing may give it in its place. */
-function linkKeys(change: Change): string[] {
+export function linkKeys(change: Change): string[] {
   const [row, ends] = [rowOf(change), linkEnds(change)];
   if (!row) return [];
   const ids = (end: (typeof ENDS)[number]): string[] => {

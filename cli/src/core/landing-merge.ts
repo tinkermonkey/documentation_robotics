@@ -344,7 +344,7 @@ export function createdAt(snapshot: Record<string, unknown> | undefined): unknow
  * Whether an update that doesn't say so (`takerOf`) still gives the id to another element: its two sides were
  * created at different times. An older version staged it, and nothing says which of the two the base has.
  */
-function replacesUnnamed(change: Pick<Change, "before" | "after" | "madeOn">): boolean {
+export function replacesUnnamed(change: Pick<Change, "before" | "after" | "madeOn">): boolean {
   const [was, is] = [createdAt(recordedBefore(change)), createdAt(change.after)];
   return !takerOf(change) && !!was && !!is && was !== is;
 }

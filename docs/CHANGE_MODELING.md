@@ -489,9 +489,13 @@ supposed to confirm it, and git already shows everything that changed.
   refused for it, since it can't be told from one meant: unstage that delete, with the link removals at that id.
 
   A link removal doesn't say that it was staged with an element's delete (#2866). When renames onto that id have taken the delete back, and the base has moved the
-  element itself, its link removals look meant and the landing is refused, naming the element at both ids: take each removal off with `changeset_unstage`
-  (`source`, `predicate` and `target`, as `changeset_show` lists them). For the same reason, unstaging the delete of an element whose id the plan gave away more than
-  once may not bring back a link the plan had made on it: make it again with `relationship_add`.
+  element itself, its link removals look meant and the landing is refused, naming the link and the ids: take each removal off with `changeset_unstage`
+  (`source`, `predicate` and `target`, as `changeset_show` lists them; where the plan has added a link there too, that goes first, so repeat the call) and land again, until
+  no refusal names one. For the same reason, unstaging the delete of an element whose id the plan gave away more than
+  once may not bring back a link it had, the base's or the plan's: make it again with `relationship_add`.
+
+  A link the plan removes and makes again, on an element it moved, is refused too when the base has removed and made that link itself since: both have
+  made it, with other properties. Unstage the plan's, and make it again as it should be.
 
   What is not seen (#2866): a link staged before 0.26.0, or in a changeset an older dr has written to since, says nothing of its elements, so it lands
   on whatever has the id. An element whose model file holds no stored id is known by one made from its path, so two such elements that changed places

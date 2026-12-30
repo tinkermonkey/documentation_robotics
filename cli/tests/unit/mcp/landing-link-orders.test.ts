@@ -651,3 +651,62 @@ it("unstaging a delete in an older version's plan leaves no link of the element 
   const third = (await model.getBaseLayer("product"))!.getElement(THIRD)!;
   expect(model.getBaseRelationships().filter((r) => r.predicate === "realizes" && [THIRD, third.id].includes(r.target))).toEqual([]);
 });
+
+it.each([
+  ["links", () => link(THIRD, "a"), THIRD],
+  ["moves with its link", async () => { await base(() => link(THIRD, "a")); await rename(THIRD, EXTRA); }, EXTRA],
+])("a link changed on an element moved by a dependent plan lands, where the plan before it %s it", async (_, first, at) => {
+  await first();
+  await w.ok("changeset_create", { name: "next", description: "The next", dependsOn: ["plan"] });
+  await rename(at, SPARE);
+  await change(SPARE, "mine");
+  expect(await land()).toBe("landed");
+  expect(await land({ changeset: "next" })).toBe("landed");
+  expect(await rows()).toEqual([[SPARE, SELLER, "mine"]]);
+});
+
+it("a link made again on a moved element lands when the base moves its own away and back", async () => {
+  await base(() => link(THIRD, "old"));
+  await rename(THIRD, SPARE);
+  await unlink(SPARE);
+  await base(() => rename(THIRD, EXTRA));
+  await link(SPARE, "mine");
+  await base(() => rename(EXTRA, THIRD));
+  expect(await land()).toBe("landed");
+  expect(await rows()).toEqual([[SPARE, SELLER, "mine"]]);
+});
+
+it("a link's changed properties go along when the base has moved its element before the plan does", async () => {
+  await base(() => link(THIRD, "old"));
+  await change(THIRD, "mine");
+  await base(() => rename(THIRD, EXTRA));
+  await rename(EXTRA, SPARE);
+  expect(await land()).toBe("landed");
+  expect(await rows()).toEqual([[SPARE, SELLER, "mine"]]);
+});
+
+describe("in an older version's plan that gives an id to another element", () => {
+  const older = async () => {
+    await w.ok("model_delete", { id: THIRD });
+    await rename(OTHER, THIRD);
+    await w.forgetElements();
+  };
+
+  it("unstaging the delete of the element at a link's other end keeps the link", async () => {
+    await base(async () => { await link(THIRD, "old", THING); await link(OTHER, "o", THING); });
+    await older();
+    await w.ok("model_delete", { id: THING });
+    await w.ok("changeset_unstage", { elementId: THING });
+    expect(await land()).toBe("landed");
+    expect(await rows()).toEqual([[THIRD, THING, "o"]]);
+  });
+
+  it("unstaging a delete there takes a link made since with it", async () => {
+    await older();
+    await link(THIRD, "mine");
+    await w.ok("model_delete", { id: THIRD });
+    await w.ok("changeset_unstage", { elementId: THIRD });
+    await land();
+    expect(await rows()).toEqual([]);
+  });
+});

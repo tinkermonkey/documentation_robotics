@@ -22,7 +22,7 @@ import { sameField } from "./field-values.js";
 import { fieldsOf, mergeStagedChange, takeFields, takerOf } from "./landing-merge.js";
 import { foldStackedUpdates } from "./staged-snapshot-fold.js";
 import { sameStoredId } from "../utils/id-generator.js";
-import { ElementsById, type LinkEnds, linkEnds, madeOnEnds } from "./link-ends.js";
+import { ElementsById, type LinkEnds, linkEnds, linkKeys, madeOnEnds } from "./link-ends.js";
 import { loadDependencyChain, type MissingDependency } from "./changeset-dependencies.js";
 import { StagedChangesetStorage } from "./staged-changeset-storage.js";
 
@@ -206,6 +206,8 @@ export class ChangesetGraph {
   private readonly covered = new Map<string, GraphRelationship>();
   /** The stored ids of the elements at a base link's ends, in the base. */
   private readonly baseEnds = new WeakMap<GraphRelationship, Record<"source" | "target", unknown>>();
+  /** The base's links by the elements at their ends, for {@link baseRowsOf}. */
+  private baseLinks: Map<string, GraphRelationship> | undefined;
   /** The staged changes this projection applied, in sequence order. */
   private appliedChanges: StagedChange[] = [];
   /** Elements the changeset adds and then deletes (see `netZeroElements`). */
@@ -319,7 +321,10 @@ export class ChangesetGraph {
     for (const [key, rel] of [...this.relationshipsByKey]) {
       delete rel.alreadyInBase;
       if (rel.status === "deleted") this.relationshipsByKey.delete(key);
-      else rel.status = "unchanged";
+      else {
+        rel.status = "unchanged";
+        if (!this.baseEnds.has(rel)) this.baseEnds.set(rel, { source: this.ends.at(rel.source)?.id, target: this.ends.at(rel.target)?.id });
+      }
     }
     // A pair a dependency staged is the dependency's, not this changeset's to unstage (#2278).
     this.addedThenDeleted.clear();
@@ -359,15 +364,16 @@ export class ChangesetGraph {
     });
   }
 
-  /** Whether the base has the link a staged removal names, between the elements it was made on (#2866). */
-  baseHasLinkOf(removal: StagedChange): boolean {
-    const data = (removal.before ?? removal.after) as Partial<GraphRelationship> | undefined;
-    if (!data?.source || !data.predicate || !data.target) return false;
-    const row = { source: this.resolve(data.source), predicate: data.predicate, target: this.resolve(data.target) };
-    const own = [this.relationshipsByKey.get(relationshipKey(row)), this.covered.get(relationshipKey(row))].map((rel) => rel && this.baseEnds.get(rel)).find(Boolean);
-    if (!own) return false;
-    const end = (id: unknown) => (id ? { id: String(id), name: "" } : undefined);
-    return madeOnEnds(removal, { source: end(own.source), target: end(own.target) }, row);
+  /** The base's rows of the link a staged change is of, by its elements, wherever the base has them now (#2866). */
+  baseRowsOf(change: StagedChange): GraphRelationship[] {
+    if (!this.baseLinks) {
+      this.baseLinks = new Map();
+      for (const rel of [...this.relationshipsByKey.values(), ...this.covered.values()]) {
+        const own = this.baseEnds.get(rel);
+        if (own) this.baseLinks.set(`${own.source}\u0000${rel.predicate}\u0000${own.target}`, rel);
+      }
+    }
+    return linkKeys(change).flatMap((key) => this.baseLinks!.get(key) ?? []);
   }
 
   /** Every relationship in the projection, including the ones the changeset deletes. */

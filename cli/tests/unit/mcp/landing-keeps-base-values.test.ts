@@ -132,11 +132,14 @@ describe("a landing keeps each element's values its own, in any order of moves a
         const goneAt = link.split(" ").map((end) => (placeOf(now, end) ? `gone:${placeOf(now, end)}` : end));
         if ([[goneAt[0], link.split(" ")[2]], [link.split(" ")[0], goneAt[2]]].some(([source, target]) => to !== null && noteOf(seen, `${source} ${goneAt[1]} ${target}`) === to) && was !== null) continue;
         // Changed as the base has it now, that is what the plan found. A note of the plan's own is none it found.
-        const from = back || was === noteOf(base, link) ? was : (mine.get(link) ?? { from: isOwn(link, was) ? noteOf(base, link) : was }).from;
+        // Made again where the base has none any more, nor the plan this one builds on, it found none: both can make it then.
+        const step = order.findLast((line) => /^(plan|next): /.test(line));
+        const before = changeset === "next" ? noteEditsOf("plan").get(link) : undefined;
+        const anew = to !== null && !back && !!step?.includes(": link ") && (before ? before.to : noteOf(base, link)) === null;
+        const from = anew ? null : back || was === noteOf(base, link) ? was : (mine.get(link) ?? { from: isOwn(link, was) ? noteOf(base, link) : was }).from;
         if (from === to) mine.delete(link);
         else {
           // A rename removes no link: one that goes with it was hidden, by a change at its dotted ids for another element.
-          const step = order.findLast((line) => line.startsWith("plan: ") || line.startsWith("next: "));
           mine.set(link, { from, to, places: [...(mine.get(link)?.places ?? []), at], ...(to === null && step?.includes(": move ") ? { hidden: true } : {}) });
         }
       }

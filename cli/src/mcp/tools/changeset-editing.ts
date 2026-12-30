@@ -20,11 +20,11 @@ import { countStagedChanges } from "../../core/changeset-summary.js";
 import { DRIFT_LIST_LIMIT, type ChangesetDrift } from "../../core/changeset-base-index.js";
 import { ChangesetGraph, changesetRevision } from "../../core/changeset-graph.js";
 import { Model } from "../../core/model.js";
-import type { Changeset, StagedChange } from "../../core/changeset.js";
+import type { Change, Changeset, StagedChange } from "../../core/changeset.js";
 import { StagingAreaManager } from "../../core/staging-area.js";
 import { stagedRelationshipChangesAtEnds, stagedRelationshipTriple } from "../../core/relationship-staging.js";
 import { LANDED_PLAN_NEXT_STEP } from "../../core/changeset-write-refusal.js";
-import { takerOf } from "../../core/landing-merge.js";
+import { replacesUnnamed, takerOf } from "../../core/landing-merge.js";
 import { carriedLinks, linkEnds } from "../../core/link-ends.js";
 import { CLIError, ErrorCategory, getErrorMessage } from "../../utils/errors.js";
 import { jsonResult, loadModel, reloadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
@@ -387,9 +387,15 @@ function selectUnstage(
       return !!to && !going.has(to) && !call.has(to);
     });
     const dependent = goes.filter((c) => !carried.includes(c));
-    // An older version's add doesn't say which element it was made on: one of a link whose removal goes, goes with it.
-    const restored = new Set(dependent.filter((c) => c.type === "relationship-delete").map((c) => c.elementId));
-    dependent.push(...changes.filter((c) => c.type === "relationship-add" && !c.madeOn && restored.has(c.elementId)));
+    // Where an older version gave this id to another element, nothing says which of the two a link made here is on: one
+    // whose removal goes, goes with it. The two can have been created in one call; then a name after a delete tells.
+    const before = (changeset.unstaged ?? []).filter((t) => ids.has(t.change.elementId)).map((t) => t.change);
+    const retaken = before.some((c) => c.type === "delete");
+    const unnamed = (c: Change) => c.type === "update" && !takerOf(c) && (replacesUnnamed(c) || (retaken && c.before?.name !== c.after?.name));
+    if ([...own, ...before].some(unnamed)) {
+      const restored = new Set(dependent.filter((c) => c.type === "relationship-delete").map((c) => c.elementId));
+      dependent.push(...changes.filter((c) => c.type === "relationship-add" && restored.has(c.elementId) && !dependent.includes(c)));
+    }
     if (carried.length > 0) {
       notes.push(
         `${carried.length} relationship removal(s) on ${spec.elementId} were kept (${carried.map((c) => c.elementId).join(", ")}): ` +
