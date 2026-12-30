@@ -764,8 +764,8 @@ says how to ask for the other.
   the run didn't read, and a listed file's `read` says which: a `rangeOnly` file with `read: true` was
   read and adds nothing. A record without `files` (from dr 0.25.0 or earlier, a run with no `since` or
   of some layers, or one whose rejection was cleared since) says neither, and is credited as before.
-  `scripts/dr-model-check.mjs drift` prints the same list. It never changes a PR's verdict, but a file held
-  back this way loses its credit, so commits that changed it after the landing count again. A `package.json` or `plugin.json` change that only moves `version` is
+  `scripts/dr-model-check.mjs drift` prints the same list. It never changes a PR's verdict. A file held
+  back this way has lost its credit, so the drift count includes the commits that changed it after the landing. A `package.json` or `plugin.json` change that only moves `version` is
   not drift (`versionOnly`, #2624). An
   as-built landing that isn't committed yet shows as `uncommittedReconciliation`, and
   drift counts from it once `documentation-robotics/` is committed. A model with no stamp (from

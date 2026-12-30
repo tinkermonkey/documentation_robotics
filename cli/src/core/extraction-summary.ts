@@ -52,7 +52,7 @@ export interface ExtractionSummary {
   /**
    * What became of the files of a `since` run's range (#2695): both lists always there, so empty ones say that every file
    * was read and decided. Absent when the record doesn't say: written by dr 0.25.0 or earlier, a run without `since` or of
-   * some layers only, waiting cards no run has staged for yet, or a decision cleared since the run.
+   * some layers only, waiting cards no run has staged for yet, or a decision cleared since the last whole run.
    */
   files?: Pick<RecordedFiles, "undecided" | "notRead">;
 }
@@ -132,9 +132,10 @@ function summaryPath(rootPath: string, changesetId: string): string {
 /**
  * Write the summary into the changeset's folder. A changeset with no folder yet (a record kept for
  * cards that wait) gets none: the folder is the changeset's, and is made with it. Only a run (`ran`) says what became of
- * its range's files; any other write of the record keeps what the summary says of them.
+ * its range's files; any other write of the record keeps what the summary says of them. A run of part of the record's
+ * range carries the rest from the record, which holds no card for a decision cleared since: what was unknown stays so.
  */
-export async function writeExtractionSummary(rootPath: string, record: SummarySource, { ran = false }: { ran?: boolean } = {}): Promise<void> {
+export async function writeExtractionSummary(rootPath: string, record: SummarySource, { ran }: { ran?: "whole" | "part" } = {}): Promise<void> {
   if (!record.changesetId) return;
   const file = summaryPath(rootPath, record.changesetId);
   try {
@@ -142,7 +143,8 @@ export async function writeExtractionSummary(rootPath: string, record: SummarySo
   } catch {
     return;
   }
-  const files = ran ? filesOfRun(record) : (await readExtractionSummary(rootPath, record.changesetId))?.files;
+  const earlier = ran === "whole" ? undefined : (await readExtractionSummary(rootPath, record.changesetId))?.files;
+  const files = ran === "whole" || (ran && earlier) ? filesOfRun(record) : earlier;
   await atomicWrite(file, JSON.stringify(summarize(record, undefined, files), null, 2) + "\n");
 }
 
@@ -160,7 +162,7 @@ export async function settleUndecided(rootPath: string, changesetId: string, dec
 
 /**
  * Forgets what every staged changeset's summary says of its files, once a decision is cleared: decisions are the
- * checkout's, so any of them may rest on it. Unknown until its next run, never all decided. A landed record is fixed.
+ * checkout's, so any of them may rest on it. Unknown until its next whole run, never all decided. A landed record is fixed.
  */
 export async function forgetFiles(rootPath: string): Promise<void> {
   const changesets = path.join(rootPath, "documentation-robotics", "changesets");

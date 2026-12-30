@@ -7968,7 +7968,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             ...(Object.keys(runLists).length || narrowedRun ? { lists: narrowedRun ? carriedLists() : runLists } : {}),
             ...(stagedRelationships.length ? { stagedRelationships } : {}),
           };
-          await writeCardsRecord(projectRoot, changeset.id!, record, { ran: true });
+          await writeCardsRecord(projectRoot, changeset.id!, record, { ran: narrowedRun ? "part" : "whole" });
           // The record makes a changeset this run didn't create extraction's: it declares so.
           await declareExtractionPurpose(projectRoot, manager, changeset, record);
           // Waiting cards this changeset now holds.

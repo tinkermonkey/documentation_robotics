@@ -529,6 +529,19 @@ describe("codebase_extract: what the committed record says became of the range's
     expect(await filesOf()).toBeUndefined();
   }, SLOW);
 
+  it("stays unknown after a clear until a run reads the whole range again", async () => {
+    const h = harness();
+    h.changes.value = inRange(PLAN, REPORT);
+    const handler = handlerOf(h);
+    // Decided in the run, so the record holds no card for it that a narrower run could carry.
+    ok(await handler({ ...RUN, decide: [...RUN.decide, { card: `${PLAN}#tally`, as: "none", reason: "a helper" }], rootPath } as any));
+    ok(await handler({ clearRejected: [`${PLAN}#tally`], rootPath } as any));
+    ok(await handler({ since: "main", changeset: "as-built", files: [REPORT], rootPath } as any));
+    expect(await filesOf()).toBeUndefined();
+    ok(await handler({ since: "main", changeset: "as-built", rootPath } as any));
+    expect((await filesOf())?.undecided.find((e) => e.file === PLAN)?.symbols).toContain("tally");
+  }, SLOW);
+
   it("names a file of a limited record that a later, narrower run did not read", async () => {
     const h = harness();
     h.changes.value = inRange(PLAN, REPORT);
