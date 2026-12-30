@@ -167,6 +167,40 @@ describe("MCP shared tool helpers", () => {
       }
     });
 
+    it("rereads when a changeset the active one depends on changes, however far down (#2893)", async () => {
+      const workdir = await createTestWorkdir();
+      const write = async (id: string, dependsOn: string[], note = "") => {
+        const dir = join(workdir.path, "documentation-robotics", "changesets", id);
+        await mkdir(dir, { recursive: true });
+        await writeFile(
+          join(dir, "metadata.yaml"),
+          stringifyYaml({ id, name: id, description: note, created: "2026-01-01T00:00:00.000Z", status: "staged", baseSnapshot: "", ...(dependsOn.length ? { dependsOn } : {}) })
+        );
+        await writeFile(join(dir, "changes.yaml"), "[]\n");
+      };
+      try {
+        await write("base-plan", []);
+        await write("middle-plan", ["base-plan"]);
+        await write("top-plan", ["middle-plan", "gone-plan"]);
+        await writeFile(join(workdir.path, "documentation-robotics", "changesets", ".active"), "top-plan\n");
+        const first = await loadModel(workdir.path);
+        expect(first.getActiveChangesetId()).toBe("top-plan");
+        expect(await loadModel(workdir.path)).toBe(first);
+
+        // Another process stages into the changeset at the bottom of the chain.
+        await write("base-plan", [], "changed elsewhere");
+        const second = await loadModel(workdir.path);
+        expect(second).not.toBe(first);
+        expect(await loadModel(workdir.path)).toBe(second);
+
+        // And one that was missing appears.
+        await write("gone-plan", []);
+        expect(await loadModel(workdir.path)).not.toBe(second);
+      } finally {
+        await workdir.cleanup();
+      }
+    });
+
     it("returns a different instance than a prior loadModel() after reloadModel() (cache replacement)", async () => {
       const workdir = await createTestWorkdir();
       try {

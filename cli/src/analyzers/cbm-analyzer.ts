@@ -41,6 +41,8 @@ import { indexUntrusted, readIndexMeta, removeIndexMeta, writeIndexMeta } from "
 import type { MappingLoader } from "./mapping-loader.js";
 import { analyzerChanged, binaryVersion, getCliVersion, parseVersion } from "./version.js";
 import { StagingAreaManager } from "../core/staging-area.js";
+import { StagedChangesetStorage } from "../core/staged-changeset-storage.js";
+import { changesetsOfUnstagedDecisions } from "../core/extraction-decisions.js";
 import { DR_OWN_DIRS } from "./code-changes.js";
 import { collectHandRoutes } from "./cards/hand-routes.js";
 import { isRoutePath, normRoutePath } from "./cards/routes.js";
@@ -745,9 +747,11 @@ export class CbmAnalyzer implements AnalyzerBackend {
   /**
    * Resolve the internal project name used by codebase-memory-mcp for a given root path.
    *
-   * list_projects returns { name, root_path } per entry. search_graph and other
-   * query tools require the internal `name`, not the absolute `root_path`.
-   * A root it doesn't list is read by its path when the analyzer holds an index of it.
+   * search_graph and other query tools require the internal `name`, not the absolute
+   * `root_path`. index_status takes the path and answers with both, in milliseconds; only when
+   * its answer is not this root's (or is an error) is every project listed (list_projects, a
+   * second or more on a machine with many, #2893). A root the listing doesn't hold is read by
+   * its path when the analyzer holds an index of it.
    *
    * @throws CbmNoIndexError when the analyzer holds no index of the root
    */
@@ -756,6 +760,9 @@ export class CbmAnalyzer implements AnalyzerBackend {
     codebaseRoot: string
   ): Promise<string> {
     const tools = client instanceof CbmTools ? client : new CbmTools(client);
+    // An error here is left to the listing and the check below, which answer for every case.
+    const named = await tools.indexStatus(codebaseRoot).catch(() => null);
+    if (named && named.root_path === codebaseRoot && typeof named.project === "string" && named.project) return named.project;
     const projects = await tools.listProjects();
     const match = projects.find((p) => p.root_path === codebaseRoot);
     if (!match) {
@@ -2689,9 +2696,13 @@ export class CbmAnalyzer implements AnalyzerBackend {
       // swallowed: without it a checkout with no decisions and one that could not read its
       // decisions would look the same, and both differ from a checkout that applied them.
       let recorded: RecordedDecisions;
+      // The model is read once for the whole call (#2893), by whoever needs it first.
+      let model = options?.model;
       try {
-        const decisionModel = await Model.load(projectRoot);
-        recorded = await readRecordedDecisions(projectRoot, await new StagingAreaManager(decisionModel.rootPath, decisionModel).list());
+        model ??= await Model.load(projectRoot);
+        // A decision's changeset is read only when an unstage recorded it: no other status is looked at.
+        const unstagedBy = await changesetsOfUnstagedDecisions(projectRoot);
+        recorded = await readRecordedDecisions(projectRoot, await new StagedChangesetStorage(model.rootPath).statusesOf(unstagedBy));
       } catch (error) {
         recorded = {
           notElements: new Set(),
@@ -2725,7 +2736,7 @@ export class CbmAnalyzer implements AnalyzerBackend {
         const rule = routeRules.find((r) => r.matches(subject));
         return rule ? `${RULE_REASON} (${rule.rule.name}: ${rule.rule.reason})` : null;
       };
-      const report = await engine.computeReport(projectRoot, routes, options, analyzerName, indexMeta, notIndexed, {
+      const report = await engine.computeReport(projectRoot, routes, { ...options, model }, analyzerName, indexMeta, notIndexed, {
         declaredRoutes,
         partialFiles,
         notElements: recorded.notElements,
@@ -2741,7 +2752,7 @@ export class CbmAnalyzer implements AnalyzerBackend {
         // A layer whose check fails is reported, not thrown: the API results (and the other
         // layers') survive it.
         try {
-          const model = await Model.load(projectRoot);
+          model ??= await Model.load(projectRoot);
           const manager = new StagingAreaManager(model.rootPath, model);
           const active = options?.changesetAware === false ? null : await manager.getActive();
           const now = new Date().toISOString();

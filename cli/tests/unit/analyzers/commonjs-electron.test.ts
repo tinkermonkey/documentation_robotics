@@ -127,6 +127,11 @@ describe("CommonJS exports are read from the file's text", () => {
     ["exports.x = a || b;", "a", true],
     ["module.exports = { b };", "a", false],
     ["// exports.a = 1\nconst x = 1;", "x", false],
+    ["export {\n  a,\n  b as c,\n};", "b", true],
+    ["export type { a };", "a", true],
+    ["const a = 1;\nexport {\n  a,", "a", true],
+    ["export { b };\nconst a = { c: 1 };", "a", false],
+    ["export default a;", "a", true],
   ])("%s exports %s: %s", (text, name, exported) => {
     expect(exportedElsewhere(text, name)).toBe(exported);
   });

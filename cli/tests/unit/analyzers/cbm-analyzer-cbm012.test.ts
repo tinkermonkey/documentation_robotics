@@ -12,7 +12,7 @@ import * as layerVerify from "@/analyzers/layer-verify.js";
 import { readFileSync } from "fs";
 import { mkdir, mkdtemp, realpath, rm, writeFile } from "fs/promises";
 import { tmpdir } from "os";
-import { join } from "path";
+import { dirname, join } from "path";
 import { Model } from "@/core/model.js";
 import { CbmAnalyzer } from "@/analyzers/cbm-analyzer.js";
 import { MappingLoader } from "@/analyzers/mapping-loader.js";
@@ -35,7 +35,7 @@ function payload(name: string): Record<string, unknown> {
 /** The recorded first page with paging switched off, plus extra rows. */
 function lastPage(name: string, extraRows: unknown[][] = []): Record<string, unknown> {
   const p = payload(name);
-  return { ...p, rows: [...((p.rows as unknown[][]) ?? []), ...extraRows], has_more: false, next_cursor: undefined };
+  return { ...p, rows: [...((p.rows as unknown[][]) ?? []), ...extraRows], has_more: false, truncated: false, next_cursor: undefined };
 }
 
 describe("CbmAnalyzer with CBM 0.12.1 responses", () => {
@@ -317,6 +317,60 @@ describe("CbmAnalyzer with CBM 0.12.1 responses", () => {
     await expect(analyzer.callers(CODEBASE_ROOT, "nonexistentThing")).rejects.toThrow(
       "Symbol not found in the code graph: nonexistentThing"
     );
+  });
+
+  it("names the project by index_status, and lists projects only when that names another root (#2893)", async () => {
+    const asked: string[] = [];
+    const answering = (root_path: string) => {
+      StdioClient.prototype.invokeTool = async function (tool: string, args?: unknown) {
+        asked.push(tool);
+        if (tool === "index_status") return { project: PETCLINIC, root_path };
+        if (tool === "list_projects") return { projects: [{ name: PETCLINIC, root_path: CODEBASE_ROOT }], has_more: false };
+        expect((args as { project?: string }).project).toBe(PETCLINIC);
+        return { columns: ["n"], rows: [["x"]], has_more: false };
+      };
+    };
+    answering(CODEBASE_ROOT);
+    await analyzer.query(CODEBASE_ROOT, "MATCH (n) RETURN n");
+    expect(asked).toEqual(["index_status", "query_graph"]);
+
+    // The analyzer answers for the deepest indexed project above a folder it holds no index of.
+    asked.length = 0;
+    answering(dirname(CODEBASE_ROOT));
+    await analyzer.query(CODEBASE_ROOT, "MATCH (n) RETURN n");
+    expect(asked).toEqual(["index_status", "list_projects", "query_graph"]);
+  });
+
+  it("verify(): reads the caller's model, and loads none of its own (#2893)", async () => {
+    const projectRoot = await realpath(await mkdtemp(join(tmpdir(), "dr-cbm-verify-model-")));
+    const computeReport = VerifyEngine.prototype.computeReport;
+    try {
+      await Model.init(projectRoot, { name: "verify model", version: "0.1.0" });
+      const model = await Model.load(projectRoot);
+      let handed: unknown;
+      VerifyEngine.prototype.computeReport = async function (...args: any[]) {
+        handed = args[2].model;
+        return {} as any;
+      } as any;
+      const layers = spyOn(layerVerify, "verifyLayers").mockImplementation(async () => ({ reports: [], notVerified: [] }));
+      const load = spyOn(Model, "load");
+      try {
+        await analyzer.verify(projectRoot, { codebaseRoot: CODEBASE_ROOT, layers: ["api", "technology"], model });
+        expect(handed).toBe(model);
+        expect(load).not.toHaveBeenCalled();
+        expect(layers).toHaveBeenCalledTimes(1);
+
+        // Without one, it reads the model once for all of it.
+        await analyzer.verify(projectRoot, { codebaseRoot: CODEBASE_ROOT, layers: ["api", "technology"] });
+        expect(load).toHaveBeenCalledTimes(1);
+      } finally {
+        load.mockRestore();
+        layers.mockRestore();
+      }
+    } finally {
+      VerifyEngine.prototype.computeReport = computeReport;
+      await rm(projectRoot, { recursive: true, force: true });
+    }
   });
 
   it("query(): surfaces a Cypher error as a query failure", async () => {

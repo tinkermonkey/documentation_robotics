@@ -375,7 +375,18 @@ describe("cbm-responses", () => {
       const result = await new CbmTools(client).queryGraph(String(first.arguments.query), PETCLINIC);
       expect(result.rows.length).toBeGreaterThanOrEqual(4);
       expect(calls[1].args.cursor).toBe(second.arguments.cursor);
-      expect(calls[0].args).toMatchObject({ format: "json", max_rows: 5000 });
+      expect(calls[0].args).toMatchObject({ format: "json", max_rows: 99998 });
+    });
+
+    it("fails rather than give part of a cut query_graph result", async () => {
+      const cut = { columns: ["a"], rows: [["x"]], has_more: true, truncated: true, truncation_reason: "output_budget" };
+      for (const page of [cut, { ...cut, has_more: false }]) {
+        const { client, calls } = fakeClient(() => page);
+        await expect(new CbmTools(client).queryGraph("MATCH (n) RETURN n.name", "p")).rejects.toThrow(
+          "cut after 1 rows (output_budget)"
+        );
+        expect(calls).toHaveLength(1);
+      }
     });
 
     it("raises query_graph errors", async () => {

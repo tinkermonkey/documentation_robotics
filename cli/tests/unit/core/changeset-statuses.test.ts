@@ -13,6 +13,7 @@ import {
   changesetFilesStamp,
   readMetadataStatus,
 } from "../../../src/core/staged-changeset-storage.js";
+import { changesetsOfUnstagedDecisions } from "../../../src/core/extraction-decisions.js";
 
 const scratchDirs: string[] = [];
 async function scratch(): Promise<string> {
@@ -128,5 +129,60 @@ describe("changesetFilesStamp", () => {
     await writeFile(file, "id: one\nstatus: landed\n");
     await utimes(file, when, when);
     expect(await changesetFilesStamp(dir)).not.toBe(before);
+  });
+});
+
+describe("StagedChangesetStorage.statusesOf (#2893)", () => {
+  const metadata = (id: string, status: string) =>
+    `id: ${id}\nname: ${id}\ncreated: 2026-01-01T00:00:00.000Z\nmodified: 2026-01-01T00:00:00.000Z\nstatus: ${status}\nbaseSnapshot: ""\n`;
+
+  it("gives the named changesets the statuses the full listing gives them, and no others", async () => {
+    const root = await scratch();
+    await changeset(root, "one", metadata("one", "staged"));
+    await changeset(root, "two", metadata("two", "committed"));
+    await changeset(root, "other", metadata("other", "staged"));
+    // A folder named otherwise than its changeset: found by the id its metadata names.
+    await changeset(root, "folder", metadata("renamed", "recorded"));
+    // Damaged: the listing leaves it out, and so does this.
+    await changeset(root, "broken", metadata("broken", "staged"), "- [unclosed\n");
+    const storage = new StagedChangesetStorage(root);
+
+    const listed = (await storage.listWithProblems()).changesets.map((c) => ({ id: c.id, status: c.status }));
+    const asked = new Set(["one", "two", "renamed", "broken", "gone"]);
+    const statuses = await storage.statusesOf(asked);
+    const byId = (a: { id: string }, b: { id: string }) => a.id.localeCompare(b.id);
+    expect(statuses.sort(byId)).toEqual(listed.filter((c) => asked.has(c.id)).sort(byId));
+    expect(statuses.map((s) => s.id)).toEqual(["one", "renamed", "two"]);
+  });
+
+  it("reads nothing when no changeset is named, and finds none where there is no folder", async () => {
+    const storage = new StagedChangesetStorage(await scratch());
+    expect(await storage.statusesOf(new Set())).toEqual([]);
+    expect(await storage.statusesOf(new Set(["one"]))).toEqual([]);
+  });
+});
+
+describe("changesetsOfUnstagedDecisions (#2893)", () => {
+  it("names the changesets of unstage decisions, in either map, and nothing else", async () => {
+    const root = await scratch();
+    const dir = path.join(root, ".dr", "analyzers", "extract");
+    await mkdir(dir, { recursive: true });
+    await writeFile(
+      path.join(dir, "decisions.json"),
+      JSON.stringify({
+        version: 1,
+        notElements: { a: { how: "unstaged", changesetId: "one" }, b: { how: "rejected", changesetId: "two" }, c: null },
+        notRelationships: { d: { how: "unstaged", changesetId: "three" }, e: { how: "unstaged" } },
+      })
+    );
+    expect([...(await changesetsOfUnstagedDecisions(root))].sort()).toEqual(["one", "three"]);
+  });
+
+  it("names none when there is no decisions file, or it is not JSON", async () => {
+    const root = await scratch();
+    expect([...(await changesetsOfUnstagedDecisions(root))]).toEqual([]);
+    await mkdir(path.join(root, ".dr", "analyzers", "extract"), { recursive: true });
+    await writeFile(path.join(root, ".dr", "analyzers", "extract", "decisions.json"), "{ not json");
+    expect([...(await changesetsOfUnstagedDecisions(root))]).toEqual([]);
   });
 });

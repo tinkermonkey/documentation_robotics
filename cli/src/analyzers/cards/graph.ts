@@ -30,7 +30,7 @@ const EDGE_COLUMNS = ["a.qualified_name", "a.file_path", "a.name", "b.qualified_
  * are those some reader asks of that type alone.
  */
 const SHARED_EDGE_COLUMNS: Readonly<Record<string, readonly string[]>> = {
-  CALLS: [...EDGE_COLUMNS, "r.strategy", "r.confidence", "r.candidates", "r.callee", "b.importance"],
+  CALLS: [...EDGE_COLUMNS, "r.strategy", "r.confidence", "r.candidates", "r.callee", "b.importance", "r.line"],
   USAGE: EDGE_COLUMNS,
   IMPORTS: [...EDGE_COLUMNS, "r.local_name"],
 };
@@ -52,20 +52,58 @@ export function sharedEdgeRead(cypher: string): { type: string; columns: string[
   return picks.every((i) => i >= 0) ? { type: m[1], columns: [...all], picks } : null;
 }
 
+/** A file pattern {@link filePatternMatcher} can match itself: a plain path, in which `_` is the only wildcard. */
+const PLAIN_FILE_PATTERN = /^[A-Za-z0-9_./-]+$/;
+/** Node fields search_graph gives whether or not a read asks for them (they come from its `lines` column). */
+const ALWAYS_GIVEN = new Set(["start_line", "end_line"]);
+
+/**
+ * Which files search_graph's `file_pattern` takes, for a plain path: as SQL LIKE's `%pattern%` does, so the pattern is
+ * found anywhere in the path, `_` stands for any one character and ASCII letters match in either case. Null for any other
+ * pattern (`%`, a glob, a space or a non-ASCII character): only the analyzer says what those take.
+ */
+export function filePatternMatcher(pattern: string): ((file: string) => boolean) | null {
+  if (!PLAIN_FILE_PATTERN.test(pattern)) return null;
+  const source = [...pattern]
+    .map((c) => (c === "_" ? "." : c === "." || c === "/" ? `\\${c}` : /[A-Za-z]/.test(c) ? `[${c.toLowerCase()}${c.toUpperCase()}]` : c))
+    .join("");
+  const found = new RegExp(source, "su");
+  return (file) => found.test(file);
+}
+
 export function cbmCardGraph(tools: CbmTools, project: string): CardGraph {
+  // The searches of a whole label made so far, so a later search of one file of it asks the analyzer nothing (#2893).
+  const wholeSearches = new Map<string, { fields: string[]; nodes: GraphNode[] }>();
   // One read of each shared edge type per card graph (one extraction or verify): later readers take their columns from it.
   const edgeReads = new Map<string, Promise<unknown[][]>>();
   const rows = async (cypher: string): Promise<unknown[][]> => (await tools.queryGraph(cypher, project)).rows;
   return {
     project,
     async search(label, filePattern, fields) {
-      const nodes = await tools.searchGraph({
-        project,
-        label,
-        ...(filePattern ? { file_pattern: filePattern } : {}),
-        ...(fields.length ? { fields } : {}),
-      });
-      return nodes.map(graphNodeOf);
+      const whole = filePattern ? wholeSearches.get(label) : undefined;
+      const takes = whole && fields.every((f) => whole.fields.includes(f)) ? filePatternMatcher(filePattern!) : null;
+      if (whole && takes) {
+        // As the analyzer would answer: the same nodes in the same order, without the columns this read didn't ask for.
+        const unasked = whole.fields.filter((f) => !fields.includes(f) && !ALWAYS_GIVEN.has(f));
+        return whole.nodes
+          .filter((node) => takes(node.file_path))
+          .map((node) => {
+            const copy: Record<string, unknown> = { ...node };
+            for (const f of unasked) delete copy[f];
+            return copy as unknown as GraphNode;
+          });
+      }
+      const nodes = (
+        await tools.searchGraph({
+          project,
+          label,
+          ...(filePattern ? { file_pattern: filePattern } : {}),
+          ...(fields.length ? { fields } : {}),
+        })
+      ).map(graphNodeOf);
+      // Copies, so what a reader does to its nodes never reaches a later answer.
+      if (!filePattern) wholeSearches.set(label, { fields: [...fields], nodes: nodes.map((node) => ({ ...node })) });
+      return nodes;
     },
     async rows(cypher) {
       const shared = sharedEdgeRead(cypher);

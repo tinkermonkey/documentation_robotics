@@ -8,8 +8,9 @@
 
 import { AsyncLocalStorage } from "node:async_hooks";
 import { createHash } from "node:crypto";
-import { existsSync, readdirSync, statSync, type Dirent } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync, type Dirent } from "node:fs";
 import path from "node:path";
+import yaml from "yaml";
 import { z, type ZodRawShape } from "zod";
 import { sharedArgument } from "../argument-vocabulary.js";
 import type { Server } from "@modelcontextprotocol/sdk/server/index.js";
@@ -231,12 +232,26 @@ function fileStamps(dir: string, only?: ReadonlySet<string>): string[] {
  */
 const CHANGESET_FILES = new Set(["metadata.yaml", "changes.yaml", "unstaged.yaml"]);
 
+/** The ids a changeset's metadata.yaml names in `dependsOn`; none when the file is missing or names none. */
+function dependenciesOf(changesetDir: string): string[] {
+  let text: string;
+  try {
+    text = readFileSync(path.join(changesetDir, "metadata.yaml"), "utf-8");
+  } catch {
+    return [];
+  }
+  // Most changesets name none: the file is only parsed when it does.
+  if (!text.includes("dependsOn")) return [];
+  const dependsOn = (yaml.parse(text) as { dependsOn?: unknown } | null)?.dependsOn;
+  return Array.isArray(dependsOn) ? dependsOn.filter((id): id is string => typeof id === "string") : [];
+}
+
 /**
  * A fingerprint of the files `Model.load` reads for the project at `projectRoot`: everything under
- * the model directory (manifest, layers, relationships), the active-changeset marker, and the active
- * changeset's metadata and changes (a loaded model projects it). Stat'ing them is cheap next to a
- * reread, and synchronous so a read's fingerprint is taken in the same tick the read starts. Null
- * when the files can't be read, which rereads on the next load.
+ * the model directory (manifest, layers, relationships), the active-changeset marker, and the metadata
+ * and changes of the active changeset and of every changeset it depends on (a loaded model projects
+ * them). Stat'ing them is cheap next to a reread, and synchronous so a read's fingerprint is taken in
+ * the same tick the read starts. Null when the files can't be read, which rereads on the next load.
  */
 function modelFingerprint(projectRoot: string): string | null {
   try {
@@ -254,9 +269,16 @@ function modelFingerprint(projectRoot: string): string | null {
     const activeId = readActiveMarkerSync(projectRoot) ?? "";
     hash.update(`active\t${activeId}\n`);
     if (activeId) {
-      const dir = new StagedChangesetStorage(projectRoot).getChangesetPath(activeId);
-      for (const stamp of fileStamps(dir, CHANGESET_FILES)) hash.update(`c\t${stamp}\n`);
-      for (const stamp of fileStamps(path.join(dir, LANDED_DIR))) hash.update(`l\t${stamp}\n`);
+      const storage = new StagedChangesetStorage(projectRoot);
+      const ids = [activeId];
+      // Grows as it is walked: each changeset once, so a cycle of dependencies ends.
+      for (let i = 0; i < ids.length; i++) {
+        const dir = storage.getChangesetPath(ids[i]);
+        hash.update(`changeset\t${ids[i]}\n`);
+        for (const stamp of fileStamps(dir, CHANGESET_FILES)) hash.update(`c\t${stamp}\n`);
+        for (const stamp of fileStamps(path.join(dir, LANDED_DIR))) hash.update(`l\t${stamp}\n`);
+        for (const id of dependenciesOf(dir)) if (!ids.includes(id)) ids.push(id);
+      }
     }
     return hash.digest("hex");
   } catch {

@@ -124,6 +124,28 @@ export async function readDecisionsText(projectRoot: string): Promise<{ text: st
   return { text: await readText(file), file };
 }
 
+/**
+ * The changesets the recorded unstage decisions name (`how: "unstaged"`): the only ones whose status a reader
+ * of the decisions needs. Empty when there is no file, or it can't be read or parsed: the reader of the
+ * decisions says which.
+ */
+export async function changesetsOfUnstagedDecisions(projectRoot: string): Promise<Set<string>> {
+  const ids = new Set<string>();
+  try {
+    const { text } = await readDecisionsText(projectRoot);
+    const stored = (text === null ? null : JSON.parse(text)) as DecisionMaps | null;
+    for (const map of [stored?.notElements, stored?.notRelationships]) {
+      if (!map || typeof map !== "object") continue;
+      for (const decision of Object.values(map) as Array<{ how?: string; changesetId?: unknown } | null>) {
+        if (decision?.how === "unstaged" && typeof decision.changesetId === "string") ids.add(decision.changesetId);
+      }
+    }
+  } catch {
+    // Said by whoever reads the decisions themselves.
+  }
+  return ids;
+}
+
 /** Write the decisions file's text (this worktree's own). */
 export async function writeDecisionsText(projectRoot: string, text: string): Promise<void> {
   const file = await decisionsFilePath(projectRoot);

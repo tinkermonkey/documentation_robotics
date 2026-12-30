@@ -824,6 +824,8 @@ export function createCodebaseVerifyHandler(deps: CodebaseToolDeps = defaultCode
         layers: verifiable,
         changesetAware: true,
         codebaseRoot,
+        // The model this call already has, so the check doesn't read it again (#2893).
+        model,
       });
       const { report, held: staleHeld } = holdStaleFiles(verified, new Set(heldFiles));
       const staleIndex = staleIndexSection(heldFiles, {
