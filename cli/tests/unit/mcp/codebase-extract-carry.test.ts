@@ -903,10 +903,20 @@ describe("an earlier record a run leaves as it was is named (#2914)", () => {
   }, SLOW);
 
   it("leaves a files-limited run beside the whole range's record to its own message", async () => {
-    await run({ decide: [ENTITY] });
+    const first = await run({ decide: [ENTITY] });
     await commitCode();
     const limited = await run({ files: [SERVICE_FILE] });
+    expect(limited.message).toContain(`'${first.changeset.name}', the record of the whole range, is unchanged`);
     expect(limited.changesetChosen ?? "").not.toContain("earlier record");
+  }, SLOW);
+
+  it("says it to a files-limited run whose message can't name the record", async () => {
+    const first = await run({ decide: [ENTITY] });
+    git("commit", "--amend", "-qm", "rewritten");
+    await writeIndexMeta({ git_head: git("rev-parse", "HEAD"), timestamp: new Date(Date.now() + 1000).toISOString(), node_count: 9, edge_count: 2 } as any, root, "cbm");
+    const limited = await run({ files: [SERVICE_FILE] });
+    expect(limited.changesetChosen).toContain(`'${first.changeset.name}' holds an earlier record of this range`);
+    expect(limited.changesetChosen).toContain("it is of the whole range, and this run is limited by files");
   }, SLOW);
 
   it("says nothing of a record of another range", async () => {

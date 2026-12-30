@@ -1726,11 +1726,11 @@ function compactRun(answer: Record<string, unknown>, total: number, pages: numbe
  * A compact answer held to the compact budget (#2612): folded to its counts and list calls when a range is large enough to push it over, and
  * said so when even that is not enough (overBudget), as a page of cards says it.
  */
-function foldedCompact(answer: Record<string, unknown>): Record<string, unknown> {
+function foldedCompact(answer: Record<string, unknown>, instead = "read a section at a time with list or view"): Record<string, unknown> {
   const folded = foldForSize(answer, RESPONSE_BUDGET_BYTES);
   return Buffer.byteLength(compactJson(folded), "utf-8") <= RESPONSE_BUDGET_BYTES
     ? folded
-    : { ...folded, overBudget: `Even folded, this compact answer is over about ${RESPONSE_BUDGET_BYTES / 1024} KB: read a section at a time with list or view.` };
+    : { ...folded, overBudget: `Even folded, this answer is over about ${RESPONSE_BUDGET_BYTES / 1024} KB: ${instead}.` };
 }
 
 /** A rendered list section (`capped`'s shape) as the size fold reads it. */
@@ -1951,7 +1951,8 @@ const SIZE_FOLDS: Array<{
     lastInFull: true,
     fold: (answer) => {
       const scope = answer.scope as (Pick<RangeCoverage, "read" | "notRead"> & Record<string, unknown>) | undefined;
-      if (!scope?.read && !scope?.notRead) return undefined;
+      // A run waiting for Tier 1 saves no record, so it has no list to read them from.
+      if (answer.warming || (!scope?.read && !scope?.notRead)) return undefined;
       const { read: _read, notRead: _notRead, ...counts } = scope;
       return { ...answer, scope: { ...counts, filesList: RANGE_FILES_CALL } };
     },
@@ -2012,7 +2013,7 @@ function foldSkipped(answer: Record<string, unknown>, kept: number): Record<stri
     decide: {
       ...decide,
       attention,
-      symbolsFolded: `A skipped group names ${kept ? `its first ${kept} symbols` : "no symbol"} here, and count is how many cards it holds: view: {} lists those still open.`,
+      symbolsFolded: `A skipped group names ${kept ? `its first ${kept} symbols` : "no symbol"} here, and count is how many cards it holds: view: {} lists those still open, and the others are counted only.`,
     },
   };
 }
@@ -6600,7 +6601,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                 "Nothing was staged or recorded. Read the held items' counts and symbols, then call codebase_extract again with the same decide items and confirm: true to apply them, or with narrower items.",
               ],
           };
-          return jsonResult(args.detail === "full" ? onlyHeld : foldedCompact(onlyHeld), { compact: true });
+          return jsonResult(args.detail === "full" ? onlyHeld : foldedCompact(onlyHeld, "send fewer decide items in a call"), { compact: true });
         }
 
         // Everything staged in one write: adds, updates (an update of an element this changeset
@@ -7339,8 +7340,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             `and ${summary.relationships} relationship(s) into '${target}', and leave ${summary.cards} card(s) and ${summary.candidateDeletes} candidate delete(s).${summary.cards ? "" : leftOutNote(leftOut)}${rangeLimit ? ` ${limitSentence(rangeLimit.limitedTo).trim()}` : ""}`;
           // Held to the budget as a run's answer is (#2911): its pointers are made the preview's own before the fold, and after it.
           const heldToBudget = (answer: Record<string, unknown>) => {
-            const full = args.detail === "full";
-            return asPreviewReads(preview, foldForSize(asPreviewReads(preview, answer), full ? FULL_BUDGET_BYTES : RESPONSE_BUDGET_BYTES, { full }));
+            if (args.detail === "full") return asPreviewReads(preview, foldForSize(asPreviewReads(preview, answer), FULL_BUDGET_BYTES, { full: true }));
+            return asPreviewReads(preview, foldedCompact(asPreviewReads(preview, answer), "read a section at a time with list"));
           };
           return jsonResult(
             heldToBudget({
@@ -7896,6 +7897,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                 base: changes.base,
                 since,
                 current: changeset?.id,
+                named: rangeLimit ? wholeRecord : undefined,
                 plan: planNow,
                 layers: argLayers,
                 purpose: args.purpose,

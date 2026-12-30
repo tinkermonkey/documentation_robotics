@@ -138,20 +138,23 @@ export async function earlierRecordNotUpdated(call: {
   layers?: readonly string[];
   purpose?: string;
   limitedTo?: readonly string[];
+  /** The record of the whole range a limited run's message already names as unchanged. */
+  named?: string;
   isAncestor: (commit: string, of: string) => boolean;
   wasTip: (commit: string) => boolean;
 }): Promise<{ name: string; gitHead: string; why: string } | null> {
   const { head, base, since, plan, layers } = call;
   for (const { id, name, record, purpose, plan: of } of await asBuiltRuns(call.projectRoot, call.manager)) {
     if (id === call.current || (record.since !== since && record.base !== base)) continue;
-    // A run of some files beside the whole range's record: the run's message says that record is left as it is.
-    if (call.limitedTo && !record.limitedTo) continue;
+    if (name === call.named) continue;
     const inHistory = record.gitHead === head || call.isAncestor(record.gitHead, head);
     // A commit the base already had is another branch's work, unless the record was read from this very base.
     const ofThisWork = inHistory ? record.base === base || record.gitHead === head || !call.isAncestor(record.gitHead, base) : call.wasTip(record.gitHead);
     if (!ofThisWork) continue;
     const why = !sameLimit(record.limitedTo?.asked, call.limitedTo)
-      ? "it is limited to other files of the range"
+      ? record.limitedTo
+        ? "it is limited to other files of the range"
+        : "it is of the whole range, and this run is limited by files"
       : record.since !== since
         ? `it was read with since: "${record.since}"`
         : call.purpose && purpose !== call.purpose
