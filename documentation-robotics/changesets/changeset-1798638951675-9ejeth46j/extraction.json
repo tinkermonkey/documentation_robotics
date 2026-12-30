@@ -2,11 +2,11 @@
   "version": 1,
   "changesetId": "changeset-1798638951675-9ejeth46j",
   "changesetName": "tie-uses-by-imported-name-as-built",
-  "gitHead": "2cee91ad511da93861293186b0489c81e0ae8813",
+  "gitHead": "07cd8a00b479009fc4cdb17ae5f6803ef10eff52",
   "since": "origin/main",
   "base": "5f4773082cfb68913fc19bbde8790f8acb700e32",
   "layers": null,
-  "writtenAt": "2026-12-30T13:57:49.693Z",
+  "writtenAt": "2026-12-30T14:18:32.747Z",
   "staged": [
     {
       "id": "application.applicationfunction.assigns-bare-name",
@@ -90,15 +90,6 @@
       }
     },
     {
-      "id": "testing.testcasesketch.file-reach-by-the-imported-name-2714-reads-a-name-that-is-also-the-end-of-the-path-as-the-name-9649ee5e",
-      "file": "cli/tests/unit/analyzers/call-evidence-reach.test.ts",
-      "symbol": "fileReach by the imported name (#2714) > reads a name that is also the end of the path as the name, except where a file may pass on or require the whole module",
-      "name": "fileReach by the imported name (#2714) > reads a name that is also the end of the path as the name, except where a file may pass on or require the whole module",
-      "origin": {
-        "by": "agent"
-      }
-    },
-    {
       "id": "testing.testcasesketch.file-reach-by-the-imported-name-2714-ties-a-member-by-its-file-or-its-classs-name-and-another-7b90465a",
       "file": "cli/tests/unit/analyzers/call-evidence-reach.test.ts",
       "symbol": "fileReach by the imported name (#2714) > ties a member by its file or its class's name, and another language by the file",
@@ -112,15 +103,6 @@
       "file": "cli/tests/unit/analyzers/call-evidence-reach.test.ts",
       "symbol": "fileReach by the imported name (#2714) > ties the name a file imports, and not another name of the same file",
       "name": "fileReach by the imported name (#2714) > ties the name a file imports, and not another name of the same file",
-      "origin": {
-        "by": "agent"
-      }
-    },
-    {
-      "id": "testing.testcasesketch.used-by-changed-2721-2714-leaves-out-a-call-matched-to-another-files-function-by-its-name-alone-and-38d7edd1",
-      "file": "cli/tests/unit/analyzers/changed-uses.test.ts",
-      "symbol": "usedByChanged (#2721) > #2714: leaves out a call matched to another file's function by its name alone, and keeps one an import or the index ties",
-      "name": "usedByChanged (#2721) > #2714: leaves out a call matched to another file's function by its name alone, and keeps one an import or the index ties",
       "origin": {
         "by": "agent"
       }
@@ -148,6 +130,60 @@
       "file": "cli/tests/unit/analyzers/extraction-ties.test.ts",
       "symbol": "the ties of an extraction's edges > #2823: marks nothing when the source can't be read",
       "name": "the ties of an extraction's edges > #2823: marks nothing when the source can't be read",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.is-member",
+      "file": "cli/src/analyzers/call-evidence.ts",
+      "symbol": "isMember",
+      "name": "isMember",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.file-reach-by-the-imported-name-2714-asked-for-the-imported-name-alone-leaves-out-an-import-that-04efa01b",
+      "file": "cli/tests/unit/analyzers/call-evidence-reach.test.ts",
+      "symbol": "fileReach by the imported name (#2714) > asked for the imported name alone, leaves out an import that may bring any name",
+      "name": "fileReach by the imported name (#2714) > asked for the imported name alone, leaves out an import that may bring any name",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.file-reach-by-the-imported-name-2714-follows-a-namespace-a-file-imports-and-exports-again-by-the-5313975e",
+      "file": "cli/tests/unit/analyzers/call-evidence-reach.test.ts",
+      "symbol": "fileReach by the imported name (#2714) > follows a namespace a file imports and exports again, by the name it is asked for",
+      "name": "fileReach by the imported name (#2714) > follows a namespace a file imports and exports again, by the name it is asked for",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.file-reach-by-the-imported-name-2714-goes-to-a-file-directly-in-an-imported-folder-that-has-no-56e5115a",
+      "file": "cli/tests/unit/analyzers/call-evidence-reach.test.ts",
+      "symbol": "fileReach by the imported name (#2714) > goes to a file directly in an imported folder that has no index file",
+      "name": "fileReach by the imported name (#2714) > goes to a file directly in an imported folder that has no index file",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.file-reach-by-the-imported-name-2714-ties-the-file-for-an-import-named-like-it-which-may-be-its-98e6c9aa",
+      "file": "cli/tests/unit/analyzers/call-evidence-reach.test.ts",
+      "symbol": "fileReach by the imported name (#2714) > ties the file for an import named like it, which may be its default or the whole module, whether or not the file defines that name",
+      "name": "fileReach by the imported name (#2714) > ties the file for an import named like it, which may be its default or the whole module, whether or not the file defines that name",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-ties-of-an-extractions-edges-2714-a-name-imported-from-one-file-is-no-evidence-for-a-call-07d84e04",
+      "file": "cli/tests/unit/analyzers/extraction-ties.test.ts",
+      "symbol": "the ties of an extraction's edges > #2714: a name imported from one file is no evidence for a call matched to another file the caller imports whole",
+      "name": "the ties of an extraction's edges > #2714: a name imported from one file is no evidence for a call matched to another file the caller imports whole",
       "origin": {
         "by": "agent"
       }

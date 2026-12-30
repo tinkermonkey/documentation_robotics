@@ -1,17 +1,19 @@
 id: changeset-1798637248165-8448fyg6f
 name: tie-uses-by-imported-name
 description: |-
-  Extraction ties code by the name it really uses, so a suggested link or lead is worth reading (#2714, #2823).
+  Extraction ties code by the name it really uses, so a suggested link is worth reading (#2714, #2823).
 
   **In scope**
-  - `application.applicationfunction.file-reach`: a JS or TS use is tied by the imported name where the graph has one, and re-exports are followed through any file. Default, namespace, renamed and nameless imports, and members, keep the tie by file. Other languages keep it too.
+  - `application.applicationfunction.file-reach`: a JS or TS use is tied by the imported name where the graph has one, and re-exports are followed through any file. Default, namespace, renamed and nameless imports, imports named like their file, and members, keep the tie by file. Other languages keep it too.
   - `application.applicationfunction.build-facts-index` and `application.applicationfunction.collect-extraction` ask it with the symbol, not only its file.
-  - `application.applicationfunction.used-by-changed`: a call that no import, resolution or shared file ties to its callee is no lead.
   - An assignment to a bare name, which the index reads as a write to a member or to another file's symbol of that name, is listed with the weak calls, not suggested as a link.
   - `application.applicationfunction.unconfirmed-use-of`: the card says what the graph can't tell.
 
+  **Tried and left out:** the same tie for the leads of `application.applicationfunction.used-by-changed`. It changed none of them on the two ranges measured.
+
   **Done when:** false and missed ties are covered by tests, or stated on the card as ones the graph can't tell; and `codebase_verify` takes no longer than before.
 created: 2026-12-30T13:27:28.371Z
+modified: 2026-12-30T14:17:41.222Z
 status: staged
 baseSnapshot: v2:sha256:e4fe52d5c107db78a97ce1438102a424ba84d9a0b678d147e96a5d240a1af9a4
 origin:
