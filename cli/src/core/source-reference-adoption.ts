@@ -47,7 +47,7 @@ import { extractionRecordBehind, fileHoldsSymbol, withLocations, type SourceRefe
 import { filesChangedSince } from "./extraction-staleness.js";
 import type { SourceLocation, SourceReference } from "../types/source-reference.js";
 import { CLIError, ErrorCategory } from "../utils/errors.js";
-import { existsSync, realpathSync, statSync } from "node:fs";
+import { existsSync, readFileSync, realpathSync, statSync } from "node:fs";
 import path from "node:path";
 import { LANDED_PLAN_NEXT_STEP } from "./changeset-write-refusal.js";
 
@@ -420,17 +420,29 @@ function namesItsFile(file: string, symbol: string, component: boolean): boolean
   return parts.length > 0 && parts.length <= stem.length && stem.slice(-parts.length).join("/") === parts.join("/");
 }
 
+/** Test files {@link TEST_PATH} doesn't name. */
+const MORE_TEST_PATHS = /(^|\/)([Ss]pecs?|Tests)\/|(^|\/)tests\.py$|_test\.[a-z]+$|Test\.php$|\.feature$/;
+
+/** Whether the file gives a default export this name: its own (an `index` file, its folder's), however either is spelled. */
+function isDefaultExport(root: string, file: string, symbol: string): boolean {
+  const own = path.posix.parse(file);
+  const stem = own.name === "index" ? path.posix.basename(own.dir) : own.name;
+  const spelled = (name: string) => name.toLowerCase().replace(/[-_]/g, "");
+  if (spelled(stem) !== spelled(symbol)) return false;
+  if (own.ext === ".vue" || own.ext === ".svelte") return true;
+  return JS_SOURCE.test(file) && /\bexport\s+default\b|\bmodule\.exports\s*=/.test(readFileSync(path.join(root, file), "utf8"));
+}
+
 /** Why a file that doesn't write a symbol may still be where its code is, or nothing when its text would have to. */
-function mayBeUnwritten(file: string, symbol: string): string | undefined {
+function mayBeUnwritten(root: string, file: string, symbol: string): string | undefined {
   // A router's prefix, a resource declaration or the file's own place (`app/users/route.ts`) can give a path.
   if (routeKey(symbol)) return "the route's path may be set elsewhere (a prefix, a resource, where the file is)";
   // Test titles are read as test cases in JavaScript only: elsewhere the code writes them apart (`t.Run`, `describe`).
-  const testFile = TEST_PATH.test(file) || /(^|\/)specs?\/|\.feature$/.test(file);
+  const testFile = TEST_PATH.test(file) || MORE_TEST_PATHS.test(file);
   const title = /[\s>[]/.test(symbol) || symbol.includes(TITLE_SEPARATOR) || (file.endsWith("_test.go") && symbol.includes("/"));
   if (testFile && title && !JS_SOURCE.test(file)) return "a test's title or case is not read in this language";
-  // A default export takes its name from the file, however the file spells it (`use-auth.ts`, `useAuth`).
-  const spelled = (name: string) => name.toLowerCase().replace(/[-_]/g, "");
-  if (namesItsFile(file, symbol, true) || spelled(path.posix.parse(file).name) === spelled(symbol)) return "the name may come from the file";
+  // A default export takes its name from the file (`use-auth.ts`, `useAuth`).
+  if (isDefaultExport(root, file, symbol)) return "the name may come from the file";
   return undefined;
 }
 
@@ -456,7 +468,7 @@ function readLocation(root: string, location: SourceLocation, inRepository: bool
   if (inRepository) return { why: "not checked: not found here, and the reference names a repository" };
   if (read.state === "gone") return { why: "the file is gone" };
   if (read.unowned) return { why: "not checked: the file names the symbol's last part, not what qualifies it" };
-  const unwritten = mayBeUnwritten(relative.split(path.sep).join("/"), location.symbol!);
+  const unwritten = mayBeUnwritten(root, relative.split(path.sep).join("/"), location.symbol!);
   if (unwritten) return { why: `not checked: ${unwritten}` };
   if (cbmIgnored(root, [location.file]).size > 0) return { why: "not checked: the index leaves the file out" };
   return { why: "the file does not hold the symbol" };
