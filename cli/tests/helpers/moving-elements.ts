@@ -344,6 +344,9 @@ export class MovingElements {
       const elements = (await Promise.all(model.getLayerNames().map((name) => model.getLayer(name)))).flatMap((layer) => layer?.listElements() ?? []);
       const pathOf = (end: string) => elements.find((e) => e.id === end || e.path === end)?.path;
       const rows = model.relationships.getAll().map((r) => ({ source: pathOf(r.source), predicate: r.predicate, target: pathOf(r.target) })).filter((r) => r.source && r.target);
+      // By name: the model's own order follows the stored ids, which are other ones in each run.
+      const nameOf = (row: (typeof rows)[number]) => `${row.source} ${row.predicate} ${row.target}`;
+      rows.sort((x, y) => (nameOf(x) < nameOf(y) ? -1 : 1));
       if (rows.length > 0) {
         const link = this.pick(rows);
         const note = `${side}-${++this.clock}`;
