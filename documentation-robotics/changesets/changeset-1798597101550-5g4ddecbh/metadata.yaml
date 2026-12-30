@@ -14,8 +14,8 @@ description: |-
 
   **Done when:** each case in the five issues is a test that passes. No new tool, argument or status.
 created: 2026-12-30T02:18:21.650Z
-modified: 2026-12-30T03:45:50.916Z
-status: staged
+modified: 2026-12-30T04:24:13.268Z
+status: committed
 baseSnapshot: v2:sha256:9ad25878c2b2ab1209bf22ce5bc9e5e2a9fe08f468249fe480c23f2565f03e1f
 origin:
   kind: plan
