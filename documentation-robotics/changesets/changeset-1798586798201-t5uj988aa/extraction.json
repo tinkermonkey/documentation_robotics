@@ -2,11 +2,11 @@
   "version": 1,
   "changesetId": "changeset-1798586798201-t5uj988aa",
   "changesetName": "asbuilt-planning-quick-2549-2773",
-  "gitHead": "3b21a0f469ef71a97fb1403a682da4a0e50f2a7e",
+  "gitHead": "524111a48c011f71d230ef76a41092f3cb8bcc7e",
   "since": "origin/main",
-  "base": "0bfe52aebe40701def22c38600c5c40db658cb55",
+  "base": "c252be0406522e442a7f948c95fac6bcca368601",
   "layers": null,
-  "writtenAt": "2026-12-29T23:55:57.439Z",
+  "writtenAt": "2026-12-30T00:00:21.726Z",
   "staged": [
     {
       "id": "data-model.objectschema.branch-landing-candidate",
