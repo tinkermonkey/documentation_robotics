@@ -375,9 +375,12 @@ describe("layer-verify (#1082)", () => {
   it("does not take a title's last dot as the start of its name: a deleted test stays drift (#2912)", async () => {
     const file = "web/store.test.ts";
     await mkdir(join(rootPath, "web"), { recursive: true });
-    await writeFile(join(rootPath, file), 'import { it } from "vitest";\nit("saves manifest.yaml", () => {});\n');
-    await add("testing", "testcasesketch", "saves", { status: "automated" }, file, "saves manifest.yaml");
-    await add("testing", "testcasesketch", "loads", { status: "automated" }, file, "loads model.yaml");
+    await writeFile(join(rootPath, file), 'import { describe, it } from "vitest";\ndescribe("Store", () => {\n  it("saves manifest.yaml", () => {});\n  it("report.json", () => {});\n});\n');
+    await add("testing", "testcasesketch", "saves", { status: "automated" }, file, "Store > saves manifest.yaml");
+    await add("testing", "testcasesketch", "loads", { status: "automated" }, file, "Store > loads model.yaml");
+    // A title with no space is still a title under its suite, not a `Class.method`.
+    await add("testing", "testcasesketch", "report", { status: "automated" }, file, "Store > report.json");
+    await add("testing", "testcasesketch", "index", { status: "automated" }, file, "Store > index.json");
 
     const graph = fakeGraph();
     const withTestFile: CardGraph = {
@@ -389,8 +392,8 @@ describe("layer-verify (#1082)", () => {
       },
     };
     const [testing] = await verify(["testing"], new Map(), { graph: withTestFile });
-    expect(testing.buckets.matched.map((e) => e.id)).toEqual(["testing.testcasesketch.saves"]);
-    expect(testing.buckets.in_model_only.map((e) => e.id)).toEqual(["testing.testcasesketch.loads"]);
+    expect(testing.buckets.matched.map((e) => e.id).sort()).toEqual(["testing.testcasesketch.report", "testing.testcasesketch.saves"]);
+    expect(testing.buckets.in_model_only.map((e) => e.id).sort()).toEqual(["testing.testcasesketch.index", "testing.testcasesketch.loads"]);
     expect((testing.not_checked ?? []).some((g) => g.duplicate_of)).toBe(false);
   });
 
