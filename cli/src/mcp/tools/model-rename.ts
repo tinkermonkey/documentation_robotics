@@ -19,14 +19,14 @@ import { ChangesetGraph } from "../../core/changeset-graph.js";
 import { changedFields } from "../../core/changeset-summary.js";
 import type { Changeset, StagedChange } from "../../core/changeset.js";
 import { Element } from "../../core/element.js";
-import { carriedTo, endReader, type LinkEnds, linkEnds, madeOnEnds, rowsOfLink } from "../../core/link-ends.js";
+import { endReader, type LinkEnds, linkEnds, madeOnEnds, rowsOfLink } from "../../core/link-ends.js";
 import type { StagedKey } from "../../core/staged-changeset-storage.js";
 import { asItLands, landedId, createdAt, fieldsOf, isElementRecord, landingConflicts, mergeStagedChange, takeFields, readLandingMerges, unsentFields, isUnclear, UNCLEAR_HINT, takerOf } from "../../core/landing-merge.js";
 import { Layer } from "../../core/layer.js";
 import type { Model } from "../../core/model.js";
 import { MutationHandler } from "../../core/mutation-handler.js";
 import { elementIdentifiers, type Relationship } from "../../core/relationships.js";
-import { stableJson, stagedRelationshipKeys } from "../../core/relationship-staging.js";
+import { doneInBase, stableJson, stagedRelationshipKeys } from "../../core/relationship-staging.js";
 import { readStagedSourceReference, setStagedSourceReference } from "../../core/staged-source-reference.js";
 import { StagingAreaManager } from "../../core/staging-area.js";
 import { CLIError, ErrorCategory } from "../../utils/errors.js";
@@ -193,7 +193,6 @@ export async function renameElementId(model: Model, layerName: string, element: 
     const base = await model.getVirtualProjectionEngine().landingBase(model, active);
     await assertNoConflict(base, active, ids, oldId, newId, !!graph.getElement(oldId)?.alreadyInBase);
     const staged = active.changes as StagedChange[];
-    const inOrder = [...staged].sort((a, b) => a.sequenceNumber - b.sequenceNumber);
     const removals: StagedKey[] = own.map((c) => c.elementId);
     const baseLayer = await base.getBaseLayer(layerName);
     const baseElement = baseLayer?.getElement(oldId);
@@ -261,12 +260,7 @@ export async function renameElementId(model: Model, layerName: string, element: 
       } else {
         const source = rel.raw?.source ?? rel.source;
         const target = rel.raw?.target ?? rel.target;
-        // The plan's own add of a link the base has by now has nothing left to do, nor has the removal it moved the link
-        // with: kept, one would make the link again once the base removes it, the other remove it (#2866).
-        if (rel.alreadyInBase) {
-          const made = stagedRelationshipKeys(graph, active, "relationship-add", rel);
-          removals.push(...made, ...inOrder.filter((c) => c.type === "relationship-delete" && made.includes(carriedTo(c, inOrder)!)));
-        }
+        removals.push(...doneInBase(graph, active, rel));
         changes.push({
           type: "relationship-delete",
           elementId: `${source}::${rel.predicate}::${target}`,

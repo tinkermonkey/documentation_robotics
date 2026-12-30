@@ -289,6 +289,16 @@ describe("a link the base names by stored id is the same link", () => {
     expect(await rows()).toEqual(left as unknown as string[][]);
   });
 
+  it.each([["alone", undefined], ["in a list", true]])("when both add it and the plan removes it, %s", async (_, list) => {
+    await link(THIRD, "mine");
+    await byId(THIRD, "theirs");
+    const removed = { source: THIRD, predicate: "serves", target: SELLER };
+    await w.ok("relationship_delete", list ? { relationships: [removed] } : removed);
+    expect([...(await w.notes("view")).keys()].filter((one) => one.endsWith(SELLER))).toEqual([]);
+    expect(await land()).toBe("landed");
+    expect(await rows()).toEqual([]);
+  });
+
   it("when the plan swaps its element with another", async () => {
     await rename(THIRD, SPARE);
     await rename(OTHER, THIRD);

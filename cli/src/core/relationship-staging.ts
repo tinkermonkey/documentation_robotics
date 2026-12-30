@@ -15,7 +15,7 @@
 
 import type { ChangesetGraph, GraphRelationship } from "./changeset-graph.js";
 import { type Changeset, sequenceOf, type StagedChange } from "./changeset.js";
-import { madeOnEnds } from "./link-ends.js";
+import { carriedTo, madeOnEnds } from "./link-ends.js";
 import type { StagingAreaManager } from "./staging-area.js";
 import { RelationshipCatalog } from "./relationship-catalog.js";
 import { explainRule, loadSpecRuleText, type SpecRuleText } from "./spec-rule-text.js";
@@ -190,6 +190,17 @@ export function relationshipDeleteChange(rel: GraphRelationship): Omit<StagedCha
 }
 
 /**
+ * What a changeset staged to make a link the base has by now: its own add, and the removal a rename staged with it. Once
+ * the changeset removes or moves that link they have nothing left to do, and kept, the add would make it again (#2866).
+ */
+export function doneInBase(graph: ChangesetGraph, changeset: Changeset, rel: GraphRelationship): StagedChange[] {
+  if (!rel.alreadyInBase) return [];
+  const adds = stagedRelationshipKeys(graph, changeset, "relationship-add", rel);
+  const inOrder = [...(changeset.changes as StagedChange[])].sort((a, b) => a.sequenceNumber - b.sequenceNumber);
+  return [...adds, ...inOrder.filter((change) => change.type === "relationship-delete" && adds.includes(carriedTo(change, inOrder)!))];
+}
+
+/**
  * Removes `relationships` (live ones from the projection) within a changeset: unstages the ones
  * this changeset added and stages a deletion for the rest.
  */
@@ -207,6 +218,7 @@ export async function stageRelationshipDeletes(
       results.push({ predicate: rel.predicate, status: "unstaged" });
       continue;
     }
+    removals.push(...doneInBase(graph, changeset, rel));
     deletes.push(relationshipDeleteChange(rel));
     results.push({ predicate: rel.predicate, status: "staged" });
   }

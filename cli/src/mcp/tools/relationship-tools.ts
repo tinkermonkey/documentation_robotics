@@ -29,6 +29,7 @@ import {
   relationshipDeleteChange,
   resolveLooseReference,
   planRelationshipBatch,
+  doneInBase,
   stagedRelationshipKeys,
   stageRelationshipDeletes,
   unstagedRelationshipAdd,
@@ -487,6 +488,7 @@ export async function deleteRelationshipBatch(
         if (rel.status === "added") {
           toUnstage.push(...stagedRelationshipKeys(graph, active, "relationship-add", rel));
         } else {
+          toUnstage.push(...doneInBase(graph, active, rel));
           toStage.push(relationshipDeleteChange(rel));
           staged++;
         }
