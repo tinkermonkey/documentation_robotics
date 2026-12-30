@@ -16486,6 +16486,23 @@ application.applicationfunction.fill-running:
     created_at: 2026-11-20T15:04:45.123Z
     updated_at: 2026-11-20T15:04:45.123Z
     version: 1
+application.applicationfunction.fill-site:
+  id: 66ab1849-ba7c-4cf8-ba18-22bc974b505c
+  path: application.applicationfunction.fill-site
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: fillSite
+  description: Puts the published versions in the page's placeholders. Fails, giving nothing, when the page names a version in writing, lacks a placeholder or has one it doesn't know, or a version is missing.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: scripts/site-versions.mjs
+        symbol: fillSite
+  metadata:
+    created_at: 2026-12-30T02:18:58.205Z
+    updated_at: 2026-12-30T02:18:58.205Z
+    version: 1
 application.applicationfunction.fills-staged-earlier:
   id: 08976ae0-829e-4a1e-abd2-a6180c4b5d00
   path: application.applicationfunction.fills-staged-earlier
@@ -23690,6 +23707,23 @@ application.applicationfunction.live-relationships-between:
   metadata:
     created_at: 2026-11-20T15:04:10.840Z
     updated_at: 2026-11-20T15:04:10.840Z
+    version: 1
+application.applicationfunction.live-site-problems:
+  id: 2c001c42-0a7b-4f21-a67e-048e4ae3f2bf
+  path: application.applicationfunction.live-site-problems
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: liveSiteProblems
+  description: What the live page shows that differs from the published versions.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: scripts/site-versions.mjs
+        symbol: liveSiteProblems
+  metadata:
+    created_at: 2026-12-30T02:18:58.205Z
+    updated_at: 2026-12-30T02:18:58.205Z
     version: 1
 application.applicationfunction.load-change-records:
   id: 8e6aaa05-daf5-4183-bd5a-fb56d80caa25
@@ -31977,6 +32011,23 @@ application.applicationfunction.publish-commit-progress:
   metadata:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-11-24T21:42:21.516Z
+    version: 1
+application.applicationfunction.published-versions:
+  id: dd008c3a-b6ba-4dd7-9f3e-3c565e3ff4c9
+  path: application.applicationfunction.published-versions
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: publishedVersions
+  description: "The versions published now: the highest cli-v and spec-v release that is neither a draft nor a prerelease, and the VIEWER_VERSION at that CLI tag. Fails when one can't be read."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: scripts/site-versions.mjs
+        symbol: publishedVersions
+  metadata:
+    created_at: 2026-12-30T02:18:58.205Z
+    updated_at: 2026-12-30T02:18:58.205Z
     version: 1
 application.applicationfunction.purpose-fields:
   id: d15b0ef7-c8d9-43ee-98ca-889bed3d0d17
