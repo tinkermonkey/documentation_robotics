@@ -30,7 +30,7 @@ import { BASE_INDEX_IGNORE, writeBaseIndexIgnore } from "./changeset-base-index-
 import { BaseSnapshotManager, CONTENT_SNAPSHOT_PREFIX, isContentSnapshot } from "./base-snapshot-manager.js";
 import { ChangesetGraph, elementFromRecord, relationshipKey, type GraphElement } from "./changeset-graph.js";
 import type { Model } from "./model.js";
-import { isElementRecord, KEEP_BASE_HINT, keptHint, mergeSummary, readLandingMerges, unsentFields, type FieldMerge, type KeptField, type LandingMerge, type OnConflict } from "./landing-merge.js";
+import { elementAt, isElementRecord, isUnclear, KEEP_BASE_HINT, keptHint, mergeSummary, readLandingMerges, unsentFields, type FieldMerge, type KeptField, type LandingMerge, type OnConflict, UNCLEAR_HINT, takerOf } from "./landing-merge.js";
 
 export const BASE_INDEX_FILE = "base-index.json";
 
@@ -167,6 +167,13 @@ export function overlapConsequence(
             resolve: "Unstage the update, or restage the element as an add.",
           };
     case "linked-in-base":
+      if (lastOp === "update") {
+        return {
+          consequence:
+            "The base linked this element after the plan gave its id to another; landing leaves that relationship on the element that took the id.",
+          resolve: "Stage the relationship's delete if it was for the element replaced, or leave it.",
+        };
+      }
       return {
         consequence:
           "The base has a relationship on this element that the plan stages no delete for; landing deletes the element and that relationship with it.",
@@ -188,6 +195,14 @@ export function overlapConsequence(
 
 /** What landing does about an update the base edited, by field (#2072): the consequence and how to resolve it. */
 export function mergeConsequence(merge: FieldMerge): { consequence: string; resolve: string } {
+  if (isUnclear(merge)) {
+    return {
+      consequence:
+        `Elements were moved or replaced: ${merge.unclear}. Landing would put an edit on an element it was not made to, or lose one, ` +
+        "so it is refused, and writes nothing.",
+      resolve: `First ${UNCLEAR_HINT}.`,
+    };
+  }
   const list = (fields: string[]): string => fields.map((field) => `'${field}'`).join(", ");
   if (merge.conflicts.length > 0) {
     return {
@@ -234,17 +249,25 @@ async function readMerges(
 ): Promise<void> {
   try {
     const merges = await readLandingMerges(model, changeset, onConflict);
+    const landed = new Set<(typeof elements)[number]>();
     for (const merge of unhashedMerges(merges)) {
       const id = graph.resolve(merge.elementId);
       if (!graph.dependencyElementIds.has(id)) flag(id);
     }
-    for (const entry of elements.filter(({ reason }) => reason === "changed-in-base")) {
+    for (const entry of elements) {
       const mine = merges.filter((m) => graph.resolve(m.elementId) === entry.id);
-      if (mine.length === 0) continue;
+      if (entry.reason !== "changed-in-base" && !mine.some(isUnclear)) continue;
+      if (mine.length === 0) {
+        // The base has the element that took the id, just as the plan gave it: it is no edit of the one replaced (#2775).
+        const taking = changeset.changes.find((c) => takerOf(c) && c.type === "update" && graph.resolve(c.elementId) === entry.id);
+        const now = taking && (await model.getBaseLayer(taking.layerName))?.getElement(entry.id);
+        if (now && elementAt(taking, now.toJSON() as unknown as Record<string, unknown>) === "took") landed.add(entry);
+        continue;
+      }
       // A delete (or an add) of the element beside its updates is not a field merge: the delete
       // takes the base's edit with the element, so the overlap keeps its own consequence.
       const staged = changeset.changes.filter((c) => graph.resolve(c.elementId) === entry.id);
-      if (staged.some((c) => c.type !== "update")) continue;
+      if (staged.some((c) => c.type !== "update") && !mine.some(isUnclear)) continue;
       const merge: FieldMerge = {
         plan: [...new Set(mine.flatMap((m) => m.plan))].sort(),
         base: [...new Set(mine.flatMap((m) => m.base))].sort(),
@@ -264,9 +287,11 @@ async function readMerges(
         ...(mine.some((m) => m.conflicting)
           ? { conflicting: [...new Map(mine.flatMap((m) => m.conflicting ?? []).map((k) => [k.field, k])).values()] }
           : {}),
+        ...mine.filter(isUnclear).map(({ unclear }) => ({ unclear })).at(-1),
       };
       Object.assign(entry, { merge, ...mergeConsequence(merge) });
     }
+    if (landed.size > 0) elements.splice(0, elements.length, ...elements.filter((entry) => !landed.has(entry)));
   } catch (error) {
     warnings.push(`Could not read how landing would merge the plan's updates onto the base's edits: ${getErrorMessage(error)}`);
   }
@@ -408,7 +433,9 @@ export interface ChangesetDrift {
    * - `linked-in-base`: a delete of an element the base has a relationship on that the plan stages
    *   no delete for (one the base gained after the delete was staged): landing the delete purges
    *   it. Read from the base as it is now, so a re-baseline does not clear it; staging the
-   *   relationship's delete, or unstaging the element's, does.
+   *   relationship's delete, or unstaging the element's, does. Also an element whose id the plan
+   *   gives to another, when the base gained a relationship on it since the base index: landing
+   *   leaves it on the element that took the id. One listed for another reason says so there.
    * - `endpoint-removed-in-base`: a relationship the plan adds or deletes with an end on a base
    *   element that was removed since (`endpoints` names those ends).
    *
@@ -497,9 +524,12 @@ export async function ignoreRecordBaseIndex(rootPath: string, changesetId: strin
 /** The fields `contentHash` leaves out that a landing merges all the same. */
 const UNHASHED = new Set(["accepted_gaps", "references"]);
 
-/** The merges that keep the base's edit to a field the content hash does not see, or conflict on one: an overlap too. */
+/**
+ * The merges that keep the base's edit to a field the content hash does not see, or conflict on one: an overlap too.
+ * So is one that is unclear, which may be refused at an id the base did not touch.
+ */
 export function unhashedMerges(merges: LandingMerge[]): LandingMerge[] {
-  return merges.filter((merge) => [...merge.base, ...merge.conflicts].some((field) => UNHASHED.has(field)));
+  return merges.filter((merge) => merge.unclear || [...merge.base, ...merge.conflicts].some((field) => UNHASHED.has(field)));
 }
 
 export function contentHash(element: GraphElement): string {
@@ -648,7 +678,7 @@ export async function describeDrift(
   const net = new Map<string, "add" | "delete">();
   const elementOps = new Map<string, string>();
   const addedHere = new Set<string>();
-  const staged = { adds: new Set<string>(), deletes: new Set<string>() };
+  const staged = { adds: new Set<string>(), deletes: new Set<string>(), replaced: new Map<string, Changeset["changes"][number]>() };
   const stagedOn = new Map<string, { before?: Record<string, unknown>; layer: string }>();
   for (const change of changeset.changes) {
     if (change.type === "relationship-add" || change.type === "relationship-delete") {
@@ -671,6 +701,7 @@ export async function describeDrift(
       }
       if (change.type === "add") staged.adds.add(id);
       if (change.type === "delete") staged.deletes.add(id);
+      if (change.type === "update" && takerOf(change)) staged.replaced.set(id, change);
       elementOps.set(id, change.type);
     }
   }
@@ -743,6 +774,8 @@ export async function describeDrift(
     : await tryReadBaseIndex(model.rootPath, changeset.id);
   if (read.warning) warnings.push(read.warning);
 
+  // Links the base gained on an element whose id the plan gave to another, by element.
+  const linkedSince = new Map<string, string[]>();
   let baseChanges: ChangesetDrift["baseChanges"];
   if (read.index) {
     const then = read.index;
@@ -770,6 +803,16 @@ export async function describeDrift(
     // the delete would remove the base's element.
     for (const id of elementsAdded) {
       if (staged.adds.has(id)) flagElement(id, "already-in-base");
+    }
+    // A link the base gained on an element whose id the plan gave to another (#2775). Only a new one: an
+    // older link the other element had too is unstaged as it was, and the plan says nothing about it.
+    for (const key of relationshipsAdded) {
+      if (net.has(key)) continue;
+      const ref = parseKey(key);
+      for (const id of new Set([ref.source, ref.target])) {
+        if (!staged.replaced.has(id)) continue;
+        linkedSince.set(id, [...(linkedSince.get(id) ?? []), `${ref.source} --${ref.predicate}--> ${ref.target}`]);
+      }
     }
     // A relationship the changeset stages a change for that the base removed since, whatever the
     // last op: re-adding it after a delete would put back what the base took out.
@@ -878,6 +921,15 @@ export async function describeDrift(
   }
 
   await readMerges(model, changeset, graph, overlapping.elements, (id) => flagElement(id, "changed-in-base"), warnings, options.onConflict ?? "refuse");
+  for (const [id, links] of linkedSince) {
+    const change = staged.replaced.get(id)!;
+    const now = (await model.getBaseLayer(change.layerName))?.getElement(id);
+    // A link the base gave the element that took the id is where it belongs.
+    if (now && elementAt(change, now.toJSON() as unknown as Record<string, unknown>) === "took") continue;
+    const listed = overlapping.elements.find((entry) => entry.id === id);
+    if (!listed) flagElement(id, "linked-in-base");
+    else listed.consequence += ` The base also linked it (${links.join(", ")}): landing leaves that on the element that took the id.`;
+  }
 
   const baseChanged =
     !!baseChanges &&

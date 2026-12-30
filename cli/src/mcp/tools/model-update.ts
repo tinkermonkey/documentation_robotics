@@ -93,7 +93,7 @@ const updateFields = {
         "mention the old id are not rewritten: they are listed in the result. Renaming back to an id the changeset " +
         "deleted (undoing a rename) restores that element (restored: true): no delete and add is left, only an update " +
         "where it really differs; what the base changed since stays, and a warning names it. Another element that takes " +
-        "such an id keeps its own values over what the base changed before the rename."
+        "such an id replaces the one there and lands as the plan has it: the base's edits to the one replaced are reported, not merged."
     ),
   renameId: z
     .boolean()

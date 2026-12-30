@@ -1087,7 +1087,7 @@ application.applicationservice.create-codebase-verify-handler:
   type: applicationservice
   layer_id: application
   name: createCodebaseVerifyHandler
-  description: The codebase_verify handler. With `since` or `files` it reads only what they ask, and with `since` each difference says whether it was already there at the merge base (absent, present or unknown), the branch's own first. Its default page is the most entries per list that keep the printed answer near the 15 KB compact budget (VERIFY_SIZE_TARGET, the same size every compact answer keeps), and a cut answer names the exact call for the next page with the caller's own arguments and offset; a limit is a ceiling on that size, lowered when it would pass it.
+  description: "The codebase_verify handler. With `since` or `files` it reads only what they ask, and with `since` each difference says whether it was already there at the merge base (absent, present or unknown), the branch's own first. Its default page is the most entries per list that keep the printed answer within the 15 KB compact budget (VERIFY_SIZE_TARGET), and a cut answer names the exact call for the next page with the caller's own arguments and offset. When a default answer would give a list fewer than a useful page (USEFUL_PAGE), it gives up room in a fixed order (GIVES_WAY): first the explanation (not-checked groups in brief), then the lists nobody has to read, then the long to-check lists, each counted and read by `sections` (#2673, #2811). A `sections` or `offset` call gets the follow-up form. A limit of the caller's own may fill one 40 KB tool result and is lowered only past that."
   attributes:
     serviceType: synchronous
   source_reference:
@@ -1097,8 +1097,8 @@ application.applicationservice.create-codebase-verify-handler:
         symbol: createCodebaseVerifyHandler
   metadata:
     created_at: 2026-11-20T15:05:59.974Z
-    updated_at: 2026-12-29T11:46:54.391Z
-    version: 3
+    updated_at: 2026-12-30T03:39:07.683Z
+    version: 4
 application.applicationservice.create-project-list-handler:
   id: eaf6860a-335d-4186-915c-426bdf4219b1
   path: application.applicationservice.create-project-list-handler

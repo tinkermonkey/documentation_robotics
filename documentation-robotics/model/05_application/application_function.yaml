@@ -1897,6 +1897,40 @@ application.applicationfunction.as-check-again:
     created_at: 2026-12-29T10:38:56.543Z
     updated_at: 2026-12-29T10:38:56.543Z
     version: 1
+application.applicationfunction.as-it-lands:
+  id: 2d0dc780-b506-4795-be6d-a396523a3324
+  path: application.applicationfunction.as-it-lands
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: asItLands
+  description: "A staged update as it lands on the base's element: one that gives the id to another element is an ordinary edit of that element, from the way the plan found it (madeOn), once the base has it, so what changed on it since is merged or refused, not overwritten (#2775)."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/landing-merge.ts
+        symbol: asItLands
+  metadata:
+    created_at: 2026-12-29T22:10:01.436Z
+    updated_at: 2026-12-29T22:10:01.436Z
+    version: 1
+application.applicationfunction.as-staged:
+  id: 15d07b3a-a50b-42a7-9623-a44ffc2569d0
+  path: application.applicationfunction.as-staged
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: asStaged
+  description: The two sides a write left of `landing`, a staged update as it lands (`asItLands`), as they are written back to `staged`, that update as the plan holds it.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/landing-merge.ts
+        symbol: asStaged
+  metadata:
+    created_at: 2026-12-30T03:32:51.264Z
+    updated_at: 2026-12-30T03:32:51.264Z
+    version: 1
 application.applicationfunction.ask-capacity:
   id: 6320b6fe-a320-48d9-b35b-1f4bf46288d1
   path: application.applicationfunction.ask-capacity
@@ -2807,7 +2841,7 @@ application.applicationfunction.base-elements:
   type: applicationfunction
   layer_id: application
   name: baseElements
-  description: The base's element by layer and id, for the layers the changeset updates, or undefined when it updates none.
+  description: The base's element by layer and id (dotted or stored), for the layers where the changeset updates, deletes or moves an element, or undefined when it does none of these.
   source_reference:
     provenance: extracted
     locations:
@@ -2815,8 +2849,8 @@ application.applicationfunction.base-elements:
         symbol: baseElements
   metadata:
     created_at: 2026-12-29T10:38:56.543Z
-    updated_at: 2026-12-29T10:38:56.543Z
-    version: 1
+    updated_at: 2026-12-30T04:03:40.501Z
+    version: 2
 application.applicationfunction.base-integration-manager-apply-upgrade:
   id: 1d22c8a3-015e-4be9-b797-0ce54d3387a2
   path: application.applicationfunction.base-integration-manager-apply-upgrade
@@ -3382,6 +3416,23 @@ application.applicationfunction.brief-sections:
     created_at: 2026-11-20T15:07:07.581Z
     updated_at: 2026-12-23T18:39:22.238Z
     version: 2
+application.applicationfunction.briefened:
+  id: d68861f0-9122-4634-9230-932cea6c24ce
+  path: application.applicationfunction.briefened
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: briefened
+  description: "A compact report short of room, or a later page (#2673): no evidence row that counts nothing, the lifecycle note cut to a few moves, and `more` says only what was counted here and how to read it."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/changeset-verify.ts
+        symbol: briefened
+  metadata:
+    created_at: 2026-12-30T02:42:26.276Z
+    updated_at: 2026-12-30T02:42:26.276Z
+    version: 1
 application.applicationfunction.broadcast-commit-progress:
   id: 6cdfaee9-b3d2-4530-8f22-1bcb7a0730aa
   path: application.applicationfunction.broadcast-commit-progress
@@ -6473,7 +6524,7 @@ application.applicationfunction.changeset-verify-interpret:
   type: applicationfunction
   layer_id: application
   name: changesetVerifyInterpret
-  description: Builds changeset_verify's interpret block; a description-only plan is named first, links not found in the build are named apart from what extraction can't see, as possible gaps to read first (#2803), and what is unverifiable points to the one table of what extraction can see. It says that a planned link can match because the source's own code calls the target (#2709).
+  description: Builds changeset_verify's interpret block; a description-only plan is named first, links not found in the build are named apart from what extraction can't see, as possible gaps to read first (#2803), and what is unverifiable points to the one table of what extraction can see. It says that a planned link can match because the source's own code calls the target (#2709). A sections answer gets a short form covering the sections asked for, and a later page of the compact report a short form of every evidence row (#2739).
   source_reference:
     provenance: extracted
     locations:
@@ -6481,8 +6532,8 @@ application.applicationfunction.changeset-verify-interpret:
         symbol: changesetVerifyInterpret
   metadata:
     created_at: 2026-12-01T21:03:01.111Z
-    updated_at: 2026-12-30T00:15:04.763Z
-    version: 4
+    updated_at: 2026-12-30T03:39:07.682Z
+    version: 5
 application.applicationfunction.changesets-named:
   id: 26b54d52-c004-4acb-be11-b91b40513ca6
   path: application.applicationfunction.changesets-named
@@ -8329,7 +8380,7 @@ application.applicationfunction.code-evidence-interpret:
   type: applicationfunction
   layer_id: application
   name: codeEvidenceInterpret
-  description: "The interpret block of changeset_verify against the code graph: the lookups (found, elsewhere, absent, direct, throughCalls, none) are evidence for the agent, not verdicts on the plan. When items could not be looked up it says what the graph can't see is not drift and not missing, points at toRead (the files to read, element by element) and noSourceFile, and says how to set the references once read (#1965)."
+  description: "The interpret block of changeset_verify against the code graph: the lookups (found, elsewhere, absent, direct, throughCalls, none) are evidence for the agent, not verdicts on the plan. When items could not be looked up it says what the graph can't see is not drift and not missing, points at toRead (the files to read, element by element) and noSourceFile, and says how to set the references once read (#1965). A sections answer gets a short form covering the sections asked for (#2739)."
   source_reference:
     provenance: extracted
     locations:
@@ -8337,8 +8388,8 @@ application.applicationfunction.code-evidence-interpret:
         symbol: codeEvidenceInterpret
   metadata:
     created_at: 2026-12-01T21:03:01.111Z
-    updated_at: 2026-12-01T21:03:01.111Z
-    version: 1
+    updated_at: 2026-12-30T03:39:07.683Z
+    version: 2
 application.applicationfunction.code-hashes:
   id: 6064692e-359b-43ea-9204-94adb9ea3ec3
   path: application.applicationfunction.code-hashes
@@ -8431,7 +8482,7 @@ application.applicationfunction.codebase-verify-interpret:
   type: applicationfunction
   layer_id: application
   name: codebaseVerifyInterpret
-  description: "The interpret block of a codebase_verify output: each difference between the code and the model is a place to read, suggested_to_check is never a gap or drift, and what the analyzer cannot see is listed for the agent."
+  description: "The interpret block of a codebase_verify output: each difference between the code and the model is a place to read, suggested_to_check is never a gap or drift, and what the analyzer cannot see is listed for the agent. A follow-up call gets a short form covering the lists it asked for (#2673)."
   source_reference:
     provenance: extracted
     locations:
@@ -8439,8 +8490,8 @@ application.applicationfunction.codebase-verify-interpret:
         symbol: codebaseVerifyInterpret
   metadata:
     created_at: 2026-12-01T21:03:01.111Z
-    updated_at: 2026-12-01T21:03:01.111Z
-    version: 1
+    updated_at: 2026-12-30T03:39:07.682Z
+    version: 2
 application.applicationfunction.collapse-stacked-updates:
   id: 1fc542c5-3b6e-47d0-9fa9-fea18a6d1afe
   path: application.applicationfunction.collapse-stacked-updates
@@ -8919,7 +8970,7 @@ application.applicationfunction.compact-code-evidence:
   type: applicationfunction
   layer_id: application
   name: compactCodeEvidence
-  description: "The compact and sections forms of changeset_verify's code evidence: counts, the checked elements and links, and what can't be checked grouped by reason with the files to read once per group; sections and detail: full give those lists whole."
+  description: "The compact and sections forms of changeset_verify's code evidence: counts, the checked elements and links, and what can't be checked grouped by reason with the files to read once per group; sections and detail: full give those lists whole. The sections form carries a short interpret block for the sections asked for, not the whole one again (#2739)."
   source_reference:
     provenance: manual
     locations:
@@ -8927,8 +8978,8 @@ application.applicationfunction.compact-code-evidence:
         symbol: compactCodeEvidence
   metadata:
     created_at: 2026-12-23T02:23:15.890Z
-    updated_at: 2026-12-23T02:23:15.890Z
-    version: 1
+    updated_at: 2026-12-30T03:39:07.711Z
+    version: 2
 application.applicationfunction.compact-coverage:
   id: ca868b0d-0a76-4e03-9d83-9d78349f8869
   path: application.applicationfunction.compact-coverage
@@ -9106,7 +9157,7 @@ application.applicationfunction.compact-verify-report:
   type: applicationfunction
   layer_id: application
   name: compactVerifyReport
-  description: The compact form of a verify report (see the section comment above).
+  description: "The compact form of a verify report: confidence, the header, and a page of each list of what differs, with `more` naming the calls for the rest. A later page (offset) or an answer short of room is cut down by briefened, and a later page's header carries counts instead of the leads and the whole explanation (#2673, #2739)."
   source_reference:
     provenance: extracted
     locations:
@@ -9114,8 +9165,8 @@ application.applicationfunction.compact-verify-report:
         symbol: compactVerifyReport
   metadata:
     created_at: 2026-11-20T15:07:43.622Z
-    updated_at: 2026-11-20T15:07:43.622Z
-    version: 1
+    updated_at: 2026-12-30T03:39:07.711Z
+    version: 2
 application.applicationfunction.comparable-to:
   id: 685262d4-226b-4fb8-bb00-39aa22e92a54
   path: application.applicationfunction.comparable-to
@@ -9376,7 +9427,7 @@ application.applicationfunction.compute-changeset-overlaps:
   type: applicationfunction
   layer_id: application
   name: computeChangesetOverlaps
-  description: "Compares staged changesets pairwise: each element or link two both change, with the drift report's reasons read as the later landing over the earlier, a severity, what a combined change needs, and a suggested landing order. Two updates of one element are read with the landing's own field merge against the base, in each order, so what is said is what that order does (#2338). Given what the base holds, adding an element already there orders nothing (deleting it still lands last). Where either order lands and neither changeset depends on the other, it prefers in turn: the changeset that lands an element whole, the only source-referenced version where both add an element or two updates are refused in both orders, then the order in which the updates merge. A link to an element another changeset deletes and adds again lands after it. Merges nothing."
+  description: "Compares staged changesets pairwise: each element or link two both change, with the drift report's reasons read as the later landing over the earlier, a severity, what a combined change needs, and a suggested landing order. Two updates of one element are read with the landing's own field merge against the base, in each order, so what is said is what that order does (#2338). Given what the base holds, adding an element already there orders nothing (deleting it still lands last). Where either order lands and neither changeset depends on the other, it prefers in turn: the changeset that lands an element whole, the only source-referenced version where both add an element or two updates are refused in both orders, then the order in which the updates merge. A link to an element another changeset deletes and adds again lands after it. Merges nothing. An edit goes before the changeset that gives its element's id away, and two that give one id to different elements conflict (#2775)."
   source_reference:
     provenance: extracted
     locations:
@@ -9384,8 +9435,8 @@ application.applicationfunction.compute-changeset-overlaps:
         symbol: computeChangesetOverlaps
   metadata:
     created_at: 2026-11-28T13:33:42.094Z
-    updated_at: 2026-12-29T04:48:48.766Z
-    version: 2
+    updated_at: 2026-12-30T04:03:40.501Z
+    version: 3
 application.applicationfunction.compute-directory-hashes:
   id: 85d40779-975f-4e2e-989c-06446ba96458
   path: application.applicationfunction.compute-directory-hashes
@@ -9578,7 +9629,7 @@ application.applicationfunction.conflict-message:
   type: applicationfunction
   layer_id: application
   name: conflictMessage
-  description: "What a refused landing says: each element and the fields both sides changed, and how to settle it, which is to send each named field again whole with the value that should stand; a patched description or an added source location does not settle one (#2711). For accepted gaps it names gap_accept and gap_reopen, and for references unstaging the change and making it again (#2732). It names each field with the base's value and the plan's, and says that onConflict keep-base (--on-conflict) lands the plan with the base's values (#2337)."
+  description: "What a refused landing says: each element and the fields both sides changed, and how to settle it, which is to send each named field again whole with the value that should stand; a patched description or an added source location does not settle one (#2711). For accepted gaps it names gap_accept and gap_reopen, and for references unstaging the change and making it again (#2732). It names each field with the base's value and the plan's, and says that onConflict keep-base (--on-conflict) lands the plan with the base's values (#2337). An unclear refusal names the elements and says to unstage and stage again: keep-base is not offered for it (#2775)."
   source_reference:
     provenance: extracted
     locations:
@@ -9586,8 +9637,8 @@ application.applicationfunction.conflict-message:
         symbol: conflictMessage
   metadata:
     created_at: 2026-12-22T21:07:45.183Z
-    updated_at: 2026-12-29T04:48:48.789Z
-    version: 4
+    updated_at: 2026-12-30T04:03:40.501Z
+    version: 5
 application.applicationfunction.conflicts-of-overlaps:
   id: cc660705-074a-44c6-8ee0-21b1997a91b1
   path: application.applicationfunction.conflicts-of-overlaps
@@ -13812,7 +13863,7 @@ application.applicationfunction.drift-status:
   type: applicationfunction
   layer_id: application
   name: driftStatus
-  description: "A changeset's base-drift state and a sentence saying what it means for a landing. blocksCommit is true only when the plan and the base changed the same field: the message then names the elements and fields and how to settle them, accepted gaps and references included (#2732). Any other drift warns and never refuses."
+  description: "A changeset's base-drift state and a sentence saying what it means for a landing. blocksCommit is true only when the plan and the base changed the same field, or an edit would reach another element or be lost with a move (#2775): the message then names the elements and fields and how to settle them, accepted gaps and references included (#2732). Any other drift warns and never refuses."
   source_reference:
     provenance: extracted
     locations:
@@ -13820,8 +13871,8 @@ application.applicationfunction.drift-status:
         symbol: driftStatus
   metadata:
     created_at: 2026-11-20T15:08:59.540Z
-    updated_at: 2026-12-29T02:37:59.434Z
-    version: 2
+    updated_at: 2026-12-30T04:03:40.501Z
+    version: 3
 application.applicationfunction.drop-landed-changes:
   id: d82a488d-2e39-4553-ac96-f6ef0f5964f5
   path: application.applicationfunction.drop-landed-changes
@@ -14059,6 +14110,23 @@ application.applicationfunction.effective-attribute-patch:
   metadata:
     created_at: 2026-11-20T15:07:40.543Z
     updated_at: 2026-11-20T15:07:40.543Z
+    version: 1
+application.applicationfunction.element-at:
+  id: 6009c770-dcf4-4d8c-87bb-4da4e445e047
+  path: application.applicationfunction.element-at
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: elementAt
+  description: "Which element the base has at an id the plan gives to another (takerOf): the one the plan replaced, the one that took the id (a slice of the plan landed it, or an earlier landing of the plan did), or another. Read from the stored id: an element that takes an id lands with its own, or with the one that stands in for it there (#2775)."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/landing-merge.ts
+        symbol: elementAt
+  metadata:
+    created_at: 2026-12-29T22:10:01.436Z
+    updated_at: 2026-12-29T22:10:01.436Z
     version: 1
 application.applicationfunction.element-card:
   id: be942063-7e5f-466f-989b-9d573ed8d02e
@@ -17204,7 +17272,7 @@ application.applicationfunction.fit-verify-report:
   type: applicationfunction
   layer_id: application
   name: fitVerifyReport
-  description: changeset_verify's compact or sections answer at the most entries per list that keep it near 15 KB (the compact budget) when no limit is given, with page.totals and the exact call for the next page (the call's own arguments and the next offset).
+  description: "changeset_verify's compact or sections answer at the most entries per list that keep it near 15 KB (the compact budget) when no limit is given, with page.totals and the exact call for the next page (the call's own arguments and the next offset). A default answer (no sections) that would give a list fewer than a useful page (USEFUL_PAGE) is fitted again in its brief form, which counts the leads instead of listing them (#2673, #2739)."
   source_reference:
     provenance: extracted
     locations:
@@ -17212,8 +17280,8 @@ application.applicationfunction.fit-verify-report:
         symbol: fitVerifyReport
   metadata:
     created_at: 2026-11-25T16:10:29.154Z
-    updated_at: 2026-12-23T18:39:22.238Z
-    version: 2
+    updated_at: 2026-12-30T03:39:07.711Z
+    version: 3
 application.applicationfunction.fitted-file-entry:
   id: 12eabedc-3a12-4bf8-92c2-8bf990f5f102
   path: application.applicationfunction.fitted-file-entry
@@ -17356,7 +17424,7 @@ application.applicationfunction.fold-into-staged-update:
   type: applicationfunction
   layer_id: application
   name: foldIntoStagedUpdate
-  description: "Inside the changeset's write lock, rewrite the element's one staged update when another update of it arrives (the new update's changed fields folded into its after), so one element is one staged update whichever caller staged it (#2238); several updates an older version stacked on the element are folded into one first (#2319). Its before is kept, except for what foldUpdate settles against the element as the landing will meet it: a field set back to the value the plan first found over a newer one, and accepted gaps the call changed. The fields that now land over the base's go into the write's LandingBase, for the caller to report (#2732)."
+  description: "Inside the changeset's write lock, rewrite the element's one staged update when another update of it arrives (the new update's changed fields folded into its after), so one element is one staged update whichever caller staged it (#2238); several updates an older version stacked on the element are folded into one first (#2319), and one that recorded no usable before gets the base's element as it is now (#2765). Its before is kept, except for what foldUpdate settles against the element as the landing will meet it: a field set back to the value the plan first found over a newer one, and accepted gaps the call changed. The fields that now land over the base's go into the write's LandingBase, for the caller to report (#2732)."
   source_reference:
     provenance: manual
     locations:
@@ -17364,8 +17432,8 @@ application.applicationfunction.fold-into-staged-update:
         symbol: foldIntoStagedUpdate
   metadata:
     created_at: 2026-12-15T12:39:30.545Z
-    updated_at: 2026-12-29T02:37:59.325Z
-    version: 3
+    updated_at: 2026-12-30T04:03:40.308Z
+    version: 4
 application.applicationfunction.fold-stacked:
   id: e8072093-4fa9-4944-b281-284aa21274d8
   path: application.applicationfunction.fold-stacked
@@ -17382,6 +17450,23 @@ application.applicationfunction.fold-stacked:
   metadata:
     created_at: 2026-12-29T01:23:16.991Z
     updated_at: 2026-12-29T01:23:16.991Z
+    version: 1
+application.applicationfunction.fold-stacked-updates:
+  id: 4cc54f2b-a56e-4a8b-9dea-9df2638b000b
+  path: application.applicationfunction.fold-stacked-updates
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: foldStackedUpdates
+  description: A plan's changes with the several updates of one element an older version stacked read as the one update they amount to (foldStacked), in the first one's place. The landing, the projection and the changeset graph read a plan through it, so a refusal, its advice and the result are the same before and after a write folds them in the file (#2765). Writes nothing. An element the plan also adds or deletes, or whose first update records no usable before, is left as staged.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/staged-snapshot-fold.ts
+        symbol: foldStackedUpdates
+  metadata:
+    created_at: 2026-12-29T21:07:20.012Z
+    updated_at: 2026-12-29T21:07:20.012Z
     version: 1
 application.applicationfunction.fold-stream-line:
   id: cac0627f-abc0-4583-8f97-b9eee2b1becc
@@ -17407,7 +17492,7 @@ application.applicationfunction.fold-update:
   type: applicationfunction
   layer_id: application
   name: foldUpdate
-  description: "Folds a later update of an element into the staged one: the after by foldIntoSnapshot, and the before kept, except for a field set back to the value the plan first found while the base has a newer one, and for a list of accepted gaps the update changed on a base that moved: those take the base's present value as their before, so the update's value lands. Returns the fields that land over the base's (#2732)."
+  description: "Folds a later update of an element into the staged one: the after by foldIntoSnapshot, and the before kept, except for a field set back to the value the plan first found while the base has a newer one, and for a list of accepted gaps the update changed on a base that moved: those take the base's present value as their before, so the update's value lands. Returns the fields that land over the base's (#2732). An update that replaces the element keeps its before whole, until the base has the element that took the id: from then on it is folded, and kept, as an edit (#2775)."
   source_reference:
     provenance: extracted
     locations:
@@ -17415,8 +17500,8 @@ application.applicationfunction.fold-update:
         symbol: foldUpdate
   metadata:
     created_at: 2026-12-28T23:16:34.193Z
-    updated_at: 2026-12-28T23:16:34.193Z
-    version: 1
+    updated_at: 2026-12-30T04:03:40.308Z
+    version: 2
 application.applicationfunction.folded-compact:
   id: c14f19af-a16e-4561-9add-4af9c27c76a6
   path: application.applicationfunction.folded-compact
@@ -17467,6 +17552,23 @@ application.applicationfunction.follow-client-roots:
   metadata:
     created_at: 2026-11-20T15:05:54.215Z
     updated_at: 2026-11-20T15:05:54.215Z
+    version: 1
+application.applicationfunction.follow-up-answer:
+  id: 2bced8b8-33ff-4af5-8886-adf243d56d8b
+  path: application.applicationfunction.follow-up-answer
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: followUpAnswer
+  description: "A codebase_verify follow-up call (sections or offset): the composed result without the explanation the first answer carried, keeping statuses, counts, the lists and every warning."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/codebase-verify.ts
+        symbol: followUpAnswer
+  metadata:
+    created_at: 2026-12-30T00:56:11.768Z
+    updated_at: 2026-12-30T00:56:11.768Z
     version: 1
 application.applicationfunction.format-adoption-report:
   id: 8ffab224-1518-4dc7-a3ff-283fd4de9f0d
@@ -19199,7 +19301,7 @@ application.applicationfunction.group-suggestions:
   type: applicationfunction
   layer_id: application
   name: groupSuggestions
-  description: Groups a layer's suggested_to_check entries by rule and suggested type, counted with a sample of three, largest group first, so thousands of suggestions don't bury the relationship differences (#2403). Suggestions stay evidence, never drift.
+  description: Groups a layer's suggested_to_check entries by rule and suggested type, counted with a sample of up to three (no more than the page's limit), largest group first, so thousands of suggestions don't bury the relationship differences (#2403). What a group's samples share is said once, on the group (#2673). Suggestions stay evidence, never drift.
   source_reference:
     provenance: extracted
     locations:
@@ -19207,8 +19309,8 @@ application.applicationfunction.group-suggestions:
         symbol: groupSuggestions
   metadata:
     created_at: 2026-12-21T22:52:14.771Z
-    updated_at: 2026-12-21T22:52:14.771Z
-    version: 1
+    updated_at: 2026-12-30T03:39:07.682Z
+    version: 2
 application.applicationfunction.grouped-qualified-name:
   id: 587334f1-fa2a-475a-b13f-d8879a01d34b
   path: application.applicationfunction.grouped-qualified-name
@@ -19518,7 +19620,7 @@ application.applicationfunction.header-of:
   type: applicationfunction
   layer_id: application
   name: headerOf
-  description: "The header every verify output carries: the planned and against labels, confidence, the interpret block, the summary, and the subset and whole-plan counts when the report was narrowed, and the counts of test cases without a sketch."
+  description: "The header every verify output carries: the planned and against labels, confidence, the interpret block, the summary, and the subset and whole-plan counts when the report was narrowed, and the counts of test cases without a sketch. In a sections answer or a later page the leads about changed files and tests are counts, with the call that lists them, and the interpret block is short; a first answer short of room counts the leads too when there are more than three (#2739, #2673)."
   source_reference:
     provenance: extracted
     locations:
@@ -19526,8 +19628,8 @@ application.applicationfunction.header-of:
         symbol: headerOf
   metadata:
     created_at: 2026-12-01T21:03:01.112Z
-    updated_at: 2026-12-29T05:08:28.845Z
-    version: 2
+    updated_at: 2026-12-30T03:39:07.683Z
+    version: 3
 application.applicationfunction.held-bundle:
   id: a72fa099-954f-4991-ae9c-397b603ff8d1
   path: application.applicationfunction.held-bundle
@@ -22246,6 +22348,23 @@ application.applicationfunction.land-part:
     created_at: 2026-11-28T13:32:18.000Z
     updated_at: 2026-11-28T13:32:18.000Z
     version: 1
+application.applicationfunction.landed-id:
+  id: 3e688f27-23ba-4925-8238-bff90f8039a2
+  path: application.applicationfunction.landed-id
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: landedId
+  description: "The stored id an element lands with at a path: its own, so it is known wherever it goes. One made from the path, because the model file gave the element none, stays behind when the element moves, and it gets another (#2775)."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/landing-merge.ts
+        symbol: landedId
+  metadata:
+    created_at: 2026-12-30T03:19:32.655Z
+    updated_at: 2026-12-30T03:19:32.655Z
+    version: 1
 application.applicationfunction.landed-part-name:
   id: 4c8751e2-ae21-4ed5-87d7-780093210683
   path: application.applicationfunction.landed-part-name
@@ -22442,7 +22561,7 @@ application.applicationfunction.landing-merges:
   type: applicationfunction
   layer_id: application
   name: landingMerges
-  description: "Reads, before anything is written, what landing the plan's updates does to the elements the base edited since: the fields that land from the plan, the fields that stay the base's with the value kept and the value the plan holds (kept, #2732), and the fields both changed, with both values. A landing that keeps the base (onConflict keep-base) counts a field both changed as staying the base's and marks it in kept. Several updates to one element are read in order, each against what the one before leaves; a field an earlier one left as the base's and a later one changes counts as landing from the plan."
+  description: "Reads, before anything is written, what landing the plan's updates does to the elements the base edited since: the fields that land from the plan, the fields that stay the base's with the value kept and the value the plan holds (kept, #2732), and the fields both changed, with both values. A landing that keeps the base (onConflict keep-base) counts a field both changed as staying the base's and marks it in kept. Several updates an older version stacked on one element are read as the one they amount to (#2765). Also refused, keep-base or not, is every change that would put an edit on another element than its own or lose one the base made to an element the plan moves or replaces (misplacedEdits), and an id given away that the base edited since (#2775). A refusal names every id of a longer chain of moves."
   source_reference:
     provenance: extracted
     locations:
@@ -22450,8 +22569,8 @@ application.applicationfunction.landing-merges:
         symbol: landingMerges
   metadata:
     created_at: 2026-12-14T23:02:41.074Z
-    updated_at: 2026-12-29T04:48:48.766Z
-    version: 3
+    updated_at: 2026-12-30T04:03:40.308Z
+    version: 4
 application.applicationfunction.landing-over:
   id: c997528d-88fc-4c38-baae-f51badd9c1bb
   path: application.applicationfunction.landing-over
@@ -22867,7 +22986,7 @@ application.applicationfunction.layer-for-result:
   type: applicationfunction
   layer_id: application
   name: layerForResult
-  description: "What codebase_verify's layers carries for a layer: the API layer's entry keeps status, coverage and summary and points at the top-level buckets, which are its lists, instead of repeating them."
+  description: What codebase_verify's layers carries for a layer. No entry repeats its status sentence, coverage or page, which the answer's status and page carry (#2673); the API layer's entry also points at the top-level buckets, which are its lists, instead of repeating them.
   source_reference:
     provenance: extracted
     locations:
@@ -22875,8 +22994,8 @@ application.applicationfunction.layer-for-result:
         symbol: layerForResult
   metadata:
     created_at: 2026-12-03T17:02:11.953Z
-    updated_at: 2026-12-03T17:02:11.953Z
-    version: 1
+    updated_at: 2026-12-30T03:39:07.704Z
+    version: 2
 application.applicationfunction.layer-keys-in-order:
   id: 5b420455-33b0-49dd-ad2c-22f3a93ea83c
   path: application.applicationfunction.layer-keys-in-order
@@ -22910,6 +23029,23 @@ application.applicationfunction.layer-scope-criterion:
   metadata:
     created_at: 2026-11-20T15:07:47.609Z
     updated_at: 2026-11-20T15:07:47.609Z
+    version: 1
+application.applicationfunction.layer-settle-stored-ids:
+  id: 6af54a42-b955-498d-b3b2-46b376fdb9ce
+  path: application.applicationfunction.layer-settle-stored-ids
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: Layer.settleStoredIds
+  description: Gives each element a plan or a rename moved its own stored id at its new path, so a later landing can tell which element the base has. Where the layer still holds that one elsewhere, an element the plan adds there keeps the one it was staged with, and otherwise it gets one made from its own and the path (standInId), never that of the element it replaced. No two elements of the layer are left with one stored id. Returns the stored ids given up, so that relationships naming one follow to the path (#2775).
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/layer.ts
+        symbol: Layer.settleStoredIds
+  metadata:
+    created_at: 2026-12-30T01:42:06.411Z
+    updated_at: 2026-12-30T01:42:06.411Z
     version: 1
 application.applicationfunction.layer-status:
   id: 985e9b0c-2a8c-42f1-a474-87386a681948
@@ -23257,7 +23393,7 @@ application.applicationfunction.limit-reduced:
   type: applicationfunction
   layer_id: application
   name: limitReduced
-  description: "What an answer says when `limit` was lowered to fit the 15 KB compact budget (#2197, #2553): the limit asked for, the one used, the lists that hold the bytes (the longest, by their true length), the call that reads one of them on its own (the caller's arguments with layers and sections, paged to the same budget) and the exact call for the next page. The text counts toward the size the page is fitted to."
+  description: "What a codebase_verify answer says when `limit` was lowered to fit one 40 KB tool result (#2197, #2553, #2673): the limit asked for, the one used, what bounds it, the longest lists by their true length, the call that reads one of them on its own (the caller's arguments with layers and sections) and the call for the next page. The text counts toward the size the page is fitted to."
   source_reference:
     provenance: extracted
     locations:
@@ -23265,8 +23401,8 @@ application.applicationfunction.limit-reduced:
         symbol: limitReduced
   metadata:
     created_at: 2026-12-23T14:06:05.687Z
-    updated_at: 2026-12-23T19:17:40.228Z
-    version: 3
+    updated_at: 2026-12-30T03:39:07.682Z
+    version: 4
 application.applicationfunction.limit-sentence:
   id: d51096a2-40ce-4186-8599-ceedea79de31
   path: application.applicationfunction.limit-sentence
@@ -24347,6 +24483,23 @@ application.applicationfunction.louvain-communities:
     created_at: 2026-11-20T15:06:35.165Z
     updated_at: 2026-11-20T15:06:35.165Z
     version: 1
+application.applicationfunction.made-again:
+  id: a2d40ea3-5f2a-4bfc-a600-634ee30407cf
+  path: application.applicationfunction.made-again
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: madeAgain
+  description: "Whether the base's element at a staged change's id, under another stored id than the change found, is still the one it was made to: of the same name, and created since the change was staged. One that doesn't say when it was created can't be told apart (#2775)."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/landing-merge.ts
+        symbol: madeAgain
+  metadata:
+    created_at: 2026-12-30T03:19:32.656Z
+    updated_at: 2026-12-30T03:19:32.656Z
+    version: 1
 application.applicationfunction.main:
   id: 341f233f-e9da-4c23-bf6f-2e36b7ecb98e
   path: application.applicationfunction.main
@@ -25178,6 +25331,23 @@ application.applicationfunction.merge-run-lists:
     created_at: 2026-12-26T23:24:00.220Z
     updated_at: 2026-12-28T18:30:44.126Z
     version: 2
+application.applicationfunction.merge-staged-change:
+  id: 3956306f-fb7e-4ac4-9146-7ebc029f8c36
+  path: application.applicationfunction.merge-staged-change
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: mergeStagedChange
+  description: "What landing one staged update leaves of the element the base has now, for the landing and for every view of the plan. An ordinary update is merged field by field (mergeStagedUpdate). One that gives the element's id to another (takerOf) replaces it: its snapshot lands whole and a field it leaves out is cleared, but only over the element as the plan found it. Where the base has edited the one replaced, or has one that could be either of the two or a third, it conflicts whatever the landing does on a conflict, naming both (unclear). Once the base has the element that took the id, the update is merged as an edit of that one (asItLands) (#2775)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/landing-merge.ts
+        symbol: mergeStagedChange
+  metadata:
+    created_at: 2026-12-29T21:07:20.012Z
+    updated_at: 2026-12-29T21:07:20.012Z
+    version: 1
 application.applicationfunction.merge-staged-update:
   id: f60b5de9-db38-4d51-b85d-0dcd36781574
   path: application.applicationfunction.merge-staged-update
@@ -25599,6 +25769,23 @@ application.applicationfunction.milestone-scope:
   metadata:
     created_at: 2026-11-28T13:32:18.000Z
     updated_at: 2026-11-28T13:32:18.000Z
+    version: 1
+application.applicationfunction.misplaced-edits:
+  id: 6bb662c2-5af3-4e0a-a705-8e18e4aeebc9
+  path: application.applicationfunction.misplaced-edits
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: misplacedEdits
+  description: "The refusals of a landing that would put an edit on an element it was not made to, or lose one the base made to an element the plan moves: an edit or delete where the base has another element at the id (unless the base made it again there under the same name, or, for an edit, the base moved there an element the plan too takes from another id and it already has what the edit leaves), a move of an element the base edited or moved since, a move onto an id the base gave to another element, and an id given away whose element the base deleted or moved (#2775)."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/landing-merge.ts
+        symbol: misplacedEdits
+  metadata:
+    created_at: 2026-12-30T03:19:32.656Z
+    updated_at: 2026-12-30T03:19:32.656Z
     version: 1
 application.applicationfunction.missing-build-outputs:
   id: b94efad6-6760-49f1-a717-53108f2d83d9
@@ -28414,7 +28601,7 @@ application.applicationfunction.note-verify:
   type: applicationfunction
   layer_id: application
   name: Note Verify
-  description: Records a changeset_verify of a staged plan in the plan's folder (last-verify.yaml), saying when the as-built record was limited by files (#2444). A verify that finds something of the plan in an as-built record that names no plan ties the record to it; of a landed plan it records only the records that name it. It writes nothing in a read-only chat or for a compare with another plan, and says so.
+  description: "Records a changeset_verify of a staged plan in the plan's folder (last-verify.yaml), saying when the as-built record was limited by files (#2444). The file is rewritten only when the result differs: a new commit or time alone leaves it (#2864). A verify that finds something of the plan in an as-built record that names no plan ties the record to it; of a landed plan it records only the records that name it. It writes nothing in a read-only chat or for a compare with another plan, and says so."
   source_reference:
     provenance: manual
     locations:
@@ -28422,8 +28609,8 @@ application.applicationfunction.note-verify:
         symbol: noteVerify
   metadata:
     created_at: 2026-12-28T14:58:58.771Z
-    updated_at: 2026-12-29T09:56:10.532Z
-    version: 2
+    updated_at: 2026-12-30T03:39:07.682Z
+    version: 3
 application.applicationfunction.noul-of:
   id: 1596bcd6-f2d3-4f36-a28a-73d5c9b9853c
   path: application.applicationfunction.noul-of
@@ -29170,7 +29357,7 @@ application.applicationfunction.page-layer-report:
   type: applicationfunction
   layer_id: application
   name: pageLayerReport
-  description: A layer's report with every list a page of it, or only the lists `sections` names (the others counted in page.totals with no entries); status, coverage and summary stay over the whole layer. With sections naming test_files, a test file's row with suggested test cases carries its ready call, with the caller's rootPath (#2471).
+  description: A layer's report with every list a page of it, or only some lists (those `sections` names, or those a default answer has not given up for room), the others counted in page.totals with no entries; status, coverage and summary stay over the whole layer. With sections naming test_files, a test file's row with suggested test cases carries its ready call, with the caller's rootPath (#2471).
   source_reference:
     provenance: extracted
     locations:
@@ -29178,8 +29365,8 @@ application.applicationfunction.page-layer-report:
         symbol: pageLayerReport
   metadata:
     created_at: 2026-11-20T18:09:28.172Z
-    updated_at: 2026-12-28T18:00:36.795Z
-    version: 3
+    updated_at: 2026-12-30T03:39:07.704Z
+    version: 4
 application.applicationfunction.page-of:
   id: ed57750d-58df-45e5-9ae4-794f3e1238a0
   path: application.applicationfunction.page-of
@@ -30225,7 +30412,7 @@ application.applicationfunction.plan-conflicts-with-base:
   type: applicationfunction
   layer_id: application
   name: planConflictsWithBase
-  description: "What a staged plan changes that the base branch also changed since the branch left it, in a way that will conflict: an update of a field the base changed to something else, a delete of what the base edited, an update of what the base removed, or an add the base made differently. Reads only the model files both touch, at the merge base and at the base branch. Where git finds no commit the two share (a shallow clone) it says it can't tell."
+  description: "What a staged plan changes that the base branch also changed since the branch left it, in a way that will conflict: an update of a field the base changed to something else, a delete of what the base edited, an update of what the base removed, or an add the base made differently. Reads only the model files both touch, at the merge base and at the base branch. Where git finds no commit the two share (a shallow clone) it says it can't tell. It says so too for an edit of an element whose id the plan gives to another (#2775)."
   source_reference:
     provenance: extracted
     locations:
@@ -30233,8 +30420,8 @@ application.applicationfunction.plan-conflicts-with-base:
         symbol: planConflictsWithBase
   metadata:
     created_at: 2026-12-29T01:32:09.237Z
-    updated_at: 2026-12-29T01:32:09.237Z
-    version: 1
+    updated_at: 2026-12-30T04:03:40.501Z
+    version: 2
 application.applicationfunction.plan-coverage:
   id: 7ea4edc6-b093-4f7a-a6aa-75757904b952
   path: application.applicationfunction.plan-coverage
@@ -30546,7 +30733,7 @@ application.applicationfunction.plan-partial-landing:
   type: applicationfunction
   layer_id: application
   name: planPartialLanding
-  description: Chooses the part of a plan to land by ids, milestone or source reference, and finds the staged links that cross its boundary. A staged link named in leaveStaged stays in the plan (#2290), and an id that only a staged link names chooses that link, so one left behind can land later. It also lists the links the part takes to elements already in the base, for the agent to check.
+  description: "Chooses the part of a plan to land by ids, milestone or source reference, and finds the staged links that cross its boundary. A staged link named in leaveStaged stays in the plan (#2290), and an id that only a staged link names chooses that link, so one left behind can land later. It also lists the links the part takes to elements already in the base, for the agent to check. A part takes both halves of a move (plannedMoves) or neither: with one it is refused, naming the id to add, and crossing include brings the other (#2775)."
   source_reference:
     provenance: manual
     locations:
@@ -30554,8 +30741,8 @@ application.applicationfunction.plan-partial-landing:
         symbol: planPartialLanding
   metadata:
     created_at: 2026-11-28T13:32:18.000Z
-    updated_at: 2026-12-28T21:56:18.859Z
-    version: 2
+    updated_at: 2026-12-30T04:03:40.316Z
+    version: 3
 application.applicationfunction.plan-references-standing:
   id: 77bc3af9-3763-4321-b9ec-c622d974d684
   path: application.applicationfunction.plan-references-standing
@@ -30672,6 +30859,23 @@ application.applicationfunction.planned-keys:
   metadata:
     created_at: 2026-12-29T10:38:56.543Z
     updated_at: 2026-12-29T10:38:56.543Z
+    version: 1
+application.applicationfunction.planned-moves:
+  id: e987fc62-5945-4669-894f-70a3e0a46f8e
+  path: application.applicationfunction.planned-moves
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: plannedMoves
+  description: "The elements a plan moves to another id: each as the plan found it, the change that puts it at its new id, and the one that takes it from the old. Read from madeOn. In a changeset an older version staged, a delete and an add of one name and creation time are a move, and so is an update whose two sides were created at different times, beside the delete of the element it carries. A landing refuses a move the base's edits would be lost with, and a part of a plan takes both halves or neither (#2775)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/landing-merge.ts
+        symbol: plannedMoves
+  metadata:
+    created_at: 2026-12-30T01:42:06.411Z
+    updated_at: 2026-12-30T01:42:06.411Z
     version: 1
 application.applicationfunction.planned-references:
   id: ec85ade9-c9c5-41ac-a0ee-9f1e60050b06
@@ -34168,7 +34372,7 @@ application.applicationfunction.reference-amendment:
   type: applicationfunction
   layer_id: application
   name: referenceAmendment
-  description: The amendment that gives a planned element a reference. Where the plan set none before, the update's `before` is brought up to the base's reference too, so landing reads the change as the plan's alone.
+  description: The amendment that gives a planned element a reference. Where the plan set none before, the update's `before`, or its `madeOn` where it gives the id to another element, is brought up to the base's reference too, so landing reads the change as the plan's alone.
   source_reference:
     provenance: extracted
     locations:
@@ -34176,8 +34380,8 @@ application.applicationfunction.reference-amendment:
         symbol: referenceAmendment
   metadata:
     created_at: 2026-12-28T16:19:16.512Z
-    updated_at: 2026-12-28T16:19:16.512Z
-    version: 1
+    updated_at: 2026-12-30T04:03:40.501Z
+    version: 2
 application.applicationfunction.reference-validator-validate-model:
   id: 31b4fc95-3a69-4212-9911-7b72194f247f
   path: application.applicationfunction.reference-validator-validate-model
@@ -35296,6 +35500,23 @@ application.applicationfunction.relationships-need-rewrite:
     created_at: 2026-12-12T17:07:32.538Z
     updated_at: 2026-12-12T17:07:32.538Z
     version: 1
+application.applicationfunction.relationships-rename-ends:
+  id: fed3f5f5-d84f-4fbf-8a9e-0df812ab7fcd
+  path: application.applicationfunction.relationships-rename-ends
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: Relationships.renameEnds
+  description: "Names each end that is a key of `moved` by its value instead: the path of an element whose stored id a landing gives up (`Layer.settleStoredIds`). Returns how many relationships changed."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/relationships.ts
+        symbol: Relationships.renameEnds
+  metadata:
+    created_at: 2026-12-30T03:32:51.264Z
+    updated_at: 2026-12-30T03:32:51.264Z
+    version: 1
 application.applicationfunction.relationships-to-reject:
   id: aae6700d-05fe-4fb1-8b1f-082f652ee6df
   path: application.applicationfunction.relationships-to-reject
@@ -35575,7 +35796,7 @@ application.applicationfunction.rename-element-id:
   type: applicationfunction
   layer_id: application
   name: renameElementId
-  description: "Renames an element's id (model_update newId): the element is added under the new id with its attributes, description and source reference, each relationship moves to it, and the old id goes. Staged as a delete and an add plus a relationship delete and add each; an element the changeset itself adds is re-staged under the new id. A moved link the changeset had added keeps who staged it (#2806). The base is read with the changesets this one depends on landed, so an element a dependency stages is moved the same way (#2732, #2750). Refused while the changeset and that base changed the same field. Renaming to an id the changeset deletes restores that element: the delete and the relationship deletes are unstaged, and only what really differs stays staged, as an update. For a rename undone the update is from the element as it was deleted, so what the base changed since stays, and the outcome names it; for another element taking the id it is from the base's element as it is now, so the element keeps its own values (#2771). The two are told apart by what the changeset staged and the creation time a rename keeps; when neither tells, it is read as a rename undone. Lists other elements whose attributes mention the old id."
+  description: "Renames an element's id (model_update newId): the element is added under the new id with its attributes, description and source reference, each relationship moves to it, and the old id goes. Staged as a delete and an add plus a relationship delete and add each; an element the changeset itself adds is re-staged under the new id with the stored id it has. A moved link the changeset had added keeps who staged it (#2806). With no changeset active the model is written, and the element keeps its own stored id there. The base is read with the changesets this one depends on landed, so an element a dependency stages is moved the same way (#2732, #2750). Refused while the changeset and that base changed the same field. What it stages records the element it was made on as the plan found it (madeOn), carried through further renames. Renaming to an id the changeset deletes unstages that delete and the relationship deletes. When the content came from that element, the rename is undone: only what really differs stays staged, as an update from the element as it was deleted, so what the base changed since stays, and the outcome names it. When it came from another, the update replaces the element at the id, so the base's edits to that one never land on it (#2771, #2775). An element staged before madeOn is told apart by its creation time, and read as a rename undone when that is the same. Lists other elements whose attributes mention the old id."
   source_reference:
     provenance: extracted
     locations:
@@ -35583,8 +35804,8 @@ application.applicationfunction.rename-element-id:
         symbol: renameElementId
   metadata:
     created_at: 2026-12-03T15:26:14.126Z
-    updated_at: 2026-12-30T00:15:04.763Z
-    version: 6
+    updated_at: 2026-12-30T04:03:40.505Z
+    version: 7
 application.applicationfunction.renamed-from-evidence:
   id: 5098371c-c0b7-4dae-b6ab-7d8929c1e709
   path: application.applicationfunction.renamed-from-evidence
@@ -43230,6 +43451,23 @@ application.applicationfunction.stamped-channel:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-11-24T21:42:21.516Z
     version: 1
+application.applicationfunction.stand-in-id:
+  id: 2a5a8c73-d627-498c-af33-16674bdc05c4
+  path: application.applicationfunction.stand-in-id
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: standInId
+  description: "The stored id an element has at `path` when it can't have its own (`id`): a landing that gives it another's id while the model still holds it under its old one. The same every time, so the element is known by it (`elementAt`, landing-merge.ts)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/utils/id-generator.ts
+        symbol: standInId
+  metadata:
+    created_at: 2026-12-30T03:32:51.264Z
+    updated_at: 2026-12-30T03:32:51.264Z
+    version: 1
 application.applicationfunction.standing:
   id: de80eadb-0b9c-4dec-9091-ee0cbec69e0f
   path: application.applicationfunction.standing
@@ -44583,6 +44821,23 @@ application.applicationfunction.taken-out:
     created_at: 2026-12-28T18:38:23.952Z
     updated_at: 2026-12-28T18:38:23.952Z
     version: 1
+application.applicationfunction.taker-of:
+  id: a30442b6-a559-49b8-be33-baf0c28740ac
+  path: application.applicationfunction.taker-of
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: takerOf
+  description: "The element a staged update gives the id to, as the plan found it: the one it was made on (madeOn), where its stored id differs from that of the one that was there (before). Undefined for an edit. The one place that decides whether an update replaces the element: every reader asks it (#2775)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/landing-merge.ts
+        symbol: takerOf
+  metadata:
+    created_at: 2026-12-30T01:42:06.410Z
+    updated_at: 2026-12-30T01:42:06.410Z
+    version: 1
 application.applicationfunction.telemetry-middleware:
   id: d894b6ed-5e16-4d69-a5c7-60848d72ac1e
   path: application.applicationfunction.telemetry-middleware
@@ -45883,7 +46138,7 @@ application.applicationfunction.unhashed-merges:
   type: applicationfunction
   layer_id: application
   name: unhashedMerges
-  description: "The merges that keep, or conflict on, a base edit to accepted gaps or references, which the content hash of the drift check leaves out: they count as overlaps too, so the drift and the landing summary agree (#2732)."
+  description: "The merges that keep, or conflict on, a base edit to accepted gaps or references, which the content hash of the drift check leaves out: they count as overlaps too, so the drift and the landing summary agree (#2732). Also every merge refused as unclear, which may be at an id the base did not touch (#2775)."
   source_reference:
     provenance: extracted
     locations:
@@ -45891,8 +46146,8 @@ application.applicationfunction.unhashed-merges:
         symbol: unhashedMerges
   metadata:
     created_at: 2026-12-29T01:23:16.990Z
-    updated_at: 2026-12-29T01:23:16.990Z
-    version: 1
+    updated_at: 2026-12-30T04:03:40.501Z
+    version: 2
 application.applicationfunction.unignored-besides-spec:
   id: 7c292234-34ed-4bcc-9715-7865bff3f257
   path: application.applicationfunction.unignored-besides-spec
@@ -47022,7 +47277,7 @@ application.applicationfunction.verify-scope-blocks:
   type: applicationfunction
   layer_id: application
   name: verifyScopeBlocks
-  description: "The `range` and `filter` blocks of a codebase_verify answer: the ref and its merge base, the changed files, and per list how many entries are in the range, how many drift entries were absent, present or unknown at the base, and how many are not listed, with the call that lists them."
+  description: "The `range` and `filter` blocks of a codebase_verify answer: the ref and its merge base, the changed files, and per list how many entries are in the range, how many drift entries were absent, present or unknown at the base, and how many are not listed, with the call that lists them. An answer short of room leaves out the row of a list with nothing to show for the range, never a difference list's (#2673)."
   source_reference:
     provenance: manual
     locations:
@@ -47030,8 +47285,8 @@ application.applicationfunction.verify-scope-blocks:
         symbol: verifyScopeBlocks
   metadata:
     created_at: 2026-12-23T16:58:58.902Z
-    updated_at: 2026-12-28T23:24:49.664Z
-    version: 2
+    updated_at: 2026-12-30T03:39:07.704Z
+    version: 3
 application.applicationfunction.verify-scope-files-of-id:
   id: 85c14bdc-889a-4076-8d9c-bf00264b11b5
   path: application.applicationfunction.verify-scope-files-of-id
@@ -47073,7 +47328,7 @@ application.applicationfunction.verify-sections:
   type: applicationfunction
   layer_id: application
   name: verifySections
-  description: Only the named sections, each in full, under the header.
+  description: "Only the named sections, each in full, under a short header: the counts, without the whole explanation or the changed-file leads again (#2739)."
   source_reference:
     provenance: extracted
     locations:
@@ -47081,8 +47336,8 @@ application.applicationfunction.verify-sections:
         symbol: verifySections
   metadata:
     created_at: 2026-11-20T15:07:43.622Z
-    updated_at: 2026-11-20T15:07:43.622Z
-    version: 1
+    updated_at: 2026-12-30T03:39:07.682Z
+    version: 2
 application.applicationfunction.verify-with-code-graph:
   id: 0ead4b34-f660-488e-8abd-e13df6bf0bc7
   path: application.applicationfunction.verify-with-code-graph
@@ -47447,7 +47702,7 @@ application.applicationfunction.virtual-projection-engine-project-layer:
   type: applicationfunction
   layer_id: application
   name: VirtualProjectionEngine projectLayer
-  description: "Project a layer by applying staged changes to a clone of the base layer. An update shows the element its landing would leave (mergeStagedUpdate): the plan's value for a field the plan changed, the base's present value for one it did not (#2732). A description, attribute or accepted gap that the update's before had and its snapshot leaves out is removed (#2442). An add of an element already there is skipped, as the landing skips it. The staged changesets this one depends on are applied first."
+  description: "Project a layer by applying staged changes to a clone of the base layer. An update shows the element its landing would leave (mergeStagedChange): the plan's value for a field the plan changed, the base's present value for one it did not (#2732). A description, attribute or accepted gap that the update's before had and its snapshot leaves out is removed (#2442). An add of an element already there is skipped, as the landing skips it. The staged changesets this one depends on are applied first."
   source_reference:
     provenance: extracted
     locations:
@@ -47455,8 +47710,8 @@ application.applicationfunction.virtual-projection-engine-project-layer:
         symbol: VirtualProjectionEngine.projectLayer
   metadata:
     created_at: 2026-11-20T15:05:20.101Z
-    updated_at: 2026-12-29T02:37:59.325Z
-    version: 3
+    updated_at: 2026-12-30T04:03:40.501Z
+    version: 4
 application.applicationfunction.virtual-projection-engine-project-model:
   id: e1d2a52a-9a99-46b3-a0d2-13251e6ab22d
   path: application.applicationfunction.virtual-projection-engine-project-model
@@ -48510,6 +48765,23 @@ application.applicationfunction.with-unparsed-note:
   metadata:
     created_at: 2026-12-16T14:44:30.278Z
     updated_at: 2026-12-16T14:44:30.278Z
+    version: 1
+application.applicationfunction.with-usable-before:
+  id: c647e0b9-e223-4eec-840b-83f238cd0e5f
+  path: application.applicationfunction.with-usable-before
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: withUsableBefore
+  description: "A staged update that recorded no element it was made on (none, or a farm sync's source file), as the update it amounts to on the base as it is now: before is the base's element, after the element its landing would leave, a cleared source reference included. A field its snapshot says nothing about has the value the first later stacked update to say something of it recorded, so what the base changed since stays a conflict. Made when another update is folded into it, and, for a later one of several, on what the ones before it leave (#2765)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/landing-merge.ts
+        symbol: withUsableBefore
+  metadata:
+    created_at: 2026-12-29T21:07:20.012Z
+    updated_at: 2026-12-29T21:07:20.012Z
     version: 1
 application.applicationfunction.with-writing-tool:
   id: 19d73c1e-da48-4383-ae17-6da598ae6f01

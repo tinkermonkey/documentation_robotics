@@ -51,6 +51,12 @@ export interface PageArgs {
  */
 export const COMPACT_ANSWER_BYTES = 15 * 1024;
 
+/**
+ * The entries per list under which a default verify answer is too little of a page: it then counts
+ * some of its explanation or leads instead of listing them, to give the lists the room (#2673).
+ */
+export const USEFUL_PAGE = 5;
+
 /** Where a page sits in its list. `nextOffset` is absent when nothing is left. */
 export interface Page {
   /** How many items the whole list has. */

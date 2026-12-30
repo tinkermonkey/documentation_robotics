@@ -675,14 +675,14 @@ motivation.requirement.a-staged-edit-reads-back-as-written:
   type: requirement
   layer_id: motivation
   name: A staged edit reads back as written
-  description: "A changeset counts each element and link once and takes the next update of an element into its one staged entry, folding any an older version stacked; the MCP tools and dr changeset show report one revision for one state of it; an id an agent derived from a name it sent reaches that element; and placing a workflow step stages no hand-off that contradicts a neighbouring step's accepted gap. What the plan's view shows for an element is what its landing writes: a field set back to the value the plan first found lands over a newer base value, a field the plan never changed shows and keeps the base's value, and any other value sent for a field the base has since changed is shown but refused at the landing until it is sent again (#2732)."
+  description: "A changeset counts each element and link once and takes the next update of an element into its one staged entry, folding any an older version stacked, and reads them as that one entry before it does; the MCP tools and dr changeset show report one revision for one state of it; an id an agent derived from a name it sent reaches that element; and placing a workflow step stages no hand-off that contradicts a neighbouring step's accepted gap. What the plan's view shows for an element is what its landing writes: a field set back to the value the plan first found lands over a newer base value, a field the plan never changed shows and keeps the base's value, and any other value sent for a field the base has since changed is shown but refused at the landing until it is sent again (#2732). A landing of element changes seen to put an edit on an element it was not made to, or to drop one the base made to an element the plan moves or replaces, is refused, whatever the landing does on a conflict, naming both elements and the values at stake, and is settled by staging the changes again (#2775). Links, what a branch merge stages and the element landings #2866 lists are not covered."
   attributes:
     requirementType: functional
     priority: high
   metadata:
     created_at: 2026-12-28T17:34:09.122Z
-    updated_at: 2026-12-29T02:37:59.325Z
-    version: 2
+    updated_at: 2026-12-30T04:03:40.308Z
+    version: 3
 motivation.requirement.a-suggested-tests-link-is-a-call-the-tests-own-code-makes:
   id: 60a1da2a-c09a-4681-9522-fdd4d9878071
   path: motivation.requirement.a-suggested-tests-link-is-a-call-the-tests-own-code-makes
@@ -712,6 +712,21 @@ motivation.requirement.a-test-case-without-a-sketch-is-named-at-pr-time:
   metadata:
     created_at: 2026-12-29T02:43:58.950Z
     updated_at: 2026-12-29T02:43:58.950Z
+    version: 1
+motivation.requirement.a-verify-answer-spends-its-size-budget-on-the-entries:
+  id: ef7612cf-88dc-4618-af2d-e2931b285024
+  path: motivation.requirement.a-verify-answer-spends-its-size-budget-on-the-entries
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: A verify answer spends its size budget on the entries
+  description: "A compact codebase_verify or changeset_verify answer stays within its size budget and still shows a useful page on a large model: duplicated and repeated explanation is not sent, a follow-up call gets the lists it asked for with their counts, explanation and then lists nobody has to read give up their room when a list would otherwise get too few entries, an explicit limit is honoured as far as one tool result holds, and an answer that cuts a page says what bounds it and how to get more (#2673, #2739, #2811)."
+  attributes:
+    requirementType: non-functional
+    priority: high
+  metadata:
+    created_at: 2026-12-30T00:56:11.768Z
+    updated_at: 2026-12-30T00:56:11.768Z
     version: 1
 motivation.requirement.a-write-can-name-its-changeset:
   id: 3dcf797f-f262-48af-8c7f-8d61fadfdaa5

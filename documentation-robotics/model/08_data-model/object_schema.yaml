@@ -3622,7 +3622,7 @@ data-model.objectschema.change:
   type: objectschema
   layer_id: data-model
   name: Change
-  description: Represents a single change in a changeset.
+  description: "Represents a single change in a changeset. madeOn, optional, is the element the change was made on, as the plan found it, where before does not say it: on the add or update a rename stages, the element whose content it carries. On an update where its stored id differs from before's, that element takes the id and replaces the one there (#2775). Read on any change; absent in changesets staged before it."
   attributes:
     type: object
   source_reference:
@@ -3632,8 +3632,8 @@ data-model.objectschema.change:
         symbol: Change
   metadata:
     created_at: 2026-11-20T15:04:08.349Z
-    updated_at: 2026-11-20T15:04:08.349Z
-    version: 1
+    updated_at: 2026-12-30T04:03:40.308Z
+    version: 2
 data-model.objectschema.change-detection:
   id: 54e0e59b-4369-407a-ac27-ba3ee3b6ece7
   path: data-model.objectschema.change-detection
@@ -5893,7 +5893,7 @@ data-model.objectschema.codebase-verify-interpret-input:
   type: objectschema
   layer_id: data-model
   name: CodebaseVerifyInterpretInput
-  description: "The parts of a codebase_verify result the interpret block counts: each layer's buckets, or the API layer's buckets alone."
+  description: "The parts of a codebase_verify result the interpret block counts: each layer's buckets, or the API layer's buckets alone, the entries held out for a stale index, and on a follow-up call the sections asked for."
   attributes:
     type: object
   source_reference:
@@ -5903,8 +5903,8 @@ data-model.objectschema.codebase-verify-interpret-input:
         symbol: CodebaseVerifyInterpretInput
   metadata:
     created_at: 2026-12-01T21:03:01.111Z
-    updated_at: 2026-12-01T21:03:01.111Z
-    version: 1
+    updated_at: 2026-12-30T03:39:07.704Z
+    version: 2
 data-model.objectschema.coding-agent:
   id: e37f3840-fbe7-4303-93eb-b615c79f9b10
   path: data-model.objectschema.coding-agent
@@ -11030,7 +11030,7 @@ data-model.objectschema.field-merge:
   type: objectschema
   layer_id: data-model
   name: FieldMerge
-  description: "What a three-way merge of one staged update onto the element as the base has it decided: the fields that land from the plan, the fields that stay the base's, the fields in conflict, and for each field that stays, the base's value kept and the plan's staged one, shortened (kept). conflicting carries the base's and the plan's value for each field in conflict (#2337)."
+  description: "What a three-way merge of one staged update onto the element as the base has it decided: the fields that land from the plan, the fields that stay the base's, the fields in conflict, and for each field that stays, the base's value kept and the plan's staged one, shortened (kept). conflicting carries the base's and the plan's value for each field in conflict (#2337). unclear, when the landing would put an edit on another element than its own or lose one with a move, says which elements, in words: it is then refused whatever the landing does on a conflict (#2775)."
   attributes:
     type: object
   source_reference:
@@ -11040,8 +11040,8 @@ data-model.objectschema.field-merge:
         symbol: FieldMerge
   metadata:
     created_at: 2026-12-22T21:07:45.183Z
-    updated_at: 2026-12-29T04:48:48.789Z
-    version: 3
+    updated_at: 2026-12-30T04:03:40.308Z
+    version: 4
 data-model.objectschema.fields:
   id: 5978536c-1c06-46d7-804a-0f0a567f7a27
   path: data-model.objectschema.fields
@@ -13576,7 +13576,7 @@ data-model.objectschema.landing-merge:
   type: objectschema
   layer_id: data-model
   name: LandingMerge
-  description: One staged update that lands on an element the base edited.
+  description: One staged update that lands on an element the base edited, or a staged add, update or delete refused because it would reach another element or lose the base's edit to one (#2775).
   attributes:
     type: object
   source_reference:
@@ -13586,8 +13586,8 @@ data-model.objectschema.landing-merge:
         symbol: LandingMerge
   metadata:
     created_at: 2026-12-22T21:07:45.183Z
-    updated_at: 2026-12-22T21:07:45.183Z
-    version: 1
+    updated_at: 2026-12-30T04:03:40.501Z
+    version: 2
 data-model.objectschema.landing-record:
   id: aa67e02d-ba88-4bbf-ad72-fe7697efd5d9
   path: data-model.objectschema.landing-record
@@ -17182,7 +17182,7 @@ data-model.objectschema.on-changed-files-header:
   type: objectschema
   layer_id: data-model
   name: OnChangedFilesHeader
-  description: The leads sourced to changed files, counted by how they stand against the changed lines, the first few to read, and the call for the rest (#2605).
+  description: The leads sourced to changed files, counted by how they stand against the changed lines, the first few to read, and the call for the rest (#2605). A sections answer or a later page carries the counts and the call, not the leads again, and so does a default answer short of room when there are more than three (#2739).
   attributes:
     type: object
   source_reference:
@@ -17192,8 +17192,8 @@ data-model.objectschema.on-changed-files-header:
         symbol: OnChangedFilesHeader
   metadata:
     created_at: 2026-12-26T23:24:00.220Z
-    updated_at: 2026-12-26T23:24:00.220Z
-    version: 1
+    updated_at: 2026-12-30T03:39:07.704Z
+    version: 2
 data-model.objectschema.open-apicomponents:
   id: 13c240b0-a435-4d0a-b045-2a6cdd58f9da
   path: data-model.objectschema.open-apicomponents
@@ -18245,6 +18245,25 @@ data-model.objectschema.planned-element-ref:
   metadata:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-11-24T21:42:21.516Z
+    version: 1
+data-model.objectschema.planned-move:
+  id: 276e6a3a-0aa9-44c5-bf59-25871b7f64c4
+  path: data-model.objectschema.planned-move
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: PlannedMove
+  description: "An element the plan moves to another id: `from` as the plan found it, `change` the add or update that puts it at its new id, `leaves` the delete or replacement that takes it from the old one (none once that is unstaged)."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/landing-merge.ts
+        symbol: PlannedMove
+  metadata:
+    created_at: 2026-12-30T03:32:51.265Z
+    updated_at: 2026-12-30T03:32:51.265Z
     version: 1
 data-model.objectschema.planned-reference:
   id: eb0f54e4-1786-4fa0-b983-2c259df20fa0
@@ -23989,6 +24008,25 @@ data-model.objectschema.split:
     created_at: 2026-12-13T15:25:08.022Z
     updated_at: 2026-12-13T15:25:08.022Z
     version: 1
+data-model.objectschema.split-move:
+  id: b66ca87a-9145-4f10-a290-3d7d2dc8bf68
+  path: data-model.objectschema.split-move
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: SplitMove
+  description: "An element the plan moves, of which the part takes one half: `outside` is the id of the other."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/partial-landing.ts
+        symbol: SplitMove
+  metadata:
+    created_at: 2026-12-30T03:32:51.265Z
+    updated_at: 2026-12-30T03:32:51.265Z
+    version: 1
 data-model.objectschema.stage-ask:
   id: cad132e6-7e32-44ad-9c41-930beab181a2
   path: data-model.objectschema.stage-ask
@@ -25031,6 +25069,25 @@ data-model.objectschema.suggestion-entry:
     created_at: 2026-12-03T19:20:54.682Z
     updated_at: 2026-12-03T19:20:54.682Z
     version: 1
+data-model.objectschema.suggestion-group:
+  id: c9e70e91-aef8-4d46-b027-cc4064ec4168
+  path: data-model.objectschema.suggestion-group
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: SuggestionGroup
+  description: "One group of a layer's suggested_to_check entries in a codebase_verify answer: the rule and suggested type, the count, what the samples share, and a sample to check in the code."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-verify.ts
+        symbol: SuggestionGroup
+  metadata:
+    created_at: 2026-12-30T01:58:32.213Z
+    updated_at: 2026-12-30T01:58:32.213Z
+    version: 1
 data-model.objectschema.suggestion-snapshot:
   id: f8f9e0fd-ea0a-4144-b152-79a3a169d4e7
   path: data-model.objectschema.suggestion-snapshot
@@ -25763,7 +25820,7 @@ data-model.objectschema.tests-without-sketch-header:
   type: objectschema
   layer_id: data-model
   name: TestsWithoutSketchHeader
-  description: "The compact report's block on test cases without a sketch: the counts, the first files and the call for the rest."
+  description: "The compact report's block on test cases without a sketch: the counts, the first files and the call for the rest. A sections answer or a later page carries the counts and the call, not the files again, and so does a default answer short of room when there are more than three (#2739)."
   attributes:
     type: object
   source_reference:
@@ -25773,8 +25830,8 @@ data-model.objectschema.tests-without-sketch-header:
         symbol: TestsWithoutSketchHeader
   metadata:
     created_at: 2026-12-29T03:52:09.275Z
-    updated_at: 2026-12-29T03:52:09.275Z
-    version: 1
+    updated_at: 2026-12-30T03:39:07.704Z
+    version: 2
 data-model.objectschema.tests-without-sketch-input:
   id: f2443458-14aa-4b2c-aa26-6c6767bb4f79
   path: data-model.objectschema.tests-without-sketch-input
@@ -26998,7 +27055,7 @@ data-model.objectschema.unreferenced-changed-files-header:
   type: objectschema
   layer_id: data-model
   name: UnreferencedChangedFilesHeader
-  description: "The compact header's view of unreferencedChangedFiles: the total, the counts per reading (new, changed), the first twenty leads new first, and the exact call that lists them all when more are not shown (#2613)."
+  description: "The compact header's view of unreferencedChangedFiles: the total, the counts per reading (new, changed), the first twenty leads new first, and the exact call that lists them all when more are not shown (#2613). A sections answer or a later page carries the counts and the call, not the leads again, and so does a default answer short of room when there are more than three (#2739)."
   attributes:
     type: object
   source_reference:
@@ -27008,8 +27065,8 @@ data-model.objectschema.unreferenced-changed-files-header:
         symbol: UnreferencedChangedFilesHeader
   metadata:
     created_at: 2026-12-26T16:04:48.136Z
-    updated_at: 2026-12-26T16:04:48.136Z
-    version: 1
+    updated_at: 2026-12-30T03:39:07.704Z
+    version: 2
 data-model.objectschema.unreferenced-changes:
   id: 85e9019e-ed1e-4eea-ab82-b8ebafb03121
   path: data-model.objectschema.unreferenced-changes
@@ -27931,7 +27988,7 @@ data-model.objectschema.verify-note:
   type: objectschema
   layer_id: data-model
   name: VerifyNote
-  description: "The note a plan keeps of its last verify (last-verify.yaml in the plan's changeset folder, committed with it): what it was compared with (and whether that as-built record was limited by files), when and at which commit, a short hash of each element and link it judged, then the built, missing and unverifiable counts, or that it failed. A part of a plan carries the plan's note, named as the plan's."
+  description: "The note a plan keeps of its last verify (last-verify.yaml in the plan's changeset folder, committed with it): what it was compared with (and whether that as-built record was limited by files), when and at which commit this result was first noted (#2864), a short hash of each element and link it judged, then the built, missing and unverifiable counts, or that it failed. A part of a plan carries the plan's note, named as the plan's."
   attributes:
     type: object
   source_reference:
@@ -27941,8 +27998,8 @@ data-model.objectschema.verify-note:
         symbol: VerifyNote
   metadata:
     created_at: 2026-12-28T14:59:09.636Z
-    updated_at: 2026-12-29T09:56:10.520Z
-    version: 2
+    updated_at: 2026-12-30T03:39:07.704Z
+    version: 3
 data-model.objectschema.verify-rejections:
   id: 747899c9-26c2-4735-b583-0fd9d0d35a46
   path: data-model.objectschema.verify-rejections

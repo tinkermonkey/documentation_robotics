@@ -105,6 +105,7 @@ export class ChangesetValidator {
         }
       }
     }
+    projectedRelationships.renameEnds(new Map([...projectedModel.layers.values()].flatMap((layer) => [...layer.givenUpIds])));
     projectedModel.relationships =
       deletedIdentifiers.size > 0
         ? Relationships.fromArray(
