@@ -1,0 +1,13 @@
+id: changeset-1798628033927-26h7ksz04
+name: asbuilt-verify-no-avoidable-work-final
+description: As-built record of the diff against origin/main for the codebase-verify-does-no-avoidable-work plan (#2893), read at the final code.
+created: 2026-12-30T10:53:54.049Z
+status: staged
+baseSnapshot: v2:sha256:347c618b54cc089b467817c9eaeb060884668c1ba83820e17379bef8a99ffae0
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798615113050-zi6rtf9l6
+scope:
+  since: origin/main
+  codeCommit: 115903abc48ebec063284dd60e120293d39d4f3a
