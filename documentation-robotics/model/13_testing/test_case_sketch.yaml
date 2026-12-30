@@ -81358,6 +81358,24 @@ testing.testcasesketch.project-status-in-a-git-repository-after-an-as-built-land
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.project-status-in-a-git-repository-after-an-as-built-landing-suggests-a-call-that-reconciles-when-ca1a4fea:
+  id: 747895de-2f51-4ce1-8e6d-9f47ef5db74f
+  path: testing.testcasesketch.project-status-in-a-git-repository-after-an-as-built-landing-suggests-a-call-that-reconciles-when-ca1a4fea
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: project_status > in a git repository > after an as-built landing > suggests a call that reconciles when the stamp's read_commit is not in the repository (#2876)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/project-status-tool.test.ts
+        symbol: project_status > in a git repository > after an as-built landing > suggests a call that reconciles when the stamp's read_commit is not in the repository (#2876)
+  metadata:
+    created_at: 2026-12-30T03:45:08.548Z
+    updated_at: 2026-12-30T03:45:08.548Z
+    version: 1
 testing.testcasesketch.project-status-in-a-git-repository-answers-a-drifted-repository-compact-in-a-small-answer-that-d20db2d7:
   id: f0963fd6-1e2c-45bf-aea0-2b409d5e360f
   path: testing.testcasesketch.project-status-in-a-git-repository-answers-a-drifted-repository-compact-in-a-small-answer-that-d20db2d7
@@ -94210,6 +94228,24 @@ testing.testcasesketch.staged-items-whose-symbol-is-gone-or-renamed-2454-says-no
     created_at: 2026-12-28T23:36:08.616Z
     updated_at: 2026-12-28T23:36:08.616Z
     version: 1
+testing.testcasesketch.staging-area-manager-commit-refuses-a-verification-record-with-force-or-without-dry-run-included-45befb83:
+  id: 8f08b07c-1aec-4c6f-8d13-b26f6fd2819e
+  path: testing.testcasesketch.staging-area-manager-commit-refuses-a-verification-record-with-force-or-without-dry-run-included-45befb83
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: StagingAreaManager.commit refuses a verification record > with force or without, dry run included, naming the plan; the plan still lands
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changeset-purpose.test.ts
+        symbol: StagingAreaManager.commit refuses a verification record > with force or without, dry run included, naming the plan; the plan still lands
+  metadata:
+    created_at: 2026-12-30T04:22:42.174Z
+    updated_at: 2026-12-30T04:22:42.174Z
+    version: 1
 testing.testcasesketch.staging-area-manager-update-keeps-staged-changes-and-the-active-marker:
   id: 992f1191-5f5e-4fa1-91fa-753fb521dd29
   path: testing.testcasesketch.staging-area-manager-update-keeps-staged-changes-and-the-active-marker
@@ -102754,6 +102790,78 @@ testing.testcasesketch.the-write-guard-refuses-with-both-versions-and-the-restar
   metadata:
     created_at: 2026-12-22T21:07:45.183Z
     updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
+testing.testcasesketch.the-writers-of-the-models-files-2869-keep-the-lines-of-a-gitignore-that-cant-be-read:
+  id: 25d4e11e-b01a-444c-bbb7-339f18913dbf
+  path: testing.testcasesketch.the-writers-of-the-models-files-2869-keep-the-lines-of-a-gitignore-that-cant-be-read
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the writers of the model's files (#2869) > keep the lines of a .gitignore that can't be read
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/model-files-replaced.test.ts
+        symbol: the writers of the model's files (#2869) > keep the lines of a .gitignore that can't be read
+  metadata:
+    created_at: 2026-12-30T05:23:42.478Z
+    updated_at: 2026-12-30T05:23:42.478Z
+    version: 1
+testing.testcasesketch.the-writers-of-the-models-files-2869-leave-nothing-a-crash-could-strand-where-dr-would-read-it-or-e8286a71:
+  id: 145983ce-31de-4bcd-8838-193f10b04b20
+  path: testing.testcasesketch.the-writers-of-the-models-files-2869-leave-nothing-a-crash-could-strand-where-dr-would-read-it-or-e8286a71
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the writers of the model's files (#2869) > leave nothing a crash could strand where dr would read it or git would take it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/model-files-replaced.test.ts
+        symbol: the writers of the model's files (#2869) > leave nothing a crash could strand where dr would read it or git would take it
+  metadata:
+    created_at: 2026-12-30T03:45:08.548Z
+    updated_at: 2026-12-30T03:45:08.548Z
+    version: 1
+testing.testcasesketch.the-writers-of-the-models-files-2869-replace-the-manifest-the-layer-files-and-relationships-yaml:
+  id: 1d8789b6-8dd7-47fd-a576-e59b27c33a83
+  path: testing.testcasesketch.the-writers-of-the-models-files-2869-replace-the-manifest-the-layer-files-and-relationships-yaml
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the writers of the model's files (#2869) > replace the manifest, the layer files and relationships.yaml
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/model-files-replaced.test.ts
+        symbol: the writers of the model's files (#2869) > replace the manifest, the layer files and relationships.yaml
+  metadata:
+    created_at: 2026-12-30T03:45:08.548Z
+    updated_at: 2026-12-30T03:45:08.548Z
+    version: 1
+testing.testcasesketch.the-writers-of-the-models-files-2869-replace-them-when-a-backup-is-restored:
+  id: 4160a2bf-9e5e-48e3-9817-ccda2bf93720
+  path: testing.testcasesketch.the-writers-of-the-models-files-2869-replace-them-when-a-backup-is-restored
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the writers of the model's files (#2869) > replace them when a backup is restored
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/model-files-replaced.test.ts
+        symbol: the writers of the model's files (#2869) > replace them when a backup is restored
+  metadata:
+    created_at: 2026-12-30T03:45:08.548Z
+    updated_at: 2026-12-30T03:45:08.548Z
     version: 1
 testing.testcasesketch.this-checkouts-viewer-pin-is-one-the-site-deploy-can-read:
   id: dc4bb921-bfa5-4bb0-9dae-6796ab18ad4a
@@ -112875,6 +112983,24 @@ testing.testcasesketch.watch-state-dir-2350-names-a-removed-state-directory:
     created_at: 2026-12-22T21:07:45.183Z
     updated_at: 2026-12-22T21:07:45.183Z
     version: 1
+testing.testcasesketch.watching-a-checkout-whose-files-are-replaced-2869-reports-each-write-of-the-manifest-not-only-the-62d65f57:
+  id: f0d77dae-214d-45f3-a5fd-a140387cdb06
+  path: testing.testcasesketch.watching-a-checkout-whose-files-are-replaced-2869-reports-each-write-of-the-manifest-not-only-the-62d65f57
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: watching a checkout whose files are replaced (#2869) > reports each write of the manifest, not only the first
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/server/checkout-context-watch.test.ts
+        symbol: watching a checkout whose files are replaced (#2869) > reports each write of the manifest, not only the first
+  metadata:
+    created_at: 2026-12-30T03:45:08.549Z
+    updated_at: 2026-12-30T03:45:08.549Z
+    version: 1
 testing.testcasesketch.web-socket-authentication-edge-cases-should-reject-empty-token-parameter:
   id: cc6f81c6-b995-4483-9644-4684180b713a
   path: testing.testcasesketch.web-socket-authentication-edge-cases-should-reject-empty-token-parameter
@@ -115448,4 +115574,184 @@ testing.testcasesketch.write-server-record-read-server-record-writes-the-record-
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.writing-the-files-dr-keeps-2869-copies-over-a-file-the-same-way-keeping-the-destinations-mode:
+  id: 7dd0bb8c-d777-4b4e-9567-bbe1a4ebe58b
+  path: testing.testcasesketch.writing-the-files-dr-keeps-2869-copies-over-a-file-the-same-way-keeping-the-destinations-mode
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: writing the files dr keeps (#2869) > copies over a file the same way, keeping the destination's mode
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/utils/file-io-atomic.test.ts
+        symbol: writing the files dr keeps (#2869) > copies over a file the same way, keeping the destination's mode
+  metadata:
+    created_at: 2026-12-30T03:45:08.549Z
+    updated_at: 2026-12-30T03:45:08.549Z
+    version: 1
+testing.testcasesketch.writing-the-files-dr-keeps-2869-fails-on-a-link-to-a-folder-as-a-plain-write-does-and-keeps-the-link:
+  id: cb7a98f6-f792-4b88-b4df-eda4acf30638
+  path: testing.testcasesketch.writing-the-files-dr-keeps-2869-fails-on-a-link-to-a-folder-as-a-plain-write-does-and-keeps-the-link
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: writing the files dr keeps (#2869) > fails on a link to a folder, as a plain write does, and keeps the link
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/utils/file-io-atomic.test.ts
+        symbol: writing the files dr keeps (#2869) > fails on a link to a folder, as a plain write does, and keeps the link
+  metadata:
+    created_at: 2026-12-30T04:22:42.175Z
+    updated_at: 2026-12-30T04:22:42.175Z
+    version: 1
+testing.testcasesketch.writing-the-files-dr-keeps-2869-keeps-the-files-group:
+  id: 4176181b-2af1-46ef-9caa-71197dda38dd
+  path: testing.testcasesketch.writing-the-files-dr-keeps-2869-keeps-the-files-group
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: writing the files dr keeps (#2869) > keeps the file's group
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/utils/file-io-atomic.test.ts
+        symbol: writing the files dr keeps (#2869) > keeps the file's group
+  metadata:
+    created_at: 2026-12-30T04:22:42.175Z
+    updated_at: 2026-12-30T04:22:42.175Z
+    version: 1
+testing.testcasesketch.writing-the-files-dr-keeps-2869-keeps-the-files-mode-and-creates-a-new-file-with-the-usual-one:
+  id: 517eb272-7cfb-4528-8078-6033aa878780
+  path: testing.testcasesketch.writing-the-files-dr-keeps-2869-keeps-the-files-mode-and-creates-a-new-file-with-the-usual-one
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: writing the files dr keeps (#2869) > keeps the file's mode, and creates a new file with the usual one
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/utils/file-io-atomic.test.ts
+        symbol: writing the files dr keeps (#2869) > keeps the file's mode, and creates a new file with the usual one
+  metadata:
+    created_at: 2026-12-30T03:45:08.549Z
+    updated_at: 2026-12-30T03:45:08.549Z
+    version: 1
+testing.testcasesketch.writing-the-files-dr-keeps-2869-knows-its-own-temporary-files-from-the-files-dr-reads:
+  id: f818b8fc-8159-4047-a96a-3f307c9958d9
+  path: testing.testcasesketch.writing-the-files-dr-keeps-2869-knows-its-own-temporary-files-from-the-files-dr-reads
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: writing the files dr keeps (#2869) > knows its own temporary files from the files dr reads
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/utils/file-io-atomic.test.ts
+        symbol: writing the files dr keeps (#2869) > knows its own temporary files from the files dr reads
+  metadata:
+    created_at: 2026-12-30T03:45:08.549Z
+    updated_at: 2026-12-30T03:45:08.549Z
+    version: 1
+testing.testcasesketch.writing-the-files-dr-keeps-2869-never-shows-a-reader-in-another-process-a-partial-or-mixed-file:
+  id: 31415143-7278-45ed-bd54-7e50edc001b3
+  path: testing.testcasesketch.writing-the-files-dr-keeps-2869-never-shows-a-reader-in-another-process-a-partial-or-mixed-file
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: writing the files dr keeps (#2869) > never shows a reader in another process a partial or mixed file
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/utils/file-io-atomic.test.ts
+        symbol: writing the files dr keeps (#2869) > never shows a reader in another process a partial or mixed file
+  metadata:
+    created_at: 2026-12-30T03:45:08.549Z
+    updated_at: 2026-12-30T03:45:08.549Z
+    version: 1
+testing.testcasesketch.writing-the-files-dr-keeps-2869-refuses-a-read-only-file-as-a-plain-write-does:
+  id: 5ee72e36-3cc9-420b-b9bc-44105ea63c64
+  path: testing.testcasesketch.writing-the-files-dr-keeps-2869-refuses-a-read-only-file-as-a-plain-write-does
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: writing the files dr keeps (#2869) > refuses a read-only file, as a plain write does
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/utils/file-io-atomic.test.ts
+        symbol: writing the files dr keeps (#2869) > refuses a read-only file, as a plain write does
+  metadata:
+    created_at: 2026-12-30T03:45:08.549Z
+    updated_at: 2026-12-30T03:45:08.549Z
+    version: 1
+testing.testcasesketch.writing-the-files-dr-keeps-2869-writes-an-output-the-user-named-in-place:
+  id: 52718e01-f862-4b24-9344-ed644e17edd2
+  path: testing.testcasesketch.writing-the-files-dr-keeps-2869-writes-an-output-the-user-named-in-place
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: writing the files dr keeps (#2869) > writes an output the user named in place
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/utils/file-io-atomic.test.ts
+        symbol: writing the files dr keeps (#2869) > writes an output the user named in place
+  metadata:
+    created_at: 2026-12-30T04:22:42.175Z
+    updated_at: 2026-12-30T04:22:42.175Z
+    version: 1
+testing.testcasesketch.writing-the-files-dr-keeps-2869-writes-through-a-symlink-relative-or-not-yet-pointing-at-a-file:
+  id: d7c6c950-efdd-4025-b42f-d5712e4b15bb
+  path: testing.testcasesketch.writing-the-files-dr-keeps-2869-writes-through-a-symlink-relative-or-not-yet-pointing-at-a-file
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: writing the files dr keeps (#2869) > writes through a symlink, relative or not yet pointing at a file
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/utils/file-io-atomic.test.ts
+        symbol: writing the files dr keeps (#2869) > writes through a symlink, relative or not yet pointing at a file
+  metadata:
+    created_at: 2026-12-30T03:45:08.549Z
+    updated_at: 2026-12-30T03:45:08.549Z
+    version: 1
+testing.testcasesketch.writing-the-files-dr-keeps-2869-writes-to-a-device-or-a-pipe-never-replaces-it:
+  id: 35962e2d-c6d4-448f-a4e6-b19933c3af67
+  path: testing.testcasesketch.writing-the-files-dr-keeps-2869-writes-to-a-device-or-a-pipe-never-replaces-it
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: writing the files dr keeps (#2869) > writes to a device or a pipe, never replaces it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/utils/file-io-atomic.test.ts
+        symbol: writing the files dr keeps (#2869) > writes to a device or a pipe, never replaces it
+  metadata:
+    created_at: 2026-12-30T03:45:08.549Z
+    updated_at: 2026-12-30T03:45:08.549Z
     version: 1

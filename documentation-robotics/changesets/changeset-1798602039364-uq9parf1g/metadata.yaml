@@ -2,7 +2,8 @@ id: changeset-1798602039364-uq9parf1g
 name: extract-0e31d02..34dc1d2
 description: As-built record of the atomic model file writes (#2869) and the reconcile calls project_status suggests (#2876).
 created: 2026-12-30T03:40:39.445Z
-status: staged
+modified: 2026-12-30T05:26:18.576Z
+status: recorded
 baseSnapshot: v2:sha256:06ca0c726be868925b1d776f4b62b35dcf3336ed31f372cf0f9ca1f070910497
 origin:
   kind: extract

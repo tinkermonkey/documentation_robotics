@@ -13,7 +13,8 @@ description: |-
 
   **Done when:** a concurrent reader never sees a partial or mixed file; the suggested call reconciles with `read_commit` missing from the repository.
 created: 2026-12-30T03:26:31.752Z
-status: staged
+modified: 2026-12-30T05:26:12.637Z
+status: committed
 baseSnapshot: v2:sha256:06ca0c726be868925b1d776f4b62b35dcf3336ed31f372cf0f9ca1f070910497
 origin:
   kind: plan
