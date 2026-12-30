@@ -27,9 +27,11 @@ import {
   buildSourceReference,
   precheckUpdateSourceReferenceOptions,
   resolveSourceReferenceOptions,
+  settleSourceBlock,
   settleSourceLocationChange,
   type SourceReferenceOptions,
 } from "../../utils/source-reference.js";
+import { sourceBlockSchema } from "./source-block.js";
 import { applyDescriptionPatch } from "../../utils/description-patch.js";
 import { stableJson } from "../../core/relationship-staging.js";
 import type { SourceReference } from "../../types/index.js";
@@ -150,6 +152,10 @@ const updateFields = {
   sourceRepoRemote: z.string().optional(),
   sourceRepoCommit: z.string().optional().describe("Full 40-character Git commit SHA."),
   clearSourceReference: z.boolean().optional().describe("Remove the element's source reference. Cannot be combined with other source options."),
+  source_reference: sourceBlockSchema.describe(
+    "The block model_show and changeset_show return: its locations replace the element's, all of them. A source* " +
+      "field beside it that says otherwise is refused, and so are addSourceLocation and removeSourceLocation."
+  ),
   addSourceLocation: sourceLocationSchema("addSourceLocation").describe(
     "Add one source location beside the element's others: {file, symbol?}. It goes on a location of that file " +
       "with no symbol, else it is appended (never twice). Keeps the reference's provenance and repository unless " +
@@ -194,12 +200,21 @@ const SINGLE_FORM_FIELDS = ["id", ...(Object.keys(updateFields) as Array<keyof t
 
 function validateUpdateSourceReferenceOptions(args: UpdateSpec): void {
   const hasSourceOptions =
+    args.source_reference ||
     args.sourceFile || args.sourceSymbol || args.sourceProvenance || args.sourceRepoRemote || args.sourceRepoCommit;
 
   if (args.clearSourceReference && hasSourceOptions) {
     throw new CLIError("Cannot use clearSourceReference with other source reference options", ErrorCategory.USER, [
       "Specify either clearSourceReference or other source options, not both",
     ]);
+  }
+
+  if (args.source_reference && (args.addSourceLocation || args.removeSourceLocation)) {
+    throw new CLIError(
+      "source_reference can't be sent with addSourceLocation or removeSourceLocation",
+      ErrorCategory.USER,
+      ["Put the location in source_reference.locations (or take it out), or send the location fields without the block"]
+    );
   }
 
   if (args.addSourceLocation || args.removeSourceLocation) {
@@ -224,7 +239,7 @@ function validateUpdateSourceReferenceOptions(args: UpdateSpec): void {
   if (hasSourceOptions) {
     // Refuse what cannot be settled before touching the model; the partial forms are settled
     // against the element's current reference once it is loaded.
-    precheckUpdateSourceReferenceOptions(args, "mcp");
+    precheckUpdateSourceReferenceOptions(settleSourceBlock(args), "mcp");
   }
 }
 
@@ -448,6 +463,8 @@ export async function updateElement(
 
   // Settle partial source fields first: one that is ignored (with a warning) is not an update.
   const currentSource = element.getSourceReference();
+  // A source_reference block is read as the flat fields from here on (#2630).
+  args = settleSourceBlock(args, currentSource);
   // A location added or removed (#1260) settles against the element's reference on its own.
   // With sourceFile or sourceSymbol too, those set the primary location first and the change goes on
   // that reference: replace, then remove, then add (#1939).

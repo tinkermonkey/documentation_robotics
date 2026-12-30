@@ -43,7 +43,8 @@ import {
   idNoteKind,
   type IdNoteKind,
 } from "../../utils/id-generator.js";
-import { buildSourceReference, resolveSourceReferenceOptions } from "../../utils/source-reference.js";
+import { buildSourceReference, resolveSourceReferenceOptions, settleSourceBlock } from "../../utils/source-reference.js";
+import { sourceBlockSchema } from "./source-block.js";
 import { schemaLookupHint } from "../../utils/error-hints.js";
 import { SchemaValidator } from "../../validators/schema-validator.js";
 import { CLIError, ErrorCategory, findSimilar, formatValidOptions, getErrorMessage } from "../../utils/errors.js";
@@ -89,6 +90,7 @@ const elementFields = {
   sourceProvenance: provenanceSchema,
   sourceRepoRemote: z.string().optional(),
   sourceRepoCommit: z.string().optional().describe("Full 40-character Git commit SHA."),
+  source_reference: sourceBlockSchema,
 };
 
 const NAME_DESCRIPTION =
@@ -241,7 +243,7 @@ export async function prepareElement(spec: ElementSpec, specVersion?: DeclaredSp
     ]);
   }
 
-  const { options: sourceOptions, warnings } = resolveSourceReferenceOptions(spec, "mcp");
+  const { options: sourceOptions, warnings } = resolveSourceReferenceOptions(settleSourceBlock(spec), "mcp");
   if (notDeclared?.assumed) warnings.push(notDeclared.message);
 
   const now = new Date().toISOString();

@@ -10,8 +10,9 @@
  *
  * A folder appears and goes in one step (#2791): a new one is written as a hidden
  * `.new-…` folder beside the others and renamed into place, and a deleted one is renamed to
- * `.removed-…` first. So a changeset's folder without its two required files is damaged, not one
- * another call is writing.
+ * `.removed-…` first. So a folder that holds a changeset's files without its two required ones is
+ * damaged, not one another call is writing; one that holds no file of a changeset's own is what a
+ * checkout left behind, and no changeset (#2773).
  */
 
 import { createHash } from "crypto";
@@ -342,6 +343,84 @@ async function cachedMetadataStatus(metadataPath: string, counts?: StatusCounts)
 }
 
 /**
+ * What `derive` makes of a metadata.yaml, kept (process-wide) while the file is the same one, so a
+ * listing reads only what changed since the last one (#2549): creating a plan lists every plan of
+ * every checkout, and the shared DR process does that again and again. Each look costs a stat. A
+ * write replaces the file (a new inode), and one that rewrites it in place moves its times, so a
+ * changed plan is read again. Throws as reading it would, and a failure is not kept.
+ */
+function metadataCache<T>(derive: (text: string, file: string) => T): (file: string) => Promise<T> {
+  const cache = new Map<string, { stamp: string; value: T }>();
+  return async (file) => {
+    // Taken before the read: a write between the two leaves an old stamp, so the next look reads again.
+    const s = await stat(file).catch((error) => {
+      cache.delete(file);
+      throw error;
+    });
+    const stamp = `${s.ino}:${s.size}:${s.mtimeMs}:${s.ctimeMs}`;
+    const cached = cache.get(file);
+    if (cached?.stamp === stamp) return cached.value;
+    const value = derive(await readFile(file, "utf-8"), file);
+    if (cache.size >= METADATA_CACHE_MAX) cache.clear();
+    cache.set(file, { stamp, value });
+    return value;
+  };
+}
+
+/** Above the changesets of a large farm (every checkout carries its repository's history): past it the cache is cleared. */
+const METADATA_CACHE_MAX = 50_000;
+
+/** A metadata.yaml parsed. The value is shared by later reads: copy before handing it on. */
+const readMetadata = metadataCache((text, file) => parseChangesetFile(file, text) as any);
+
+/** What a listing of staged plans needs of one metadata.yaml: its summary, that it is not staged, or that it is no mapping. */
+const readSummary = metadataCache((text): { summary: Omit<StagedSummary, "id" | "name"> & { id?: string; name?: string } } | "not-staged" | "not-a-mapping" => {
+  const parsed = yaml.parse(text) as unknown;
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return "not-a-mapping";
+  const meta = parsed as Record<string, unknown>;
+  if ((typeof meta.status === "string" ? meta.status : "staged") !== "staged") return "not-staged";
+  return {
+    summary: {
+      ...(typeof meta.id === "string" ? { id: meta.id } : {}),
+      ...(typeof meta.name === "string" ? { name: meta.name } : {}),
+      ...(typeof meta.description === "string" && meta.description.trim() ? { description: meta.description } : {}),
+      ...(typeof meta.purpose === "string" ? { purpose: meta.purpose } : {}),
+      ...(typeof meta.created === "string" && !Number.isNaN(Date.parse(meta.created)) ? { created: meta.created } : {}),
+      ...(Array.isArray(meta.dependsOn) && meta.dependsOn.some((d) => typeof d === "string")
+        ? { dependsOn: meta.dependsOn.filter((d): d is string => typeof d === "string") }
+        : {}),
+    },
+  };
+});
+
+/** What may lie in a changeset folder without any of its staged work: what DR derives (the base index, the run's summary, the verify note), the folder's ignore rule, and what a file manager leaves. */
+const NO_STAGED_WORK = new Set(["base-index.json", "extraction.json", "last-verify.yaml", ".gitignore", ".DS_Store", "Thumbs.db"]);
+
+/**
+ * Whether a folder under changesets/ is only what was left behind (#2773): empty, or holding no
+ * file of a changeset's own at any depth (an empty annotations/ or landed/ holds none). Checking
+ * out a commit from before a changeset removes its tracked files and leaves its ignored
+ * base-index.json. Such a folder is no changeset in this checkout; it is never deleted here.
+ */
+async function isLeftoverFolder(changesetPath: string): Promise<boolean> {
+  try {
+    const entries = await readdir(changesetPath, { recursive: true, withFileTypes: true });
+    return entries.every((entry) => entry.isDirectory() || NO_STAGED_WORK.has(entry.name));
+  } catch {
+    return false;
+  }
+}
+
+/** Why a folder that holds staged work but lacks a required file is refused, and what to do about it: names the folder. */
+function damagedChangeset(id: string, changesetPath: string, missing: string): string {
+  return (
+    `Changeset '${id}' is corrupted (missing ${missing}): its folder ${changesetPath} holds a changeset's files but no ${missing}. ` +
+    `A checkout that removed part of it, a disk failure or an interrupted write can leave it like this.\n` +
+    `Restore the file from git or a backup or, if what the folder holds is not wanted, move the folder away.`
+  );
+}
+
+/**
  * A changeset folder's files, as a stamp that changes when any of them is rewritten: a hash of
  * metadata.yaml and the review file (small, and rewritten in place at the same size, say a status
  * flip within one timestamp tick), and the mtime and size of changes.yaml (megabytes, and never
@@ -504,12 +583,10 @@ export class StagedChangesetStorage {
     if (!metadataExists || !changesExists) {
       // Removed between the two looks: not there, which is not damaged
       if (!(await fileExists(changesetPath))) return null;
+      // Only derived files are left of it (#2773): there is no changeset here
+      if (!metadataExists && !changesExists && (await isLeftoverFolder(changesetPath))) return null;
       // Changeset directory exists but required files are missing - this is corruption
-      throw new Error(
-        `Changeset '${id}' is corrupted (missing ${!metadataExists ? "metadata.yaml" : "changes.yaml"}). ` +
-          `Location: ${changesetPath}\n` +
-          `This may indicate disk failure or incomplete write. Check disk health and restore from backup if available.`
-      );
+      throw new Error(damagedChangeset(id, changesetPath, !metadataExists ? "metadata.yaml" : "changes.yaml"));
     }
 
     try {
@@ -719,7 +796,8 @@ export class StagedChangesetStorage {
    * Every staged changeset's id, name, description and purpose, from metadata.yaml alone (never
    * changes.yaml, which runs to megabytes). A folder whose metadata can't be read is not dropped
    * silently: it is counted in `unreadable`, with why, so a caller can say it could not look. A folder
-   * with no metadata.yaml is `absent`: not a plan, and not a read that failed.
+   * with no changeset file is `absent` (not a plan, and not a read that failed); one holding staged
+   * work without metadata.yaml is `unreadable`.
    */
   async listStagedSummaries(): Promise<{ summaries: StagedSummary[]; unreadable: string[]; absent: string[]; notStaged: number }> {
     const summaries: StagedSummary[] = [];
@@ -737,31 +815,23 @@ export class StagedChangesetStorage {
       return { summaries, unreadable: [`${this.changesetsDir}: ${getErrorMessage(error)}`], absent, notStaged };
     }
     for (const id of folders) {
+      const folder = path.join(this.changesetsDir, id);
       try {
-        const parsed = yaml.parse(await readFile(path.join(this.changesetsDir, id, "metadata.yaml"), "utf-8")) as unknown;
-        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-          unreadable.push(`${id}: metadata.yaml is empty or not a mapping`);
-          continue;
+        const read = await readSummary(path.join(folder, "metadata.yaml"));
+        if (read === "not-a-mapping") unreadable.push(`${id}: metadata.yaml is empty or not a mapping`);
+        else if (read === "not-staged") notStaged += 1;
+        else {
+          const { id: ownId = id, name = id, dependsOn, ...rest } = read.summary;
+          summaries.push({ id: ownId, name, ...rest, ...(dependsOn ? { dependsOn: [...dependsOn] } : {}) });
         }
-        const meta = parsed as Record<string, unknown>;
-        if ((typeof meta.status === "string" ? meta.status : "staged") !== "staged") {
-          notStaged += 1;
-          continue;
-        }
-        summaries.push({
-          id: typeof meta.id === "string" ? meta.id : id,
-          name: typeof meta.name === "string" ? meta.name : id,
-          ...(typeof meta.description === "string" && meta.description.trim() ? { description: meta.description } : {}),
-          ...(typeof meta.purpose === "string" ? { purpose: meta.purpose } : {}),
-          ...(typeof meta.created === "string" && !Number.isNaN(Date.parse(meta.created)) ? { created: meta.created } : {}),
-          ...(Array.isArray(meta.dependsOn) && meta.dependsOn.some((d) => typeof d === "string")
-            ? { dependsOn: meta.dependsOn.filter((d): d is string => typeof d === "string") }
-            : {}),
-        });
       } catch (error) {
         if ((error as NodeJS.ErrnoException)?.code !== "ENOENT") unreadable.push(`${id}: ${getErrorMessage(error)}`);
         // Removed since it was listed: not a folder without metadata, no folder at all
-        else if (await fileExists(path.join(this.changesetsDir, id))) absent.push(id);
+        else if (await fileExists(folder)) {
+          if (await isLeftoverFolder(folder)) absent.push(id);
+          // Staged work that lost its metadata (#2773): a plan may be missing from this listing
+          else unreadable.push(`${id}: ${folder} holds staged work but no metadata.yaml`);
+        }
       }
     }
     return { summaries, unreadable, absent, notStaged };
@@ -785,7 +855,7 @@ export class StagedChangesetStorage {
     for (const entry of entries) {
       if (!entry.isDirectory() || !isChangesetFolder(entry.name)) continue;
       try {
-        const metadata = parseChangesetFile(path.join(this.changesetsDir, entry.name, "metadata.yaml"), await readFile(path.join(this.changesetsDir, entry.name, "metadata.yaml"), "utf-8")) as any;
+        const metadata = structuredClone(await readMetadata(path.join(this.changesetsDir, entry.name, "metadata.yaml")));
         if (!metadata || typeof metadata !== "object" || Array.isArray(metadata)) continue;
         const data: StagedChangesetData = {
           id: metadata.id,
@@ -860,8 +930,8 @@ export class StagedChangesetStorage {
       try {
         const changeset = await this.load(entry.name);
         if (changeset) changesets.push(changeset);
-        // Still there: a folder no id names. Gone: removed since it was listed.
-        else if (await fileExists(path.join(this.changesetsDir, entry.name))) {
+        // Still there: a folder no id names. Gone: removed since it was listed. A leftover (#2773) is neither.
+        else if ((await fileExists(path.join(this.changesetsDir, entry.name))) && !(await isLeftoverFolder(path.join(this.changesetsDir, entry.name)))) {
           unreadable.push({ id: entry.name, error: "the folder exists but holds no changeset (may be corrupted)" });
         }
       } catch (loadError) {

@@ -1,0 +1,143 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798586798201-t5uj988aa",
+  "changesetName": "asbuilt-planning-quick-2549-2773",
+  "gitHead": "c2ab8c94b43dda543c277f7db7ad5399b67e3170",
+  "since": "origin/main",
+  "base": "a5957776a649d69c230003c681707ab49ce68a97",
+  "layers": null,
+  "writtenAt": "2026-12-30T01:23:45.045Z",
+  "staged": [
+    {
+      "id": "data-model.objectschema.branch-landing-candidate",
+      "file": "cli/src/core/sibling-plans.ts",
+      "symbol": "BranchLandingCandidate",
+      "name": "BranchLandingCandidate",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.is-leftover-folder",
+      "file": "cli/src/core/staged-changeset-storage.ts",
+      "symbol": "isLeftoverFolder",
+      "name": "isLeftoverFolder",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.metadata-cache",
+      "file": "cli/src/core/staged-changeset-storage.ts",
+      "symbol": "metadataCache",
+      "name": "metadataCache",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.n-2773-a-changeset-folder-left-behind-is-no-changeset-in-a-checkout-of-an-earlier-commit-stops-no-35fd9849",
+      "file": "cli/tests/unit/mcp/leftover-changeset-folder.test.ts",
+      "symbol": "#2773: a changeset folder left behind > is no changeset in a checkout of an earlier commit, stops no run, and is left where it is",
+      "name": "#2773: a changeset folder left behind > is no changeset in a checkout of an earlier commit, stops no run, and is left where it is",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.n-2773-a-changeset-folder-left-behind-is-refused-by-name-when-it-holds-staged-work-and-lost-its-059165b9",
+      "file": "cli/tests/unit/mcp/leftover-changeset-folder.test.ts",
+      "symbol": "#2773: a changeset folder left behind > is refused by name when it holds staged work and lost its metadata",
+      "name": "#2773: a changeset folder left behind > is refused by name when it holds staged work and lost its metadata",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.n-2549-what-listing-the-sibling-plans-costs-asks-git-the-same-number-of-times-for-two-merged-b8129eff",
+      "file": "cli/tests/unit/mcp/sibling-plans-reads.test.ts",
+      "symbol": "#2549: what listing the sibling plans costs > asks git the same number of times for two merged branches as for five, and still says each landed",
+      "name": "#2549: what listing the sibling plans costs > asks git the same number of times for two merged branches as for five, and still says each landed",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.n-2549-what-listing-the-sibling-plans-costs-reads-an-unchanged-plans-metadata-once-and-a-changed-d4cd09c0",
+      "file": "cli/tests/unit/mcp/sibling-plans-reads.test.ts",
+      "symbol": "#2549: what listing the sibling plans costs > reads an unchanged plan's metadata once, and a changed one again",
+      "name": "#2549: what listing the sibling plans costs > reads an unchanged plan's metadata once, and a changed one again",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.n-2549-what-listing-the-sibling-plans-costs-tells-a-merged-branch-from-one-that-was-not-in-the-same-d3903379",
+      "file": "cli/tests/unit/mcp/sibling-plans-reads.test.ts",
+      "symbol": "#2549: what listing the sibling plans costs > tells a merged branch from one that was not, in the same listing",
+      "name": "#2549: what listing the sibling plans costs > tells a merged branch from one that was not, in the same listing",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-changeset-that-is-damaged-is-not-reported-when-its-folder-holds-no-changeset-file-which-is-what-a-46a5c318",
+      "file": "cli/tests/unit/core/changeset-folder-whole.test.ts",
+      "symbol": "a changeset that is damaged > is not reported when its folder holds no changeset file, which is what a checkout leaves (#2773)",
+      "name": "a changeset that is damaged > is not reported when its folder holds no changeset file, which is what a checkout leaves (#2773)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.n-2549-what-listing-the-sibling-plans-costs-keeps-the-other-branches-landings-when-one-branch-is-3c825ec4",
+      "file": "cli/tests/unit/mcp/sibling-plans-reads.test.ts",
+      "symbol": "#2549: what listing the sibling plans costs > keeps the other branches' landings when one branch is deleted while they are read",
+      "name": "#2549: what listing the sibling plans costs > keeps the other branches' landings when one branch is deleted while they are read",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.n-2549-what-listing-the-sibling-plans-costs-says-a-plan-whose-folder-is-outside-the-repository-e3d7e32c",
+      "file": "cli/tests/unit/mcp/sibling-plans-reads.test.ts",
+      "symbol": "#2549: what listing the sibling plans costs > says a plan whose folder is outside the repository landed, without losing the others",
+      "name": "#2549: what listing the sibling plans costs > says a plan whose folder is outside the repository landed, without losing the others",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.n-2773-a-changeset-folder-left-behind-is-refused-when-the-only-work-it-holds-is-in-a-subfolder",
+      "file": "cli/tests/unit/mcp/leftover-changeset-folder.test.ts",
+      "symbol": "#2773: a changeset folder left behind > is refused when the only work it holds is in a subfolder",
+      "name": "#2773: a changeset folder left behind > is refused when the only work it holds is in a subfolder",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.n-2549-what-listing-the-sibling-plans-costs-finds-a-plan-folder-the-base-has-under-a-name-git-would-65b76afb",
+      "file": "cli/tests/unit/mcp/sibling-plans-reads.test.ts",
+      "symbol": "#2549: what listing the sibling plans costs > finds a plan folder the base has under a name git would quote",
+      "name": "#2549: what listing the sibling plans costs > finds a plan folder the base has under a name git would quote",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [
+    "testing.testcasesketch.a-changeset-that-is-damaged-is-still-reported-when-its-folder-is-empty"
+  ],
+  "suggestedLinks": [
+    "application.applicationfunction.list-with-problems::depends-on::application.applicationfunction.is-leftover-folder",
+    "application.applicationfunction.plan-landed-signal::accesses::data-model.objectschema.branch-facts",
+    "application.applicationfunction.plan-landed-signal::accesses::data-model.objectschema.branch-landing-candidate",
+    "application.applicationfunction.staged-changeset-storage-list-staged-summaries::depends-on::application.applicationfunction.is-leftover-folder",
+    "application.applicationfunction.staged-changeset-storage-load::depends-on::application.applicationfunction.is-leftover-folder",
+    "testing.testcasesketch.n-2549-what-listing-the-sibling-plans-costs-finds-a-plan-folder-the-base-has-under-a-name-git-would-65b76afb::tests::application.applicationfunction.plan-landed-signal",
+    "testing.testcasesketch.n-2549-what-listing-the-sibling-plans-costs-says-a-plan-whose-folder-is-outside-the-repository-e3d7e32c::tests::application.applicationfunction.plan-landed-signal"
+  ],
+  "suggestedDeletes": []
+}
