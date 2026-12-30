@@ -75,6 +75,8 @@ behind. Never edit a manifest to make the row pass.
 
 - The `origin tag cli-v<cli>` row must say `free`.
 - The npm row must show an older published version.
+- The `live overview site` row must be `ok`: it fails when the site is behind the published releases (a
+  deploy failed) or the lookup failed. Report what it says; don't deploy the site yourself.
 - Copy the `note` lines (spec tag, viewer pin) into the report as information.
 - If the spec version did not change, `spec/dist` and the bundled schemas still carry the old spec
   version, and that is correct.

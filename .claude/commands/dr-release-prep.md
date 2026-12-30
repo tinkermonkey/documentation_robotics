@@ -33,6 +33,7 @@ the hand-edited ones.
 | `cli/CHANGELOG.md`, `spec/CHANGELOG.md` sections                                        | by hand                                                                               |
 | `documentation-robotics/model/manifest.yaml` `spec_version`                             | checked, never edited: `dr upgrade` moves it (step 5a)                                |
 | the viewer repo's `documentation-robotics/model/manifest.yaml` `spec_version`           | checked with `--remote`, read with `gh api`; its own repo's PR brings it up (step 5a) |
+| the overview site (`site/index.html`)                                                   | never written: placeholders the Pages deploy fills from the published releases        |
 
 ## Steps
 
@@ -243,6 +244,10 @@ Then:
 - Watch the run: `gh run list --workflow release.yml -L 2`.
 - Confirm the publish: `npm view @documentation-robotics/cli version`. Its
   `npm view @documentation-robotics/cli dist.shasum` is the one the gate's "Packed tarball" line logs.
+- Confirm the site. Publishing the release is what changes it: the "Publish overview site" workflow runs
+  when the release run finishes (`gh run list --workflow pages.yml -L 2`), and
+  `node scripts/site-versions.mjs check-live` must then name the new versions (the page is cached for a
+  few minutes). If it doesn't, read that run's log; `gh workflow run pages.yml` deploys again.
 - Plugin users get the new plugin version with `claude plugin marketplace update documentation-robotics`,
   then `claude plugin update dr@documentation-robotics`.
 
