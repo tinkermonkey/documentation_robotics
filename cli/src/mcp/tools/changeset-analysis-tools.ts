@@ -42,6 +42,7 @@ import type { Changeset } from "../../core/changeset.js";
 import { reviewForAgent } from "../../core/changeset-review.js";
 import { COMPACT_ANSWER_BYTES, DEFAULT_ANSWER_BYTES, largestFitting, nextPageCall, pageOf, pageWithinBytes } from "../../core/paging.js";
 import { emptyPlanFields } from "../../core/empty-plan.js";
+import { FILTER_IDS_ECHOED } from "../../core/changeset-brief-cuts.js";
 import { detailField, compactJson, jsonResult, loadModel, rootPathSchema, runTool, writeLockRoot, type McpToolContext, type McpToolDefinition } from "./shared.js";
 import { elementCard, graphConnections } from "./element-card.js";
 import { assertChangesetsExist, changesetArg, changesetArgFields, changesetNotFound, loadChangesetGraph, milestoneArgs, milestoneField, missingChangesets } from "./changeset-shared.js";
@@ -112,7 +113,10 @@ const impactInputSchema = {
         `through (default ${DEFAULT_HUB_THRESHOLD}).`
     ),
   expandHubs: z.boolean().optional().describe("Walk through hubs too (default false)."),
-  hubOffset: z.number().int().min(0).optional().describe("Skip this many hubs: reads on in a cut list (hubPage.nextOffset)."),
+  list: z
+    .enum(["hubs", "unknownFrom"])
+    .optional()
+    .describe("Read this list alone, a page at a time (limit, offset): a long one is cut in the answer."),
   rootPath: rootPathSchema,
 };
 
@@ -129,10 +133,10 @@ export async function changesetImpactHandler(args: ChangesetImpactArgs): Promise
         throw new CLIError(`Unknown layer "${layer}"`, ErrorCategory.USER, [`Use a valid layer name: ${getAllLayerIds().join(", ")}`]);
       }
     }
-    const walk = (maxElements: number) => computeImpact(graph, {
+    const walk = (maxElements: number, offset = args.offset) => computeImpact(graph, {
       depth: args.depth,
       maxElements,
-      offset: args.offset,
+      offset,
       from: args.from,
       hubThreshold: args.hubThreshold,
       expandHubs: args.expandHubs,
@@ -143,23 +147,54 @@ export async function changesetImpactHandler(args: ChangesetImpactArgs): Promise
     const empty = args.from?.length ? {} : await emptyPlanFields(model.rootPath, changeset, { rootPath: args.rootPath });
     const head = { changeset: { id: changeset.id, name: changeset.name }, ...empty };
     const budget = detail === "compact" ? COMPACT_ANSWER_BYTES : DEFAULT_ANSWER_BYTES;
-    const hubsFrom = args.hubOffset ?? 0;
-    // The answer with a page of `maxElements`; `sized` says the budget set it, not the caller or the default,
-    // and `hubCount` how many hubs from hubOffset a call that reads on in them holds.
-    const answer = (maxElements: number, sized = false, hubCount?: number): CallToolResult => {
-      const walked = walk(maxElements);
-      // A sized answer holds hubs to a quarter of it, nearest first: on a large walk they outweigh the elements (#2699).
-      const take = hubCount ?? (sized ? hubsThatFit(walked.hubs) : undefined);
-      const hubs = take === undefined ? walked.hubs : walked.hubs.slice(hubsFrom, hubsFrom + take);
-      const hubsCut = take !== undefined && hubs.length < walked.hubs.length;
-      const hubsEnd = hubsFrom + hubs.length;
-      const hubPage = {
-        total: walked.hubs.length,
-        returned: hubs.length,
-        offset: hubsFrom,
-        ...(hubsEnd < walked.hubs.length ? { nextOffset: hubsEnd } : {}),
+    const size = (result: CallToolResult) => Buffer.byteLength((result.content[0] as { text: string }).text, "utf-8");
+    /** A call as the answer names it: a long `from` is not repeated (#2699). */
+    const named = (call: Record<string, unknown>): string => {
+      const text = `changeset_impact ${JSON.stringify(call)}`;
+      if (text.length <= budget / 4 || !call.from) return text;
+      const { from: _from, ...rest } = call;
+      return `changeset_impact ${JSON.stringify(rest)} with the same from`;
+    };
+    // The arguments that shape the walk: what a call for one of its lists repeats.
+    const { offset: _offset, limit: _limit, maxElements: _maxElements, list: _list, ...own } = args;
+    const explicit = args.limit ?? args.maxElements;
+    // One list of the walk, read alone.
+    if (args.list) {
+      const name = args.list;
+      const walked = walk(1, 0);
+      const all: unknown[] = walked[name] ?? [];
+      const listed = (limit: number): CallToolResult => {
+        const { items, page } = pageOf(all, { limit, offset: args.offset }, limit);
+        const next = page.nextOffset === undefined ? {} : { more: `Next page: ${named({ ...args, offset: page.nextOffset })}.` };
+        return jsonResult(
+          { ...head, detail, list: name, hubThreshold: walked.hubThreshold, items, page, ...next },
+          { compact: detail === "compact" }
+        );
       };
-      const report = { ...walked, hubs, ...(hubsCut ? { hubTotal: walked.hubs.length, hubPage } : {}) };
+      const left = Math.max(1, all.length - (args.offset ?? 0));
+      return listed(explicit ?? largestFitting(1, left, (n) => size(listed(n)) <= budget));
+    }
+    const hubsThatFit = (all: unknown[]) =>
+      largestFitting(0, all.length, (n) => size(jsonResult(all.slice(0, n), { compact: detail === "compact" })) <= budget / 4);
+    // The answer with a page of `maxElements`; `sized` says the budget set it, not the caller or the default.
+    // With `fewerHubs`, hubs are held to a quarter of the answer, nearest first: on a large walk they outweigh the elements (#2699).
+    const answer = (maxElements: number, sized = false, fewerHubs = sized): CallToolResult => {
+      const walked = walk(maxElements);
+      const hubs = fewerHubs ? walked.hubs.slice(0, hubsThatFit(walked.hubs)) : walked.hubs;
+      const hubsCut = hubs.length < walked.hubs.length;
+      // The caller's own start ids are not read back whole; the unknown ones are a list to read.
+      const { from, unknownFrom } = walked;
+      const report = {
+        ...walked,
+        hubs,
+        ...(hubsCut ? { hubTotal: walked.hubs.length } : {}),
+        ...(from && from.length > FILTER_IDS_ECHOED
+          ? { from: from.slice(0, FILTER_IDS_ECHOED), fromTotal: from.length }
+          : {}),
+        ...(unknownFrom && unknownFrom.length > FILTER_IDS_ECHOED
+          ? { unknownFrom: unknownFrom.slice(0, FILTER_IDS_ECHOED), unknownFromTotal: unknownFrom.length }
+          : {}),
+      };
       // When the page is not the whole list, say so and name the call that continues it.
       const { page } = report;
       const notes: string[] = [];
@@ -167,18 +202,18 @@ export async function changesetImpactHandler(args: ChangesetImpactArgs): Promise
         notes.push(
           `byLayer lists ${page.returned} of the ${page.total} elements ${page.total === report.reached ? "reached" : "it can list"}` +
             `${page.offset ? ` (from ${page.offset})` : ""}; reached, reachedByLayer and perHop count them all. ` +
-            `Next page: ${nextPageCall("changeset_impact", { ...args }, page.nextOffset, ["hubOffset"])}.` +
+            `Next page: ${named({ ...args, offset: page.nextOffset })}.` +
             (sized ? ` The page is sized to keep the answer near ${Math.round(budget / 1024)} KB: pass limit for more at once.` : "")
         );
       }
       if (hubsCut) {
-        const { offset: _offset, limit: _limit, maxElements: _maxElements, ...own } = args;
         notes.push(
-          `hubs lists ${hubs.length} of the ${walked.hubs.length} hubs, nearest first (hubPage); the walk did not go through the others either.` +
-            (hubPage.nextOffset !== undefined
-              ? ` Next hubs: changeset_impact ${JSON.stringify({ ...own, hubOffset: hubPage.nextOffset })}.`
-              : "")
+          `hubs lists ${hubs.length} of the ${walked.hubs.length} hubs, nearest first; the walk did not go through the others either. ` +
+            `The rest: ${named({ ...own, list: "hubs", offset: hubs.length })}.`
         );
+      }
+      if (report.unknownFromTotal) {
+        notes.push(`Every unknown id: ${named({ ...own, list: "unknownFrom" })}.`);
       }
       if (detail === "full") {
         return jsonResult({ ...head, ...report, ...(notes.length > 0 ? { more: notes.join(" ") } : {}) });
@@ -199,22 +234,14 @@ export async function changesetImpactHandler(args: ChangesetImpactArgs): Promise
       );
       return jsonResult({ ...head, detail, ...report, byLayer, more: notes.join(" ") }, { compact: true });
     };
-    const size = (result: CallToolResult) => Buffer.byteLength((result.content[0] as { text: string }).text, "utf-8");
-    const hubsThatFit = (all: unknown[]) =>
-      largestFitting(0, all.length, (n) => size(jsonResult(all.slice(0, n), { compact: detail === "compact" })) <= budget / 4);
-    const explicit = args.limit ?? args.maxElements;
-    const fewest = Math.min(FEWEST_REACHED, IMPACT_LIMITS[detail]);
-    if (args.hubOffset !== undefined) {
-      // A call for more hubs: as many as the answer holds beside a short page of elements.
-      const elements = explicit ?? fewest;
-      const left = Math.max(0, walk(elements).hubs.length - hubsFrom);
-      const fit = largestFitting(Math.min(1, left), left, (n) => size(answer(elements, false, n)) <= budget);
-      return answer(elements, false, fit);
+    if (explicit !== undefined) {
+      const asked = answer(explicit);
+      return size(asked) <= budget ? asked : answer(explicit, false, true);
     }
-    if (explicit !== undefined) return answer(explicit);
     const whole = answer(IMPACT_LIMITS[detail]);
     if (size(whole) <= budget) return whole;
     // Fewer elements at once, but never so few that a page is mostly the counts around them.
+    const fewest = Math.min(FEWEST_REACHED, IMPACT_LIMITS[detail]);
     return answer(largestFitting(fewest, IMPACT_LIMITS[detail], (n) => size(answer(n, true)) <= budget), true);
   });
 }
@@ -227,7 +254,7 @@ export const changesetImpactTool: McpToolDefinition<typeof impactInputSchema> = 
     "hop reached (perHop). These are what the change can break " +
     "or must update. Compact by default: byLayer lists the reached elements' ids, nearest first; detail: \"full\" " +
     "lists each with how it was reached and its source files. The walk is never cut short: reached, reachedByLayer " +
-    "(per layer and type) and perHop count everything, hubs is cut when long (hubTotal), byLayer lists a page (limit: default " +
+    "(per layer and type) and perHop count everything, hubs is cut when long (hubTotal; list: \"hubs\"), byLayer lists a page (limit: default " +
     `${IMPACT_LIMITS.compact} ids, ${IMPACT_LIMITS.full} in full), page says where that list sits (total, returned, offset, nextOffset when ` +
     "more are left), and more names the call for the next page. Hubs (elements with more than hubThreshold relationships) are listed with their degree and " +
     "not walked through unless expandHubs is set. A plan that stages no change has nothing to walk: the answer says so " +

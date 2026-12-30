@@ -1343,6 +1343,11 @@ export function briefSections(brief: ChangesetBrief, sections: readonly BriefSec
   const connectionOffset = bounded ? Math.max(0, options.connectionOffset ?? 0) : 0;
   const measure = options.measure ?? ((value: unknown) => Buffer.byteLength(JSON.stringify(value, null, 2) ?? ""));
   const target = options.targetBytes ?? (full ? DEFAULT_ANSWER_BYTES : SECTIONS_COMPACT_TARGET_BYTES);
+  /** Ids as a note names them: the caller holds the list, so a long one is its first ids and a count. */
+  const someIds = (all: string[]): string =>
+    all.length <= FILTER_IDS_ECHOED
+      ? all.join(", ")
+      : `${all.slice(0, FILTER_IDS_ECHOED).join(", ")}, and ${all.length - FILTER_IDS_ECHOED} more of the ids (fewer ids names each)`;
   const netZeroHeader = compactNetZero(brief, LIST_LIMIT);
   /**
    * A call as the answer names it. The caller's arguments can be long (hundreds of ids): when repeating
@@ -1351,7 +1356,8 @@ export function briefSections(brief: ChangesetBrief, sections: readonly BriefSec
   const briefCall = (args: Record<string, unknown>): string => {
     const call = `changeset_brief ${JSON.stringify(args)}`;
     const ids = args.ids as string[] | undefined;
-    if (call.length <= target / 4 || !ids) return call;
+    // Only the caller's own list can be named by "the same ids".
+    if (call.length <= target / 4 || !ids || ids !== options.callArgs?.ids) return call;
     const { ids: _ids, ...rest } = args;
     return `changeset_brief ${JSON.stringify(rest)} with the same ids`;
   };
@@ -1670,7 +1676,9 @@ export function briefSections(brief: ChangesetBrief, sections: readonly BriefSec
         const rows = unwired.mode === "full" ? elements : elements.map(({ byLayer, ...row }) => ({ ...row, byLayer: byLayer.map(({ entries: _entries, ...layer }) => layer) }));
         // byType has no connections to point at when they would be long: name the call that lists them.
         const rowsNote =
-          grouped === withEntries
+          unwired.mode === "full"
+            ? "each element's row has its connections"
+            : grouped === withEntries
             ? "an element's connections are the ones its type lists in byType (detail: \"full\" gives them per element)"
             : "byType leaves the connections out to keep the answer small; each element's own, a page at a time: " +
               briefCall({ ...options.callArgs, sections: ["unwired"], detail: "full" });
@@ -1760,9 +1768,9 @@ export function briefSections(brief: ChangesetBrief, sections: readonly BriefSec
           out.unchanged = cards.slice(offset, offset + n);
         });
       }
-      if (missing.length > 0) notes.push(`Not in the model or the plan: ${missing.join(", ")}.`);
+      if (missing.length > 0) notes.push(`Not in the model or the plan: ${someIds(missing)}.`);
     } else if (unknown.length > 0) {
-      notes.push(`Not changed by this changeset: ${unknown.join(", ")}.`);
+      notes.push(`Not changed by this changeset: ${someIds(unknown)}.`);
     }
   }
   // The delta's lists are lists of this answer when the delta is named; otherwise it comes from its start.

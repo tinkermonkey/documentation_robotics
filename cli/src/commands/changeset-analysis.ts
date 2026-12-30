@@ -57,7 +57,7 @@ export interface ChangesetImpactOptions {
   hubThreshold?: number;
   expandHubs?: boolean;
   layers?: string[];
-  hubOffset?: number;
+  list?: "hubs" | "unknownFrom";
 }
 
 /** `--sections a,b`, `--layers a,b`: a comma-separated list, trimmed, empties dropped. */
@@ -140,7 +140,7 @@ export async function changesetImpactCommand(changeset: string | undefined, opti
     hubThreshold: options.hubThreshold,
     expandHubs: options.expandHubs,
     layers: options.layers,
-    hubOffset: options.hubOffset,
+    list: options.list,
   };
   await runChangesetAnalysis(() => runChecked(changesetImpactTool.inputSchema, withoutUndefined(args), changesetImpactHandler), json);
 }
@@ -219,7 +219,10 @@ Examples:
     .option("--offset <n>", "Skip this many reached elements (the previous answer's page.nextOffset)", parseInteger(0))
     .option("--hub-threshold <n>", "An element with more relationships than this is a hub: listed, not walked through (default 15)", parseInteger(0))
     .option("--expand-hubs", "Walk through hubs too")
-    .option("--hub-offset <n>", "Skip this many hubs: reads on in a cut hubs list", parseInteger(0))
+    .option("--list <name>", "Read one list alone, a page at a time (--limit, --offset): hubs or unknownFrom", (v: string) => {
+      if (v !== "hubs" && v !== "unknownFrom") throw new InvalidArgumentError("hubs or unknownFrom");
+      return v;
+    })
     .option("--layers <list>", "List only the reached elements in these layers (comma-separated; testing lists every reached test sketch)", collectList)
     .option("--json", "Errors as JSON (the answer is JSON either way)")
     .addHelpText(

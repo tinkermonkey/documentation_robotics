@@ -238,7 +238,7 @@ describe("changeset_show and changeset_impact size their pages by bytes (#2699)"
     expect(limited.json.page.returned).toBe(BASE);
   }, 60_000);
 
-  it("changeset_impact cuts a long hubs list, and hubOffset reads on to every hub", async () => {
+  it('changeset_impact cuts a long hubs list, and list: "hubs" reads on to every hub', async () => {
     // Every element with a relationship is a hub here, so there are far more hubs than an answer holds.
     const args = { changeset: changesetId, hubThreshold: 0, expandHubs: true, rootPath };
     const sized = answer(await changesetImpactHandler(args as any));
@@ -246,23 +246,48 @@ describe("changeset_show and changeset_impact size their pages by bytes (#2699)"
     expect(sized.json.hubTotal).toBeGreaterThan(sized.json.hubs.length);
     expect(sized.json.page.returned).toBeGreaterThan(25);
 
-    const hubs: string[] = [...sized.json.hubs];
-    let more: string = sized.json.more;
-    let next: number | undefined = sized.json.hubPage.nextOffset;
-    while (next !== undefined) {
-      const named = /Next hubs: changeset_impact (\{.*?\})\./.exec(more);
-      const call = JSON.parse(named![1]);
-      expect(call.hubOffset).toBe(next);
-      const read = answer(await changesetImpactHandler(call));
+    // Fewer elements asked for never means a larger answer.
+    const few = answer(await changesetImpactHandler({ ...args, limit: 5 } as any));
+    expect(few.bytes).toBeLessThanOrEqual(COMPACT_ANSWER_BYTES);
+    expect(few.json.page.returned).toBe(5);
+
+    const hubs: unknown[] = [...sized.json.hubs];
+    let named = /The rest: changeset_impact (\{.*?\})\./.exec(sized.json.more);
+    expect(JSON.parse(named![1])).toMatchObject({ list: "hubs", offset: hubs.length });
+    while (named) {
+      const read = answer(await changesetImpactHandler(JSON.parse(named[1])));
       expect(read.bytes).toBeLessThanOrEqual(COMPACT_ANSWER_BYTES);
-      hubs.push(...read.json.hubs);
-      more = read.json.more;
-      next = read.json.hubPage?.nextOffset;
+      expect(read.json.page.total).toBe(sized.json.hubTotal);
+      hubs.push(...read.json.items);
+      named = /Next page: changeset_impact (\{.*?\})\./.exec(read.json.more ?? "");
     }
-    // The same hubs, each once, as a call with no sizing lists them.
-    const all = answer(await changesetImpactHandler({ ...args, limit: 25 } as any));
-    expect(all.json.hubTotal).toBeUndefined();
-    expect(hubs).toEqual(all.json.hubs);
+    // The same hubs, each once, as one call for them all lists them.
+    const all = answer(await changesetImpactHandler({ ...args, list: "hubs", limit: 100_000 } as any));
+    expect(all.json.page.nextOffset).toBeUndefined();
+    expect(hubs).toEqual(all.json.items);
+  }, 60_000);
+
+  it("changeset_impact counts a long from instead of reading it back, and lists the unknown ids when asked", async () => {
+    const from = [
+      ...Array.from({ length: ADDED }, (_, i) => `application.applicationfunction.step-${i}`),
+      ...Array.from({ length: 200 }, (_, i) => `application.applicationfunction.no-such-function-in-this-model-${i}`),
+    ];
+    const { json, bytes } = answer(await changesetImpactHandler({ changeset: changesetId, from, hubThreshold: 0, rootPath } as any));
+    expect(bytes).toBeLessThanOrEqual(COMPACT_ANSWER_BYTES);
+    expect(json.fromTotal).toBe(ADDED);
+    expect(json.unknownFromTotal).toBe(200);
+    expect(json.unknownFrom).toHaveLength(20);
+    const call = /Every unknown id: changeset_impact (\{.*?\}) with the same from\./.exec(json.more);
+    expect(call).not.toBeNull();
+    const ids: string[] = [];
+    let offset: number | undefined = 0;
+    while (offset !== undefined) {
+      const read: Answer = answer(await changesetImpactHandler({ ...JSON.parse(call![1]), from, offset }));
+      expect(read.bytes).toBeLessThanOrEqual(COMPACT_ANSWER_BYTES);
+      ids.push(...read.json.items);
+      offset = read.json.page.nextOffset;
+    }
+    expect(ids).toEqual(from.slice(ADDED));
   }, 60_000);
 });
 
@@ -342,5 +367,37 @@ describe("the calls a cut changeset_brief names keep to what the caller asked (#
     expect(json.unwired.byType.some((type: any) => type.byLayer.some((layer: any) => layer.entries))).toBe(false);
     const named = JSON.parse(/changeset_brief (\{.*\})/.exec(json.unwired.rows)![1]);
     expect(named).toMatchObject({ changeset: orphans, sections: ["unwired"], detail: "full" });
+  }, 60_000);
+
+  it("gives the call that reads a cut delta the arguments its trace depends on", async () => {
+    const { json } = await brief({ changeset: changesetId, since: 0, hubThreshold: 100_000, targetBytes: 8_000 });
+    const delta = namedCalls(json.more).find((call) => call.sections.includes("delta"));
+    expect(delta).toMatchObject({ since: 0, hubThreshold: 100_000 });
+  }, 60_000);
+
+  it("names a call on in one element's connections with that element's id, never as the same ids", async () => {
+    const ids = [SERVICE, ...manyIds()];
+    const { json } = await brief({ changeset: changesetId, sections: ["changes"], ids, targetBytes: 2_000 });
+    const named = [...json.more.matchAll(/next: changeset_brief (\{.*?\})( with the same ids)?/g)];
+    expect(named.length).toBeGreaterThan(0);
+    for (const [, call, same] of named) {
+      expect(same).toBeUndefined();
+      expect(JSON.parse(call).ids).toHaveLength(1);
+    }
+  }, 60_000);
+
+  it("counts the unknown ids of a long filter instead of naming them all", async () => {
+    const ids = Array.from({ length: 300 }, (_, i) => `application.applicationfunction.no-such-function-in-this-model-${i}`);
+    const { json, bytes } = await brief({ changeset: changesetId, sections: ["changes"], ids });
+    expect(bytes).toBeLessThanOrEqual(COMPACT_ANSWER_BYTES);
+    expect(json.more).toContain("and 280 more of the ids");
+  }, 60_000);
+
+  it("sizes the other lists again when one entry is too heavy to hold, and does not claim a size it passes", async () => {
+    const roomy = await brief({ changeset: changesetId, unwired: "full", targetBytes: 9_000 });
+    expect(roomy.bytes).toBeLessThanOrEqual(9_000);
+    const tight = await brief({ changeset: changesetId, targetBytes: 2_000 });
+    expect(tight.bytes).toBeGreaterThan(2_000);
+    expect(tight.json.more).toStartWith("The counts and calls alone pass the size asked for");
   }, 60_000);
 });

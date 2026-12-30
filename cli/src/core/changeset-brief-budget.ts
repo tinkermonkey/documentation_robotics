@@ -139,7 +139,7 @@ export function fitCompactBrief(compact: CompactBrief, options: BriefBudget): Co
   const connectionsCut = base.changes?.some((c) => c.connectionTotal !== undefined);
 
   /** The brief with `room` shared between its lists; a list's one entry heavier than `most` is left to its call. */
-  const build = (room: number, most = Number.MAX_SAFE_INTEGER): CompactBrief & Record<string, unknown> => {
+  const build = (room: number, most = Number.MAX_SAFE_INTEGER, over = false): CompactBrief & Record<string, unknown> => {
     const takes = shareBudget(lists, room, (item) => measure(item) + 1).map((take, i) =>
       take === 1 && measure(lists[i][0]) > most ? 0 : take
     );
@@ -159,7 +159,8 @@ export function fitCompactBrief(compact: CompactBrief, options: BriefBudget): Co
         ...own,
         ...(named.includes("delta") ? { since } : {}),
         ...(named.includes("unwired") ? { unwired, unwiredLayers } : {}),
-        ...(named.includes("intent") ? { hubThreshold, maxHops } : {}),
+        // The delta traces intent too, so its lists depend on them.
+        ...(named.includes("intent") || named.includes("delta") ? { hubThreshold, maxHops } : {}),
         sections: named,
         ...(named.includes("intent") && cut.some((c) => c.path === "intent.traced") ? { traced: true } : {}),
       })}`;
@@ -171,7 +172,9 @@ export function fitCompactBrief(compact: CompactBrief, options: BriefBudget): Co
     ];
     const notes = [
       cut.length > 0
-        ? `To keep this answer within ${Math.round(budget / 1024)} KB, these lists are cut: ` +
+        ? (over
+            ? "The counts and calls alone pass the size asked for; these lists are cut: "
+            : `To keep this answer within ${Math.round(budget / 1024)} KB, these lists are cut: `) +
           `${cut.map((c) => `${pageKey(c.path)} ${c.take} of ${totals[pageKey(c.path)]}`).join(", ")} (targetBytes raises the size).`
         : "",
       connectionsCut ? "A change with connectionTotal lists part of its connections." : "",
@@ -192,6 +195,11 @@ export function fitCompactBrief(compact: CompactBrief, options: BriefBudget): Co
     };
   };
   const fitted = build(largestFitting(0, budget, (room) => measure(build(room)) <= budget));
-  // One entry of each list can already pass the budget (an element's whole unwired listing): the long ones then hold none.
-  return measure(fitted) <= budget ? fitted : build(0, budget / 8);
+  if (measure(fitted) <= budget) return fitted;
+  // One entry of each list can already pass the budget (an element's whole unwired listing): the long ones then hold none,
+  // and the other lists are sized again.
+  const most = budget / 8;
+  const room = largestFitting(0, budget, (n) => measure(build(n, most)) <= budget);
+  const held = build(room, most);
+  return measure(held) <= budget ? held : build(room, most, true);
 }
