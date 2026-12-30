@@ -1263,7 +1263,7 @@ data-model.objectschema.as-built-share:
   type: objectschema
   layer_id: data-model
   name: AsBuiltShare
-  description: How much of the as-built side came from extraction, and how much was added by hand.
+  description: How much of the as-built side came from extraction, and how much was added by hand; a new module's hand-added component is marked as not counted against confidence (#2822).
   attributes:
     type: object
   source_reference:
@@ -1273,8 +1273,8 @@ data-model.objectschema.as-built-share:
         symbol: AsBuiltShare
   metadata:
     created_at: 2026-11-20T15:08:11.171Z
-    updated_at: 2026-11-20T15:08:11.171Z
-    version: 1
+    updated_at: 2026-12-30T07:52:08.600Z
+    version: 2
 data-model.objectschema.ask-options:
   id: f0212011-5b74-4110-9dbd-762544d4f0aa
   path: data-model.objectschema.ask-options
@@ -5553,7 +5553,7 @@ data-model.objectschema.code-evidence-report:
   type: objectschema
   layer_id: data-model
   name: CodeEvidenceReport
-  description: "What the code graph shows for a plan, per planned element (found, elsewhere, absent) and link (direct, throughCalls, none), with what could not be checked (toRead: the files to read with their elements; noSourceFile: the elements that name no file) and the interpret block; evidence, not a verdict."
+  description: "What the code graph shows for a plan, per planned element (found, elsewhere, absent) and link (direct, throughCalls, none), with what could not be checked (toRead: the files to read with their elements; noSourceFile: the elements that name no file), the plan's source locations the code does not confirm (sourceReferences.stale, #2744) and the interpret block; evidence, not a verdict."
   attributes:
     type: object
   source_reference:
@@ -5563,8 +5563,8 @@ data-model.objectschema.code-evidence-report:
         symbol: CodeEvidenceReport
   metadata:
     created_at: 2026-12-01T21:03:01.111Z
-    updated_at: 2026-12-01T21:03:01.111Z
-    version: 1
+    updated_at: 2026-12-30T07:52:08.633Z
+    version: 2
 data-model.objectschema.code-evidence-sections-report:
   id: 32f654ac-97da-4136-8582-1f0c8a511bca
   path: data-model.objectschema.code-evidence-sections-report
@@ -6172,7 +6172,7 @@ data-model.objectschema.compact-code-evidence:
   type: objectschema
   layer_id: data-model
   name: CompactCodeEvidence
-  description: "changeset_verify's code-evidence answer in its default shape: the summary, the checked lists as lines, the not-checked items as groups (reason, count, files, first ids, the call that lists them)."
+  description: "changeset_verify's code-evidence answer in its default shape: the summary, the checked lists as lines, the plan's unconfirmed source locations as lines with what to do (#2744), and the not-checked items as groups (reason, count, files, first ids, the call that lists them)."
   attributes:
     type: object
   source_reference:
@@ -6182,8 +6182,8 @@ data-model.objectschema.compact-code-evidence:
         symbol: CompactCodeEvidence
   metadata:
     created_at: 2026-12-23T02:23:20.044Z
-    updated_at: 2026-12-23T02:23:20.044Z
-    version: 1
+    updated_at: 2026-12-30T07:52:08.633Z
+    version: 2
 data-model.objectschema.compact-code-evidence-options:
   id: 6746c6b5-4542-41d9-b314-3137f38aaa67
   path: data-model.objectschema.compact-code-evidence-options
@@ -6395,6 +6395,7 @@ data-model.objectschema.compact-source-references:
   type: objectschema
   layer_id: data-model
   name: CompactSourceReferences
+  description: "sourceReferences in a compact verify answer: missing, unreferenced and stale, one line each, with next saying what to do."
   attributes:
     type: object
   source_reference:
@@ -6404,8 +6405,8 @@ data-model.objectschema.compact-source-references:
         symbol: CompactSourceReferences
   metadata:
     created_at: 2026-11-20T15:08:11.171Z
-    updated_at: 2026-11-20T15:08:11.171Z
-    version: 1
+    updated_at: 2026-12-30T07:52:08.600Z
+    version: 2
 data-model.objectschema.compact-unplanned:
   id: cfb0af73-4b16-4c48-a3ab-2e8619b8f218
   path: data-model.objectschema.compact-unplanned
@@ -23550,6 +23551,7 @@ data-model.objectschema.source-reference-gaps:
   type: objectschema
   layer_id: data-model
   name: SourceReferenceGaps
+  description: "verify's sourceReferences: matched plan elements lacking their as-built match's source locations (missing), planned adds with no source reference (unreferenced), and locations of the plan's elements the code does not confirm (stale)."
   attributes:
     type: object
   source_reference:
@@ -23559,8 +23561,8 @@ data-model.objectschema.source-reference-gaps:
         symbol: SourceReferenceGaps
   metadata:
     created_at: 2026-11-20T15:08:11.171Z
-    updated_at: 2026-11-20T15:08:11.171Z
-    version: 1
+    updated_at: 2026-12-30T07:52:08.600Z
+    version: 2
 data-model.objectschema.source-reference-options:
   id: 7fc1fe25-9497-451c-ab40-375be707055f
   path: data-model.objectschema.source-reference-options
@@ -24333,7 +24335,7 @@ data-model.objectschema.stale-location:
   type: objectschema
   layer_id: data-model
   name: StaleLocation
-  description: A planned element's source location the current code does not hold, with why and a ready model_update call that removes it, naming the plan as its changeset so it stages there whichever changeset is active (#2249).
+  description: A source location of an element a plan adds or updates that the current code does not confirm, with why and a ready model_update call that removes it; a staged plan's call names the plan as its changeset, so it stages there whichever changeset is active (#2249). Listed by changeset_adopt_source_references and changeset_verify (#2744).
   attributes:
     type: object
   source_reference:
@@ -24343,8 +24345,8 @@ data-model.objectschema.stale-location:
         symbol: StaleLocation
   metadata:
     created_at: 2026-12-28T15:03:03.725Z
-    updated_at: 2026-12-28T23:36:38.630Z
-    version: 2
+    updated_at: 2026-12-30T07:52:08.600Z
+    version: 3
 data-model.objectschema.start-central-server:
   id: ea92f709-ca7a-4f15-8d00-0efc1a240440
   path: data-model.objectschema.start-central-server
