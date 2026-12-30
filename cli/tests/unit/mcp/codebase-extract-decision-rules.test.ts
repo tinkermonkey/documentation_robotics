@@ -26,6 +26,9 @@ import type { CodeChangesResult } from "../../../src/analyzers/code-changes.js";
 import { CONFIG, P, fakeGraph, type FakeNode, type FakeProject } from "../../helpers/fake-cbm-graph.js";
 
 const HEAD = "1111111111111111111111111111111111111111";
+/** A later commit: `headNow` is what the harness's git says HEAD is. */
+const LATER = "2222222222222222222222222222222222222222";
+let headNow = HEAD;
 const META = { git_head: HEAD, timestamp: "2026-11-20T12:00:00.000Z", node_count: 120, edge_count: 340 };
 const SLOW = 120_000;
 
@@ -95,7 +98,7 @@ function harness(p: FakeProject = project()): Harness {
     spawn,
     drCommand: { command: "/usr/bin/node", args: ["/opt/dr/dist/cli.js"] },
     isAlive: () => true,
-    gitHead: () => HEAD,
+    gitHead: () => headNow,
     codeChanges: async () => {
       if (!h.changes.value) throw new Error("no changes configured");
       return h.changes.value;
@@ -107,6 +110,7 @@ function harness(p: FakeProject = project()): Harness {
 let rootPath: string;
 
 beforeEach(async () => {
+  headNow = HEAD;
   clearModelCache();
   const dir = join(tmpdir(), `dr-mcp-triage-${Date.now()}-${Math.random().toString(36).slice(2)}`);
   await mkdir(dir, { recursive: true });
@@ -504,6 +508,38 @@ describe("codebase_extract: what the committed record says became of the range's
     expect(await filesOf()).toBeUndefined();
     ok(await handler({ ...RUN, rootPath } as any));
     expect((await filesOf())?.undecided).toEqual(OPEN);
+  }, SLOW);
+
+  /** The branch gets another commit, indexed. */
+  const move = async (h: ReturnType<typeof harness>) => {
+    headNow = LATER;
+    await writeIndexMeta({ ...META, git_head: LATER }, rootPath, "cbm");
+    h.changes.value = { ...(h.changes.value as any), head: LATER };
+  };
+
+  it("forgets it too when the cleared decision is not this call's changeset's", async () => {
+    const all = ["tally", "pluralize", "PlanOptions", "applyPlan"].map((s) => ({ card: `${PLAN}#${s}`, reason: "a helper" }));
+    const h = harness();
+    const handler = range(h);
+    ok(await handler({ ...RUN, rootPath } as any));
+    ok(await handler({ reject: all, rootPath } as any));
+    expect((await filesOf())?.undecided).toEqual([]);
+    await move(h);
+    ok(await handler({ clearRejected: [`${PLAN}#tally`], rootPath } as any));
+    expect(await filesOf()).toBeUndefined();
+  }, SLOW);
+
+  it("names a file of a limited record that a later, narrower run did not read", async () => {
+    const h = harness();
+    h.changes.value = inRange(PLAN, REPORT);
+    const handler = handlerOf(h);
+    ok(await handler({ ...RUN, files: [PLAN, REPORT], rootPath } as any));
+    ok(await handler({ changeset: "as-built", reject: ["renderReport", "pad", "ReportRow"].map((s) => ({ card: `${REPORT}#${s}`, reason: "x" })), rootPath } as any));
+    expect(await filesOf()).toEqual({ undecided: OPEN, notRead: [] });
+    await move(h);
+    h.project.nodes.push(fn(REPORT, "brandNew", 50));
+    ok(await handler({ since: "main", changeset: "as-built", files: [PLAN], rootPath } as any));
+    expect(await filesOf()).toEqual({ undecided: OPEN, notRead: [REPORT] });
   }, SLOW);
 
   it("says nothing for a run of some layers, or without since", async () => {

@@ -332,7 +332,7 @@ import {
   markRecords,
   unstagedIds,
 } from "./codebase-extract-records.js";
-import { settleUndecided } from "../../core/extraction-summary.js";
+import { forgetFiles, settleUndecided } from "../../core/extraction-summary.js";
 import { askedEntries, limitBlock, limitDetection, limitHeld, limitRange, limitSentence, readBefore, sameLimit, type RangeLimit } from "./codebase-extract-limit.js";
 import {
   changesetForRun,
@@ -5225,10 +5225,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           await writeCardsRecord(projectRoot, changeset.id!, stored);
           if (wasPending) await rm(path.join(extractDir(projectRoot), PENDING_FILE), { force: true });
         }
-        if (!preview && changeset?.status === "staged") {
-          if (cleared) await settleUndecided(projectRoot, changeset.id!, null);
-          else if (settledNow.length) await settleUndecided(projectRoot, changeset.id!, settledNow);
-        }
+        if (!preview && cleared) await forgetFiles(projectRoot);
+        else if (!preview && settledNow.length && changeset?.status === "staged") await settleUndecided(projectRoot, changeset.id!, settledNow);
         if (unstaged.length || unstagedRels.length) await reloadModel(args.rootPath);
         // Each reject item's result, in the shape of the other batch writes (batch-result.ts): counts
         // over the whole call, and in full only the items that did nothing. A preview's say what a

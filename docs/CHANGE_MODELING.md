@@ -540,7 +540,7 @@ commit` and the viewer's `POST /api/changesets/:id/commit` run, on a fresh read 
 ### Settling what a landed record left
 
 A landed plan's as-built record is fixed. What it lists in `recordedNotInModel` and `leftUndecided` is
-settled in one of two ways, after reading the code:
+settled in one of two ways, after reading the code (the second needs the code indexed in that checkout):
 
 - It is an element: add it in a new plan and land that.
 - It is not: call `codebase_extract` with only
@@ -764,7 +764,8 @@ says how to ask for the other.
   the run didn't read, and a listed file's `read` says which: a `rangeOnly` file with `read: true` was
   read and adds nothing. A record without `files` (from dr 0.25.0 or earlier, a run with no `since` or
   of some layers, or one whose rejection was cleared since) says neither, and is credited as before.
-  The CI check lists the same, and only reports it: its limit counts commits, which this doesn't change. A `package.json` or `plugin.json` change that only moves `version` is
+  `scripts/dr-model-check.mjs drift` prints the same list. It never changes a PR's verdict, but a file held
+  back this way loses its credit, so commits that changed it after the landing count again. A `package.json` or `plugin.json` change that only moves `version` is
   not drift (`versionOnly`, #2624). An
   as-built landing that isn't committed yet shows as `uncommittedReconciliation`, and
   drift counts from it once `documentation-robotics/` is committed. A model with no stamp (from

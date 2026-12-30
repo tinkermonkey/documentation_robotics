@@ -17,7 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - **A kept as-built record says what became of each file, and a later "not an element" is kept (#2695).**
-  - The record's `extraction.json` names the symbols a `since` run left undecided and the files it read nothing from (`files`). Once its plan lands, `project_status` (`codeDrift.leftUndecided`, `list: "leftUndecided"`) and the CI model check list those symbols and count their files as drift. `coveredByVerifiedPlans.notRead` counts the covered files nobody read, and `read` on a listed file tells "read, adds nothing" from "not read". The CI check only reports them: its limit counts commits. Records written before read as they did.
+  - The record's `extraction.json` names the symbols a `since` run left undecided and the files it read nothing from (`files`). Once its plan lands, `project_status` (`codeDrift.leftUndecided`, `list: "leftUndecided"`) and `scripts/dr-model-check.mjs drift` list those symbols and count their files as drift. `coveredByVerifiedPlans.notRead` counts the covered files nobody read, and `read` on a listed file tells "read, adds nothing" from "not read". No PR's verdict changes. Records written before read as they did.
   - After the landing, `codebase_extract` with only `reject: [{card: "<file>#<symbol>", keep: true, reason}]` settles a symbol or a recorded element that is not one, also when its code is gone. The judgement is a rule in `extraction-rules.yaml`: commit it. A later record that names the symbol is listed again.
   - `recordedNotInModel` entries name their `symbols`.
 - **A `codebase_extract` run says what it left out and why (#2800, #2789, #2790).**

@@ -12,7 +12,7 @@
  * nothing from (`files`, #2695), which drift reads once the record's plan has landed (core/drift-rule.ts).
  */
 
-import { access, readFile } from "node:fs/promises";
+import { access, readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import type { RangeFile } from "../analyzers/range-coverage.js";
 import { atomicWrite } from "../utils/file-io.js";
@@ -70,7 +70,6 @@ export interface SummarySource {
   candidateDeletes?: string[];
   suggestedLinks?: Array<{ key: string }>;
   suggestedDeletes?: string[];
-  limitedTo?: unknown;
   cards?: Array<{ file: string | null; symbol: string; changedInRange?: boolean; checkAgain?: unknown }>;
   rangeOnly?: boolean;
   lists?: Record<string, unknown[]>;
@@ -86,7 +85,7 @@ function filesOfRun(record: SummarySource): ExtractionSummary["files"] {
     if (!card.file || (record.rangeOnly && !card.changedInRange && !card.checkAgain)) continue;
     undecided.set(card.file, (undecided.get(card.file) ?? new Set()).add(card.symbol));
   }
-  const read = new Set(["carded", "read", "deleted", ...(record.limitedTo ? ["outsidePass"] : [])]);
+  const read = new Set(["carded", "read", "deleted"]);
   return {
     undecided: [...undecided].sort(([a], [b]) => (a < b ? -1 : 1)).map(([file, symbols]) => ({ file, symbols: [...symbols].sort() })),
     notRead: range.filter((f) => !read.has(f.status)).map((f) => f.file).sort(),
@@ -147,19 +146,32 @@ export async function writeExtractionSummary(rootPath: string, record: SummarySo
   await atomicWrite(file, JSON.stringify(summarize(record, undefined, files), null, 2) + "\n");
 }
 
-/**
- * Takes symbols decided without a run (a `reject` alone) out of the undecided ones in a staged changeset's summary. With
- * null, forgets what it says of its files (a decision was cleared): unknown until the next run, never all decided.
- */
-export async function settleUndecided(rootPath: string, changesetId: string, decided: Array<{ file: string | null; symbol: string }> | null): Promise<void> {
+/** Takes symbols decided without a run (a `reject` alone) out of the undecided ones in a staged changeset's summary. */
+export async function settleUndecided(rootPath: string, changesetId: string, decided: Array<{ file: string | null; symbol: string }>): Promise<void> {
   const summary = await readExtractionSummary(rootPath, changesetId);
   if (!summary?.files) return;
-  const { files, ...rest } = summary;
-  const gone = new Set(decided?.map((d) => `${d.file}#${d.symbol}`));
+  const { files } = summary;
+  const gone = new Set(decided.map((d) => `${d.file}#${d.symbol}`));
   const undecided = files.undecided
     .map((entry) => ({ ...entry, symbols: entry.symbols.filter((symbol) => !gone.has(`${entry.file}#${symbol}`)) }))
     .filter((entry) => entry.symbols.length > 0);
-  await atomicWrite(summaryPath(rootPath, changesetId), JSON.stringify({ ...rest, ...(decided ? { files: { ...files, undecided } } : {}) }, null, 2) + "\n");
+  await atomicWrite(summaryPath(rootPath, changesetId), JSON.stringify({ ...summary, files: { ...files, undecided } }, null, 2) + "\n");
+}
+
+/**
+ * Forgets what every staged changeset's summary says of its files, once a decision is cleared: decisions are the
+ * checkout's, so any of them may rest on it. Unknown until its next run, never all decided. A landed record is fixed.
+ */
+export async function forgetFiles(rootPath: string): Promise<void> {
+  const changesets = path.join(rootPath, "documentation-robotics", "changesets");
+  for (const id of await readdir(changesets).catch(() => [])) {
+    const summary = await readExtractionSummary(rootPath, id);
+    if (!summary?.files) continue;
+    const metadata = await readFile(path.join(changesets, id, "metadata.yaml"), "utf-8").catch(() => "");
+    if (!/^status:\s*["']?staged\b/m.test(metadata)) continue;
+    const { files: _files, ...rest } = summary;
+    await atomicWrite(summaryPath(rootPath, id), JSON.stringify(rest, null, 2) + "\n");
+  }
 }
 
 /** The summary committed with a changeset; null when it has none or it can't be read. */

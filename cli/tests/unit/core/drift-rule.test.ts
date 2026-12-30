@@ -596,6 +596,12 @@ describe("one drift rule for project_status and the CI check (#2352)", () => {
       git(repo.cwd, "rm", "-q", "cli/src/open.ts");
       git(repo.cwd, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "gone");
       expect((await both(repo)).leftUndecided).toEqual([]);
+      // A clone without the commit the record read, as a squash merge leaves it, answers the same.
+      const meta = path.join(repo.cwd, RECORDS, "changeset-as-built/metadata.yaml");
+      writeFileSync(meta, readFileSync(meta, "utf-8").replace(/codeCommit: .*/, `codeCommit: ${"a".repeat(40)}`));
+      git(repo.cwd, "add", "-A");
+      git(repo.cwd, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "squashed");
+      expect((await both(repo)).leftUndecided).toEqual([]);
     });
 
     it("reads the files of a project in a folder of its repository", async () => {
@@ -638,6 +644,7 @@ describe("one drift rule for project_status and the CI check (#2352)", () => {
       expect(rule("      file: a.ts\n      symbol: ^\\w$")).toEqual([]);
       expect(rule("      files: a.ts\n      symbol: ^a$")).toEqual([]);
       expect(rule(exact, "as: none")).toEqual([]);
+      expect(rule(exact, "as: none\n    decided:\n      at: 2026")).toEqual([]);
       expect(rule(exact, `as: data-model.objectschema\n    decided:\n      at: ${at}`)).toEqual([]);
       expect(notElementRules(undefined)).toEqual([]);
     });

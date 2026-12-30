@@ -280,7 +280,7 @@ export function notElementRules(yaml: string | undefined): NotElementRule[] {
     }
     const where = [...fields.keys()].filter((name) => name.startsWith("where."));
     const [file, symbol, at] = [fields.get("where.file"), exactSymbol(fields.get("where.symbol")), fields.get("decided.at")];
-    if (fields.get("as") === "none" && where.length === 2 && file && symbol && at) out.push({ file, symbol, at });
+    if (fields.get("as") === "none" && where.length === 2 && file && symbol && /^\d{4}-\d\d-\d\d/.test(at ?? "")) out.push({ file, symbol, at: at! });
   }
   return out;
 }
@@ -556,14 +556,17 @@ async function symbolsLeftUndecided(git: DriftGit, records: readonly PlanRecord[
   const out = new Map<string, LeftUndecided>();
   for (const record of records) {
     if (!record.landing) continue; // landed before the count's start: the baseline accounts for it
+    if (!record.files?.undecided.length) continue;
     const added = indexModel(record.adds).sources;
-    for (const { file, symbols } of record.files?.undecided ?? []) {
+    // Undefined when the clone lacks the commit the record read (a squash merge leaves it out): any file may differ then.
+    const changed = (await git(["diff", "--name-only", "--no-renames", "-z", record.codeCommit, options.head, "--"]))?.split("\0");
+    for (const { file, symbols } of record.files.undecided) {
       if (record.limitedTo && !record.limitedTo.has(file)) continue;
       let left = symbols.filter((symbol) => {
         const key = sourceKey(file, symbol);
         return !model.sources.has(key) && !added.has(key) && !judgedSince(options.notElements ?? [], record, file, symbol);
       });
-      if (left.length > 0 && (await git(["diff", "--name-only", "--no-renames", record.codeCommit, options.head, "--", file]))) {
+      if (left.length > 0 && (!changed || changed.includes(file))) {
         const text = await git(["show", `${options.head}:${file}`]);
         const gone = text === undefined && (await git(["ls-tree", "--name-only", options.head, "--", file])) === "";
         // A test's title or a route is not always in the text as it is written, so one not found there is still listed.
