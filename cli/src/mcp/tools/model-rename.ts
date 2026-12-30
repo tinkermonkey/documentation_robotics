@@ -19,7 +19,7 @@ import { ChangesetGraph } from "../../core/changeset-graph.js";
 import { changedFields } from "../../core/changeset-summary.js";
 import type { Changeset, StagedChange } from "../../core/changeset.js";
 import { Element } from "../../core/element.js";
-import { asItLands, isElementRecord, landingConflicts, readLandingMerges, unsentFields, isThirdElement, THIRD_ELEMENT_HINT } from "../../core/landing-merge.js";
+import { asItLands, createdAt, fieldsOf, isElementRecord, landingConflicts, mergeStagedChange, takeFields, readLandingMerges, unsentFields, isUnclear, UNCLEAR_HINT } from "../../core/landing-merge.js";
 import { Layer } from "../../core/layer.js";
 import type { Model } from "../../core/model.js";
 import { MutationHandler } from "../../core/mutation-handler.js";
@@ -107,14 +107,10 @@ function restoringUpdate(base: Element, before: Record<string, unknown>, renamed
   return [{ type: "update", elementId: base.path || base.id, layerName, before, after, ...(renamedFrom ? { renamedFrom } : {}) }];
 }
 
-/** When the element in a snapshot was created. */
-function createdAt(snapshot: Record<string, unknown> | undefined): unknown {
-  return (snapshot?.metadata as { created_at?: unknown } | undefined)?.created_at;
-}
-
 /**
  * The element whose content the changeset holds under an id, as the plan found it: what a rename recorded
- * (`renamedFrom`), else the model's own element there (`base`, which `held` edits). Undefined when the
+ * (`renamedFrom`), else the model's own element there (`base`, which `held` edits), with the values the base
+ * gave it since: the view the rename copies has them, and they are no change of the plan's. Undefined when the
  * changeset can't say: an add with none is an element the plan makes, or one an older version renamed, and
  * an update whose two sides were created at different times is an older version's, of an element that took the id.
  */
@@ -125,7 +121,9 @@ function sourceOf(held: StagedChange | undefined, base: Record<string, unknown> 
   if (landing.type !== "update") return undefined;
   const found = isElementRecord(landing.before) ? landing.before : base;
   const made = createdAt(landing.after);
-  return made === undefined || made === createdAt(found) ? found : undefined;
+  if (made !== undefined && made !== createdAt(found)) return undefined;
+  if (!found || !base || found === base) return found;
+  return takeFields(found, fieldsOf(base), mergeStagedChange(landing, base).base);
 }
 
 /**
@@ -133,14 +131,14 @@ function sourceOf(held: StagedChange | undefined, base: Record<string, unknown> 
  * a new element, which has no base to conflict with, so the changeset's value would land unsaid (#2732).
  */
 async function assertNoConflict(base: Parameters<typeof readLandingMerges>[0], active: Changeset, ids: ReadonlySet<string>, id: string, newId: string): Promise<void> {
-  const conflicts = landingConflicts(await readLandingMerges(base, active)).filter((c) => ids.has(c.elementId));
+  const conflicts = landingConflicts(await readLandingMerges(base, active)).filter((c) => ids.has(c.elementId) && !c.moves);
   if (conflicts.length === 0) return;
   const fields = [...new Set(conflicts.flatMap((c) => c.conflicts))];
   throw new CLIError(
-    `${id} was not renamed: the changeset and the base both changed ${fields.map((f) => `'${f}'`).join(", ")}. ` +
+    `${id} was not renamed: ${conflicts.find(isUnclear)?.unclear ?? `the changeset and the base both changed ${fields.map((f) => `'${f}'`).join(", ")}`}. ` +
       "Anything else this call set is staged.",
     ErrorCategory.USER,
-    conflicts.every(isThirdElement) ? [`First ${THIRD_ELEMENT_HINT}.`] : [
+    conflicts.every(isUnclear) ? [`First ${UNCLEAR_HINT}.`] : [
       `Read the base's value (model_show with base: true; changeset_show, when a changeset this one depends on changed it), send the value that should stand again whole (model_update), then send newId: "${newId}".${unsentFields(fields)}`,
     ]
   );
@@ -217,7 +215,7 @@ export async function renameElementId(model: Model, layerName: string, element: 
       const now = deletedTarget.toJSON() as unknown as Record<string, unknown>;
       // The element as the plan first found it: an update staged before the delete has it.
       const first = staged.find((c) => (c.type === "update" || c === deletion) && targetIds.has(c.elementId) && isElementRecord(c.before));
-      const found = first?.before ?? now;
+      const found = (first && asItLands(first, now).before) ?? now;
       const isAnother = source ? source.id !== found.id && source.id !== deletedTarget.id : createdAt(held?.after) !== createdAt(found);
       if (isAnother) {
         // An element the plan makes is known by the stored id its add gives it; an older version's update has

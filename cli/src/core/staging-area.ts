@@ -801,7 +801,7 @@ export class StagingAreaManager {
    */
   async amendInPlace(
     changesetId: string,
-    amendments: Array<{ index: number; elementId: string; layerName: string; after: Record<string, unknown>; before?: Record<string, unknown> }>
+    amendments: Array<{ index: number; elementId: string; layerName: string; after: Record<string, unknown>; before?: Record<string, unknown>; renamedFrom?: Record<string, unknown> }>
   ): Promise<number[]> {
     if (amendments.length === 0) return [];
     this.validateChangesetId(changesetId);

@@ -427,13 +427,24 @@ supposed to confirm it, and git already shows everything that changed.
   with both values. `onConflict` changes nothing there. An element that takes an id keeps its own stored id (UUID) when it lands, so a later
   landing can tell which element the base has (while the model still holds it under its old id too, it gets one made from the two);
   a relationship that named the replaced element by its UUID names the id instead. Once that is the one that took the id (a slice of the plan landed it), the update is an
-  edit of it, compared with `renamedFrom`, and merged or refused as any other. When the base has an element there that is known to be
-  neither of the two (a third, or one of them that got there another way, with a new UUID), the landing is refused and says to unstage the changes to the two elements and the links the rename moved, then stage again
-  what is still to do. `changeset_show` marks the update `(another element takes this id)`. A link the base gave the replaced element
+  edit of it, compared with `renamedFrom`, and merged or refused as any other. `changeset_show` marks the update `(another element takes this id)`. A link the base gave the replaced element
   stays on the id, and is named when the changeset has a base index (`linked-in-base`, or beside the edit in its `consequence`). Undoing the rename
-  puts the element back with the base's edits to it. A changeset staged before 0.26.0 has no `renamedFrom`, so its update merges as an edit, as before; so does one a
-  0.25.0 dr writes to, since it drops the field from the whole changeset. A replacement a 0.25.0 dr landed left the element the replaced one's
-  stored id, so it still reads as the replaced one.
+  puts the element back with the base's edits to it. An older dr reads a changeset with `renamedFrom` without it, and one that writes to the changeset drops it from
+  every change: the update then merges as an edit there.
+- A landing never puts an edit on an element it was not made to, nor drops one the base made to an element the plan moves (#2775). It is refused, whatever
+  `onConflict` says, and writes nothing, when:
+  - the plan edits or deletes an element whose id the base has given to another. The stored ids tell, with the name or the place the first one has now: an
+    element the base deleted and made again under the same name counts as the same one.
+  - the plan moves an element (a swap, a rename onto a taken id or to a free one) that the base has edited since, or moved elsewhere.
+    A rename to a free id is known by the name and creation time its delete and its add share, so one whose name the plan changed too is not:
+    the drift lists the base's edit beside the delete, and the landing goes ahead.
+  - the plan gives the id to another element, and the base's could be either of the two or a third. So it is when a 0.25.0 dr landed a
+    replacement, which left the element the replaced one's stored id, or when the update was staged before 0.26.0 and has no `renamedFrom`, its two sides
+    were created at different times and the base edited the element since.
+
+  The refusal, and `unclear` in the drift's `merge`, name both elements. To settle it, read them (`model_show` with `base: true`), unstage the
+  plan's changes to those ids and the links a rename moved (`changeset_unstage`), and stage again what is still to do.
+
 - A plan that lands after the slices built from it lands with `onConflict: "keep-base"`
   (`changeset_commit` and `changeset_commit_preview`, parts and `changesets: [...]` included;
   `dr changeset commit --on-conflict keep-base`; off by default, and not offered by the viewer's Apply).

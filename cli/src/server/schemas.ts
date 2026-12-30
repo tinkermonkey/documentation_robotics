@@ -714,7 +714,7 @@ const ChangesetOverlappingSchema = (description: string) => z.object({
     merge: z.object({
       plan: z.array(z.string()).describe('Fields only the plan changed: the plan\'s value lands on the base\'s element'),
       base: z.array(z.string()).describe('Fields only the base changed: the base\'s value stays'),
-      conflicts: z.array(z.string()).describe('Fields both changed to different values: a commit is refused (409) until the plan\'s change to them is restaged on the base\'s. With dropped, the base has an element there that is not known to be the one replaced or the one that took the id, and these are the fields where the two differ. Fields are the element\'s top-level keys, and each key of attributes as attributes.<key>'),
+      conflicts: z.array(z.string()).describe('Fields both changed to different values: a commit is refused (409) until the plan\'s change to them is restaged on the base\'s. With dropped, nothing says for certain which element the base has there, and these are the fields where the two differ. Fields are the element\'s top-level keys, and each key of attributes as attributes.<key>'),
       kept: keptFieldsSchema('To land the plan\'s, send the field again in the changeset before it is committed'),
       conflicting: z.array(z.object({
         field: z.string(),
@@ -722,6 +722,8 @@ const ChangesetOverlappingSchema = (description: string) => z.object({
         plan: z.string().nullable(),
       })).optional().describe('Each field of conflicts with both values, shortened, null when none'),
       dropped: droppedFieldsSchema,
+      unclear: z.string().optional()
+        .describe('Only when elements were moved or replaced and landing would put an edit on one it was not made to, or lose one: which, in words. A commit is refused (409), with onConflict: keep-base too, until the changes to them are unstaged and staged again'),
     }).optional().describe('On a changed-in-base update that recorded what it was made on: how a commit merges it onto the base\'s edit, by field'),
   })),
   relationships: z.array(z.object({

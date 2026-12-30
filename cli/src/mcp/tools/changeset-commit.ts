@@ -42,7 +42,7 @@ import { z } from "zod";
 import { changesetArgument } from "../argument-vocabulary.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { Model } from "../../core/model.js";
-import { conflictsOfOverlaps, isThirdElement, keptHint, LandingConflictError, mergeSummary, mergedFields, ON_CONFLICT, type OnConflict, readChangesKeepingBase } from "../../core/landing-merge.js";
+import { conflictsOfOverlaps, isUnclear, keptHint, LandingConflictError, mergeSummary, mergedFields, ON_CONFLICT, type OnConflict, readChangesKeepingBase } from "../../core/landing-merge.js";
 import { AnnotationStore } from "../../core/annotation-store.js";
 import type { Changeset } from "../../core/changeset.js";
 import { countStagedChanges, type StagedCounts } from "../../core/changeset-summary.js";
@@ -353,7 +353,7 @@ export function refusal(message: string, suggestions: string[]): CLIError {
 function commitError(error: unknown, name: string, part = false): CLIError {
   if (error instanceof CLIError) return error;
   if (error instanceof LandingConflictError) {
-    return new CLIError(`Changeset '${name}' was not committed. ${error.message}`, ErrorCategory.USER, error.conflicts.every(isThirdElement) ? [] : [
+    return new CLIError(`Changeset '${name}' was not committed. ${error.message}`, ErrorCategory.USER, error.conflicts.every(isUnclear) ? [] : [
       `changeset_commit_preview with changeset: "${name}"${part ? ", the same ids, milestone or withSourceReference" : ""} and onConflict: "keep-base" shows what lands when the base's value stays for the conflicting fields`,
       `model_show with base: true on each element named above, then model_update the conflicting fields with the values that should stand`,
       `changeset_brief with changeset: "${name}" and sections: ["drift"] lists the conflicts and what else the base changed`,
@@ -1056,8 +1056,8 @@ export const changesetCommitTool: McpToolDefinition<typeof inputSchema> = {
     "landed). Validation errors the changeset introduces refuse it, as do changeset-only sessions (DrBot) and " +
     "verification and upgrade records. Drift does not, with one exception: a drifted changeset lands, and the result says what the base " +
     "overlapped and what landing did about it (force is ignored). An update to an element the base edited after the plan was " +
-    "staged lands only the fields the plan changed, on the base's edit (one that gives the element's id to another lands whole: droppedFromBase); it is refused, naming the fields and writing nothing, only when " +
-    "the plan and the base both changed the same field (send that field again with model_update: it is then read as changed from the base's value). " +
+    "staged lands only the fields the plan changed, on the base's edit (one that gives the element's id to another lands whole: droppedFromBase); it is refused, writing nothing, only when an edit would reach another element than its own " +
+    "(elements moved or replaced since; the refusal says how to settle it), or the plan and the base both changed the same field (send that field again with model_update: it is then read as changed from the base's value). " +
     "onConflict: \"keep-base\" lands it instead, keeping the base's value for those fields only and landing the plan's others, as a plan landing after " +
     "the slices built from it should. A changeset's dependsOn must have landed, or come " +
     "earlier in the same call: otherwise it is refused before anything lands. With several changesets the result also " +

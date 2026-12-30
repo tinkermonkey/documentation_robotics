@@ -30,7 +30,7 @@ import { BASE_INDEX_IGNORE, writeBaseIndexIgnore } from "./changeset-base-index-
 import { BaseSnapshotManager, CONTENT_SNAPSHOT_PREFIX, isContentSnapshot } from "./base-snapshot-manager.js";
 import { ChangesetGraph, elementFromRecord, relationshipKey, type GraphElement } from "./changeset-graph.js";
 import type { Model } from "./model.js";
-import { elementAt, isElementRecord, isThirdElement, KEEP_BASE_HINT, keptHint, mergeSummary, readLandingMerges, unsentFields, type FieldMerge, type KeptField, type LandingMerge, type OnConflict, THIRD_ELEMENT_HINT } from "./landing-merge.js";
+import { elementAt, isElementRecord, isUnclear, KEEP_BASE_HINT, keptHint, mergeSummary, readLandingMerges, unsentFields, type FieldMerge, type KeptField, type LandingMerge, type OnConflict, UNCLEAR_HINT } from "./landing-merge.js";
 
 export const BASE_INDEX_FILE = "base-index.json";
 
@@ -195,13 +195,12 @@ export function overlapConsequence(
 
 /** What landing does about an update the base edited, by field (#2072): the consequence and how to resolve it. */
 export function mergeConsequence(merge: FieldMerge): { consequence: string; resolve: string } {
-  if (isThirdElement(merge)) {
+  if (isUnclear(merge)) {
     return {
       consequence:
-        "The plan gives this element's id to another element, and the base now has an element there that is not known to be the one the plan " +
-        "replaces or the one that takes its id: " +
-        "landing is refused, and writes nothing.",
-      resolve: `First ${THIRD_ELEMENT_HINT}.`,
+        `Elements were moved or replaced: ${merge.unclear}. Landing would put an edit on an element it was not made to, or lose one, ` +
+        "so it is refused, and writes nothing.",
+      resolve: `First ${UNCLEAR_HINT}.`,
     };
   }
   if (merge.dropped) {
@@ -263,8 +262,9 @@ async function readMerges(
       const id = graph.resolve(merge.elementId);
       if (!graph.dependencyElementIds.has(id)) flag(id);
     }
-    for (const entry of elements.filter(({ reason }) => reason === "changed-in-base")) {
+    for (const entry of elements) {
       const mine = merges.filter((m) => graph.resolve(m.elementId) === entry.id);
+      if (entry.reason !== "changed-in-base" && !mine.some(isUnclear)) continue;
       if (mine.length === 0) {
         // The base has the element that took the id, just as the plan gave it: it is no edit of the one replaced (#2775).
         const taking = changeset.changes.find((c) => c.renamedFrom && c.type === "update" && graph.resolve(c.elementId) === entry.id);
@@ -275,7 +275,7 @@ async function readMerges(
       // A delete (or an add) of the element beside its updates is not a field merge: the delete
       // takes the base's edit with the element, so the overlap keeps its own consequence.
       const staged = changeset.changes.filter((c) => graph.resolve(c.elementId) === entry.id);
-      if (staged.some((c) => c.type !== "update")) continue;
+      if (staged.some((c) => c.type !== "update") && !mine.some(isUnclear)) continue;
       const merge: FieldMerge = {
         plan: [...new Set(mine.flatMap((m) => m.plan))].sort(),
         base: [...new Set(mine.flatMap((m) => m.base))].sort(),
@@ -296,6 +296,7 @@ async function readMerges(
           ? { conflicting: [...new Map(mine.flatMap((m) => m.conflicting ?? []).map((k) => [k.field, k])).values()] }
           : {}),
         ...(mine.some((m) => m.dropped) ? { dropped: mine.flatMap((m) => m.dropped ?? []) } : {}),
+        ...mine.filter(isUnclear).map(({ unclear }) => ({ unclear })).at(-1),
       };
       Object.assign(entry, { merge, ...mergeConsequence(merge) });
     }
@@ -532,9 +533,12 @@ export async function ignoreRecordBaseIndex(rootPath: string, changesetId: strin
 /** The fields `contentHash` leaves out that a landing merges all the same. */
 const UNHASHED = new Set(["accepted_gaps", "references"]);
 
-/** The merges that keep the base's edit to a field the content hash does not see, or conflict on one: an overlap too. */
+/**
+ * The merges that keep the base's edit to a field the content hash does not see, or conflict on one: an overlap too.
+ * So is one that is unclear, which may be refused at an id the base did not touch.
+ */
 export function unhashedMerges(merges: LandingMerge[]): LandingMerge[] {
-  return merges.filter((merge) => [...merge.base, ...merge.conflicts, ...(merge.dropped ?? []).map((d) => d.field)].some((field) => UNHASHED.has(field)));
+  return merges.filter((merge) => merge.unclear || [...merge.base, ...merge.conflicts, ...(merge.dropped ?? []).map((d) => d.field)].some((field) => UNHASHED.has(field)));
 }
 
 export function contentHash(element: GraphElement): string {

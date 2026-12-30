@@ -32,7 +32,7 @@
 
 import type { Changeset, StagedChange } from "./changeset.js";
 import { ChangesetGraph } from "./changeset-graph.js";
-import { sameField } from "./landing-merge.js";
+import { asItLands, sameField } from "./landing-merge.js";
 import type { Model } from "./model.js";
 import type { StagingAreaManager } from "./staging-area.js";
 import { readStagedSourceReference, setStagedSourceReference } from "./staged-source-reference.js";
@@ -51,7 +51,7 @@ export interface AdoptionResult {
   unknownIds?: string[];
 }
 
-type Amendment = { index: number; elementId: string; layerName: string; after: Record<string, unknown>; before?: Record<string, unknown> };
+type Amendment = { index: number; elementId: string; layerName: string; after: Record<string, unknown>; before?: Record<string, unknown>; renamedFrom?: Record<string, unknown> };
 
 export interface AdoptionOptions {
   /** Planned element ids (dotted id, path or UUID) whose probable matches the caller confirmed. */
@@ -125,9 +125,12 @@ export async function plannedReferences(model: Model, graph: ChangesetGraph, pla
     const id = graph.resolve(change.elementId);
     if (change.type === "delete") set.delete(id);
     if ((change.type !== "add" && change.type !== "update") || !change.after) continue;
-    const after = readStagedSourceReference(change.after);
+    // Once the base has the element that took the id, the update is an edit of that one (#2775).
+    const landsOn = change.renamedFrom && (await model.getVirtualProjectionEngine().projectDependencies(model, planned, change.layerName))?.getElement(id);
+    const lands = landsOn ? asItLands(change, landsOn.toJSON() as unknown as Record<string, unknown>) : change;
+    const after = readStagedSourceReference(lands.after);
     // One that replaces the element (`renamedFrom`) lands whole, its reference or the lack of one included (#2775).
-    const sets = change.type === "add" || !!change.renamedFrom || (after.present && !sameField(readStagedSourceReference(change.before).value, after.value));
+    const sets = change.type === "add" || !!lands.renamedFrom || (after.present && !sameField(readStagedSourceReference(lands.before).value, after.value));
     if (sets) set.set(id, after.value);
   }
   const references = new Map<string, PlannedReference>();
@@ -144,18 +147,20 @@ export async function plannedReferences(model: Model, graph: ChangesetGraph, pla
 }
 
 /**
- * The amendment that gives a planned element a reference. Where the plan set none before, the update's
- * `before` is brought up to the base's reference too, so landing reads the change as the plan's alone.
+ * The amendment that gives a planned element a reference. Where the plan set none before, what the landing
+ * compares the update with (its `before`, or `renamedFrom` once the base has the element that took the id) is
+ * brought up to the base's reference too, so landing reads the change as the plan's alone.
  */
 function referenceAmendment(changes: StagedChange[], planned: PlannedReference, after: Record<string, unknown>, reference: SourceReference): Amendment {
   const { change } = planned;
   setStagedSourceReference(after, reference);
-  let before: Record<string, unknown> | undefined;
-  if (planned.fromBase && change.type === "update" && change.before) {
-    before = structuredClone(change.before);
-    setStagedSourceReference(before, planned.reference);
+  const side = change.renamedFrom ? "renamedFrom" : "before";
+  let found: Record<string, unknown> | undefined;
+  if (planned.fromBase && change.type === "update" && change[side]) {
+    found = structuredClone(change[side]);
+    setStagedSourceReference(found, planned.reference);
   }
-  return { index: changes.indexOf(change), elementId: change.elementId, layerName: change.layerName, after, ...(before ? { before } : {}) };
+  return { index: changes.indexOf(change), elementId: change.elementId, layerName: change.layerName, after, ...(found ? { [side]: found } : {}) };
 }
 
 /**

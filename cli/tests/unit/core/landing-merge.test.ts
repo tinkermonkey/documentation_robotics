@@ -227,6 +227,16 @@ describe("landingMerges", () => {
     expect(landingMerges([add, change], () => undefined)).toEqual([]);
   });
 
+  it("refuses an older version's update whose two sides are different elements, once the base edited the one there (#2775)", () => {
+    const made = (day: number) => ({ metadata: { created_at: `2026-01-0${day}T00:00:00Z` } });
+    const replaces = update(element(made(1)), element({ ...made(2), name: "taker" }), 0);
+    const [merge] = landingConflicts(landingMerges([replaces], () => element({ ...made(1), description: "base" }), "keep-base"));
+    expect(merge.conflicts).toEqual(["description", "name"]);
+    expect(merge.unclear).toContain('with "taker"');
+    // Nothing of the base's to lose: it lands.
+    expect(landingMerges([replaces], () => element(made(1)))).toEqual([]);
+  });
+
   it("names every element and field in the refusal", () => {
     const merges = landingMerges([update(element(), element({ description: "plan", name: "plan" }), 0)], () =>
       element({ description: "base", name: "base" })

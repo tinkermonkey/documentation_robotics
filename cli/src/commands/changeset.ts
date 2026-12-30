@@ -5,7 +5,7 @@
 import ansis from "ansis";
 import { Model } from "../core/model.js";
 import { StagingAreaManager } from "../core/staging-area.js";
-import { conflictMessage, conflictsOfOverlaps, isThirdElement, keptHint, mergedFields, mergeSummary, ON_CONFLICT, type OnConflict } from "../core/landing-merge.js";
+import { conflictMessage, conflictsOfOverlaps, isUnclear, keptHint, mergedFields, mergeSummary, ON_CONFLICT, type OnConflict } from "../core/landing-merge.js";
 import { landsEmpty } from "../core/reconciliation.js";
 import { landingLeftBehind } from "../core/landing-left-behind.js";
 import { landingTestsWithoutSketch } from "../core/landing-tests-without-sketch.js";
@@ -378,7 +378,7 @@ export async function landsOverOverlaps(
   const overlapping = report.isDrifted && report.described ? report.described.overlapping.elements : [];
   const conflicts = conflictsOfOverlaps(overlapping);
   if (conflicts.length > 0) {
-    throw new CLIError(`Changeset '${changeset.name}' was not committed. ${conflictMessage(conflicts)}`, ErrorCategory.USER, conflicts.every(isThirdElement) ? [] : [
+    throw new CLIError(`Changeset '${changeset.name}' was not committed. ${conflictMessage(conflicts)}`, ErrorCategory.USER, conflicts.every(isUnclear) ? [] : [
       `dr changeset commit "${changeset.name}" --on-conflict keep-base lands it keeping the base's value for those fields`,
       `Or read each element in the base (dr changeset deactivate, then dr show <id>), then dr changeset activate "${changeset.name}" and send the named fields again, whole (dr update), with the values that should stand`,
       "--force does not land a field both sides changed: the plan's value would delete the base's edit",

@@ -299,11 +299,11 @@ components:
                         description:
                           "Fields both changed to different values: a commit is refused (409)
                           until the plan's change to them is restaged on the
-                          base's. With dropped, the base has an element there
-                          that is not known to be the one replaced or the one
-                          that took the id, and these are the fields where the
-                          two differ. Fields are the element's top-level keys,
-                          and each key of attributes as attributes.<key>"
+                          base's. With dropped, nothing says for certain which
+                          element the base has there, and these are the fields
+                          where the two differ. Fields are the element's
+                          top-level keys, and each key of attributes as
+                          attributes.<key>"
                       kept:
                         type: array
                         items:
@@ -377,6 +377,14 @@ components:
                         description:
                           "Only when the plan gave the element's id to another element: the
                           base's edits to the one it replaced, which go with it"
+                      unclear:
+                        type: string
+                        description:
+                          "Only when elements were moved or replaced and landing would put an
+                          edit on one it was not made to, or lose one: which, in
+                          words. A commit is refused (409), with onConflict:
+                          keep-base too, until the changes to them are unstaged
+                          and staged again"
                     required:
                       - plan
                       - base
@@ -6029,9 +6037,8 @@ paths:
                                         "Fields both changed to different values: a commit is refused (409)
                                         until the plan's change to them is
                                         restaged on the base's. With dropped,
-                                        the base has an element there that is
-                                        not known to be the one replaced or the
-                                        one that took the id, and these are the
+                                        nothing says for certain which element
+                                        the base has there, and these are the
                                         fields where the two differ. Fields are
                                         the element's top-level keys, and each
                                         key of attributes as attributes.<key>"
@@ -6109,6 +6116,15 @@ paths:
                                         "Only when the plan gave the element's id to another element: the
                                         base's edits to the one it replaced,
                                         which go with it"
+                                    unclear:
+                                      type: string
+                                      description:
+                                        "Only when elements were moved or replaced and landing would put an
+                                        edit on one it was not made to, or lose
+                                        one: which, in words. A commit is
+                                        refused (409), with onConflict:
+                                        keep-base too, until the changes to them
+                                        are unstaged and staged again"
                                   required:
                                     - plan
                                     - base
@@ -6546,9 +6562,8 @@ paths:
                                         "Fields both changed to different values: a commit is refused (409)
                                         until the plan's change to them is
                                         restaged on the base's. With dropped,
-                                        the base has an element there that is
-                                        not known to be the one replaced or the
-                                        one that took the id, and these are the
+                                        nothing says for certain which element
+                                        the base has there, and these are the
                                         fields where the two differ. Fields are
                                         the element's top-level keys, and each
                                         key of attributes as attributes.<key>"
@@ -6626,6 +6641,15 @@ paths:
                                         "Only when the plan gave the element's id to another element: the
                                         base's edits to the one it replaced,
                                         which go with it"
+                                    unclear:
+                                      type: string
+                                      description:
+                                        "Only when elements were moved or replaced and landing would put an
+                                        edit on one it was not made to, or lose
+                                        one: which, in words. A commit is
+                                        refused (409), with onConflict:
+                                        keep-base too, until the changes to them
+                                        are unstaged and staged again"
                                   required:
                                     - plan
                                     - base
