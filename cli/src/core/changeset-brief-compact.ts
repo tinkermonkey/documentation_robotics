@@ -1502,14 +1502,14 @@ export function briefSections(brief: ChangesetBrief, sections: readonly BriefSec
           notes.push("The description names no element id that the plan changes nothing for.");
           break;
         }
-        const kept = { unchanged: mentions.unchanged.filter(keep), notInModel: mentions.notInModel.filter(keep) };
+        // Never narrowed: the finding is about the plan's description, and none of these is a changed element.
         if (full) {
-          out.descriptionMentions = kept;
+          out.descriptionMentions = mentions;
           break;
         }
-        for (const [key, ids] of Object.entries(kept)) lists.push({ key: `${name}.${key}`, section: name, total: ids.length });
+        for (const [key, ids] of Object.entries(mentions)) lists.push({ key: `${name}.${key}`, section: name, total: ids.length });
         renderers.push((n) => {
-          out.descriptionMentions = compactMentions(kept, n, offset);
+          out.descriptionMentions = compactMentions(mentions, n, offset);
         });
         break;
       }

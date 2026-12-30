@@ -16,6 +16,7 @@ import { changesetCreateHandler } from "../../../src/mcp/tools/changeset-lifecyc
 import { modelUpdateHandler } from "../../../src/mcp/tools/model-update.js";
 import { relationshipAddHandler } from "../../../src/mcp/tools/relationship-tools.js";
 import { changesetBriefHandler } from "../../../src/mcp/tools/changeset-analysis-tools.js";
+import { gapAcceptHandler } from "../../../src/mcp/tools/gap-tools.js";
 
 let rootPath: string;
 
@@ -104,6 +105,22 @@ describe("changeset_brief descriptionMentions (#2710)", () => {
     expect((await brief()).descriptionMentions).toBeUndefined();
   });
 
+  it("reads ids written in markdown and against an arrow", async () => {
+    await plan(
+      `*${MISSING}* and _${PARSE}_; ${READ}->${WRITE}. Not an id: application.applicationfunction.read-* or application.applicationfunction.write*`
+    );
+
+    expect((await brief({ detail: "full" })).descriptionMentions).toEqual({ unchanged: [PARSE, READ, WRITE], notInModel: [MISSING] });
+  });
+
+  it("is not narrowed by layers or ids, which pick changed elements", async () => {
+    await plan(`See ${READ} and ${MISSING}.`);
+    await fn("export-orders");
+
+    const json = await brief({ sections: ["changes", "descriptionMentions"], layers: ["testing"] });
+    expect(json.descriptionMentions).toMatchObject({ unchanged: { count: 1, ids: [READ] }, notInModel: { count: 1, ids: [MISSING] } });
+  });
+
   it("is a section of its own, paged with a true total", async () => {
     await plan(`See ${READ}, ${WRITE} and ${MISSING}.`);
 
@@ -163,6 +180,41 @@ describe("changeset_brief peer gaps from one source file (#2814)", () => {
     await relate(added, "tests", "application.applicationfunction.step-4");
 
     expect((await brief({ detail: "full" })).gaps).toEqual([]);
+  });
+
+  it("does not tell a sketch to test a second type because its file's others test that type", async () => {
+    await plan("Add a test.");
+    await add("application", "applicationservice", "orders-api", { attributes: { serviceType: "synchronous" } });
+    const added = await sketch("case-4");
+    await relate(added, "tests", "application.applicationservice.orders-api");
+
+    const gaps = (await brief({ detail: "full" })).gaps.filter((g: any) => g.element === added);
+    expect(gaps.map((g: any) => g.connection.predicate)).toEqual(["composes"]);
+  });
+
+  it("closes a same-file gap the sketch accepts", async () => {
+    await plan("Add a test.");
+    const added = await sketch("case-4");
+    await relate(added, "tests", "application.applicationfunction.step-4");
+    const gap = { element: added, direction: "incoming", predicate: "composes", otherType: "testing.testcoveragetarget" };
+    text(await gapAcceptHandler({ ...gap, reason: "Run by hand", rootPath } as any));
+
+    const full = await brief({ detail: "full" });
+    expect(full.gaps).toEqual([]);
+    expect(full.acceptedGaps).toEqual([expect.objectContaining({ element: added, answersPeerPattern: expect.anything() })]);
+  });
+
+  it("keeps one gap in a delta when the peers that show it change", async () => {
+    await plan("Add a test.");
+    const added = await sketch("case-4");
+    await relate(added, "tests", "application.applicationfunction.step-1");
+    const before = await brief({ detail: "full" });
+    expect(before.gaps[0].detail).toContain("from the same source file");
+    await relate("testing.testcasesketch.case-2", "tests", "application.applicationfunction.step-1");
+
+    const after = await brief({ detail: "full", since: before.revisionToken });
+    expect(after.gaps.find((g: any) => g.element === added).detail).toContain("wired like this one");
+    expect(after.delta.gaps).toEqual({ opened: [], closed: [] });
   });
 
   it("counts the two kinds of peer apart, so one does not dilute the other", async () => {

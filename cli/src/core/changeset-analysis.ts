@@ -327,8 +327,9 @@ export interface BriefGap {
    * - `unconnected`: an added element with no relationships, unless every connection it is expected to
    *   have is an accepted gap (then its accepted gap says `answersUnconnected`).
    * - `missing-required`: the catalog marks a relationship from the element's type required.
-   * - `peer-pattern`: most existing elements of the same type, wired to the same neighbours,
-   *   have a connection this one lacks. The model's own convention, not a spec rule.
+   * - `peer-pattern`: most existing elements of the same type, wired to the same neighbours or
+   *   sourced from the same file, have a connection this one lacks. The model's own convention, not a
+   *   spec rule.
    * - `contradicted-accepted`: an accepted gap (decided against) that the plan wires anyway; the
    *   decision is stale or the relationship is wrong. `reopen` is the call that reopens it.
    * - `flagged`: a flagged accepted gap (#1713): a known, open gap, a red flag until the link exists.
@@ -1300,8 +1301,11 @@ export interface DescriptionMentions {
   notInModel: string[];
 }
 
-/** A whole `layer.type.name`: not part of a path or an `@model/` reference, a wildcard or a file name. */
-const NAMED_ID = /(?<![\w./@-])([a-z][a-z-]*\.[a-z]+)\.[a-z0-9-]+(?![\w<{…-]|\*(?!\*)|\.[a-z0-9*])/g;
+/**
+ * A whole `layer.type.name`, with the markdown around it allowed: not part of a path or an `@model/`
+ * reference, a placeholder, a glob or a file name. An arrow or a dash written against it ends the name.
+ */
+const NAMED_ID = /(?<![A-Za-z0-9./@-])(\*?)(([a-z][a-z-]*\.[a-z]+)\.[a-z0-9]+(?:-[a-z0-9]+)*)(?![A-Za-z0-9<{…]|_[a-z0-9]|-[a-z0-9<{…*]|\.[a-z0-9*])/g;
 
 /**
  * Full element ids of spec types only, never loose words: a description is prose, and a list that
@@ -1309,10 +1313,12 @@ const NAMED_ID = /(?<![\w./@-])([a-z][a-z-]*\.[a-z]+)\.[a-z0-9-]+(?![\w<{…-]|\
  * named as context is, which the compact forms' note says is expected.
  */
 function descriptionMentions(graph: ChangesetGraph): DescriptionMentions | undefined {
+  const description = graph.changeset.description ?? "";
   const named = new Set(
-    [...(graph.changeset.description ?? "").matchAll(NAMED_ID)]
-      .filter((match) => NODE_TYPES.has(match[1] as SpecNodeId))
-      .map((match) => match[0])
+    [...description.matchAll(NAMED_ID)]
+      // A star after it with none before is a glob (`…service.dr*`), not emphasis.
+      .filter((match) => NODE_TYPES.has(match[3] as SpecNodeId) && (match[1] === "*" || description[match.index + match[0].length] !== "*"))
+      .map((match) => match[2])
   );
   if (named.size === 0) return undefined;
   const touched = new Set([
@@ -1351,11 +1357,13 @@ function existingByTypeAndFile(graph: ChangesetGraph): Map<string, string[]> {
 
 /**
  * Connections an added element's peers usually have and it lacks. Peers are existing elements of
- * the same type, in two groups judged apart, so that neither dilutes the other: those that relate to
- * one of the element's neighbours the same way it does (another layout function that also realizes
- * the layout service), and those sourced from one of its files (the other sketches of a test file,
- * which share no neighbour when each tests something else). Only shapes the catalog still allows are
- * reported, so a convention the spec has since retired is not suggested.
+ * the same type, in groups judged apart, so that none dilutes another: those that relate to one of
+ * the element's neighbours the same way it does (another layout function that also realizes the
+ * layout service), and those sourced from each of its files (the other sketches of a test file,
+ * which share no neighbour when each tests something else). Sharing a file says less than sharing a
+ * neighbour, so a file's peers only add a direction and predicate the element has none of: a sketch
+ * that tests an operation is not told to test a function because its file's others do. Only shapes
+ * the catalog still allows are reported, so a convention the spec has since retired is not suggested.
  */
 function peerPatternGaps(
   graph: ChangesetGraph,
@@ -1381,19 +1389,19 @@ function peerPatternGaps(
       if (specNodeId(peer) === type) wiredAlike.add(peer.id);
     }
   }
-  const sameFile = new Set(sourceFiles(element).flatMap((file) => byFile.get(`${type}|${file}`) ?? []));
 
   const shapeOf = (n: Neighbor): string | null => {
     const other = graph.getElement(n.other);
     return other ? `${n.direction}|${n.relationship.predicate}|${specNodeId(other)}` : null;
   };
   const ownShapes = new Set(own.map(shapeOf));
+  const ownHops = new Set(own.map((n) => `${n.direction}|${n.relationship.predicate}`));
 
   // Each shape once: the peers wired alike are asked first, then the file's add what they did not show.
   const found = new Map<string, { have: number; of: number; who: string; examples: string[] }>();
   for (const { peers, who } of [
     { peers: wiredAlike, who: "wired like this one" },
-    { peers: sameFile, who: SAME_FILE_PEERS },
+    ...sourceFiles(element).map((file) => ({ peers: new Set(byFile.get(`${type}|${file}`)), who: SAME_FILE_PEERS })),
   ]) {
     if (peers.size < PEER_MIN) continue;
     const shapes = new Map<string, { peers: Set<string>; examples: string[] }>();
@@ -1402,6 +1410,7 @@ function peerPatternGaps(
         if (n.other === element.id) continue;
         const shape = shapeOf(n);
         if (!shape || ownShapes.has(shape)) continue;
+        if (who === SAME_FILE_PEERS && ownHops.has(`${n.direction}|${n.relationship.predicate}`)) continue;
         const entry = shapes.get(shape) ?? { peers: new Set<string>(), examples: [] };
         if (!entry.peers.has(peerId) && entry.examples.length < 3) entry.examples.push(describeHop(peerId, n));
         entry.peers.add(peerId);
