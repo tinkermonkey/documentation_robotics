@@ -200,6 +200,31 @@ export interface DecideResult extends BatchItemResult {
 }
 
 /**
+ * One element takes one name in a call (#2761): of the card items that give an element they share (`sharedElement`) different names,
+ * the first stands and each later one is refused, naming it.
+ */
+export function refuseSecondNames(decided: CompiledDecide, sharedElement: (cardId: string, decision: CompiledRule["decision"]) => string | undefined): void {
+  const first = new Map<string, { index: number; name: string; symbol: string }>();
+  for (const [cardId, d] of [...decided.byCard].sort(([, a], [, b]) => a.index - b.index)) {
+    const element = d.name ? sharedElement(cardId, d.decision) : undefined;
+    if (!element) continue;
+    const held = first.get(element);
+    if (!held) first.set(element, { index: d.index, name: d.name!, symbol: d.card.symbol });
+    else if (held.name.trim() !== d.name!.trim()) {
+      decided.byCard.delete(cardId);
+      decided.refusedCards.add(cardId);
+      decided.problems.push({
+        index: d.index,
+        status: "invalid",
+        as: d.decision.kind === "type" ? `${d.decision.layer}.${d.decision.type}` : d.decision.kind,
+        reason: `item ${held.index} of this call names the element '${held.name}': ${d.card.symbol} and ${held.symbol} are one element, which takes one name`,
+        suggestions: ["Send the item again with that name, or with none"],
+      });
+    }
+  }
+}
+
+/**
  * What a where item's `name` is, said when the item staged elements and the name reads as an element's (#1995): the rule's name, not the
  * element's. Elements are named from their cards; a card item with a name is how one element is given the name it should have. A name
  * that is a kebab-case rule name and sits on an item that staged several elements is just a rule name: nothing is said.
@@ -301,7 +326,14 @@ export function compileDecide(
   takenNames: ReadonlySet<string>,
   runCards: readonly CardRef[] = [],
   /** The elements an item may name, and the live tests a test sketch already stands for. */
-  targets: { find: (id: string) => DecisionTarget | null; separateTests: (target: DecisionTarget, card: CardRef) => string[]; /** The live elements that already name a card's code. */ owners: (card: CardRef) => string[] } = {
+  targets: {
+    find: (id: string) => DecisionTarget | null;
+    separateTests: (target: DecisionTarget, card: CardRef) => string[];
+    /** The live elements that already name a card's code. */
+    owners: (card: CardRef) => string[];
+    /** For a `card` that is no card of a run or symbol it read: what to say when an element names it (#2756). */
+    modelled?: (ref: string) => string | null;
+  } = {
     find: () => null,
     separateTests: () => [],
     owners: () => [],
@@ -343,12 +375,13 @@ export function compileDecide(
       }
       const ref = item.card;
       if (matches.length !== 1) {
+        const modelled = matches.length ? null : targets.modelled?.(ref);
         problem(
           matches.length ? "ambiguous" : "no-match",
           matches.length
             ? `'${ref}' names more than one card: ${matches.map((c) => c.cardId).join(", ")}`
-            : `'${ref}' is not a card of the last run (or the last preview, when no run has been made), nor a symbol this run read`,
-          ["Pass the card's cardId, as the cards list it, or file#symbol with the card's file and symbol"]
+            : (modelled ?? `'${ref}' is not a card of the last run (or the last preview, when no run has been made), nor a symbol this run read`),
+          modelled ? undefined : ["Pass the card's cardId, as the cards list it, or file#symbol with the card's file and symbol"]
         );
         return;
       }
