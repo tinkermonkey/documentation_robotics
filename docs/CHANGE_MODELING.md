@@ -1883,7 +1883,7 @@ writes itself proves little: a copy of the plan matches by definition.
   from the file's own text: whole words, comments left out, and in JavaScript and TypeScript a test
   sketch's title path (`suite > case`) among the file's test calls (#2380). What the file can't settle
   is `not checked`, never dead: a name whose qualifier the file doesn't have (`public.users`), a route
-  the file doesn't write, a test title in another language, a name the file itself may give, a file
+  the file doesn't write, a test title in a test file of another language, a name the file itself may give, a file
   the index leaves out. A location naming the file's own dotted module path (`src.utils.graph`) is
   held. A location whose file is gone is removed when another of the element's locations resolves (`replaced`). What the checkout
   can't see is never removed: a path outside the codebase root, or a reference that names a repository.

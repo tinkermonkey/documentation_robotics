@@ -37,6 +37,7 @@ import { asItLands, sameField, takerOf } from "./landing-merge.js";
 import type { Model } from "./model.js";
 import { StagingAreaManager } from "./staging-area.js";
 import { JS_SOURCE } from "../analyzers/cards/js-tests.js";
+import { TEST_PATH } from "../analyzers/cards/routes.js";
 import { TITLE_SEPARATOR } from "../analyzers/cards/test-cases.js";
 import { cbmIgnored } from "../analyzers/range-coverage.js";
 import { routeKey } from "./code-matcher.js";
@@ -424,10 +425,12 @@ function mayBeUnwritten(file: string, symbol: string): string | undefined {
   // A router's prefix, a resource declaration or the file's own place (`app/users/route.ts`) can give a path.
   if (routeKey(symbol)) return "the route's path may be set elsewhere (a prefix, a resource, where the file is)";
   // Test titles are read as test cases in JavaScript only: elsewhere the code writes them apart (`t.Run`, `describe`).
+  const testFile = TEST_PATH.test(file) || /(^|\/)specs?\/|\.feature$/.test(file);
   const title = /[\s>[]/.test(symbol) || symbol.includes(TITLE_SEPARATOR) || (file.endsWith("_test.go") && symbol.includes("/"));
-  if (title && !JS_SOURCE.test(file)) return "a test's title or case is not read in this language";
-  // A default export takes its name from the file.
-  if (namesItsFile(file, symbol, true)) return "the name may come from the file";
+  if (testFile && title && !JS_SOURCE.test(file)) return "a test's title or case is not read in this language";
+  // A default export takes its name from the file, however the file spells it (`use-auth.ts`, `useAuth`).
+  const spelled = (name: string) => name.toLowerCase().replace(/[-_]/g, "");
+  if (namesItsFile(file, symbol, true) || spelled(path.posix.parse(file).name) === spelled(symbol)) return "the name may come from the file";
   return undefined;
 }
 
@@ -650,12 +653,13 @@ export function staleLine(l: StaleLocation): string {
 }
 
 /** What changeset_verify says to do about the locations it lists under `sourceReferences.stale` (#2744). */
-export function staleOnPlanText(count: number): string {
+export function staleOnPlanText(stale: StaleLocation[]): string {
   return (
-    `${count} source location(s) of the elements the plan adds or updates are not confirmed in the current code ` +
+    `${stale.length} source location(s) of the elements the plan adds or updates are not confirmed in the current code ` +
     '(sourceReferences.stale, each with why; one "not checked" is not known to be dead). Read where the element\'s code is ' +
     'now, and only for a location you find dead or moved send its model_update call (sections: ["sourceReferences"] has them): ' +
-    "it removes the location with removeSourceLocation, and adding addSourceLocation to it points it at the new place instead."
+    "it removes the location with removeSourceLocation, and adding addSourceLocation to it points it at the new place instead." +
+    (stale.some((l) => !l.call.arguments.changeset) ? " A call that names no changeset writes into the active one, else the model: check which is active." : "")
   );
 }
 

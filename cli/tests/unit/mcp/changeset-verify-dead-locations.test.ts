@@ -121,6 +121,7 @@ describe("changeset_verify names dead source locations (#2744)", () => {
     await source("spec/order_spec.rb", "describe Order do\n  it 'cancels' do end\nend\n");
     await source("tests/test_order.py", "class TestOrder:\n    def test_cancel(self): pass\n");
     await source("src/OrderList.tsx", "export default function () { return null; }\n");
+    await source("src/use-auth.ts", "export default function () {}\n");
     const locations = [
       { file: "src/routes/users.js", symbol: "GET /people" },
       { file: "config/routes.rb", symbol: "GET /users" },
@@ -128,11 +129,20 @@ describe("changeset_verify names dead source locations (#2744)", () => {
       { file: "spec/order_spec.rb", symbol: "Order > cancels" },
       { file: "tests/test_order.py", symbol: "TestOrder::test_cancel[paid]" },
       { file: "src/OrderList.tsx", symbol: "OrderList" },
+      { file: "src/use-auth.ts", symbol: "useAuth" },
     ];
     await plan(locations);
     const full = await verify({ sections: ["sourceReferences"] });
     expect(full.sourceReferences.stale.map((s: any) => s.location.symbol).sort()).toEqual(locations.map((l) => l.symbol).sort());
     expect(full.sourceReferences.stale.filter((s: any) => !s.why.startsWith("not checked: "))).toEqual([]);
+  });
+
+  it("still calls dead a spaced or generic name gone from a file that holds no tests", async () => {
+    await source("tasks/main.yml", "- name: Start nginx\n");
+    await source("src/list.hpp", "class List {};\n");
+    await plan([{ file: "tasks/main.yml", symbol: "Install nginx" }, { file: "src/list.hpp", symbol: "List<T>::push" }]);
+    const full = await verify({ sections: ["sourceReferences"] });
+    expect(full.sourceReferences.stale.map((s: any) => s.why)).toEqual(["the file does not hold the symbol", "the file does not hold the symbol"]);
   });
 
   it("names them against the base for a plan that already landed, with a call that names no changeset", async () => {

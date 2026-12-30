@@ -4718,7 +4718,7 @@ export async function verifyChangesetInModel(
   // Per location, so a dead one beside one that resolves is named (#2744). Said of the plan, never counted against the verdict.
   const stale = await staleLocationsOnPlan(model, planned);
   if (gaps.length > 0 || unreferenced.length > 0 || stale.length > 0) {
-    const staleNext = stale.length === 0 ? undefined : staleOnPlanText(stale.length);
+    const staleNext = stale.length === 0 ? undefined : staleOnPlanText(stale);
     const copyable = gaps.filter((g) => !g.builtByAgent);
     const byAgent = gaps.length - copyable.length;
     const probable = copyable.filter((g) => g.match === "probable").length;

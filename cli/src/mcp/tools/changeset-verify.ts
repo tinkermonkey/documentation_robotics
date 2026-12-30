@@ -503,7 +503,7 @@ async function reportAgainstCode(args: ChangesetVerifyArgs, deps: CodebaseToolDe
   );
   // Per location, from the files themselves: an element found at one of its locations still names the others that are dead (#2744).
   const stale = await staleLocationsOnPlan(model, planned);
-  if (stale.length > 0) report.sourceReferences = { stale, next: staleOnPlanText(stale.length) };
+  if (stale.length > 0) report.sourceReferences = { stale, next: staleOnPlanText(stale) };
   return report;
 }
 
