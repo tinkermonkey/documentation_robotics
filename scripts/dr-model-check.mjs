@@ -412,7 +412,7 @@ export async function runCheck({ cwd = process.cwd(), base, head, body = "", bas
         // the drift note is extra: a problem measuring it never changes the verdict
       }
       const note = drift?.overThreshold
-        ? ` Note: ${drift.commits} commits since the model's last reconcile (${drift.baseline.slice(0, 7)}; limit ${config.MAX_DRIFT_COMMITS}) changed model-relevant files no verified, landed plan covers. Only a reconcile takes those in: /dr-extract (codebase_extract since=${drift.baseline.slice(0, 7)}).`
+        ? ` Note: ${drift.commits} commits since the model's last reconcile (${drift.baseline.slice(0, 7)}; limit ${config.MAX_DRIFT_COMMITS}) changed model-relevant files no verified, landed plan covers. Only a reconcile takes those in: /dr-extract (codebase_extract since=${drift.baseline.slice(0, 7)} purpose=reconcile).`
         : "";
       return { status: "pass", summary: `The PR changes the model (${modelChanged.length} file(s) under ${config.MODEL_DIR}/).${note}`, ...(drift ? { drift, driftNote: drift.overThreshold } : {}) };
     }

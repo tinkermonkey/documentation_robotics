@@ -17,12 +17,13 @@
  * file drops them), and a value YAML reads as a number is written as that number.
  */
 
-import { readdir, readFile, writeFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import { join, relative } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import yaml from "yaml";
 import { stringifyDrYaml } from "./dr-yaml.js";
 import { layerKeysInOrder, sortLayerEntries } from "./layer-file-text.js";
+import { writeFile } from "../utils/file-io.js";
 
 const LAYER_FOLDER = /^\d{2}_/;
 const YAML_FILE = /\.ya?ml$/;
@@ -96,7 +97,7 @@ export async function relayoutModelFiles(projectRoot: string, options: { dryRun?
       }
       result.files.push(shown);
       if (!layerKeysInOrder(text)) result.unsorted.push(shown);
-      if (!options.dryRun) await writeFile(file, outcome.text, "utf-8");
+      if (!options.dryRun) await writeFile(file, outcome.text);
     }
   }
   return result;

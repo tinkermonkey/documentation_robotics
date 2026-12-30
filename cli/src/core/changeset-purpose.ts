@@ -434,7 +434,7 @@ export class VerificationRecordLandingError extends RecordLandingError {
       [
         plan ? `Land the plan '${plan.name}' instead` : "Land the plan it verifies instead",
         "Keep this record (landing the plan marks it recorded, and it is committed to git with the plan) or discard it",
-        "To reconcile the model with code drift, extract without a plan active and land that changeset",
+        "To reconcile the model with code drift, extract without a plan active, with purpose reconcile, and land that changeset",
       ]
     );
     this.name = "VerificationRecordLandingError";

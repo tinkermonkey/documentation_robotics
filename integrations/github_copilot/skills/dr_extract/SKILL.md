@@ -62,6 +62,9 @@ Pick the job from what it says:
 - **Elements but no recorded commit:** tell the user a full pass is the safe baseline, and offer a
   `since` they choose (a release tag, say).
 
+With either `since`, pass `purpose: "reconcile"`: without it, a `since` that isn't the manifest's
+own commit makes a verification record, which never lands.
+
 ## 2. Index
 
 `codebase_index` with `wait: 30`, then `status: true, wait: 30` until `job.state` is `done` (on

@@ -1,0 +1,208 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798594324532-yczazmdn6",
+  "changesetName": "extract-bd274d9..1c80e82",
+  "gitHead": "1c80e823e9f387dc7738eed6baa65f5121c3277d",
+  "since": "origin/main",
+  "base": "bd274d97b484f1ddc6ecc0ee32e1775efc1b816f",
+  "layers": null,
+  "writtenAt": "2026-12-30T01:32:47.106Z",
+  "staged": [
+    {
+      "id": "data-model.objectschema.carried-conflict",
+      "file": "cli/src/mcp/tools/batch-result.ts",
+      "symbol": "CarriedConflict",
+      "name": "CarriedConflict",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.carry-resolved-conflicts",
+      "file": "cli/src/mcp/tools/batch-result.ts",
+      "symbol": "carryResolvedConflicts",
+      "name": "carryResolvedConflicts",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.relationship-page",
+      "file": "cli/src/mcp/tools/model-show.ts",
+      "symbol": "relationshipPage",
+      "name": "relationshipPage",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.with-relationships",
+      "file": "cli/src/mcp/tools/model-show.ts",
+      "symbol": "withRelationships",
+      "name": "withRelationships",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-model-update-list-that-settles-conflicts-2863-carries-a-long-value-whole-when-the-plan-depends-on-c4fd531e",
+      "file": "cli/tests/unit/mcp/batch-resolved-conflicts.test.ts",
+      "symbol": "a model_update list that settles conflicts (#2863) > carries a long value whole when the plan depends on another, which the committed model may not have",
+      "name": "a model_update list that settles conflicts (#2863) > carries a long value whole when the plan depends on another, which the committed model may not have",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-model-update-list-that-settles-conflicts-2863-carries-what-the-base-held-on-each-item-every-one-2d1ed94d",
+      "file": "cli/tests/unit/mcp/batch-resolved-conflicts.test.ts",
+      "symbol": "a model_update list that settles conflicts (#2863) > carries what the base held on each item, every one of them past the limit",
+      "name": "a model_update list that settles conflicts (#2863) > carries what the base held on each item, every one of them past the limit",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-model-update-list-that-settles-conflicts-2863-gives-a-long-base-value-as-its-size-with-the-call-14314919",
+      "file": "cli/tests/unit/mcp/batch-resolved-conflicts.test.ts",
+      "symbol": "a model_update list that settles conflicts (#2863) > gives a long base value as its size, with the call that reads it",
+      "name": "a model_update list that settles conflicts (#2863) > gives a long base value as its size, with the call that reads it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-model-update-list-that-settles-conflicts-2863-names-the-id-the-base-has-for-an-element-the-same-1bee82ee",
+      "file": "cli/tests/unit/mcp/batch-resolved-conflicts.test.ts",
+      "symbol": "a model_update list that settles conflicts (#2863) > names the id the base has for an element the same item renames",
+      "name": "a model_update list that settles conflicts (#2863) > names the id the base has for an element the same item renames",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.gap-lists-that-settle-conflicts-2863-gap-accept-carries-them-too-when-it-lands-a-gap-again-that-the-05ba103e",
+      "file": "cli/tests/unit/mcp/batch-resolved-conflicts.test.ts",
+      "symbol": "gap lists that settle conflicts (#2863) > gap_accept carries them too, when it lands a gap again that the base took back",
+      "name": "gap lists that settle conflicts (#2863) > gap_accept carries them too, when it lands a gap again that the base took back",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.gap-lists-that-settle-conflicts-2863-gap-reopen-carries-the-bases-accepted-gaps-on-the-item-a-long-66c8374e",
+      "file": "cli/tests/unit/mcp/batch-resolved-conflicts.test.ts",
+      "symbol": "gap lists that settle conflicts (#2863) > gap_reopen carries the base's accepted gaps on the item, a long list as its size with the call that reads it",
+      "name": "gap lists that settle conflicts (#2863) > gap_reopen carries the base's accepted gaps on the item, a long list as its size with the call that reads it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-show-with-one-id-2795-cuts-a-hubs-relationship-lists-at-detail-full-and-the-calls-it-names-2e48037a",
+      "file": "cli/tests/unit/mcp/model-show-answers-fit.test.ts",
+      "symbol": "model_show with one id (#2795) > cuts a hub's relationship lists at detail full, and the calls it names read every one once",
+      "name": "model_show with one id (#2795) > cuts a hub's relationship lists at detail full, and the calls it names read every one once",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-show-with-one-id-2795-keeps-an-element-whole-when-it-fits-with-no-page",
+      "file": "cli/tests/unit/mcp/model-show-answers-fit.test.ts",
+      "symbol": "model_show with one id (#2795) > keeps an element whole when it fits, with no page",
+      "name": "model_show with one id (#2795) > keeps an element whole when it fits, with no page",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-show-with-one-id-2795-lowers-a-default-reads-cap-when-the-element-is-too-long-for-it-and-3c89fb29",
+      "file": "cli/tests/unit/mcp/model-show-answers-fit.test.ts",
+      "symbol": "model_show with one id (#2795) > lowers a default read's cap when the element is too long for it, and never cuts the description",
+      "name": "model_show with one id (#2795) > lowers a default read's cap when the element is too long for it, and never cuts the description",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-show-with-one-id-2795-pages-an-elements-relationships-with-limit-and-offset",
+      "file": "cli/tests/unit/mcp/model-show-answers-fit.test.ts",
+      "symbol": "model_show with one id (#2795) > pages an element's relationships with limit and offset",
+      "name": "model_show with one id (#2795) > pages an element's relationships with limit and offset",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-show-with-one-id-2795-says-when-a-limit-was-lowered-to-fit",
+      "file": "cli/tests/unit/mcp/model-show-answers-fit.test.ts",
+      "symbol": "model_show with one id (#2795) > says when a limit was lowered to fit",
+      "name": "model_show with one id (#2795) > says when a limit was lowered to fit",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-show-with-several-ids-2795-counts-ids-that-are-not-in-the-model-in-the-page-it-took-them-from",
+      "file": "cli/tests/unit/mcp/model-show-answers-fit.test.ts",
+      "symbol": "model_show with several ids (#2795) > counts ids that are not in the model in the page it took them from",
+      "name": "model_show with several ids (#2795) > counts ids that are not in the model in the page it took them from",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-show-with-several-ids-2795-cuts-an-element-too-big-for-a-page-on-its-own-and-gives-it-its-own-b849d68e",
+      "file": "cli/tests/unit/mcp/model-show-answers-fit.test.ts",
+      "symbol": "model_show with several ids (#2795) > cuts an element too big for a page on its own, and gives it its own page",
+      "name": "model_show with several ids (#2795) > cuts an element too big for a page on its own, and gives it its own page",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-show-with-several-ids-2795-does-not-repeat-a-long-list-of-ids-in-the-next-pages-call",
+      "file": "cli/tests/unit/mcp/model-show-answers-fit.test.ts",
+      "symbol": "model_show with several ids (#2795) > does not repeat a long list of ids in the next page's call",
+      "name": "model_show with several ids (#2795) > does not repeat a long list of ids in the next page's call",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-show-with-several-ids-2795-holds-compact-cards-to-the-compact-budget-by-default-and-an-e2579d2d",
+      "file": "cli/tests/unit/mcp/model-show-answers-fit.test.ts",
+      "symbol": "model_show with several ids (#2795) > holds compact cards to the compact budget by default, and an explicit limit to the larger one",
+      "name": "model_show with several ids (#2795) > holds compact cards to the compact budget by default, and an explicit limit to the larger one",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-show-with-several-ids-2795-honours-a-larger-limit-as-far-as-the-answer-allows-and-says-so",
+      "file": "cli/tests/unit/mcp/model-show-answers-fit.test.ts",
+      "symbol": "model_show with several ids (#2795) > honours a larger limit as far as the answer allows, and says so",
+      "name": "model_show with several ids (#2795) > honours a larger limit as far as the answer allows, and says so",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-show-with-several-ids-2795-pages-the-ids-by-size-and-the-next-pages-call-reads-the-rest",
+      "file": "cli/tests/unit/mcp/model-show-answers-fit.test.ts",
+      "symbol": "model_show with several ids (#2795) > pages the ids by size, and the next page's call reads the rest",
+      "name": "model_show with several ids (#2795) > pages the ids by size, and the next page's call reads the rest",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationfunction.batch-causes::accesses::data-model.objectschema.batch-attention-group",
+    "application.applicationfunction.batch-causes::accesses::data-model.objectschema.batch-item-result"
+  ],
+  "suggestedDeletes": []
+}

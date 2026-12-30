@@ -7,6 +7,7 @@
 
 import type { Model } from "./model.js";
 import { getErrorMessage } from "../utils/errors.js";
+import { writeFile } from "../utils/file-io.js";
 import { layerFileText } from "./layer-file-text.js";
 import { applyCatalogMigrations } from "./catalog-migration.js";
 import { migrateInterface, type InterfaceMigration } from "./interface-protocol.js";
@@ -909,7 +910,7 @@ async function migrateObjectSchemaRequiredFiles(
       }
 
       if (modified) {
-        await fs.writeFile(filePath, layerFileText(content, doc, filePath), "utf-8");
+        await writeFile(filePath, layerFileText(content, doc, filePath));
         filesModified++;
       }
     } catch (error) {
@@ -1033,7 +1034,7 @@ export async function migrateInterfaceProtocols(
         modified = true;
       }
       if (modified && !options.dryRun) {
-        await fs.writeFile(filePath, layerFileText(content, doc, filePath), "utf-8");
+        await writeFile(filePath, layerFileText(content, doc, filePath));
         filesModified++;
       }
     } catch (error) {
