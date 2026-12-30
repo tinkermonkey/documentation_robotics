@@ -557,6 +557,25 @@ data-model.objectschema.analyzer-metadata:
     created_at: 2026-11-20T15:05:52.456Z
     updated_at: 2026-11-20T15:05:52.456Z
     version: 1
+data-model.objectschema.analyzer-mismatch:
+  id: d4ae989e-4715-4953-8a38-07080c8bdf8a
+  path: data-model.objectschema.analyzer-mismatch
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: AnalyzerMismatch
+  description: "An index built by another analyzer version than the one this dr runs: both sides, with their binaries where known."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-shared.ts
+        symbol: AnalyzerMismatch
+  metadata:
+    created_at: 2026-12-29T23:58:13.635Z
+    updated_at: 2026-12-29T23:58:13.635Z
+    version: 1
 data-model.objectschema.analyzer-node-mapping:
   id: 6f40e4fc-fab7-4b27-aaf9-9d49716da4d8
   path: data-model.objectschema.analyzer-node-mapping
@@ -575,6 +594,25 @@ data-model.objectschema.analyzer-node-mapping:
   metadata:
     created_at: 2026-11-20T15:05:52.456Z
     updated_at: 2026-11-20T15:05:52.456Z
+    version: 1
+data-model.objectschema.analyzer-process:
+  id: 72fe3a2a-2f2d-465c-a1f1-ed21d324ecfd
+  path: data-model.objectschema.analyzer-process
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: AnalyzerProcess
+  description: "A code analyzer process found running: its process id, how long it has run (as words and in seconds), whether it is the shared daemon or an index run, and, for an index run, the folder it indexes when its command line says."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/start-failure.ts
+        symbol: AnalyzerProcess
+  metadata:
+    created_at: 2026-12-29T23:58:13.635Z
+    updated_at: 2026-12-29T23:58:13.635Z
     version: 1
 data-model.objectschema.analyzer-status-location:
   id: 4ca44818-4251-4a15-9c63-4a43248a315d
@@ -1971,7 +2009,7 @@ data-model.objectschema.branch-facts:
   type: objectschema
   layer_id: data-model
   name: BranchFacts
-  description: What git says of a branch against the base, asked once per branch in a listing.
+  description: "What git says of a branch merged into the base: its tip and its own commits from its reflog, read for every branch of a listing at once."
   attributes:
     type: object
   source_reference:
@@ -1981,7 +2019,26 @@ data-model.objectschema.branch-facts:
         symbol: BranchFacts
   metadata:
     created_at: 2026-12-23T15:29:28.838Z
-    updated_at: 2026-12-23T15:29:28.838Z
+    updated_at: 2026-12-30T01:24:17.549Z
+    version: 2
+data-model.objectschema.branch-landing-candidate:
+  id: 009419b6-5fb5-4718-b1cf-d04755f57bea
+  path: data-model.objectschema.branch-landing-candidate
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: BranchLandingCandidate
+  description: A plan whose landing by its branch is asked (#2024).
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/sibling-plans.ts
+        symbol: BranchLandingCandidate
+  metadata:
+    created_at: 2026-12-29T23:28:58.393Z
+    updated_at: 2026-12-29T23:28:58.393Z
     version: 1
 data-model.objectschema.bridge-cli:
   id: 6c4b55d1-00e7-4ca3-9f4c-e2832c322efe
@@ -12530,7 +12587,7 @@ data-model.objectschema.index-meta:
   type: objectschema
   layer_id: data-model
   name: IndexMeta
-  description: Index metadata - tracks when a project was indexed and freshness
+  description: Index metadata - tracks when a project was indexed and freshness, and which analyzer (version and binary path) built the index
   attributes:
     type: object
   source_reference:
@@ -12540,8 +12597,8 @@ data-model.objectschema.index-meta:
         symbol: IndexMeta
   metadata:
     created_at: 2026-11-20T15:05:52.456Z
-    updated_at: 2026-11-20T15:05:52.456Z
-    version: 1
+    updated_at: 2026-12-30T01:04:44.816Z
+    version: 2
 data-model.objectschema.index-probe:
   id: f30b2e18-0555-499e-8912-bd472ae35df9
   path: data-model.objectschema.index-probe
@@ -24067,7 +24124,7 @@ data-model.objectschema.staged-summary:
   type: objectschema
   layer_id: data-model
   name: StagedSummary
-  description: "The `status` of a changeset's metadata.yaml text, as loading it reads it: a top-level `status:` line is read directly; with no single such line (an unusual layout) the whole file is parsed. Metadata without a status is `staged`, as Changeset.fromJSON takes it. Null, a changese..."
+  description: "A staged changeset as its metadata.yaml names it: id, name, description, purpose, when it was created, and the ids of the changesets it depends on."
   attributes:
     type: object
   source_reference:
@@ -24077,8 +24134,8 @@ data-model.objectschema.staged-summary:
         symbol: StagedSummary
   metadata:
     created_at: 2026-12-12T17:07:32.538Z
-    updated_at: 2026-12-12T17:07:32.538Z
-    version: 1
+    updated_at: 2026-12-30T01:24:17.569Z
+    version: 2
 data-model.objectschema.staged-update-merge:
   id: 0778cad1-2c25-4412-9f0b-bfc4e648e396
   path: data-model.objectschema.staged-update-merge

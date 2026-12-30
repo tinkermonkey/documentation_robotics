@@ -6,6 +6,7 @@
  * plan, the record, git, the freshness rule and the reports are the real code.
  */
 
+import { analyzerProcesses } from "../../../src/analyzers/start-failure.js";
 import { afterEach, beforeEach, describe, expect, it, spyOn } from "bun:test";
 import { mkdir, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -130,6 +131,27 @@ async function command(options: { json?: boolean }): Promise<string> {
   }
   return printed.join("\n");
 }
+
+describe("changeset_verify with an analyzer that will not start (#2807)", () => {
+  it("says the installed analyzer could not be started, with its error, not that none is installed", async () => {
+    const read = analyzerProcesses.read;
+    analyzerProcesses.read = () => [];
+    patched.push(
+      spyOn(defaultCodebaseToolDeps, "discover").mockImplementation(async () => ({
+        found: [{ name: "cbm", display_name: "CBM", description: "", homepage: "", installed: false, error: "codebase-memory-mcp was found at /bin/cbm but failed to initialize: boom" }],
+      }))
+    );
+    try {
+      const report = ok(await changesetVerifyHandler({ changeset: "plan", against: { changeset: "as-built" }, detail: "full", rootPath } as any));
+      const notes = report.notes.join("\n");
+      expect(notes).toContain("the installed code analyzer cbm could not be started: codebase-memory-mcp was found at /bin/cbm but failed to initialize: boom");
+      expect(notes).toContain("codebase-memory-mcp --version");
+      expect(notes).not.toContain("is installed");
+    } finally {
+      analyzerProcesses.read = read;
+    }
+  });
+});
 
 describe("dr changeset verify and changeset_verify on one plan (#2735)", () => {
   it("both list the call path between a missing link's ends, and place the leads by the graph's symbol lines", async () => {

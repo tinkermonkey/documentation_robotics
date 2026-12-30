@@ -2089,6 +2089,24 @@ testing.testcasesketch.a-changeset-that-depends-on-another-2732-reads-what-the-o
     created_at: 2026-12-28T23:32:52.909Z
     updated_at: 2026-12-28T23:32:52.909Z
     version: 1
+testing.testcasesketch.a-changeset-that-is-damaged-is-not-reported-when-its-folder-holds-no-changeset-file-which-is-what-a-46a5c318:
+  id: 24afcf00-ea44-4174-a7a8-2cd7696547a3
+  path: testing.testcasesketch.a-changeset-that-is-damaged-is-not-reported-when-its-folder-holds-no-changeset-file-which-is-what-a-46a5c318
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a changeset that is damaged > is not reported when its folder holds no changeset file, which is what a checkout leaves (#2773)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changeset-folder-whole.test.ts
+        symbol: a changeset that is damaged > is not reported when its folder holds no changeset file, which is what a checkout leaves (#2773)
+  metadata:
+    created_at: 2026-12-29T08:56:58.484Z
+    updated_at: 2026-12-29T23:28:40.253Z
+    version: 1
 testing.testcasesketch.a-changeset-that-is-damaged-is-still-reported-when-file-is-missing:
   id: 1a7e3316-daf4-4457-bfc6-1753ff68b5d5
   path: testing.testcasesketch.a-changeset-that-is-damaged-is-still-reported-when-file-is-missing
@@ -2106,24 +2124,6 @@ testing.testcasesketch.a-changeset-that-is-damaged-is-still-reported-when-file-i
   metadata:
     created_at: 2026-12-29T08:56:58.483Z
     updated_at: 2026-12-29T08:56:58.483Z
-    version: 1
-testing.testcasesketch.a-changeset-that-is-damaged-is-still-reported-when-its-folder-is-empty:
-  id: 8b911200-30c8-479c-a250-60000a0c4906
-  path: testing.testcasesketch.a-changeset-that-is-damaged-is-still-reported-when-its-folder-is-empty
-  spec_node_id: testing.testcasesketch
-  type: testcasesketch
-  layer_id: testing
-  name: a changeset that is damaged > is still reported when its folder is empty
-  attributes:
-    status: automated
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/tests/unit/core/changeset-folder-whole.test.ts
-        symbol: a changeset that is damaged > is still reported when its folder is empty
-  metadata:
-    created_at: 2026-12-29T08:56:58.484Z
-    updated_at: 2026-12-29T08:56:58.484Z
     version: 1
 testing.testcasesketch.a-client-root-with-no-model-resolves-to-the-checkout-the-session-works-in-1925-leaves-the-root-40671935:
   id: cf182548-9e5e-428c-b789-69cd9788b899
@@ -2403,6 +2403,42 @@ testing.testcasesketch.a-detect-changes-fallback-is-said-first-with-what-to-do-n
   metadata:
     created_at: 2026-12-14T15:34:27.070Z
     updated_at: 2026-12-14T15:34:27.070Z
+    version: 1
+testing.testcasesketch.a-detect-changes-fallback-is-said-first-with-what-to-do-next-1991-records-what-git-resolves-and-b2ea7459:
+  id: 2f64c8f6-6185-4695-a555-6fa3fdc168b6
+  path: testing.testcasesketch.a-detect-changes-fallback-is-said-first-with-what-to-do-next-1991-records-what-git-resolves-and-b2ea7459
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a detect_changes fallback is said first, with what to do next (#1991) > records what git resolves and which daemon ran, for a report of a commit the analyzer could not resolve (#2689)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-answers.test.ts
+        symbol: a detect_changes fallback is said first, with what to do next (#1991) > records what git resolves and which daemon ran, for a report of a commit the analyzer could not resolve (#2689)
+  metadata:
+    created_at: 2026-12-30T01:01:28.705Z
+    updated_at: 2026-12-30T01:01:28.705Z
+    version: 1
+testing.testcasesketch.a-detect-changes-fallback-is-said-first-with-what-to-do-next-1991-says-to-run-again-not-to-re-index-fed34d00:
+  id: 8ac99150-2669-40d9-8e72-cf103e4b3251
+  path: testing.testcasesketch.a-detect-changes-fallback-is-said-first-with-what-to-do-next-1991-says-to-run-again-not-to-re-index-fed34d00
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a detect_changes fallback is said first, with what to do next (#1991) > says to run again, not to re-index, when the analyzer could not resolve the commits (#2689)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-answers.test.ts
+        symbol: a detect_changes fallback is said first, with what to do next (#1991) > says to run again, not to re-index, when the analyzer could not resolve the commits (#2689)
+  metadata:
+    created_at: 2026-12-29T23:58:13.637Z
+    updated_at: 2026-12-29T23:58:13.637Z
     version: 1
 testing.testcasesketch.a-developers-git-settings-and-what-dr-reads-2777-reads-the-same-with-every-display-setting-on-as-a0d70627:
   id: e64cfc1e-88c7-4cb4-8236-da480c950ff4
@@ -26528,6 +26564,24 @@ testing.testcasesketch.changeset-verify-sized-pages-1350-holds-fewer-entries-per
     created_at: 2026-12-01T20:59:48.513Z
     updated_at: 2026-12-23T18:39:22.242Z
     version: 2
+testing.testcasesketch.changeset-verify-with-an-analyzer-that-will-not-start-2807-says-the-installed-analyzer-could-not-be-bc584df9:
+  id: 658f234b-a789-458f-b98a-5af07304cdd3
+  path: testing.testcasesketch.changeset-verify-with-an-analyzer-that-will-not-start-2807-says-the-installed-analyzer-could-not-be-bc584df9
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_verify with an analyzer that will not start (#2807) > says the installed analyzer could not be started, with its error, not that none is installed
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-cli-parity.test.ts
+        symbol: changeset_verify with an analyzer that will not start (#2807) > says the installed analyzer could not be started, with its error, not that none is installed
+  metadata:
+    created_at: 2026-12-29T23:58:13.636Z
+    updated_at: 2026-12-29T23:58:13.636Z
+    version: 1
 testing.testcasesketch.changeset-verify-with-no-against-2297-refuses-naming-the-records-when-the-plan-has-several:
   id: ef802507-3ca3-4e0a-a382-2fe2edcde2a0
   path: testing.testcasesketch.changeset-verify-with-no-against-2297-refuses-naming-the-records-when-the-plan-has-several
@@ -60644,6 +60698,24 @@ testing.testcasesketch.index-freshness-bug-11-lists-the-uncommitted-files-the-in
     created_at: 2026-12-01T20:59:48.513Z
     updated_at: 2026-12-01T20:59:48.513Z
     version: 1
+testing.testcasesketch.index-freshness-bug-11-names-the-binary-and-version-on-each-side-and-codebase-index-says-so-as-it-125e5eed:
+  id: 7ca8c0ee-26ca-4046-b9e3-e741890e3ce7
+  path: testing.testcasesketch.index-freshness-bug-11-names-the-binary-and-version-on-each-side-and-codebase-index-says-so-as-it-125e5eed
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: index freshness (bug 11) > names the binary and version on each side, and codebase_index says so as it rebuilds (#2688)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-tools.test.ts
+        symbol: index freshness (bug 11) > names the binary and version on each side, and codebase_index says so as it rebuilds (#2688)
+  metadata:
+    created_at: 2026-12-29T23:58:13.637Z
+    updated_at: 2026-12-29T23:58:13.637Z
+    version: 1
 testing.testcasesketch.index-freshness-bug-11-names-the-files-edited-since-the-index-when-it-is-also-stale-in-commits-so-a-fc816673:
   id: 6eab8a65-4ccf-4d98-bb7e-7f798f03e9e1
   path: testing.testcasesketch.index-freshness-bug-11-names-the-files-edited-since-the-index-when-it-is-also-stale-in-commits-so-a-fc816673
@@ -60697,6 +60769,24 @@ testing.testcasesketch.index-freshness-bug-11-records-the-working-tree-as-a-run-
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.index-metadata-records-the-analyzer-version-round-trips-analyzer-version-and-analyzer-path-and-9d0da928:
+  id: 3b0c0c3a-62e9-404b-93a3-55bbb77426fe
+  path: testing.testcasesketch.index-metadata-records-the-analyzer-version-round-trips-analyzer-version-and-analyzer-path-and-9d0da928
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: index metadata records the analyzer version > round-trips analyzer_version and analyzer_path, and reads metadata written without them
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/analyzer-version.test.ts
+        symbol: index metadata records the analyzer version > round-trips analyzer_version and analyzer_path, and reads metadata written without them
+  metadata:
+    created_at: 2026-12-29T23:58:13.636Z
+    updated_at: 2026-12-29T23:58:13.636Z
     version: 1
 testing.testcasesketch.index-time-review-bug-2-cbm-records-the-index-time-before-it-reads-the-code-so-edits-made-during-a-66079623:
   id: 34b996b0-620b-4a8d-a392-86ed2530d8ec
@@ -72335,6 +72425,168 @@ testing.testcasesketch.n-2520-changeset-creates-answer-stays-small-however-many-
   metadata:
     created_at: 2026-12-26T23:20:01.661Z
     updated_at: 2026-12-26T23:20:01.661Z
+    version: 1
+testing.testcasesketch.n-2549-what-listing-the-sibling-plans-costs-asks-git-the-same-number-of-times-for-two-merged-b8129eff:
+  id: 646193e2-ecac-4656-a907-45690045bbc6
+  path: testing.testcasesketch.n-2549-what-listing-the-sibling-plans-costs-asks-git-the-same-number-of-times-for-two-merged-b8129eff
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "#2549: what listing the sibling plans costs > asks git the same number of times for two merged branches as for five, and still says each landed"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/sibling-plans-reads.test.ts
+        symbol: "#2549: what listing the sibling plans costs > asks git the same number of times for two merged branches as for five, and still says each landed"
+  metadata:
+    created_at: 2026-12-29T23:28:58.393Z
+    updated_at: 2026-12-29T23:28:58.393Z
+    version: 1
+testing.testcasesketch.n-2549-what-listing-the-sibling-plans-costs-finds-a-plan-folder-the-base-has-under-a-name-git-would-65b76afb:
+  id: 4ad58d15-a6a0-4fbe-a938-dc1c7c15ee36
+  path: testing.testcasesketch.n-2549-what-listing-the-sibling-plans-costs-finds-a-plan-folder-the-base-has-under-a-name-git-would-65b76afb
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "#2549: what listing the sibling plans costs > finds a plan folder the base has under a name git would quote"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/sibling-plans-reads.test.ts
+        symbol: "#2549: what listing the sibling plans costs > finds a plan folder the base has under a name git would quote"
+  metadata:
+    created_at: 2026-12-29T23:56:09.596Z
+    updated_at: 2026-12-29T23:56:09.596Z
+    version: 1
+testing.testcasesketch.n-2549-what-listing-the-sibling-plans-costs-keeps-the-other-branches-landings-when-one-branch-is-3c825ec4:
+  id: d8ae93e9-6991-4a64-b135-63470e29e8a5
+  path: testing.testcasesketch.n-2549-what-listing-the-sibling-plans-costs-keeps-the-other-branches-landings-when-one-branch-is-3c825ec4
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "#2549: what listing the sibling plans costs > keeps the other branches' landings when one branch is deleted while they are read"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/sibling-plans-reads.test.ts
+        symbol: "#2549: what listing the sibling plans costs > keeps the other branches' landings when one branch is deleted while they are read"
+  metadata:
+    created_at: 2026-12-29T23:56:09.596Z
+    updated_at: 2026-12-29T23:56:09.596Z
+    version: 1
+testing.testcasesketch.n-2549-what-listing-the-sibling-plans-costs-reads-an-unchanged-plans-metadata-once-and-a-changed-d4cd09c0:
+  id: 6f32367d-04f2-4240-ae3d-307ecdf8de1c
+  path: testing.testcasesketch.n-2549-what-listing-the-sibling-plans-costs-reads-an-unchanged-plans-metadata-once-and-a-changed-d4cd09c0
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "#2549: what listing the sibling plans costs > reads an unchanged plan's metadata once, and a changed one again"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/sibling-plans-reads.test.ts
+        symbol: "#2549: what listing the sibling plans costs > reads an unchanged plan's metadata once, and a changed one again"
+  metadata:
+    created_at: 2026-12-29T23:28:58.393Z
+    updated_at: 2026-12-29T23:28:58.393Z
+    version: 1
+testing.testcasesketch.n-2549-what-listing-the-sibling-plans-costs-says-a-plan-whose-folder-is-outside-the-repository-e3d7e32c:
+  id: f3c6e9ed-19b8-420c-8670-4f944e1ab1ad
+  path: testing.testcasesketch.n-2549-what-listing-the-sibling-plans-costs-says-a-plan-whose-folder-is-outside-the-repository-e3d7e32c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "#2549: what listing the sibling plans costs > says a plan whose folder is outside the repository landed, without losing the others"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/sibling-plans-reads.test.ts
+        symbol: "#2549: what listing the sibling plans costs > says a plan whose folder is outside the repository landed, without losing the others"
+  metadata:
+    created_at: 2026-12-29T23:56:09.596Z
+    updated_at: 2026-12-29T23:56:09.596Z
+    version: 1
+testing.testcasesketch.n-2549-what-listing-the-sibling-plans-costs-tells-a-merged-branch-from-one-that-was-not-in-the-same-d3903379:
+  id: d6b2982c-e4a2-4233-8ed6-f691e8f4516f
+  path: testing.testcasesketch.n-2549-what-listing-the-sibling-plans-costs-tells-a-merged-branch-from-one-that-was-not-in-the-same-d3903379
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "#2549: what listing the sibling plans costs > tells a merged branch from one that was not, in the same listing"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/sibling-plans-reads.test.ts
+        symbol: "#2549: what listing the sibling plans costs > tells a merged branch from one that was not, in the same listing"
+  metadata:
+    created_at: 2026-12-29T23:28:58.393Z
+    updated_at: 2026-12-29T23:28:58.393Z
+    version: 1
+testing.testcasesketch.n-2773-a-changeset-folder-left-behind-is-no-changeset-in-a-checkout-of-an-earlier-commit-stops-no-35fd9849:
+  id: ecac1fba-3076-4889-a55b-d8b16b7a2dd9
+  path: testing.testcasesketch.n-2773-a-changeset-folder-left-behind-is-no-changeset-in-a-checkout-of-an-earlier-commit-stops-no-35fd9849
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "#2773: a changeset folder left behind > is no changeset in a checkout of an earlier commit, stops no run, and is left where it is"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/leftover-changeset-folder.test.ts
+        symbol: "#2773: a changeset folder left behind > is no changeset in a checkout of an earlier commit, stops no run, and is left where it is"
+  metadata:
+    created_at: 2026-12-29T23:28:58.393Z
+    updated_at: 2026-12-29T23:28:58.393Z
+    version: 1
+testing.testcasesketch.n-2773-a-changeset-folder-left-behind-is-refused-by-name-when-it-holds-staged-work-and-lost-its-059165b9:
+  id: bc116bac-21ab-40f1-b10b-05799c382d9b
+  path: testing.testcasesketch.n-2773-a-changeset-folder-left-behind-is-refused-by-name-when-it-holds-staged-work-and-lost-its-059165b9
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "#2773: a changeset folder left behind > is refused by name when it holds staged work and lost its metadata"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/leftover-changeset-folder.test.ts
+        symbol: "#2773: a changeset folder left behind > is refused by name when it holds staged work and lost its metadata"
+  metadata:
+    created_at: 2026-12-29T23:28:58.393Z
+    updated_at: 2026-12-29T23:28:58.393Z
+    version: 1
+testing.testcasesketch.n-2773-a-changeset-folder-left-behind-is-refused-when-the-only-work-it-holds-is-in-a-subfolder:
+  id: 9dc5b65f-5ba6-4e69-a4f4-1cf02b5bf77f
+  path: testing.testcasesketch.n-2773-a-changeset-folder-left-behind-is-refused-when-the-only-work-it-holds-is-in-a-subfolder
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "#2773: a changeset folder left behind > is refused when the only work it holds is in a subfolder"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/leftover-changeset-folder.test.ts
+        symbol: "#2773: a changeset folder left behind > is refused when the only work it holds is in a subfolder"
+  metadata:
+    created_at: 2026-12-29T23:56:09.596Z
+    updated_at: 2026-12-29T23:56:09.596Z
     version: 1
 testing.testcasesketch.name-spellings-gives-the-name-as-code-may-spell-it-from-the-name-and-the-id:
   id: dcebcf46-a489-4ab1-9bf2-b37df49fb776
@@ -90816,6 +91068,168 @@ testing.testcasesketch.stamp-and-record-parsing:
     created_at: 2026-12-14T15:34:27.070Z
     updated_at: 2026-12-14T15:34:27.070Z
     version: 1
+testing.testcasesketch.start-failure-suggestions-does-not-call-a-daemon-hung-that-is-younger-than-the-wait-or-one-that-ec1fa1fa:
+  id: 8c867f54-0049-4c72-9f75-8c6402c02918
+  path: testing.testcasesketch.start-failure-suggestions-does-not-call-a-daemon-hung-that-is-younger-than-the-wait-or-one-that-ec1fa1fa
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: startFailureSuggestions > does not call a daemon hung that is younger than the wait, or one that answered with a refusal
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/start-failure.test.ts
+        symbol: startFailureSuggestions > does not call a daemon hung that is younger than the wait, or one that answered with a refusal
+  metadata:
+    created_at: 2026-12-30T00:34:15.922Z
+    updated_at: 2026-12-30T00:34:15.922Z
+    version: 1
+testing.testcasesketch.start-failure-suggestions-does-not-look-for-processes-when-the-binary-itself-failed:
+  id: 4ff37757-7cf4-4f07-ac39-423592f5539a
+  path: testing.testcasesketch.start-failure-suggestions-does-not-look-for-processes-when-the-binary-itself-failed
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: startFailureSuggestions > does not look for processes when the binary itself failed
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/start-failure.test.ts
+        symbol: startFailureSuggestions > does not look for processes when the binary itself failed
+  metadata:
+    created_at: 2026-12-29T23:58:13.636Z
+    updated_at: 2026-12-29T23:58:13.636Z
+    version: 1
+testing.testcasesketch.start-failure-suggestions-does-not-name-the-daemon-for-a-refusal-that-says-nothing-of-it:
+  id: ae83cf87-f7af-4600-8c0d-258890a56227
+  path: testing.testcasesketch.start-failure-suggestions-does-not-name-the-daemon-for-a-refusal-that-says-nothing-of-it
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: startFailureSuggestions > does not name the daemon for a refusal that says nothing of it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/start-failure.test.ts
+        symbol: startFailureSuggestions > does not name the daemon for a refusal that says nothing of it
+  metadata:
+    created_at: 2026-12-30T00:34:15.922Z
+    updated_at: 2026-12-30T00:34:15.922Z
+    version: 1
+testing.testcasesketch.start-failure-suggestions-fits-one-note:
+  id: 501fa961-90e2-4c3b-a092-04b16db8aba4
+  path: testing.testcasesketch.start-failure-suggestions-fits-one-note
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: startFailureSuggestions > fits one note
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/start-failure.test.ts
+        symbol: startFailureSuggestions > fits one note
+  metadata:
+    created_at: 2026-12-29T23:58:13.636Z
+    updated_at: 2026-12-29T23:58:13.636Z
+    version: 1
+testing.testcasesketch.start-failure-suggestions-keeps-the-timeout-and-version-steps-when-no-shared-process-is-running:
+  id: 8f94ce97-1a76-4000-80f8-f45c4fc46311
+  path: testing.testcasesketch.start-failure-suggestions-keeps-the-timeout-and-version-steps-when-no-shared-process-is-running
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: startFailureSuggestions > keeps the timeout and --version steps when no shared process is running
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/start-failure.test.ts
+        symbol: startFailureSuggestions > keeps the timeout and --version steps when no shared process is running
+  metadata:
+    created_at: 2026-12-29T23:58:13.636Z
+    updated_at: 2026-12-29T23:58:13.636Z
+    version: 1
+testing.testcasesketch.start-failure-suggestions-names-the-running-daemon-with-its-process-id-and-age-and-says-nothing-a4d73a90:
+  id: 506c17c2-1115-475b-8c1f-1fc4e8abf2d7
+  path: testing.testcasesketch.start-failure-suggestions-names-the-running-daemon-with-its-process-id-and-age-and-says-nothing-a4d73a90
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: startFailureSuggestions > names the running daemon with its process id and age, and says nothing should be stopped
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/start-failure.test.ts
+        symbol: startFailureSuggestions > names the running daemon with its process id and age, and says nothing should be stopped
+  metadata:
+    created_at: 2026-12-29T23:58:13.636Z
+    updated_at: 2026-12-29T23:58:13.636Z
+    version: 1
+testing.testcasesketch.start-failure-suggestions-offers-more-time-and-the-cache-folder-when-the-analyzers-own-deadline-for-9f46b939:
+  id: 0ccb813c-85c9-4c71-b73d-bdffc9e533d0
+  path: testing.testcasesketch.start-failure-suggestions-offers-more-time-and-the-cache-folder-when-the-analyzers-own-deadline-for-9f46b939
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: startFailureSuggestions > offers more time and the cache folder when the analyzer's own deadline for its daemon ran out
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/start-failure.test.ts
+        symbol: startFailureSuggestions > offers more time and the cache folder when the analyzer's own deadline for its daemon ran out
+  metadata:
+    created_at: 2026-12-30T01:01:28.704Z
+    updated_at: 2026-12-30T01:01:28.704Z
+    version: 1
+testing.testcasesketch.start-failure-suggestions-says-a-daemon-older-than-the-wait-with-no-index-run-may-be-hung-and-that-cb32e455:
+  id: 6d77d377-fdad-4bd9-925b-7bf83f3fd599
+  path: testing.testcasesketch.start-failure-suggestions-says-a-daemon-older-than-the-wait-with-no-index-run-may-be-hung-and-that-cb32e455
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: startFailureSuggestions > says a daemon older than the wait, with no index run, may be hung, and that its cache folder may differ
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/start-failure.test.ts
+        symbol: startFailureSuggestions > says a daemon older than the wait, with no index run, may be hung, and that its cache folder may differ
+  metadata:
+    created_at: 2026-12-30T00:34:15.923Z
+    updated_at: 2026-12-30T00:34:15.923Z
+    version: 1
+testing.testcasesketch.start-failure-suggestions-says-what-a-cache-folder-or-build-conflict-takes:
+  id: f9d3e9aa-a1c8-46fd-ad0b-5dd70ea2f718
+  path: testing.testcasesketch.start-failure-suggestions-says-what-a-cache-folder-or-build-conflict-takes
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: startFailureSuggestions > says what a cache folder or build conflict takes
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/start-failure.test.ts
+        symbol: startFailureSuggestions > says what a cache folder or build conflict takes
+  metadata:
+    created_at: 2026-12-29T23:58:13.636Z
+    updated_at: 2026-12-29T23:58:13.636Z
+    version: 1
 testing.testcasesketch.state-dir-prefers-dr-state-dir-then-xdg-state-home-dr-then-local-state-dr:
   id: d1fe9bed-9dc7-4fb5-8b5b-d7f256105515
   path: testing.testcasesketch.state-dir-prefers-dr-state-dir-then-xdg-state-home-dr-then-local-state-dr
@@ -90869,6 +91283,114 @@ testing.testcasesketch.stdio-bridge-a-rejected-token-1616-reconnects-on-401-and-
   metadata:
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
+    version: 1
+testing.testcasesketch.stdio-client-initialize-timeout-defaults-to-40-seconds-past-the-analyzers-own-30-s-start-deadline:
+  id: f902e1e5-f459-4d2a-baa4-c272058d5b3c
+  path: testing.testcasesketch.stdio-client-initialize-timeout-defaults-to-40-seconds-past-the-analyzers-own-30-s-start-deadline
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: StdioClient > Initialize Timeout > defaults to 40 seconds, past the analyzer's own 30 s start deadline
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/stdio-client.test.ts
+        symbol: StdioClient > Initialize Timeout > defaults to 40 seconds, past the analyzer's own 30 s start deadline
+  metadata:
+    created_at: 2026-12-29T23:58:13.636Z
+    updated_at: 2026-12-29T23:58:13.636Z
+    version: 1
+testing.testcasesketch.stdio-client-with-an-analyzer-that-cant-start-gives-the-analyzer-a-start-deadline-inside-its-own-25b439ed:
+  id: 3d957912-0658-4870-8853-508d950c4281
+  path: testing.testcasesketch.stdio-client-with-an-analyzer-that-cant-start-gives-the-analyzer-a-start-deadline-inside-its-own-25b439ed
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: StdioClient with an analyzer that can't start > gives the analyzer a start deadline inside its own, unless one is set
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/start-failure.test.ts
+        symbol: StdioClient with an analyzer that can't start > gives the analyzer a start deadline inside its own, unless one is set
+  metadata:
+    created_at: 2026-12-29T23:58:13.636Z
+    updated_at: 2026-12-29T23:58:13.636Z
+    version: 1
+testing.testcasesketch.stdio-client-with-an-analyzer-that-cant-start-repeats-its-stderr-without-the-advice-to-stop-fdd71502:
+  id: f7348101-6359-4664-a847-abcd1ed76c6f
+  path: testing.testcasesketch.stdio-client-with-an-analyzer-that-cant-start-repeats-its-stderr-without-the-advice-to-stop-fdd71502
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: StdioClient with an analyzer that can't start > repeats its stderr without the advice to stop something, its log lines whole
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/start-failure.test.ts
+        symbol: StdioClient with an analyzer that can't start > repeats its stderr without the advice to stop something, its log lines whole
+  metadata:
+    created_at: 2026-12-30T00:34:15.923Z
+    updated_at: 2026-12-30T00:34:15.923Z
+    version: 1
+testing.testcasesketch.stdio-client-with-an-analyzer-that-cant-start-says-the-analyzer-gave-no-reason-when-its-answer-was-b1ca3299:
+  id: ba7fa8f0-ba93-4b96-ba4d-0145daedf801
+  path: testing.testcasesketch.stdio-client-with-an-analyzer-that-cant-start-says-the-analyzer-gave-no-reason-when-its-answer-was-b1ca3299
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: StdioClient with an analyzer that can't start > says the analyzer gave no reason when its answer was only advice
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/start-failure.test.ts
+        symbol: StdioClient with an analyzer that can't start > says the analyzer gave no reason when its answer was only advice
+  metadata:
+    created_at: 2026-12-30T00:34:15.923Z
+    updated_at: 2026-12-30T00:34:15.923Z
+    version: 1
+testing.testcasesketch.stdio-client-with-an-analyzer-that-cant-start-says-what-it-last-wrote-to-stderr-when-it-exits-f97cc933:
+  id: 783fe6bc-020c-4303-bb79-2670bbe0d88a
+  path: testing.testcasesketch.stdio-client-with-an-analyzer-that-cant-start-says-what-it-last-wrote-to-stderr-when-it-exits-f97cc933
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: StdioClient with an analyzer that can't start > says what it last wrote to stderr when it exits without an answer
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/start-failure.test.ts
+        symbol: StdioClient with an analyzer that can't start > says what it last wrote to stderr when it exits without an answer
+  metadata:
+    created_at: 2026-12-29T23:58:13.636Z
+    updated_at: 2026-12-29T23:58:13.636Z
+    version: 1
+testing.testcasesketch.stdio-client-with-an-analyzer-that-cant-start-says-what-the-analyzer-answered-before-exiting:
+  id: 85872b51-5997-4157-8404-b2ac736e5802
+  path: testing.testcasesketch.stdio-client-with-an-analyzer-that-cant-start-says-what-the-analyzer-answered-before-exiting
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: StdioClient with an analyzer that can't start > says what the analyzer answered before exiting
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/start-failure.test.ts
+        symbol: StdioClient with an analyzer that can't start > says what the analyzer answered before exiting
+  metadata:
+    created_at: 2026-12-29T23:58:13.636Z
+    updated_at: 2026-12-29T23:58:13.636Z
     version: 1
 testing.testcasesketch.stdout-under-debug-and-verbose-keeps-stdout-to-json-rpc-while-init-and-upgrade-run-with-debug-and-911fb5ee:
   id: 151e0b03-c09d-45bf-b6e3-1182c210b5db
@@ -93645,6 +94167,96 @@ testing.testcasesketch.the-analyzer-verify-report-codebase-verify-dr-analyzer-ve
   metadata:
     created_at: 2026-12-01T20:59:48.513Z
     updated_at: 2026-12-01T20:59:48.513Z
+    version: 1
+testing.testcasesketch.the-analyzers-own-words-are-kept-without-its-advice-to-stop-or-close-something:
+  id: 09d41da2-fcf6-404a-96db-bc710cc64000
+  path: testing.testcasesketch.the-analyzers-own-words-are-kept-without-its-advice-to-stop-or-close-something
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the analyzer's own words > are kept, without its advice to stop or close something
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/start-failure.test.ts
+        symbol: the analyzer's own words > are kept, without its advice to stop or close something
+  metadata:
+    created_at: 2026-12-29T23:58:13.636Z
+    updated_at: 2026-12-29T23:58:13.636Z
+    version: 1
+testing.testcasesketch.the-analyzers-own-words-arrive-before-dr-gives-up-since-the-analyzer-is-given-less-time-than-dr-4417fd0c:
+  id: 5df9b01e-8bb4-4c9a-8519-a59f7ad74c2a
+  path: testing.testcasesketch.the-analyzers-own-words-arrive-before-dr-gives-up-since-the-analyzer-is-given-less-time-than-dr-4417fd0c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the analyzer's own words > arrive before dr gives up, since the analyzer is given less time than dr waits
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/start-failure.test.ts
+        symbol: the analyzer's own words > arrive before dr gives up, since the analyzer is given less time than dr waits
+  metadata:
+    created_at: 2026-12-29T23:58:13.636Z
+    updated_at: 2026-12-29T23:58:13.636Z
+    version: 1
+testing.testcasesketch.the-analyzers-running-processes-can-run-ps-on-this-machine:
+  id: aa658490-595b-48a4-8ef6-cd3d88db24db
+  path: testing.testcasesketch.the-analyzers-running-processes-can-run-ps-on-this-machine
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the analyzer's running processes > can run ps on this machine
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/start-failure.test.ts
+        symbol: the analyzer's running processes > can run ps on this machine
+  metadata:
+    created_at: 2026-12-29T23:58:13.636Z
+    updated_at: 2026-12-29T23:58:13.636Z
+    version: 1
+testing.testcasesketch.the-analyzers-running-processes-gives-an-age-in-its-two-largest-units:
+  id: 5c6604a2-0d84-43a9-a735-8b352d0ff763
+  path: testing.testcasesketch.the-analyzers-running-processes-gives-an-age-in-its-two-largest-units
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the analyzer's running processes > gives an age in its two largest units
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/start-failure.test.ts
+        symbol: the analyzer's running processes > gives an age in its two largest units
+  metadata:
+    created_at: 2026-12-29T23:58:13.636Z
+    updated_at: 2026-12-29T23:58:13.636Z
+    version: 1
+testing.testcasesketch.the-analyzers-running-processes-reads-the-daemon-and-index-runs-from-ps-and-nothing-that-only-aab8d53d:
+  id: 8e8948a5-cdb0-48e8-bbf8-47a1b7af999f
+  path: testing.testcasesketch.the-analyzers-running-processes-reads-the-daemon-and-index-runs-from-ps-and-nothing-that-only-aab8d53d
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the analyzer's running processes > reads the daemon and index runs from ps, and nothing that only mentions them
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/start-failure.test.ts
+        symbol: the analyzer's running processes > reads the daemon and index runs from ps, and nothing that only mentions them
+  metadata:
+    created_at: 2026-12-29T23:58:13.636Z
+    updated_at: 2026-12-29T23:58:13.636Z
     version: 1
 testing.testcasesketch.the-arguments-are-the-shared-fragments-builds-since-and-files-from-the-vocabulary-and-accepts-a-34787bef:
   id: bf9ee9e9-19ad-4616-bca1-ba72933871c9
@@ -96670,6 +97282,24 @@ testing.testcasesketch.the-index-path-end-to-end-says-the-index-is-fresh-only-wh
   metadata:
     created_at: 2026-12-29T22:12:18.761Z
     updated_at: 2026-12-29T22:12:18.761Z
+    version: 1
+testing.testcasesketch.the-index-path-end-to-end-says-which-analyzer-built-the-index-and-which-it-runs-before-rebuilding-392b0e9d:
+  id: 0310be72-fdb4-47a4-befa-3fb0e1cfb9b6
+  path: testing.testcasesketch.the-index-path-end-to-end-says-which-analyzer-built-the-index-and-which-it-runs-before-rebuilding-392b0e9d
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the index path end to end > says which analyzer built the index and which it runs, before rebuilding with an older one (#2688)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/codebase-index-freshness.test.ts
+        symbol: the index path end to end > says which analyzer built the index and which it runs, before rebuilding with an older one (#2688)
+  metadata:
+    created_at: 2026-12-30T00:34:15.922Z
+    updated_at: 2026-12-30T00:34:15.922Z
     version: 1
 testing.testcasesketch.the-list-of-every-experiment-is-current-with-the-committed-registry-regenerate-it-with-bun-0d1b257b:
   id: 6dcae080-41a4-48d9-a462-9f4f3391de54

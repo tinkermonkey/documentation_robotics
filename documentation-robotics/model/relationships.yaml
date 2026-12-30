@@ -6575,7 +6575,17 @@
   layer: application
   category: structural
 - source: application.applicationcomponent.staged-changeset-storage
+  target: application.applicationfunction.is-leftover-folder
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.staged-changeset-storage
   target: application.applicationfunction.list-with-problems
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.staged-changeset-storage
+  target: application.applicationfunction.metadata-cache
   predicate: assigned-to
   layer: application
   category: structural
@@ -9243,6 +9253,11 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.analyzer-commands
+  target: application.applicationfunction.analyzer-changed
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.analyzer-commands
   target: application.applicationfunction.analyzer-registry-get-instance
   predicate: depends-on
   layer: application
@@ -9489,6 +9504,11 @@
   category: structural
 - source: application.applicationfunction.analyzer-unavailable-error
   target: application.applicationfunction.analyzer-install-guide
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.analyzer-unavailable-error
+  target: application.applicationfunction.start-failure-suggestions
   predicate: depends-on
   layer: application
   category: structural
@@ -14094,6 +14114,11 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.cbm-analyzer-index
+  target: application.applicationfunction.analyzer-changed
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.cbm-analyzer-index
   target: application.applicationfunction.cbm-analyzer-status
   predicate: depends-on
   layer: application
@@ -14172,6 +14197,12 @@
   target: application.applicationservice.conformance-command
   predicate: realizes
   layer: application
+  category: structural
+- source: application.applicationfunction.cbm-analyzer-index
+  target: motivation.requirement.a-failed-analyzer-says-why-and-what-to-do
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.cbm-analyzer-query
   target: data-model.objectschema.analyzer-codebase-options
@@ -14564,6 +14595,11 @@
   category: structural
 - source: application.applicationfunction.cbm-not-installed-error
   target: application.applicationfunction.cbm-not-installed-message
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.cbm-not-installed-error
+  target: application.applicationfunction.start-failure-suggestions
   predicate: depends-on
   layer: application
   category: structural
@@ -15177,11 +15213,6 @@
 - source: application.applicationfunction.changeset-exporter-validate-compatibility
   target: application.applicationservice.changeset-import-command
   predicate: realizes
-  layer: application
-  category: structural
-- source: application.applicationfunction.changeset-files-stamp
-  target: application.applicationfunction.read-file
-  predicate: depends-on
   layer: application
   category: structural
 - source: application.applicationfunction.changeset-for-command
@@ -22819,6 +22850,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.detect-changed-symbols
+  target: application.applicationfunction.not-a-commit-evidence
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.detect-changed-symbols
   target: application.applicationservice.create-codebase-extract-handler
   predicate: realizes
   layer: application
@@ -22932,6 +22968,12 @@
   target: application.applicationservice.create-codebase-extract-handler
   predicate: realizes
   layer: application
+  category: structural
+- source: application.applicationfunction.detection-fallback-notice
+  target: motivation.requirement.a-failed-analyzer-says-why-and-what-to-do
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.diff-briefs
   target: application.dataobject.layer
@@ -30204,6 +30246,12 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.is-leftover-folder
+  target: motivation.requirement.a-leftover-changeset-folder-is-not-a-changeset
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.is-lifecycle-move
   target: data-model.objectschema.field-difference
   predicate: accesses
@@ -30733,6 +30781,12 @@
   target: application.applicationservice.completeness-judge-run
   predicate: realizes
   layer: application
+  category: structural
+- source: application.applicationfunction.judge-index
+  target: data-model.objectschema.analyzer-mismatch
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
   category: structural
 - source: application.applicationfunction.judge-index
   target: data-model.objectschema.index-judgement
@@ -32710,9 +32764,20 @@
   layer: application
   category: structural
 - source: application.applicationfunction.list-with-problems
+  target: application.applicationfunction.is-leftover-folder
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.list-with-problems
   target: application.applicationfunction.staged-changeset-storage-load
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.list-with-problems
+  target: motivation.requirement.a-leftover-changeset-folder-is-not-a-changeset
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.list-within-budget
   target: application.applicationfunction.compact-json
@@ -34529,6 +34594,12 @@
   target: application.applicationfunction.start-span
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.metadata-cache
+  target: motivation.requirement.a-plan-costs-the-same-to-create-however-many-others-exist
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.migrate-element-types
   target: application.dataobject.element
@@ -37002,6 +37073,11 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.no-usable-analyzers-report
+  target: application.applicationfunction.start-failure-suggestions
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.node-aievaluator-evaluate-layers
   target: data-model.objectschema.layer-aireview
   predicate: accesses
@@ -37500,6 +37576,22 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.not-a-commit-evidence
+  target: application.applicationfunction.running-analyzer-processes
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.not-a-commit-evidence
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.not-a-commit-evidence
+  target: motivation.requirement.a-failed-analyzer-says-why-and-what-to-do
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.not-element-items
   target: data-model.objectschema.decisions-file
   predicate: accesses
@@ -37629,6 +37721,11 @@
   category: structural
 - source: application.applicationfunction.not-installed-error
   target: application.applicationfunction.install-suggestions
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.not-installed-error
+  target: application.applicationfunction.start-failure-suggestions
   predicate: depends-on
   layer: application
   category: structural
@@ -39958,6 +40055,18 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.plan-landed-signal
+  target: data-model.objectschema.branch-facts
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.plan-landed-signal
+  target: data-model.objectschema.branch-landing-candidate
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.plan-landed-signal
   target: data-model.objectschema.landed-source
   predicate: accesses
   layer: application
@@ -40018,6 +40127,12 @@
   target: application.applicationfunction.stale-checkout-notes
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.plan-landed-signal
+  target: motivation.requirement.a-plan-costs-the-same-to-create-however-many-others-exist
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.plan-layer-files
   target: motivation.requirement.an-upgrade-changes-only-what-it-says
@@ -48521,6 +48636,18 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.running-analyzer-processes
+  target: data-model.objectschema.analyzer-process
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.running-analyzer-processes
+  target: motivation.requirement.a-failed-analyzer-says-why-and-what-to-do
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.running-central-link
   target: data-model.objectschema.central-deps
   predicate: accesses
@@ -52056,6 +52183,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.staged-changeset-storage-list-metadata
+  target: application.applicationfunction.metadata-cache
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.staged-changeset-storage-list-metadata
   target: application.applicationfunction.parse-changeset-file
   predicate: depends-on
   layer: application
@@ -52107,9 +52239,20 @@
   layer: application
   category: structural
 - source: application.applicationfunction.staged-changeset-storage-list-staged-summaries
-  target: application.applicationfunction.read-file
+  target: application.applicationfunction.is-leftover-folder
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.staged-changeset-storage-list-staged-summaries
+  target: application.applicationfunction.metadata-cache
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.staged-changeset-storage-list-staged-summaries
+  target: motivation.requirement.a-leftover-changeset-folder-is-not-a-changeset
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.staged-changeset-storage-list-statuses
   target: data-model.objectschema.changeset-status-entry
@@ -52182,6 +52325,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.staged-changeset-storage-load
+  target: application.applicationfunction.is-leftover-folder
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.staged-changeset-storage-load
   target: application.applicationfunction.next-sequence-number
   predicate: depends-on
   layer: application
@@ -52193,11 +52341,6 @@
   category: structural
 - source: application.applicationfunction.staged-changeset-storage-load
   target: application.applicationfunction.purpose-fields
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.staged-changeset-storage-load
-  target: application.applicationfunction.read-file
   predicate: depends-on
   layer: application
   category: structural
@@ -52230,6 +52373,12 @@
   target: application.applicationservice.validate-command
   predicate: realizes
   layer: application
+  category: structural
+- source: application.applicationfunction.staged-changeset-storage-load
+  target: motivation.requirement.a-leftover-changeset-folder-is-not-a-changeset
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.staged-changeset-storage-remove-change
   target: application.applicationfunction.staged-changeset-storage-remove-changes
@@ -54174,6 +54323,17 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.start-failure-suggestions
+  target: application.applicationfunction.running-analyzer-processes
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.start-failure-suggestions
+  target: motivation.requirement.a-failed-analyzer-says-why-and-what-to-do
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.start-index-job
   target: data-model.objectschema.start-index-job-options
   predicate: accesses
@@ -54430,6 +54590,12 @@
   target: application.applicationfunction.stdio-client-reject-pending
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.stdio-client-spawn
+  target: motivation.requirement.a-failed-analyzer-says-why-and-what-to-do
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.step
   target: application.applicationfunction.run
@@ -59194,6 +59360,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.verify-with-code-graph
+  target: application.applicationfunction.start-failure-suggestions
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.verify-with-code-graph
   target: application.applicationfunction.verify-changeset-in-model
   predicate: depends-on
   layer: application
@@ -59207,6 +59378,12 @@
   target: application.applicationservice.changeset-verify-handler
   predicate: realizes
   layer: application
+  category: structural
+- source: application.applicationfunction.verify-with-code-graph
+  target: motivation.requirement.a-failed-analyzer-says-why-and-what-to-do
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.verify-with-code-graph
   target: motivation.requirement.verification-says-what-it-could-not-check
@@ -62226,6 +62403,12 @@
   layer: application
   targetLayer: product
   category: structural
+- source: application.applicationservice.create-codebase-index-handler
+  target: motivation.requirement.a-failed-analyzer-says-why-and-what-to-do
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationservice.create-codebase-query-handler
   target: data-model.objectschema.codebase-query-args
   predicate: accesses
@@ -64238,6 +64421,11 @@
   predicate: references
   layer: data-model
   category: structural
+- source: data-model.objectschema.index-judgement
+  target: data-model.objectschema.analyzer-mismatch
+  predicate: references
+  layer: data-model
+  category: structural
 - source: data-model.objectschema.judgment
   target: data-model.objectschema.completeness-suite
   predicate: references
@@ -64815,6 +65003,11 @@
   predicate: realizes
   layer: motivation
   category: structural
+- source: motivation.requirement.a-leftover-changeset-folder-is-not-a-changeset
+  target: motivation.goal.model-stays-as-built
+  predicate: realizes
+  layer: motivation
+  category: structural
 - source: motivation.requirement.a-limit-never-hides-part-of-an-answer
   target: motivation.outcome.pressure-testing-catches-what-prose-plans-miss
   predicate: realizes
@@ -64872,6 +65065,11 @@
   category: structural
 - source: motivation.requirement.a-paged-code-graph-read-comes-from-one-index
   target: motivation.outcome.every-mvp-project-has-an-as-built-model
+  predicate: realizes
+  layer: motivation
+  category: structural
+- source: motivation.requirement.a-plan-costs-the-same-to-create-however-many-others-exist
+  target: motivation.goal.dr-is-the-spec-for-software-changes
   predicate: realizes
   layer: motivation
   category: structural
@@ -65578,6 +65776,18 @@
   target: product.softwarecapability.change-modeling
   predicate: realizes
   layer: product
+  category: structural
+- source: product.feature.changeset-lifecycle
+  target: motivation.requirement.a-leftover-changeset-folder-is-not-a-changeset
+  predicate: satisfies
+  layer: product
+  targetLayer: motivation
+  category: structural
+- source: product.feature.changeset-lifecycle
+  target: motivation.requirement.a-plan-costs-the-same-to-create-however-many-others-exist
+  predicate: satisfies
+  layer: product
+  targetLayer: motivation
   category: structural
 - source: product.feature.changeset-lifecycle
   target: product.persona.developer
@@ -69973,6 +70183,30 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.a-changeset-that-is-damaged-is-not-reported-when-its-folder-holds-no-changeset-file-which-is-what-a-46a5c318
+  target: application.applicationcomponent.staged-changeset-storage
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-changeset-that-is-damaged-is-not-reported-when-its-folder-holds-no-changeset-file-which-is-what-a-46a5c318
+  target: application.applicationfunction.list-with-problems
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-changeset-that-is-damaged-is-not-reported-when-its-folder-holds-no-changeset-file-which-is-what-a-46a5c318
+  target: application.applicationfunction.staged-changeset-storage-list-staged-summaries
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-changeset-that-is-damaged-is-not-reported-when-its-folder-holds-no-changeset-file-which-is-what-a-46a5c318
+  target: application.applicationfunction.staged-changeset-storage-load
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.a-changeset-that-is-damaged-is-still-reported-when-file-is-missing
   target: application.applicationcomponent.staged-changeset-storage
   predicate: tests
@@ -69986,24 +70220,6 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.a-changeset-that-is-damaged-is-still-reported-when-file-is-missing
-  target: application.applicationfunction.staged-changeset-storage-load
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.a-changeset-that-is-damaged-is-still-reported-when-its-folder-is-empty
-  target: application.applicationcomponent.staged-changeset-storage
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.a-changeset-that-is-damaged-is-still-reported-when-its-folder-is-empty
-  target: application.applicationfunction.staged-changeset-storage-list-staged-summaries
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.a-changeset-that-is-damaged-is-still-reported-when-its-folder-is-empty
   target: application.applicationfunction.staged-changeset-storage-load
   predicate: tests
   layer: testing
@@ -70130,6 +70346,18 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.a-detect-changes-fallback-is-said-first-with-what-to-do-next-1991-names-why-what-it-costs-and-the-cb00a554
+  target: application.applicationfunction.detection-fallback-notice
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-detect-changes-fallback-is-said-first-with-what-to-do-next-1991-records-what-git-resolves-and-b2ea7459
+  target: application.applicationfunction.not-a-commit-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-detect-changes-fallback-is-said-first-with-what-to-do-next-1991-says-to-run-again-not-to-re-index-fed34d00
   target: application.applicationfunction.detection-fallback-notice
   predicate: tests
   layer: testing
@@ -86283,6 +86511,12 @@
   category: structural
 - source: testing.testcasesketch.changeset-verify-sized-pages-1350-holds-fewer-entries-per-list-than-the-default-when-the-default-405bfc12
   target: application.applicationservice.relationship-add-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-verify-with-an-analyzer-that-will-not-start-2807-says-the-installed-analyzer-could-not-be-bc584df9
+  target: application.applicationfunction.verify-with-code-graph
   predicate: tests
   layer: testing
   targetLayer: application
@@ -108151,6 +108385,18 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.index-freshness-bug-11-names-the-binary-and-version-on-each-side-and-codebase-index-says-so-as-it-125e5eed
+  target: application.applicationfunction.judge-index
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.index-freshness-bug-11-names-the-binary-and-version-on-each-side-and-codebase-index-says-so-as-it-125e5eed
+  target: application.applicationservice.create-codebase-index-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.index-freshness-bug-11-names-the-files-edited-since-the-index-when-it-is-also-stale-in-commits-so-a-fc816673
   target: application.applicationfunction.index-stale-files
   predicate: tests
@@ -108195,6 +108441,12 @@
   category: structural
 - source: testing.testcasesketch.index-freshness-bug-11-records-the-working-tree-as-a-run-starts-for-the-run-that-writes-the-index
   target: application.applicationservice.create-codebase-index-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.index-metadata-records-the-analyzer-version-round-trips-analyzer-version-and-analyzer-path-and-9d0da928
+  target: application.applicationfunction.read-index-meta
   predicate: tests
   layer: testing
   targetLayer: application
@@ -114681,6 +114933,144 @@
   category: structural
 - source: testing.testcasesketch.n-2520-changeset-creates-answer-stays-small-however-many-plans-the-other-checkouts-hold-counts-the-68532bac
   target: application.applicationservice.changeset-create-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.n-2549-what-listing-the-sibling-plans-costs-asks-git-the-same-number-of-times-for-two-merged-b8129eff
+  target: application.applicationfunction.collect-sibling-plans
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.n-2549-what-listing-the-sibling-plans-costs-asks-git-the-same-number-of-times-for-two-merged-b8129eff
+  target: application.applicationfunction.plan-landed-signal
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.n-2549-what-listing-the-sibling-plans-costs-finds-a-plan-folder-the-base-has-under-a-name-git-would-65b76afb
+  target: application.applicationfunction.plan-landed-signal
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.n-2549-what-listing-the-sibling-plans-costs-keeps-the-other-branches-landings-when-one-branch-is-3c825ec4
+  target: application.applicationfunction.collect-sibling-plans
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.n-2549-what-listing-the-sibling-plans-costs-keeps-the-other-branches-landings-when-one-branch-is-3c825ec4
+  target: application.applicationfunction.plan-landed-signal
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.n-2549-what-listing-the-sibling-plans-costs-reads-an-unchanged-plans-metadata-once-and-a-changed-d4cd09c0
+  target: application.applicationfunction.collect-sibling-plans
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.n-2549-what-listing-the-sibling-plans-costs-reads-an-unchanged-plans-metadata-once-and-a-changed-d4cd09c0
+  target: application.applicationfunction.metadata-cache
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.n-2549-what-listing-the-sibling-plans-costs-says-a-plan-whose-folder-is-outside-the-repository-e3d7e32c
+  target: application.applicationfunction.plan-landed-signal
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.n-2549-what-listing-the-sibling-plans-costs-tells-a-merged-branch-from-one-that-was-not-in-the-same-d3903379
+  target: application.applicationfunction.collect-sibling-plans
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.n-2549-what-listing-the-sibling-plans-costs-tells-a-merged-branch-from-one-that-was-not-in-the-same-d3903379
+  target: application.applicationfunction.plan-landed-signal
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.n-2773-a-changeset-folder-left-behind-is-no-changeset-in-a-checkout-of-an-earlier-commit-stops-no-35fd9849
+  target: application.applicationcomponent.staged-changeset-storage
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.n-2773-a-changeset-folder-left-behind-is-no-changeset-in-a-checkout-of-an-earlier-commit-stops-no-35fd9849
+  target: application.applicationfunction.is-leftover-folder
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.n-2773-a-changeset-folder-left-behind-is-no-changeset-in-a-checkout-of-an-earlier-commit-stops-no-35fd9849
+  target: application.applicationfunction.list-with-problems
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.n-2773-a-changeset-folder-left-behind-is-no-changeset-in-a-checkout-of-an-earlier-commit-stops-no-35fd9849
+  target: application.applicationfunction.record-landed-unstages
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.n-2773-a-changeset-folder-left-behind-is-no-changeset-in-a-checkout-of-an-earlier-commit-stops-no-35fd9849
+  target: application.applicationfunction.staged-changeset-storage-list-staged-summaries
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.n-2773-a-changeset-folder-left-behind-is-no-changeset-in-a-checkout-of-an-earlier-commit-stops-no-35fd9849
+  target: application.applicationfunction.staged-changeset-storage-load
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.n-2773-a-changeset-folder-left-behind-is-refused-by-name-when-it-holds-staged-work-and-lost-its-059165b9
+  target: application.applicationcomponent.staged-changeset-storage
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.n-2773-a-changeset-folder-left-behind-is-refused-by-name-when-it-holds-staged-work-and-lost-its-059165b9
+  target: application.applicationfunction.list-with-problems
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.n-2773-a-changeset-folder-left-behind-is-refused-by-name-when-it-holds-staged-work-and-lost-its-059165b9
+  target: application.applicationfunction.record-landed-unstages
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.n-2773-a-changeset-folder-left-behind-is-refused-by-name-when-it-holds-staged-work-and-lost-its-059165b9
+  target: application.applicationfunction.staged-changeset-storage-list-staged-summaries
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.n-2773-a-changeset-folder-left-behind-is-refused-by-name-when-it-holds-staged-work-and-lost-its-059165b9
+  target: application.applicationfunction.staged-changeset-storage-load
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.n-2773-a-changeset-folder-left-behind-is-refused-when-the-only-work-it-holds-is-in-a-subfolder
+  target: application.applicationfunction.staged-changeset-storage-list-staged-summaries
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.n-2773-a-changeset-folder-left-behind-is-refused-when-the-only-work-it-holds-is-in-a-subfolder
+  target: application.applicationfunction.staged-changeset-storage-load
   predicate: tests
   layer: testing
   targetLayer: application
@@ -125389,6 +125779,60 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.start-failure-suggestions-does-not-call-a-daemon-hung-that-is-younger-than-the-wait-or-one-that-ec1fa1fa
+  target: application.applicationfunction.start-failure-suggestions
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.start-failure-suggestions-does-not-look-for-processes-when-the-binary-itself-failed
+  target: application.applicationfunction.start-failure-suggestions
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.start-failure-suggestions-does-not-name-the-daemon-for-a-refusal-that-says-nothing-of-it
+  target: application.applicationfunction.start-failure-suggestions
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.start-failure-suggestions-fits-one-note
+  target: application.applicationfunction.start-failure-suggestions
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.start-failure-suggestions-keeps-the-timeout-and-version-steps-when-no-shared-process-is-running
+  target: application.applicationfunction.start-failure-suggestions
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.start-failure-suggestions-names-the-running-daemon-with-its-process-id-and-age-and-says-nothing-a4d73a90
+  target: application.applicationfunction.start-failure-suggestions
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.start-failure-suggestions-offers-more-time-and-the-cache-folder-when-the-analyzers-own-deadline-for-9f46b939
+  target: application.applicationfunction.start-failure-suggestions
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.start-failure-suggestions-says-a-daemon-older-than-the-wait-with-no-index-run-may-be-hung-and-that-cb32e455
+  target: application.applicationfunction.start-failure-suggestions
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.start-failure-suggestions-says-what-a-cache-folder-or-build-conflict-takes
+  target: application.applicationfunction.start-failure-suggestions
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.state-dir-prefers-dr-state-dir-then-xdg-state-home-dr-then-local-state-dr
   target: application.applicationfunction.state-dir
   predicate: tests
@@ -125403,6 +125847,42 @@
   category: structural
 - source: testing.testcasesketch.stdio-bridge-a-rejected-token-1616-reconnects-on-401-and-404-but-not-on-other-statuses
   target: application.applicationfunction.is-reconnectable
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.stdio-client-initialize-timeout-defaults-to-40-seconds-past-the-analyzers-own-30-s-start-deadline
+  target: application.applicationfunction.resolve-init-timeout-ms
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.stdio-client-with-an-analyzer-that-cant-start-gives-the-analyzer-a-start-deadline-inside-its-own-25b439ed
+  target: application.applicationcomponent.stdio-client
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.stdio-client-with-an-analyzer-that-cant-start-repeats-its-stderr-without-the-advice-to-stop-fdd71502
+  target: application.applicationcomponent.stdio-client
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.stdio-client-with-an-analyzer-that-cant-start-says-the-analyzer-gave-no-reason-when-its-answer-was-b1ca3299
+  target: application.applicationcomponent.stdio-client
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.stdio-client-with-an-analyzer-that-cant-start-says-what-it-last-wrote-to-stderr-when-it-exits-f97cc933
+  target: application.applicationcomponent.stdio-client
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.stdio-client-with-an-analyzer-that-cant-start-says-what-the-analyzer-answered-before-exiting
+  target: application.applicationcomponent.stdio-client
   predicate: tests
   layer: testing
   targetLayer: application
@@ -127063,6 +127543,42 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.the-analyzers-own-words-are-kept-without-its-advice-to-stop-or-close-something
+  target: application.applicationcomponent.stdio-client
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-analyzers-own-words-arrive-before-dr-gives-up-since-the-analyzer-is-given-less-time-than-dr-4417fd0c
+  target: application.applicationcomponent.stdio-client
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-analyzers-running-processes-can-run-ps-on-this-machine
+  target: application.applicationfunction.running-analyzer-processes
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-analyzers-running-processes-gives-an-age-in-its-two-largest-units
+  target: application.applicationfunction.running-analyzer-processes
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-analyzers-running-processes-reads-the-daemon-and-index-runs-from-ps-and-nothing-that-only-aab8d53d
+  target: application.applicationfunction.running-analyzer-processes
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-analyzers-running-processes-reads-the-daemon-and-index-runs-from-ps-and-nothing-that-only-aab8d53d
+  target: data-model.objectschema.analyzer-process
+  predicate: tests
+  layer: testing
+  targetLayer: data-model
+  category: structural
 - source: testing.testcasesketch.the-arguments-are-the-shared-fragments-builds-since-and-files-from-the-vocabulary-and-accepts-a-34787bef
   target: application.applicationfunction.files-argument
   predicate: tests
@@ -128450,6 +128966,18 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.the-index-path-end-to-end-says-the-index-is-fresh-only-when-the-analyzer-holds-it-2812
+  target: application.applicationfunction.cbm-analyzer-index
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-index-path-end-to-end-says-which-analyzer-built-the-index-and-which-it-runs-before-rebuilding-392b0e9d
+  target: application.applicationfunction.analyzer-commands
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-index-path-end-to-end-says-which-analyzer-built-the-index-and-which-it-runs-before-rebuilding-392b0e9d
   target: application.applicationfunction.cbm-analyzer-index
   predicate: tests
   layer: testing

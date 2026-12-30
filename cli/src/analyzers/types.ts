@@ -166,6 +166,11 @@ export interface IndexMeta {
    */
   analyzer_version?: string;
   /**
+   * Where the binary that built the index is, so a later mismatch can name both sides (#2688).
+   * Written with analyzer_version; absent in metadata written before DR recorded it.
+   */
+  analyzer_path?: string;
+  /**
    * True when the counts came from another process's index run that this run waited for, and a
    * run of its own could not follow it: the commit and time that run read the code at are unknown,
    * so the index is never fresh (#1345).
