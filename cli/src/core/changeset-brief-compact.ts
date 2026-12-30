@@ -22,7 +22,7 @@
 
 import { getAllLayerIds } from "../generated/layer-registry.js";
 import { elementFilter, unknownFilterNote } from "./element-filter.js";
-import { COMPACT_ANSWER_BYTES, DEFAULT_ANSWER_BYTES, largestFitting, nextPageCall, type Page } from "./paging.js";
+import { COMPACT_ANSWER_BYTES, DEFAULT_ANSWER_BYTES, largestFitting, type Page } from "./paging.js";
 import {
   arrayAt,
   connectionWindow,
@@ -30,6 +30,8 @@ import {
   cutReviewNote,
   FILE_IDS_PER_ENTRY,
   OVERSIZED_CONNECTIONS,
+  DELTA_SHARE,
+  FILTER_IDS_ECHOED,
   REVIEW_SHARE,
   sliceAt,
   type AgentReview,
@@ -253,7 +255,7 @@ export interface CompactDelta {
   intent: BriefDelta["intent"];
   /**
    * The full length of each list the answer does not hold whole. `sections: ["delta"]` with `since`
-   * pages them (`limit`, `offset`); `detail: "full"` with it returns them all at once.
+   * pages them (`limit`, `offset`); `detail: "full"` with it has each in full, a page at a time past its size.
    */
   counts?: Record<string, number>;
   warnings?: string[];
@@ -1342,6 +1344,17 @@ export function briefSections(brief: ChangesetBrief, sections: readonly BriefSec
   const measure = options.measure ?? ((value: unknown) => Buffer.byteLength(JSON.stringify(value, null, 2) ?? ""));
   const target = options.targetBytes ?? (full ? DEFAULT_ANSWER_BYTES : SECTIONS_COMPACT_TARGET_BYTES);
   const netZeroHeader = compactNetZero(brief, LIST_LIMIT);
+  /**
+   * A call as the answer names it. The caller's arguments can be long (hundreds of ids): when repeating
+   * them would take a quarter of the answer, the call names them as the ones just passed (#2699).
+   */
+  const briefCall = (args: Record<string, unknown>): string => {
+    const call = `changeset_brief ${JSON.stringify(args)}`;
+    const ids = args.ids as string[] | undefined;
+    if (call.length <= target / 4 || !ids) return call;
+    const { ids: _ids, ...rest } = args;
+    return `changeset_brief ${JSON.stringify(rest)} with the same ids`;
+  };
   const out: SectionsBrief = whole
     ? // The full brief under its own names; its lists are set below.
       ({ revision: brief.revision, revisionToken: brief.revisionToken, changeset: brief.changeset, summary: brief.summary, more: "" } as unknown as SectionsBrief)
@@ -1358,7 +1371,9 @@ export function briefSections(brief: ChangesetBrief, sections: readonly BriefSec
               filter: {
                 ...(filter.layers?.length ? { layers: filter.layers } : {}),
                 ...(filter.types?.length ? { types: filter.types } : {}),
-                ...(filter.ids?.length ? { ids: filter.ids } : {}),
+                // A long list is the caller's own: its first ids and how many there are (#2699).
+                ...(filter.ids?.length ? { ids: filter.ids.slice(0, FILTER_IDS_ECHOED) } : {}),
+                ...((filter.ids?.length ?? 0) > FILTER_IDS_ECHOED ? { idsTotal: filter.ids!.length } : {}),
               },
             }
           : {}),
@@ -1430,7 +1445,7 @@ export function briefSections(brief: ChangesetBrief, sections: readonly BriefSec
           const all = entry[key] as unknown as unknown[];
           if (all.length <= FILE_IDS_PER_ENTRY) return [entry];
           return Array.from({ length: Math.ceil(all.length / FILE_IDS_PER_ENTRY) }, (_, i) => ({
-            ...(i === 0 ? entry : rest(entry)),
+            ...(i === 0 ? entry : { ...rest(entry), continued: true }),
             [key]: all.slice(i * FILE_IDS_PER_ENTRY, (i + 1) * FILE_IDS_PER_ENTRY),
           }));
         });
@@ -1488,7 +1503,7 @@ export function briefSections(brief: ChangesetBrief, sections: readonly BriefSec
         if (driftPage?.nextOffset !== undefined) {
           notes.push(
             "The drift's base-change lists are a page (drift.baseChanges.page; baseChanges.counts has the true totals). " +
-              `Next: changeset_brief ${JSON.stringify({ ...options.callArgs, sections: names, driftOffset: driftPage.nextOffset })}.`
+              `Next: ${briefCall({ ...options.callArgs, sections: names, driftOffset: driftPage.nextOffset })}.`
           );
         } else if (!driftPage && drift.baseChanges?.truncated) {
           notes.push(
@@ -1533,7 +1548,8 @@ export function briefSections(brief: ChangesetBrief, sections: readonly BriefSec
           notes.push(
             `changesByType lists the first ${IDS_PER_TYPE} ids of each type and counts the rest in more ` +
               `(${cut.map((g) => `${g.type}: ${g.more} more`).join(", ")}). Every one is listed by ` +
-              `changeset_brief ${JSON.stringify({ ...options.callArgs, sections: ["changes"], types: [cut[0].type] })}, ` +
+              // Without ids: they would add to the type rather than narrow it.
+              `${briefCall({ ...withoutKeys(options.callArgs, ["ids", "milestone", "unwired", "unwiredLayers"]), sections: ["changes"], types: [cut[0].type] })}, ` +
               "one type at a time, a page at a time."
           );
           cutApart.push("changesByType");
@@ -1652,7 +1668,13 @@ export function briefSections(brief: ChangesetBrief, sections: readonly BriefSec
         const grouped = measure(withEntries) <= target / 4 ? withEntries : unwiredByType(elements, false);
         // unwired: "full" asked for every element's own entries: they stay.
         const rows = unwired.mode === "full" ? elements : elements.map(({ byLayer, ...row }) => ({ ...row, byLayer: byLayer.map(({ entries: _entries, ...layer }) => layer) }));
-        list(name, rows, (page) => ({ ...head, ...grouped, elements: page, rows: "an element's connections are the ones its type lists in byType (detail: \"full\" gives them per element)" }));
+        // byType has no connections to point at when they would be long: name the call that lists them.
+        const rowsNote =
+          grouped === withEntries
+            ? "an element's connections are the ones its type lists in byType (detail: \"full\" gives them per element)"
+            : "byType leaves the connections out to keep the answer small; each element's own, a page at a time: " +
+              briefCall({ ...options.callArgs, sections: ["unwired"], detail: "full" });
+        list(name, rows, (page) => ({ ...head, ...grouped, elements: page, rows: rowsNote }));
         break;
       }
       case "intent": {
@@ -1677,7 +1699,9 @@ export function briefSections(brief: ChangesetBrief, sections: readonly BriefSec
       }
       case "codeTouched": {
         if (full) {
-          list(name, chunked(brief.codeTouched, "elements", (e) => e), (page) => page);
+          const split = brief.codeTouched.some((f) => f.elements.length > FILE_IDS_PER_ENTRY);
+          // Entries pass files when one is split (`continued`): the files are then counted.
+          list(name, chunked(brief.codeTouched, "elements", (e) => e), (page) => page, split ? () => ({ files: brief.codeTouched.length }) : undefined);
           break;
         }
         const files: CompactCodeFile[] = [];
@@ -1689,6 +1713,8 @@ export function briefSections(brief: ChangesetBrief, sections: readonly BriefSec
           files.push({ file, changed, ...(neighbors > 0 ? { neighbors } : {}) });
         }
         list(name, chunked(files, "changed", ({ file }) => ({ file, changed: [] })), (page) => page, () => ({
+          // A file with many ids is several entries (`continued`): the files are then counted.
+          ...(files.some((f) => f.changed.length > FILE_IDS_PER_ENTRY) ? { files: files.length } : {}),
           changedElements: files.reduce((sum, f) => sum + f.changed.length, 0),
           neighborOnlyFiles: files.filter((f) => f.changed.length === 0).length,
         }));
@@ -1743,7 +1769,7 @@ export function briefSections(brief: ChangesetBrief, sections: readonly BriefSec
   const delta = options.delta;
   if (delta && names.includes("delta")) {
     if (full) {
-      nested("delta", delta, Object.keys(deltaLists(delta)), (copy) => {
+      nested("delta", delta, [...Object.keys(deltaLists(delta)), "unwired.wired", "unwired.new", "unwired.newElements"], (copy) => {
         out.delta = copy;
       });
     } else {
@@ -1753,9 +1779,21 @@ export function briefSections(brief: ChangesetBrief, sections: readonly BriefSec
       });
     }
   } else if (delta) {
-    out.delta = compactDelta(delta);
+    // The delta rides along in a share of the first page, and as counts after it: whole on every page, it would leave room for nothing else (#2699).
+    const first = offset === 0 && connectionOffset === 0;
+    const holds = (n: number) => compactDelta(delta, { limit: n });
+    const size = !bounded
+      ? LIST_LIMIT
+      : first
+        ? largestFitting(0, LIST_LIMIT, (n) => measure({ delta: holds(n) }) <= target * DELTA_SHARE)
+        : 0;
+    out.delta = holds(size);
     if (Object.keys(out.delta.counts ?? {}).length > 0) {
-      notes.push("The delta's lists hold their first entries (delta.counts has the full lengths): name delta in sections to page them.");
+      notes.push(
+        `The delta ${size > 0 ? `lists the first ${size} of each of its lists` : "gives counts only here"} (delta.counts has the full lengths): ` +
+          `${briefCall({ ...ownArgs(options.callArgs), since: options.callArgs?.since, sections: ["delta"] })} pages them.`
+      );
+      cutApart.push("delta");
     }
   }
   // The reviewer's verdicts ride along with every answer, cut to a share of it when they are many.
@@ -1778,14 +1816,15 @@ export function briefSections(brief: ChangesetBrief, sections: readonly BriefSec
    * has, with their counts, and the call for the first. Only while the page is cut and no layer is asked for.
    */
   const layerReading = (short: PagedList[]): string => {
-    if (!short.some((l) => l.key === "changes") || options.filter?.layers?.length) return "";
+    // With ids, a layer adds to them rather than narrowing: there is no one-layer call to name.
+    if (!short.some((l) => l.key === "changes") || options.filter?.layers?.length || options.filter?.ids?.length) return "";
     const byLayer = lists.find((l) => l.key === "changes")?.summary?.().byLayer as Record<string, number> | undefined;
     const layers = Object.entries(byLayer ?? {});
     if (layers.length < 2) return "";
     const first = layers[0][0];
     return (
       ` To read it one layer at a time instead (${layers.map(([layer, count]) => `${layer} ${count}`).join(", ")}): ` +
-      `changeset_brief ${JSON.stringify({ ...options.callArgs, sections: names, layers: [first] })}, ` +
+      `${briefCall({ ...options.callArgs, sections: names, layers: [first] })}, ` +
       "then each other layer, each following its own next-page call."
     );
   };
@@ -1794,8 +1833,8 @@ export function briefSections(brief: ChangesetBrief, sections: readonly BriefSec
     if (cutElements.length === 0) return [];
     const shown = cutElements.slice(0, 3).map(
       ({ section, id, page }) =>
-        `${id} lists ${page.returned} of its ${page.total} connections: next: changeset_brief ` +
-        JSON.stringify({ ...ownArgs(options.callArgs), sections: [section], ids: [id], connectionOffset: page.nextOffset })
+        `${id} lists ${page.returned} of its ${page.total} connections: next: ` +
+        briefCall({ ...ownArgs(options.callArgs), sections: [section], ids: [id], connectionOffset: page.nextOffset })
     );
     const left = cutElements.length - shown.length;
     return [
@@ -1844,7 +1883,7 @@ export function briefSections(brief: ChangesetBrief, sections: readonly BriefSec
           ? ` This is the last page (from ${offset}); page.totals has each list's length, and counts and summaries are over the whole lists.`
           : ` Not everything is here: ${short.map((l) => `${l.key} holds ${page.returned[l.key]} of ${l.total}`).join("; ")}` +
             `${offset > 0 ? ` (from ${offset})` : ""}; counts and summaries are over the whole lists.` +
-            ` Next page: ${nextPageCall("changeset_brief", nextArgs, page.nextOffset)}.` +
+            ` Next page: ${briefCall({ ...nextArgs, offset: page.nextOffset })}.` +
             layerReading(short) +
             (options.limit === undefined
               ? ` The page is sized to keep the answer near ${Math.round(target / 1024)} KB: pass targetBytes for larger or ` +
@@ -1900,5 +1939,10 @@ export function briefSections(brief: ChangesetBrief, sections: readonly BriefSec
 /** A call's arguments without the ones that narrow or page it: what a call for one part repeats. */
 function ownArgs(callArgs: Record<string, unknown> = {}): Record<string, unknown> {
   const narrowing = ["layers", "types", "ids", "milestone", "offset", "limit", "driftLimit", "driftOffset", "since", "connectionOffset"];
-  return Object.fromEntries(Object.entries(callArgs).filter(([key]) => !narrowing.includes(key)));
+  // `unwired` and `unwiredLayers` add the unwired section to any call that carries them.
+  return withoutKeys(callArgs, [...narrowing, "unwired", "unwiredLayers"]);
+}
+
+function withoutKeys(args: Record<string, unknown> = {}, keys: readonly string[]): Record<string, unknown> {
+  return Object.fromEntries(Object.entries(args).filter(([key]) => !keys.includes(key)));
 }

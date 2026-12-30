@@ -126,80 +126,80 @@ export async function changesetShowView(
   const budget = detail === "compact" ? COMPACT_ANSWER_BYTES : DEFAULT_ANSWER_BYTES;
   // The answer with a page of `size` changes; `sized` says the budget, not the default, set it.
   const build = (size: number, shown: CutReview | undefined, sized = false): Record<string, unknown> => {
-  const { items, page } = pageOf(bySource, { limit: args.limit, offset: args.offset }, size);
-  const notes: string[] = [];
-  const reviewNote = cutReviewNote(
-    shown,
-    `changeset_brief ${JSON.stringify({ changeset: changeset.id, ...(args.rootPath ? { rootPath: args.rootPath } : {}), sections: ["review"] })}`
-  );
-  if (reviewNote) notes.push(reviewNote);
-  if (sized && page.nextOffset !== undefined) {
-    notes.push(`The page is sized to keep the answer near ${Math.round(budget / 1024)} KB: pass limit for more changes at once.`);
-  }
-  if (totals.stagedEntries !== undefined) {
-    notes.push(
-      `totals count each element and link once; changes lists the ${totals.stagedEntries} staged entries, more than that because ` +
-        "one has several (an update and then a delete, a delete and then an add, or updates an older version stacked): the last " +
-        "takes effect. The next model_update of an element folds its stacked updates."
+    const { items, page } = pageOf(bySource, { limit: args.limit, offset: args.offset }, size);
+    const notes: string[] = [];
+    const reviewNote = cutReviewNote(
+      shown,
+      `changeset_brief ${JSON.stringify({ changeset: changeset.id, ...(args.rootPath ? { rootPath: args.rootPath } : {}), sections: ["review"] })}`
     );
-  }
-  const unknown = unknownFilterNote(filter);
-  if (unknown) notes.push(unknown);
-  const next = nextPageHint("changeset_show", narrowed ? "matching changes" : "changes", page, { ...args });
-  if (next) notes.push(next);
-  if (detail === "ids") {
-    notes.push(
-      "ids lists the element ids the matching changes name (a relationship change names its source and target " +
-        "instead, as source--predicate-->target), nothing else; detail: compact, summary or full gives each change."
-    );
-  }
-  if (detail === "compact") {
-    notes.push(
-      'One line per change. detail: "summary" gives each as an object, detail: "full" with its before and after ' +
-        "snapshots; layers, types and operations narrow the list. changeset_brief is the plan's spec, with connections."
-    );
-  }
+    if (reviewNote) notes.push(reviewNote);
+    if (sized && page.nextOffset !== undefined) {
+      notes.push(`The page is sized to keep the answer near ${Math.round(budget / 1024)} KB: pass limit for more changes at once.`);
+    }
+    if (totals.stagedEntries !== undefined) {
+      notes.push(
+        `totals count each element and link once; changes lists the ${totals.stagedEntries} staged entries, more than that because ` +
+          "one has several (an update and then a delete, a delete and then an add, or updates an older version stacked): the last " +
+          "takes effect. The next model_update of an element folds its stacked updates."
+      );
+    }
+    const unknown = unknownFilterNote(filter);
+    if (unknown) notes.push(unknown);
+    const next = nextPageHint("changeset_show", narrowed ? "matching changes" : "changes", page, { ...args });
+    if (next) notes.push(next);
+    if (detail === "ids") {
+      notes.push(
+        "ids lists the element ids the matching changes name (a relationship change names its source and target " +
+          "instead, as source--predicate-->target), nothing else; detail: compact, summary or full gives each change."
+      );
+    }
+    if (detail === "compact") {
+      notes.push(
+        'One line per change. detail: "summary" gives each as an object, detail: "full" with its before and after ' +
+          "snapshots; layers, types and operations narrow the list. changeset_brief is the plan's spec, with connections."
+      );
+    }
 
-  const fields = { ...reviewFields, ...(shown ? { review: shown } : {}) };
-  const head = {
-    id: changeset.id,
-    name: changeset.name,
-    description: changeset.description,
-    status: changeset.status,
-    created: changeset.created,
-    modified: changeset.modified,
-  };
-  const counts = {
-    totals,
-    byLayer,
-    ...(narrowed
-      ? { filter: { ...filter.applied, ...(operations ? { operations: [...operations] } : {}), ...(sourceFile ? { sourceFile } : {}) }, matched: bySource.length }
-      : {}),
-  };
-  const tail = { page, ...(notes.length > 0 ? { more: notes.join(" ") } : {}) };
+    const fields = { ...reviewFields, ...(shown ? { review: shown } : {}) };
+    const head = {
+      id: changeset.id,
+      name: changeset.name,
+      description: changeset.description,
+      status: changeset.status,
+      created: changeset.created,
+      modified: changeset.modified,
+    };
+    const counts = {
+      totals,
+      byLayer,
+      ...(narrowed
+        ? { filter: { ...filter.applied, ...(operations ? { operations: [...operations] } : {}), ...(sourceFile ? { sourceFile } : {}) }, matched: bySource.length }
+        : {}),
+    };
+    const tail = { page, ...(notes.length > 0 ? { more: notes.join(" ") } : {}) };
 
-  if (detail === "full") {
+    if (detail === "full") {
+      return {
+        ...head,
+        baseSnapshot: changeset.baseSnapshot,
+        stats: changeset.stats,
+        ...fields,
+        ...counts,
+        changes: items.map((r) => r.change),
+        ...tail,
+      };
+    }
     return {
       ...head,
-      baseSnapshot: changeset.baseSnapshot,
-      stats: changeset.stats,
+      detail,
       ...fields,
       ...counts,
-      changes: items.map((r) => r.change),
+      changes:
+        detail === "ids"
+          ? items.map((r) => r.entry.elementId ?? `${r.entry.source}--${r.entry.predicate}-->${r.entry.target}`)
+          : detail === "summary" ? items.map((r) => r.entry) : items.map((r) => changeLine(r.entry)),
       ...tail,
     };
-  }
-  return {
-    ...head,
-    detail,
-    ...fields,
-    ...counts,
-    changes:
-      detail === "ids"
-        ? items.map((r) => r.entry.elementId ?? `${r.entry.source}--${r.entry.predicate}-->${r.entry.target}`)
-        : detail === "summary" ? items.map((r) => r.entry) : items.map((r) => changeLine(r.entry)),
-    ...tail,
-  };
   };
   const whole = build(SHOW_LIMITS[detail], review);
   if (args.limit !== undefined || measure(whole) <= budget) return whole;

@@ -238,7 +238,7 @@ describe("changeset_show and changeset_impact size their pages by bytes (#2699)"
     expect(limited.json.page.returned).toBe(BASE);
   }, 60_000);
 
-  it("changeset_impact cuts a long hubs list, and the call it names lists every hub", async () => {
+  it("changeset_impact cuts a long hubs list, and hubOffset reads on to every hub", async () => {
     // Every element with a relationship is a hub here, so there are far more hubs than an answer holds.
     const args = { changeset: changesetId, hubThreshold: 0, expandHubs: true, rootPath };
     const sized = answer(await changesetImpactHandler(args as any));
@@ -246,9 +246,101 @@ describe("changeset_show and changeset_impact size their pages by bytes (#2699)"
     expect(sized.json.hubTotal).toBeGreaterThan(sized.json.hubs.length);
     expect(sized.json.page.returned).toBeGreaterThan(25);
 
-    const named = /Every hub: changeset_impact (\{.*?\})\./.exec(sized.json.more);
-    const all = answer(await changesetImpactHandler(JSON.parse(named![1])));
-    expect(all.json.hubs).toHaveLength(sized.json.hubTotal);
+    const hubs: string[] = [...sized.json.hubs];
+    let more: string = sized.json.more;
+    let next: number | undefined = sized.json.hubPage.nextOffset;
+    while (next !== undefined) {
+      const named = /Next hubs: changeset_impact (\{.*?\})\./.exec(more);
+      const call = JSON.parse(named![1]);
+      expect(call.hubOffset).toBe(next);
+      const read = answer(await changesetImpactHandler(call));
+      expect(read.bytes).toBeLessThanOrEqual(COMPACT_ANSWER_BYTES);
+      hubs.push(...read.json.hubs);
+      more = read.json.more;
+      next = read.json.hubPage?.nextOffset;
+    }
+    // The same hubs, each once, as a call with no sizing lists them.
+    const all = answer(await changesetImpactHandler({ ...args, limit: 25 } as any));
     expect(all.json.hubTotal).toBeUndefined();
+    expect(hubs).toEqual(all.json.hubs);
+  }, 60_000);
+});
+
+describe("the calls a cut changeset_brief names keep to what the caller asked (#2699)", () => {
+  /** The added functions and 150 base ones: far more ids than an answer should repeat. */
+  const manyIds = () => [
+    ...Array.from({ length: ADDED }, (_, i) => `application.applicationfunction.step-${i}`),
+    ...Array.from({ length: 150 }, (_, i) => `application.applicationfunction.writes-one-part-of-the-nightly-order-export-number-${i}`),
+  ];
+
+  it("repeats unwired, unwiredLayers, hubThreshold and maxHops in the calls they shape, and only there", async () => {
+    const asked = { unwired: "full", unwiredLayers: ["testing"], hubThreshold: 3, maxHops: 1 };
+    // A size small enough that the intent lists are cut too.
+    const { json, bytes } = await brief({ changeset: changesetId, targetBytes: 8_000, ...asked });
+    expect(bytes).toBeLessThanOrEqual(8_000);
+    const calls = namedCalls(json.more);
+    const unwired = calls.filter((call) => call.sections.includes("unwired"));
+    const intent = calls.filter((call) => call.sections.includes("intent"));
+    expect(unwired.length).toBeGreaterThan(0);
+    expect(intent.length).toBeGreaterThan(0);
+    for (const call of calls) {
+      expect(call.unwiredLayers).toEqual(call.sections.includes("unwired") ? asked.unwiredLayers : undefined);
+      expect(call.unwired).toBe(call.sections.includes("unwired") ? asked.unwired : undefined);
+      expect(call.hubThreshold).toBe(call.sections.includes("intent") ? asked.hubThreshold : undefined);
+      expect(call.maxHops).toBe(call.sections.includes("intent") ? asked.maxHops : undefined);
+    }
+    // What intent says of its lists is true of the lists the answer holds.
+    expect(json.intent.more ?? "").not.toContain("first 30");
+  }, 60_000);
+
+  it("holds none of a list whose one entry would pass the budget, and names the call that reads it", async () => {
+    const { json, bytes } = await brief({ changeset: changesetId, unwired: "full", targetBytes: 5_000 });
+    expect(bytes).toBeLessThanOrEqual(5_000);
+    expect(json.page.returned["unwired.elements"]).toBe(0);
+    expect(json.page.totals["unwired.elements"]).toBe(ADDED + 1);
+    expect(namedCalls(json.more).find((call) => call.sections.includes("unwired"))).toMatchObject({ unwired: "full" });
+  }, 60_000);
+
+  it("keeps a sections answer with since to its budget, the delta on the first page and named after it", async () => {
+    const args = { changeset: changesetId, sections: ["changes"], since: -1 };
+    const read = await pages(args, COMPACT_ANSWER_BYTES);
+    // The delta leaves room: the pages after the one giant element hold many changes each.
+    expect(read.length).toBeLessThan(10);
+    expect(read.flatMap((json) => json.changes)).toHaveLength(ADDED + 1);
+    const named = namedCalls(read[0].more).find((call) => call.sections.includes("delta"));
+    expect(named).toMatchObject({ since: -1, sections: ["delta"] });
+    for (const json of read.slice(1)) expect(json.delta.elements.added).toHaveLength(0);
+  }, 60_000);
+
+  it("pages the full delta's unwired lists with its other lists", async () => {
+    const { json, bytes } = await brief({ changeset: changesetId, sections: ["delta"], since: -1, detail: "full", targetBytes: 8_000 });
+    expect(bytes).toBeLessThanOrEqual(8_000);
+    expect(json.page.totals).toHaveProperty(["delta.unwired.newElements"]);
+    expect(json.page.totals).toHaveProperty(["delta.unwired.wired"]);
+    expect(json.delta.unwired.newElements.length).toBe(json.page.returned["delta.unwired.newElements"]);
+  }, 60_000);
+
+  it("keeps a long ids filter to the budget: counted in filter, and not repeated in the next call", async () => {
+    const ids = manyIds();
+    const { json, bytes } = await brief({ changeset: changesetId, sections: ["changes"], ids });
+    expect(bytes).toBeLessThanOrEqual(COMPACT_ANSWER_BYTES);
+    expect(json.filter.idsTotal).toBe(ids.length);
+    expect(json.filter.ids).toHaveLength(20);
+    expect(json.more).toMatch(/Next page: changeset_brief \{[^}]*"offset":\d+\} with the same ids\./);
+    // A layer would add to the ids rather than narrow them, so no one-layer call is named.
+    expect(json.more).not.toContain("one layer at a time");
+  }, 60_000);
+
+  it("names the call for each element's unwired connections when byType leaves them out", async () => {
+    // A function wired to nothing, where its peers realize a service: an expected connection to list.
+    const orphans = answer(await changesetCreateHandler({ name: "orphans", description: "Unwired.", rootPath })).json.id;
+    answer(await modelAddHandler({ layer: "application", type: "applicationfunction", name: "wired-to-nothing", rootPath } as any));
+    const whole = await brief({ changeset: orphans, sections: ["unwired"] });
+    expect(whole.json.unwired.byType.some((type: any) => type.byLayer.some((layer: any) => layer.entries))).toBe(true);
+
+    const { json } = await brief({ changeset: orphans, sections: ["unwired"], targetBytes: 600 });
+    expect(json.unwired.byType.some((type: any) => type.byLayer.some((layer: any) => layer.entries))).toBe(false);
+    const named = JSON.parse(/changeset_brief (\{.*\})/.exec(json.unwired.rows)![1]);
+    expect(named).toMatchObject({ changeset: orphans, sections: ["unwired"], detail: "full" });
   }, 60_000);
 });

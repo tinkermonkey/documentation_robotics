@@ -93,6 +93,12 @@ export type CutReview = AgentReview & { counts?: Record<string, number>; page?: 
 /** The share of an answer the verdicts may take when the call did not ask for them. */
 export const REVIEW_SHARE = 1 / 4;
 
+/** The share of a sections answer the delta may take when the call did not name it. */
+export const DELTA_SHARE = 1 / 4;
+
+/** The most ids of a long `ids` filter an answer repeats back. */
+export const FILTER_IDS_ECHOED = 20;
+
 /**
  * The verdicts whole when they weigh at most `room`; else as many as do, the ones that change what a
  * build does (drop, ask) first, counted per verdict. `changeset_brief sections: ["review"]` pages

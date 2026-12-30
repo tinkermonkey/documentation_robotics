@@ -25,6 +25,10 @@ const CHANGES_SHARE = 0.6;
 /** Fewer connection lines than this per element say too little: the elements are then counted per type. */
 const FEWEST_CONNECTIONS = 3;
 
+/** intent.more once the budget cuts the intent lists: how many each holds is in `page`. */
+const CUT_INTENT_MORE =
+  'Lists hold only their first ids: counts has every total. changeset_brief with sections: ["intent"] pages every id (traced: true adds the traced).';
+
 export interface BriefBudget {
   /** Bytes the answer keeps to. */
   budget: number;
@@ -134,8 +138,11 @@ export function fitCompactBrief(compact: CompactBrief, options: BriefBudget): Co
   const lists = present.map(([path]) => arrayAt(base, path)!);
   const connectionsCut = base.changes?.some((c) => c.connectionTotal !== undefined);
 
-  const build = (room: number): CompactBrief & Record<string, unknown> => {
-    const takes = shareBudget(lists, room, (item) => measure(item) + 1);
+  /** The brief with `room` shared between its lists; a list's one entry heavier than `most` is left to its call. */
+  const build = (room: number, most = Number.MAX_SAFE_INTEGER): CompactBrief & Record<string, unknown> => {
+    const takes = shareBudget(lists, room, (item) => measure(item) + 1).map((take, i) =>
+      take === 1 && measure(lists[i][0]) > most ? 0 : take
+    );
     const out = sliceAt(
       base,
       present.map(([path]) => path),
@@ -145,11 +152,14 @@ export function fitCompactBrief(compact: CompactBrief, options: BriefBudget): Co
     const totals = Object.fromEntries(cut.map((c) => [pageKey(c.path), trueLength(c.path, base, c.list, delta)]));
     const returned = Object.fromEntries(cut.map((c) => [pageKey(c.path), c.take]));
     const sections = [...new Set(cut.map((c) => c.section))].filter((section) => section !== "changes");
-    const { since, ...own } = options.callArgs;
+    // Each argument goes in the calls it shapes: the unwired ones add their section to any call that carries them.
+    const { since, unwired, unwiredLayers, hubThreshold, maxHops, ...own } = options.callArgs;
     const call = (named: string[]) =>
       `changeset_brief ${JSON.stringify({
         ...own,
         ...(named.includes("delta") ? { since } : {}),
+        ...(named.includes("unwired") ? { unwired, unwiredLayers } : {}),
+        ...(named.includes("intent") ? { hubThreshold, maxHops } : {}),
         sections: named,
         ...(named.includes("intent") && cut.some((c) => c.path === "intent.traced") ? { traced: true } : {}),
       })}`;
@@ -168,12 +178,20 @@ export function fitCompactBrief(compact: CompactBrief, options: BriefBudget): Co
       ...calls.filter(([, named]) => named.length > 0).map(([what, named]) => `${what}, a page at a time: ${call(named)}.`),
       cutReviewNote(shown, `changeset_brief ${JSON.stringify({ ...own, sections: ["review"] })}`) ?? "",
     ].filter(Boolean);
+    // What the whole lists' own notes say of their first entries is wrong once those lists are cut further.
+    const cutUnder = (prefix: string) => cut.some((c) => c.path.startsWith(prefix));
+    const stated = cutUnder("delta.")
+      ? base.more.replace(/The delta's lists hold their first \d+ entries \(delta\.counts has the full lengths\); /, "page has the delta's full lengths; ")
+      : base.more;
     return {
       ...out,
+      ...(cutUnder("intent.") && out.intent.more ? { intent: { ...out.intent, more: CUT_INTENT_MORE } } : {}),
       ...(cut.length > 0 ? { page: { offset: 0, totals, returned } } : {}),
-      more: [...notes, base.more].join(" "),
+      more: [...notes, stated].join(" "),
       ...rest,
     };
   };
-  return build(largestFitting(0, budget, (room) => measure(build(room)) <= budget));
+  const fitted = build(largestFitting(0, budget, (room) => measure(build(room)) <= budget));
+  // One entry of each list can already pass the budget (an element's whole unwired listing): the long ones then hold none.
+  return measure(fitted) <= budget ? fitted : build(0, budget / 8);
 }

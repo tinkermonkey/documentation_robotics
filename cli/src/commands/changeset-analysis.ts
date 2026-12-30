@@ -57,6 +57,7 @@ export interface ChangesetImpactOptions {
   hubThreshold?: number;
   expandHubs?: boolean;
   layers?: string[];
+  hubOffset?: number;
 }
 
 /** `--sections a,b`, `--layers a,b`: a comma-separated list, trimmed, empties dropped. */
@@ -139,6 +140,7 @@ export async function changesetImpactCommand(changeset: string | undefined, opti
     hubThreshold: options.hubThreshold,
     expandHubs: options.expandHubs,
     layers: options.layers,
+    hubOffset: options.hubOffset,
   };
   await runChangesetAnalysis(() => runChecked(changesetImpactTool.inputSchema, withoutUndefined(args), changesetImpactHandler), json);
 }
@@ -173,7 +175,7 @@ export function registerChangesetAnalysisCommands(changesetGroup: Command): void
     .option("--max-connections <n>", "With --sections layers: connections listed per element, direction, predicate and layer", parseInteger(0))
     .option("--max-hops <n>", "How many hops the intent trace walks (default 4)", parseInteger(1))
     .option("--hub-threshold <n>", "The intent trace does not walk through an element with more relationships than this (default 15)", parseInteger(0))
-    .option("--target-bytes <n>", "The size the answer keeps to, lists paged past it (default 15 KB; --detail full prints everything unless this, --limit or --offset is given)", parseInteger(2000))
+    .option("--target-bytes <n>", "The size the answer keeps to, lists paged past it (default 15 KB; --detail full prints everything unless this, --limit, --offset or --connection-offset is given)", parseInteger(2000))
     .option("--connection-offset <n>", "With --sections changes or layers: skip this many connections of each element", parseInteger(0))
     .option("--drift-limit <n>", "The most entries of each of the drift's base-change lists", parseInteger(1))
     .option("--drift-offset <n>", "Skip this many entries of each drift base-change list", parseInteger(0))
@@ -217,6 +219,7 @@ Examples:
     .option("--offset <n>", "Skip this many reached elements (the previous answer's page.nextOffset)", parseInteger(0))
     .option("--hub-threshold <n>", "An element with more relationships than this is a hub: listed, not walked through (default 15)", parseInteger(0))
     .option("--expand-hubs", "Walk through hubs too")
+    .option("--hub-offset <n>", "Skip this many hubs: reads on in a cut hubs list", parseInteger(0))
     .option("--layers <list>", "List only the reached elements in these layers (comma-separated; testing lists every reached test sketch)", collectList)
     .option("--json", "Errors as JSON (the answer is JSON either way)")
     .addHelpText(
