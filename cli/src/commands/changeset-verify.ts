@@ -244,7 +244,7 @@ export function formatVerifyReport(report: VerifyReport): string {
         `${r.testsToCheck ? `, ${r.testsToCheck} tests links to check` : ""}` +
         `${r.suggestedToCheck ? `, ${r.suggestedToCheck} suggested to check` : ""}` +
         `${r.callPathsToCheck ? `, ${r.callPathsToCheck} call paths to check` : ""}` +
-        `${r.deletionsToCheck ? `, ${r.deletionsToCheck} deletions to check` : ""}${r.renamed ? `, ${r.renamed} moved by a rename` : ""} (${r.probable} probable)`
+        `${r.deletionsToCheck ? `, ${r.deletionsToCheck} deletions to check` : ""}${r.renamed ? `, ${r.renamed} moved by a rename` : ""} (${r.probable} probable${r.unbacked ? `, ${r.unbacked} unbacked` : ""})`
     )
   );
   const share = report.extraction?.asBuilt;
@@ -376,7 +376,7 @@ export function formatVerifyReport(report: VerifyReport): string {
   );
   section(
     "Matched relationships",
-    report.relationships.matched.map((m) => `${ansis.green("✓")} ${rel(m.built)} (${m.op})${probable(m)}`)
+    report.relationships.matched.map((m) => `${ansis.green("✓")} ${rel(m.built)} (${m.op})${m.unbacked ? ansis.yellow(` [unbacked: ${m.reason}]`) : probable(m) || (m.reason ? ansis.dim(` [${m.reason}]`) : "")}`)
   );
 
   const toRead = (report.onChangedFiles ?? []).filter((l) => l.reading !== "unchanged");

@@ -3139,7 +3139,7 @@ data-model.objectschema.category-counts:
   type: objectschema
   layer_id: data-model
   name: CategoryCounts
-  description: How many planned and built items fall in each list of a verify report. `notFoundInBuild` is the part of `unverifiable` that are links the build could have shown and doesn't, any of which may be a gap (#2803).
+  description: How many planned and built items fall in each list of a verify report. `notFoundInBuild` is the part of `unverifiable` that are links the build could have shown and doesn't, any of which may be a gap (#2803). `unbacked` is the part of the matched links that only the agent's own as-built edit holds (#2806).
   attributes:
     type: object
   source_reference:
@@ -3149,8 +3149,8 @@ data-model.objectschema.category-counts:
         symbol: CategoryCounts
   metadata:
     created_at: 2026-11-20T15:08:11.171Z
-    updated_at: 2026-12-29T15:09:04.483Z
-    version: 2
+    updated_at: 2026-12-30T00:15:04.697Z
+    version: 3
 data-model.objectschema.category-info:
   id: 0d0b8117-9445-4591-a332-f92bc6839c99
   path: data-model.objectschema.category-info
@@ -8323,6 +8323,25 @@ data-model.objectschema.differential-analysis:
   metadata:
     created_at: 2026-11-20T15:06:29.380Z
     updated_at: 2026-11-20T15:06:29.380Z
+    version: 1
+data-model.objectschema.direct-call:
+  id: 003ff0ba-4d28-4a40-a945-5c2d31d3bcca
+  path: data-model.objectschema.direct-call
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: DirectCall
+  description: "A call, in a symbol's own code, of a target: the file, line and callee expression, and the names of the functions, classes, variables and properties inside the symbol that hold the call."
+  attributes:
+    type: object
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/link-evidence.ts
+        symbol: DirectCall
+  metadata:
+    created_at: 2026-12-29T22:38:33.938Z
+    updated_at: 2026-12-29T22:38:33.938Z
     version: 1
 data-model.objectschema.discover-analyzer-option:
   id: c8d32c09-76e0-4cdd-9e62-f4be3b43aecb
@@ -14212,7 +14231,7 @@ data-model.objectschema.link-reader:
   type: objectschema
   layer_id: data-model
   name: LinkReader
-  description: "The questions a link reader answers about the code: how a symbol's code uses a target, whether a source location is gone from the code, and a test case's references and factory calls."
+  description: "The questions a link reader answers about the code: how a symbol's code uses a target, where it calls the target directly (#2709; none when either symbol isn't declared exactly once), whether a source location is gone from the code, and a test case's references and factory calls."
   attributes:
     type: object
   source_reference:
@@ -14222,8 +14241,8 @@ data-model.objectschema.link-reader:
         symbol: LinkReader
   metadata:
     created_at: 2026-12-28T21:20:39.467Z
-    updated_at: 2026-12-29T15:09:04.420Z
-    version: 3
+    updated_at: 2026-12-30T00:15:04.697Z
+    version: 4
 data-model.objectschema.link-site:
   id: 37e5f92d-4c6d-4c3e-a98b-e2d39a81c50c
   path: data-model.objectschema.link-site
@@ -20297,6 +20316,7 @@ data-model.objectschema.relationship-match:
   type: objectschema
   layer_id: data-model
   name: RelationshipMatch
+  description: "A planned link the build has: the planned and built ends, exact or probable with why, and unbacked when only the agent's own as-built edit holds it (#2806)."
   attributes:
     type: object
   source_reference:
@@ -20306,8 +20326,8 @@ data-model.objectschema.relationship-match:
         symbol: RelationshipMatch
   metadata:
     created_at: 2026-11-20T15:08:11.171Z
-    updated_at: 2026-11-20T15:08:11.171Z
-    version: 1
+    updated_at: 2026-12-30T00:15:04.697Z
+    version: 2
 data-model.objectschema.relationship-metadata:
   id: db61c71a-6490-4b31-a624-0dc9244e7670
   path: data-model.objectschema.relationship-metadata

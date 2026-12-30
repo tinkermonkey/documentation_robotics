@@ -1499,6 +1499,23 @@ application.applicationfunction.apply-description-patch:
     created_at: 2026-12-28T14:59:28.492Z
     updated_at: 2026-12-28T17:25:52.365Z
     version: 2
+application.applicationfunction.apply-direct-calls:
+  id: 2e5b957d-7763-425b-8f83-7a9cc27985c4
+  path: application.applicationfunction.apply-direct-calls
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: applyDirectCalls
+  description: "Matches a planned depends-on or uses link the as-built changeset lacks when the type checker shows the source's own code calling the target (#2709): it leaves missing, the links not found in the build, or suggestedToCheck, with the line of the call. Only a call counts. It reads only the code the build names, never code both ends name, and leaves a link it would have to guess about (outside a limited record, the pair already in the base, a symbol declared twice, a call held under a name another element names). A link recorded as not in the code stays listed, with the call given in a note. A match names any other link the build holds between the two."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/changeset-verify.ts
+        symbol: applyDirectCalls
+  metadata:
+    created_at: 2026-12-29T22:38:28.602Z
+    updated_at: 2026-12-29T22:38:28.602Z
+    version: 1
 application.applicationfunction.apply-judgment:
   id: f202c63c-1580-4ca5-a143-421ca81edb5e
   path: application.applicationfunction.apply-judgment
@@ -6423,7 +6440,7 @@ application.applicationfunction.changeset-verify-format-verify-report:
   type: applicationfunction
   layer_id: application
   name: changeset-verify formatVerifyReport
-  description: "Human-readable rendering of a verify report, including what is listed to check: tests links, links and deletions extraction suggested and nobody decided, links with a call path between their ends, renames, and test cases without a sketch."
+  description: "Human-readable rendering of a verify report, including what is listed to check: tests links, links and deletions extraction suggested and nobody decided, links with a call path between their ends, renames, and test cases without a sketch. A matched link shows the reason it matched or is unbacked."
   source_reference:
     provenance: extracted
     locations:
@@ -6431,8 +6448,8 @@ application.applicationfunction.changeset-verify-format-verify-report:
         symbol: formatVerifyReport
   metadata:
     created_at: 2026-11-20T15:06:32.643Z
-    updated_at: 2026-12-29T05:08:28.845Z
-    version: 3
+    updated_at: 2026-12-30T00:15:04.731Z
+    version: 4
 application.applicationfunction.changeset-verify-interpret:
   id: 293ed6ef-1ec9-4f1f-bf99-8c4e92799460
   path: application.applicationfunction.changeset-verify-interpret
@@ -6440,7 +6457,7 @@ application.applicationfunction.changeset-verify-interpret:
   type: applicationfunction
   layer_id: application
   name: changesetVerifyInterpret
-  description: Builds changeset_verify's interpret block; a description-only plan is named first, links not found in the build are named apart from what extraction can't see, as possible gaps to read first (#2803), and what is unverifiable points to the one table of what extraction can see.
+  description: Builds changeset_verify's interpret block; a description-only plan is named first, links not found in the build are named apart from what extraction can't see, as possible gaps to read first (#2803), and what is unverifiable points to the one table of what extraction can see. It says that a planned link can match because the source's own code calls the target (#2709).
   source_reference:
     provenance: extracted
     locations:
@@ -6448,8 +6465,8 @@ application.applicationfunction.changeset-verify-interpret:
         symbol: changesetVerifyInterpret
   metadata:
     created_at: 2026-12-01T21:03:01.111Z
-    updated_at: 2026-12-29T15:09:04.483Z
-    version: 3
+    updated_at: 2026-12-30T00:15:04.763Z
+    version: 4
 application.applicationfunction.changesets-named:
   id: 26b54d52-c004-4acb-be11-b91b40513ca6
   path: application.applicationfunction.changesets-named
@@ -9444,7 +9461,7 @@ application.applicationfunction.confidence-of:
   type: applicationfunction
   layer_id: application
   name: confidenceOf
-  description: "How much weight a verify report's evidence can bear and why (high, medium, low with the reasons): extraction blind spots not applied, a committed plan, what of a staged plan the base already holds (said as that, not as the plan having been applied, #2693), an as-built record limited by files (low, #2444), hand-staged matches, planned links never compared because the as-built side has no relationships, planned links the build doesn't show and nothing shows absent (#2803), and items left for the agent."
+  description: "How much weight a verify report's evidence can bear and why (high, medium, low with the reasons): extraction blind spots not applied, a committed plan, what of a staged plan the base already holds (said as that, not as the plan having been applied, #2693), an as-built record limited by files (low, #2444), hand-staged matches, matched links only the agent's edit holds (#2806), planned links never compared because the as-built side has no relationships, planned links the build doesn't show and nothing shows absent (#2803), and items left for the agent."
   source_reference:
     provenance: extracted
     locations:
@@ -9452,8 +9469,8 @@ application.applicationfunction.confidence-of:
         symbol: confidenceOf
   metadata:
     created_at: 2026-12-01T21:03:01.111Z
-    updated_at: 2026-12-29T22:14:41.639Z
-    version: 5
+    updated_at: 2026-12-30T00:15:04.697Z
+    version: 6
 application.applicationfunction.config-key:
   id: 7cb8752e-797f-4c30-93b6-a6862b156c48
   path: application.applicationfunction.config-key
@@ -10631,7 +10648,7 @@ application.applicationfunction.create-link-reader:
   type: applicationfunction
   layer_id: application
   name: createLinkReader
-  description: "Reads TypeScript and JavaScript with the compiler's type checker for what the code graph can't show: how a function, a class, a variable or a data shape uses a target (by name, only in a closure, held without naming it, or as a member type), and what a test case refers to or calls through a factory's result. A use, code that may hold one (through a function of its file, another file's value or base class, or a value whose type or import doesn't resolve), no use in code read whole, and code that can't be read are different answers (#2803)."
+  description: "Reads TypeScript and JavaScript with the compiler's type checker for what the code graph can't show: how a function, a class, a variable or a data shape uses a target (by name, only in a closure, held without naming it, or as a member type), where it calls a target directly, closures included (#2709), and what a test case refers to or calls through a factory's result. A use, code that may hold one (through a function of its file, another file's value or base class, or a value whose type or import doesn't resolve), no use in code read whole, and code that can't be read are different answers (#2803)."
   source_reference:
     provenance: manual
     locations:
@@ -10639,8 +10656,8 @@ application.applicationfunction.create-link-reader:
         symbol: createLinkReader
   metadata:
     created_at: 2026-12-28T21:20:39.467Z
-    updated_at: 2026-12-29T15:09:04.420Z
-    version: 3
+    updated_at: 2026-12-30T00:15:04.697Z
+    version: 4
 application.applicationfunction.create-open-router-model:
   id: f0e0368d-8dd4-4f64-a532-a07b5339fed4
   path: application.applicationfunction.create-open-router-model
@@ -24398,6 +24415,23 @@ application.applicationfunction.mark-planned:
     created_at: 2026-12-29T01:36:52.003Z
     updated_at: 2026-12-29T01:36:52.003Z
     version: 1
+application.applicationfunction.mark-unbacked-links:
+  id: 9a1c7612-469d-4a41-96c9-6db7ee952f90
+  path: application.applicationfunction.mark-unbacked-links
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: markUnbackedLinks
+  description: Marks a matched link unbacked when its as-built change is the agent's hand edit (no extraction origin, not suggested by extraction) and reading the code shows nothing for it (#2806), and counts them. A tests link is read through its test case, directly or through a factory's result. Its reason says whether the code was read or can't show the link.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/changeset-verify.ts
+        symbol: markUnbackedLinks
+  metadata:
+    created_at: 2026-12-29T22:38:28.602Z
+    updated_at: 2026-12-29T22:38:28.602Z
+    version: 1
 application.applicationfunction.markdown-exporter-export:
   id: 2aeeb726-50fb-4848-8101-d1323cce4097
   path: application.applicationfunction.markdown-exporter-export
@@ -35283,7 +35317,7 @@ application.applicationfunction.rename-element-id:
   type: applicationfunction
   layer_id: application
   name: renameElementId
-  description: "Renames an element's id (model_update newId): the element is added under the new id with its attributes, description and source reference, each relationship moves to it, and the old id goes. Staged as a delete and an add plus a relationship delete and add each; an element the changeset itself adds is re-staged under the new id. The base is read with the changesets this one depends on landed, so an element a dependency stages is moved the same way (#2732, #2750). Refused while the changeset and that base changed the same field. Renaming to an id the changeset deletes restores that element: the delete and the relationship deletes are unstaged, and only what really differs stays staged, as an update. For a rename undone the update is from the element as it was deleted, so what the base changed since stays, and the outcome names it; for another element taking the id it is from the base's element as it is now, so the element keeps its own values (#2771). The two are told apart by what the changeset staged and the creation time a rename keeps; when neither tells, it is read as a rename undone. Lists other elements whose attributes mention the old id."
+  description: "Renames an element's id (model_update newId): the element is added under the new id with its attributes, description and source reference, each relationship moves to it, and the old id goes. Staged as a delete and an add plus a relationship delete and add each; an element the changeset itself adds is re-staged under the new id. A moved link the changeset had added keeps who staged it (#2806). The base is read with the changesets this one depends on landed, so an element a dependency stages is moved the same way (#2732, #2750). Refused while the changeset and that base changed the same field. Renaming to an id the changeset deletes restores that element: the delete and the relationship deletes are unstaged, and only what really differs stays staged, as an update. For a rename undone the update is from the element as it was deleted, so what the base changed since stays, and the outcome names it; for another element taking the id it is from the base's element as it is now, so the element keeps its own values (#2771). The two are told apart by what the changeset staged and the creation time a rename keeps; when neither tells, it is read as a rename undone. Lists other elements whose attributes mention the old id."
   source_reference:
     provenance: extracted
     locations:
@@ -35291,8 +35325,8 @@ application.applicationfunction.rename-element-id:
         symbol: renameElementId
   metadata:
     created_at: 2026-12-03T15:26:14.126Z
-    updated_at: 2026-12-29T03:41:58.830Z
-    version: 5
+    updated_at: 2026-12-30T00:15:04.763Z
+    version: 6
 application.applicationfunction.renamed-from-evidence:
   id: 5098371c-c0b7-4dae-b6ab-7d8929c1e709
   path: application.applicationfunction.renamed-from-evidence
@@ -45394,6 +45428,23 @@ application.applicationfunction.undecided-section:
     created_at: 2026-12-01T21:03:01.112Z
     updated_at: 2026-12-29T00:10:54.394Z
     version: 4
+application.applicationfunction.undecided-suggestions-note:
+  id: 10d6db20-52d7-473f-9469-d5fea4e722fb
+  path: application.applicationfunction.undecided-suggestions-note
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: undecidedSuggestionsNote
+  description: Says in a changeset_verify note the links extraction suggested and nobody decided that name an element the build adds and are neither planned nor built (#2813), since no list of the report holds them.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/changeset-verify.ts
+        symbol: undecidedSuggestionsNote
+  metadata:
+    created_at: 2026-12-29T22:38:28.603Z
+    updated_at: 2026-12-29T22:38:28.603Z
+    version: 1
 application.applicationfunction.undeclared-targets-warning:
   id: 48f76a93-9e04-44dc-9d93-0a2c12c977f8
   path: application.applicationfunction.undeclared-targets-warning
@@ -46523,7 +46574,7 @@ application.applicationfunction.verify-changeset-in-model:
   type: applicationfunction
   layer_id: application
   name: verifyChangesetInModel
-  description: Verifies a planned changeset against an as-built changeset or the base model of `model`. Against an as-built record limited by files, its changed-file leads and changed-line readings cover only those files, and it passes the limit to verifyChangeset. A name an element may be registered by, and a source-reference candidate, are still looked for in the whole range's build (#2444).
+  description: Verifies a planned changeset against an as-built changeset or the base model of `model`. Against an as-built changeset it also matches the planned links the source's code calls (#2709), and marks the matched links only the agent's edit holds (#2806). Against an as-built record limited by files, its changed-file leads and changed-line readings cover only those files, and it passes the limit to verifyChangeset. A name an element may be registered by, and a source-reference candidate, are still looked for in the whole range's build (#2444).
   source_reference:
     provenance: extracted
     locations:
@@ -46531,8 +46582,8 @@ application.applicationfunction.verify-changeset-in-model:
         symbol: verifyChangesetInModel
   metadata:
     created_at: 2026-11-20T15:07:43.623Z
-    updated_at: 2026-12-29T13:10:28.363Z
-    version: 3
+    updated_at: 2026-12-30T00:15:04.763Z
+    version: 4
 application.applicationfunction.verify-engine-compute-report:
   id: 96f8f05f-dc22-47af-a776-269a14794515
   path: application.applicationfunction.verify-engine-compute-report
