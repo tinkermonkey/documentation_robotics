@@ -22,6 +22,7 @@ import type { SourceReference } from "../types/source-reference.js";
 import { MAX_ID_SLUG, deriveElementId, elementUnderEarlierId, toKebabCase } from "../utils/id-generator.js";
 import { callEdgeVerdict, resolvedToDefinition, SCOPE_RESOLVED } from "./call-evidence.js";
 import { changedInRange } from "./code-changes.js";
+import { isNamed, normFile, type PlannedElementRef } from "./triage.js";
 import type { CodeHashes } from "./cards/code-hash.js";
 import type { DocEvidence } from "./cards/docs.js";
 import { NOT_PROJECT_RECORD, planDecisionRecords, type RetiredDecision } from "./decision-records.js";
@@ -1095,6 +1096,34 @@ export function symbolChangedInRange(
 }
 
 /**
+ * What a `since` range changed of a planned element's code, for {@link UpdateCoverageInput.changed}: `code` when a symbol it names
+ * holds a changed line, `file` when only a file it names is known to have changed or gone, `unread` when the range changed it and
+ * this pass read none of its files.
+ */
+export function codeChangedIn(
+  changes: Pick<CodeChanges, "hunks" | "seeds" | "lineRuleFiles"> & { changed: ReadonlySet<string>; deleted: ReadonlyMap<string, unknown>; hunksError?: string },
+  symbols: readonly ExtractedSymbol[],
+  files: { read: (file: string) => boolean; inRange: (file: string) => boolean }
+) {
+  const inFile = new Map<string, ExtractedSymbol[]>();
+  for (const s of symbols) {
+    const file = normFile(s.card.file_path);
+    if (file) (inFile.get(file) ?? inFile.set(file, []).get(file)!).push(s);
+  }
+  return (p: PlannedElementRef): "code" | "file" | "unread" | undefined => {
+    if (!p.locations.some((l) => files.read(l.file))) return p.locations.some((l) => files.inRange(l.file)) ? "unread" : undefined;
+    let changedFile = false;
+    for (const l of p.locations) {
+      const named = (inFile.get(l.file) ?? []).filter((s) => l.symbol && isNamed(sourceSymbolOf(s), l.symbol));
+      if (named.some((s) => symbolChangedInRange(s, changes.hunks, changes))) return "code";
+      // A location with no symbol, one this run did not read, or lines git could not list: the file is what there is to go by.
+      if (((!named.length || changes.hunksError) && changes.changed.has(l.file)) || changes.deleted.has(l.file)) changedFile = true;
+    }
+    return changedFile ? "file" : undefined;
+  };
+}
+
+/**
  * The changed symbols a `since` run's links are read against: the analyzer's, and the changed ones it never names (routes,
  * test cases and suites), by their lines. Without these a new test case's call into code the range left alone read as
  * untouched at both ends, so no `tests` link was suggested for it (#2137). Undefined when the analyzer gave no changed
@@ -1899,15 +1928,18 @@ function suiteNamedBy(live: readonly GraphElement[], file: string | null, title:
   return out.sort((a, b) => a.id.localeCompare(b.id)).slice(0, 5);
 }
 
+/** The `model_update` argument that adds a location to an element: its `sourceFile` and `sourceSymbol` would replace the ones it has. */
+const addLocation = (file: string, symbol: string) => `addSourceLocation: {file: ${JSON.stringify(file)}, symbol: ${JSON.stringify(symbol)}}`;
+
 /** What to tell the agent about a symbol that sits beside elements of its type in one file. */
 export function sameFileNote(symbol: string, file: string, near: readonly SameFileElement[], short = false): string {
   if (short) {
-    return `Beside ${near[0].id}${near.length > 1 ? ` and ${near.length - 1} more` : ""} in this file (sameFile; ${near[0].why}): if it is one more location of ${near[0].id}, model_update it with sourceFile ${file} and sourceSymbol "${symbol}"; if not, two elements in one file are fine.`;
+    return `Beside ${near[0].id}${near.length > 1 ? ` and ${near.length - 1} more` : ""} in this file (sameFile; ${near[0].why}): if it is one more location of ${near[0].id}, model_update it with ${addLocation(file, symbol)}; if not, two elements in one file are fine.`;
   }
   const names = near.map((n) => `${n.id}${n.symbols.length ? ` (names ${n.symbols.join(", ")}; ${n.why})` : ` (${n.why})`}`).join("; ");
   return (
     `${symbol} is in ${file}, where ${names} already name${near.length === 1 ? "s" : ""} other symbols: if it is one more location of ` +
-    `${near[0].id}, model_update it with sourceFile ${file} and sourceSymbol "${symbol}" instead of adding a second element; ` +
+    `${near[0].id}, model_update it with ${addLocation(file, symbol)} instead of adding a second element; ` +
     "if it is a separate element, two in one file are fine. Evidence, not a match."
   );
 }

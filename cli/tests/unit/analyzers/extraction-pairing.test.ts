@@ -77,7 +77,7 @@ describe("a symbol beside an element of its type in one file (#2089, #2156)", ()
     const plan = planElements(extraction([fn("pinnedGapGrowth", FILE, { ...DECIDE })]), existing, options);
     const card = plan.undecided[0];
     expect(card.sameFile).toEqual([{ id: "application.applicationfunction.pinned-check", type: "application.applicationfunction", symbols: ["pinnedDragViolations"], why: "the only application.applicationfunction in the file" }]);
-    expect(card.reason).toContain(`model_update it with sourceFile ${FILE} and sourceSymbol "pinnedGapGrowth"`);
+    expect(card.reason).toContain(`model_update it with addSourceLocation: {file: "${FILE}", symbol: "pinnedGapGrowth"}`);
   });
 
   it("stages the add the agent decided, with the same evidence on it", () => {

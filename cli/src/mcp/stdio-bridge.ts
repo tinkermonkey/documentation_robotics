@@ -107,6 +107,12 @@ export function unauthorizedHint(error: unknown): string {
 }
 
 /**
+ * The longest message `dr mcp` reads on stdin. The MCP SDK's own default (10 MiB) closes the session with no answer to
+ * the client; above the DR process's request limit, a call is better read and refused by name (#2824).
+ */
+export const STDIO_MAX_MESSAGE_BYTES = 64 * 1024 * 1024;
+
+/**
  * Runs the bridge until the client closes stdin. Resolves then; rejects only when the central
  * process can't be found or started at all.
  */
@@ -132,7 +138,7 @@ export async function runMcpStdioBridge(options: McpStdioBridgeOptions = {}): Pr
   const fetchHealth = options.fetchHealth ?? (async (record, token) => (await import("../commands/serve.js")).fetchCentralHealth(record, token));
   const bridge = new Bridge(await connect(), env, connect, log, options.cwd ?? process.cwd(), installedVersion, options.servingNote, options.now ?? Date.now, fetchHealth, options.replayTimeoutMs ?? REPLAY_TIMEOUT_MS);
   const stdin = options.stdin ?? process.stdin;
-  const stdio = new StdioServerTransport(stdin, options.stdout);
+  const stdio = new StdioServerTransport(stdin, options.stdout, { maxBufferSize: STDIO_MAX_MESSAGE_BYTES });
   // The client ends the session by closing stdin, or (after a grace period) with a signal: either
   // way the bridge ends its session in the central process before it goes, so the process doesn't
   // count a client that is gone.
@@ -423,12 +429,11 @@ class Bridge {
   private fail(message: JSONRPCMessage, error: unknown): void {
     this.log(`forwarding to the DR process failed: ${getErrorMessage(error)}`);
     if (!isJSONRPCRequest(message)) return;
-    void this.stdio
-      ?.send({
-        jsonrpc: "2.0",
-        id: message.id,
-        error: { code: -32603, message: `The DR process could not be reached: ${getErrorMessage(error)}${unauthorizedHint(error)}` },
-      })
-      .catch(() => {});
+    // A 413 is an answer from the process, not a failure to reach it: sending the same call again would fail again.
+    const said =
+      error instanceof StreamableHTTPError && error.code === 413
+        ? "This call is too large: the DR process takes at most 4 MiB in one request. Send it as several smaller calls."
+        : `The DR process could not be reached: ${getErrorMessage(error)}${unauthorizedHint(error)}`;
+    void this.stdio?.send({ jsonrpc: "2.0", id: message.id, error: { code: -32603, message: said } }).catch(() => {});
   }
 }

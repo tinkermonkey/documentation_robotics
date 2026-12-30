@@ -7,6 +7,7 @@
 import { describe, it, expect } from "bun:test";
 import { z } from "zod";
 import { registeredInputSchema, unknownArgumentsMessage } from "../../../src/mcp/tool-registry.js";
+import { argumentRefusal } from "../../../src/mcp/strict-schema.js";
 
 const BRIEF = { changesetId: z.string().optional(), sections: z.array(z.string()).optional(), rootPath: z.string().optional() };
 const COMMIT = { changeset: z.string(), force: z.boolean().optional() };
@@ -103,6 +104,24 @@ describe("strict arguments inside arrays and nested objects (round 3)", () => {
     for (const acceptLinks of ["all", { all: true }, [{ all: true }, "a::b::c"]]) expect(extract.safeParse({ acceptLinks }).success).toBe(true);
     expect(refusal(extract, { acceptLinks: { allx: true } })).toContain("An acceptLinks[] item doesn't take 'allx'");
     expect(refusal(extract, { acceptLinks: [{ allx: true }] })).toContain("An acceptLinks[] item doesn't take 'allx'");
+  });
+
+  it("says every form an argument takes when a key in its object form is refused (#2824)", async () => {
+    const tools = await import("../../../src/mcp/tools/index.js");
+    const refused = (tool: { name: string; inputSchema: z.ZodRawShape }, args: unknown) => {
+      const result = registeredInputSchema(tool.name, tool.inputSchema).safeParse(args);
+      return argumentRefusal(tool.name, tool.inputSchema, result.error!.issues);
+    };
+    const against = refused(tools.changesetVerifyTool, { against: { base: true, bogus: 1 } });
+    expect(against.message).toContain("against doesn't take 'bogus'");
+    expect(against.suggestions.join("\n")).toContain("'against' takes a string or an object {");
+    const reject = refused(tools.codebaseExtractTool, { reject: [{ relationship: { source: "a", predicate: "depends-on", target: "b", files: "x" }, reason: "r" }] });
+    expect(reject.message).toContain("A reject[] item's relationship doesn't take 'files'");
+    expect(reject.message).toContain('A relationship is the key "source::predicate::target"');
+    expect(reject.suggestions.join("\n")).toContain("'reject[0].relationship' takes an object {source, predicate, target} or a string");
+    // An item that is only ever an object still lists its keys.
+    const item = refused(tools.relationshipAddTool, { relationships: [{ source: "a.b.c", predicate: "serves", target: "d.e.f", props: {} }] });
+    expect(item.suggestions.join("\n")).toContain("relationships[0] takes: source, predicate, target");
   });
 
   it("still accepts well-formed items", async () => {

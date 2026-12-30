@@ -156,6 +156,7 @@ async function serveInProcess(decision: McpServingDecision, env: NodeJS.ProcessE
   const { McpSession } = await import("../mcp/mcp-session.js");
   const { createDrMcpServer } = await import("../mcp/central-mcp.js");
   const { pickSessionEnv } = await import("../core/session-env.js");
+  const { STDIO_MAX_MESSAGE_BYTES } = await import("../mcp/stdio-bridge.js");
   const { StdioServerTransport } = await import("@modelcontextprotocol/sdk/server/stdio.js");
 
   let pinnedRoot = env.DR_MCP_ROOT_PATH?.trim() || undefined;
@@ -165,7 +166,7 @@ async function serveInProcess(decision: McpServingDecision, env: NodeJS.ProcessE
   }
   const session = new McpSession({ pinnedRoot, fallback: process.cwd(), callerCwd: process.cwd(), env: pickSessionEnv(env) });
   const server = await createDrMcpServer(session, { eagerRoots: true });
-  const transport = new StdioServerTransport();
+  const transport = new StdioServerTransport(process.stdin, process.stdout, { maxBufferSize: STDIO_MAX_MESSAGE_BYTES });
   await server.connect(transport);
   process.stderr.write("Documentation Robotics MCP server ready (stdio, in process)\n");
   await new Promise<void>((resolve) => {

@@ -1578,7 +1578,7 @@ application.applicationfunction.apply-project-rules:
   type: applicationfunction
   layer_id: application
   name: applyProjectRules
-  description: "Sets each symbol's outcome from the decisions that cover it, before cards are made: resolveDecisions says which decision wins, none or typed (#2660). In a since run, every item of the call that decides symbols covers only the symbols the range changed and counts the rest as untouched (#1930, #2183); only a none rule kept in the rules file still covers every symbol. Planned from a saved run, an item of the call leaves the symbols of a file changed since waiting, and counts them (#2670). A rule's visibility condition takes none for a card with no visibility (#2182). A label's default type is taken only by a rule that asks for it (#1581), and counted as skipped otherwise. Reports what each rule decided, overrode and skipped."
+  description: "Sets each symbol's outcome from the decisions that cover it, before cards are made: resolveDecisions says which decision wins, none or typed (#2660). In a since run, every item of the call that decides symbols covers only the symbols the range changed and counts the rest as untouched (#1930, #2183); only a none rule kept in the rules file still covers every symbol. Planned from a saved run, an item of the call leaves the symbols of a file changed since waiting, and counts them (#2670). A rule's visibility condition takes none for a card with no visibility (#2182). A label's default type is taken only by a rule that asks for it (#1581), and counted as skipped otherwise. Reports what each rule decided, overrode and skipped: a Tier 0 suggestion counts as overridden only on a symbol that is a card of the run, never on one an element names or a recorded decision left out (#2785)."
   source_reference:
     provenance: extracted
     locations:
@@ -1586,8 +1586,8 @@ application.applicationfunction.apply-project-rules:
         symbol: applyProjectRules
   metadata:
     created_at: 2026-11-20T16:56:25.765Z
-    updated_at: 2026-12-28T21:28:18.941Z
-    version: 3
+    updated_at: 2026-12-30T01:47:08.126Z
+    version: 4
 application.applicationfunction.apply-record-limit:
   id: c951f007-59ef-4085-814a-ec5b574416f9
   path: application.applicationfunction.apply-record-limit
@@ -3173,23 +3173,6 @@ application.applicationfunction.behind-upstream-warning:
   metadata:
     created_at: 2026-12-15T12:54:20.575Z
     updated_at: 2026-12-23T17:47:48.124Z
-    version: 2
-application.applicationfunction.beside-warning:
-  id: d6246807-ea9a-451f-9740-3f4ad0ed4689
-  path: application.applicationfunction.beside-warning
-  spec_node_id: application.applicationfunction
-  type: applicationfunction
-  layer_id: application
-  name: besideWarning
-  description: "A decide's same-file warning with each set of neighbours said once (#2589): staged elements beside the same ones are listed together, capped."
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/src/mcp/tools/codebase-extract-decide-results.ts
-        symbol: besideWarning
-  metadata:
-    created_at: 2026-12-24T13:10:47.473Z
-    updated_at: 2026-12-28T21:28:19.010Z
     version: 2
 application.applicationfunction.binary-version:
   id: 6f885df3-bfb6-4230-b586-34cbf822476d
@@ -8936,7 +8919,7 @@ application.applicationfunction.compact-coverage:
   type: applicationfunction
   layer_id: application
   name: compactCoverage
-  description: "Plan coverage for a compact answer: the first items with at most three candidates each, and the total of the candidates and of the items left out, so a plan's repeated candidates stay out of the size budget."
+  description: "Plan coverage for a compact answer: the first items with at most three candidates each, and the total of the candidates and of the items left out, so a plan's repeated candidates stay out of the size budget. A compact answer of a call that decides or accepts has the counts only, with the call that lists the elements: the handler leaves this out there (#2720)."
   source_reference:
     provenance: extracted
     locations:
@@ -8944,8 +8927,8 @@ application.applicationfunction.compact-coverage:
         symbol: compactCoverage
   metadata:
     created_at: 2026-12-23T11:28:44.822Z
-    updated_at: 2026-12-23T11:28:44.822Z
-    version: 1
+    updated_at: 2026-12-30T01:47:08.126Z
+    version: 2
 application.applicationfunction.compact-delta:
   id: c1a26d85-517f-4624-952e-561c64e3ae94
   path: application.applicationfunction.compact-delta
@@ -11257,7 +11240,7 @@ application.applicationfunction.decide-results-of:
   type: applicationfunction
   layer_id: application
   name: decideResultsOf
-  description: "How each decide item of a call fared, from the plan its rules and card decisions made: what it staged, recorded, left waiting or skipped and why, what attributes it needs, and which items are held (#2660), including a card decided without element whose symbol an element of the model lost, answered with that element (#2381). A type that lacks a required attribute is refused in a preview and in the call alike. A held or refused item says nothing of where its rule is saved: it is not."
+  description: "How each decide item of a call fared, from the plan its rules and card decisions made: what it staged, recorded, left waiting or skipped and why, what attributes it needs, and which items are held (#2660), including a card decided without element whose symbol an element of the model lost, answered with that element (#2381). A type that lacks a required attribute is refused in a preview and in the call alike. A held or refused item says nothing of where its rule is saved: it is not. It says nothing of same-file neighbours: sameFileByFile says them once for the whole call (#2705)."
   source_reference:
     provenance: manual
     locations:
@@ -11265,8 +11248,8 @@ application.applicationfunction.decide-results-of:
         symbol: decideResultsOf
   metadata:
     created_at: 2026-12-28T19:24:42.463Z
-    updated_at: 2026-12-29T03:25:01.533Z
-    version: 2
+    updated_at: 2026-12-30T01:47:08.126Z
+    version: 3
 application.applicationfunction.decided-by-file:
   id: 1b915b8b-2e71-423d-ab8d-0dc1c25173b7
   path: application.applicationfunction.decided-by-file
@@ -30123,16 +30106,18 @@ application.applicationfunction.plan-coverage:
   type: applicationfunction
   layer_id: application
   name: planCoverage
-  description: "In a verify run, lists each element the plan adds or updates that code can show: paired with the as-built side by the matcher changeset_verify uses (id, name, source file and symbol, with a symbol still declared read as not renamed, #2693), or with the cards that could be it (in its files, named for it, or changed in the range with the planned type among their candidates). An updates-only plan still gets its list; an empty one says why. A planned symbol whose card a recorded rejection or none rule stopped says so, with how to bring the card back (#2684)."
+  description: "In a verify run, lists each element the plan adds or updates that code can show: paired with the as-built side by the matcher changeset_verify uses (id, name, source file and symbol, with a symbol still declared read as not renamed, #2693), or with the cards that could be it (in its files, named for it, or changed in the range with the planned type among their candidates); cards whose symbol holds the planned name come first. An updates-only plan still gets its list; an empty one says why. A planned symbol whose card a recorded rejection or none rule stopped says so, with how to bring the card back (#2684). A planned update the run has nothing for, on an element the model already has, says whether the range changed its code (a deleted or renamed file counts), or that a run limited to other files did not read it (#2720)."
   source_reference:
     provenance: extracted
     locations:
       - file: cli/src/analyzers/triage.ts
         symbol: planCoverage
+      - file: cli/src/analyzers/extraction-plan.ts
+        symbol: codeChangedIn
   metadata:
     created_at: 2026-11-20T16:56:25.765Z
-    updated_at: 2026-12-29T22:14:41.664Z
-    version: 4
+    updated_at: 2026-12-30T01:47:08.126Z
+    version: 5
 application.applicationfunction.plan-covered-files:
   id: cbd8af61-5a4e-42d4-a7cc-a279e15addf2
   path: application.applicationfunction.plan-covered-files
@@ -38093,6 +38078,27 @@ application.applicationfunction.same-fact:
     created_at: 2026-11-20T15:04:45.123Z
     updated_at: 2026-11-20T15:04:45.123Z
     version: 1
+application.applicationfunction.same-file-by-file:
+  id: 720ebef2-6b33-4ec0-93f2-94ce30a27f76
+  path: application.applicationfunction.same-file-by-file
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: sameFileByFile
+  description: 'What a decide call staged beside an element of its type in one file, as rows said once per file and set of neighbours for the whole call, of up to ten added elements each, with each added element''s symbol (#2705). The handler lists them in decide.sameFile, capped, with how to make a duplicate one more location (addSourceLocation), and every row under list: "sameFile"; an answer over its size budget keeps the counts and the list call.'
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-decide-results.ts
+        symbol: sameFileByFile
+      - file: cli/src/mcp/tools/codebase-extract-decide-results.ts
+        symbol: shortSameFileRow
+      - file: cli/src/mcp/tools/codebase-extract-decide-results.ts
+        symbol: sameFileSection
+  metadata:
+    created_at: 2026-12-30T00:03:56.191Z
+    updated_at: 2026-12-30T00:03:56.191Z
+    version: 1
 application.applicationfunction.same-file-elements-evidence:
   id: 27def00f-3e8e-499a-baeb-e84cdf8110fb
   path: application.applicationfunction.same-file-elements-evidence
@@ -38304,7 +38310,7 @@ application.applicationfunction.saved-run-for:
   type: applicationfunction
   layer_id: application
   name: savedRunFor
-  description: The saved run a codebase_extract call plans from, or none when the call reads the code (#2670). A call that decides, accepts, rejects or previews plans from the run of the changeset it names (or the one changesetForRun picked for it), or of the active or waiting extraction it belongs to, whatever was committed since; or of the staged extraction at this commit it belongs to (the one named for its range, or for a reject the latest record of the plan in force, else the only one); otherwise from a run of the same range, limited to the same files (#2444), at this commit with nothing changed since. A plain run, another range, acceptTier1, clusters the run didn't read, a plain preview of a run something changed since, a record that names no run and a checkout git can't list the changes of read the code. A decision or a rejected card whose named run can't be loaded is refused, with the call that reads the code again. The caller looks at the record again under the lock, and refuses when it names another run. The model, the plan, the rules and the recorded decisions are read fresh by the caller.
+  description: The saved run a codebase_extract call plans from, or none when the call reads the code (#2670). A call that decides, accepts, rejects or previews plans from the run of the changeset it names (or the one changesetForRun picked for it), or of the active or waiting extraction it belongs to, whatever was committed since; or of the staged extraction at this commit it belongs to (the one named for its range, or for a reject the latest record of the plan in force, else the only one); otherwise from a run of the same range, limited to the same files (#2444), at this commit with nothing changed since. A plain run, another range, acceptTier1, clusters the run didn't read, a plain preview of a run something changed since, a record that names no run, a checkout git can't list the changes of, and a run read from another index than the current one at the same commit with none of the files it read changed (#2856, told by the time the index was taken; a run that holds no time counts as another) read the code; that last one is reported, and a run used with a newer index because a file it read changed says so. What a run read is every file with a card, a checked element's code, a link's end or a decision record, so an edit to one is waited on. A decision or a rejected card whose named run can't be loaded is refused, with the call that reads the code again. The caller looks at the record again under the lock, and refuses when it names another run. The model, the plan, the rules and the recorded decisions are read fresh by the caller.
   source_reference:
     provenance: extracted
     locations:
@@ -38312,8 +38318,8 @@ application.applicationfunction.saved-run-for:
         symbol: savedRunFor
   metadata:
     created_at: 2026-12-28T14:52:58.075Z
-    updated_at: 2026-12-29T09:56:10.519Z
-    version: 3
+    updated_at: 2026-12-30T01:47:08.126Z
+    version: 4
 application.applicationfunction.say:
   id: 9b2e27de-b90b-44af-b5eb-fc4db8bb134a
   path: application.applicationfunction.say

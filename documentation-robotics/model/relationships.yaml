@@ -21681,11 +21681,6 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.decide-results-of
-  target: application.applicationfunction.beside-warning
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.decide-results-of
   target: application.applicationfunction.card-rule-name
   predicate: depends-on
   layer: application
@@ -21712,11 +21707,6 @@
   category: structural
 - source: application.applicationfunction.decide-results-of
   target: application.applicationfunction.rule-name-note
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.decide-results-of
-  target: application.applicationfunction.same-file-note
   predicate: depends-on
   layer: application
   category: structural
@@ -39303,6 +39293,16 @@
   layer: application
   category: structural
 - source: application.applicationfunction.plan-coverage
+  target: application.applicationfunction.source-symbol-of
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.plan-coverage
+  target: application.applicationfunction.symbol-changed-in-range
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.plan-coverage
   target: application.applicationfunction.words-of
   predicate: depends-on
   layer: application
@@ -48782,6 +48782,39 @@
 - source: application.applicationfunction.same-fact
   target: application.applicationfunction.norm-path
   predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.same-file-by-file
+  target: data-model.objectschema.compiled-decide
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.same-file-by-file
+  target: data-model.objectschema.element-plan
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.same-file-by-file
+  target: data-model.objectschema.same-file-row
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.same-file-by-file
+  target: application.applicationfunction.card-rule-name
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.same-file-by-file
+  target: application.applicationfunction.source-symbol-of
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.same-file-by-file
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
   layer: application
   category: structural
 - source: application.applicationfunction.same-file-elements-evidence
@@ -87865,8 +87898,32 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.codebase-extract-a-decision-is-planned-from-the-saved-run-2670-reads-the-code-again-after-a-re-eab0ab3f
+  target: application.applicationfunction.saved-run-for
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-a-decision-is-planned-from-the-saved-run-2670-reads-the-code-again-when-it-was-1a8a5af0
+  target: application.applicationfunction.saved-run-for
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-a-decision-is-planned-from-the-saved-run-2670-reads-the-code-for-a-saved-run-that-d6e5a920
+  target: application.applicationfunction.saved-run-for
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.codebase-extract-a-decision-is-planned-from-the-saved-run-2670-says-in-plan-coverage-when-a-66d8492b
   target: application.applicationfunction.plan-coverage
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-a-decision-is-planned-from-the-saved-run-2670-waits-on-an-edited-file-of-a-whole-e1388d92
+  target: application.applicationfunction.saved-run-for
   predicate: tests
   layer: testing
   targetLayer: application
@@ -88249,8 +88306,14 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.codebase-extract-answers-keep-to-the-one-15-kb-budget-2589-says-a-set-of-same-file-neighbours-once-f9ea6cbc
-  target: application.applicationfunction.beside-warning
+- source: testing.testcasesketch.codebase-extract-answers-keep-to-the-one-15-kb-budget-2589-keeps-a-row-of-same-file-neighbours-46a7630b
+  target: application.applicationfunction.same-file-by-file
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-answers-keep-to-the-one-15-kb-budget-2589-says-each-file-and-its-same-file-7cfbdf62
+  target: application.applicationfunction.same-file-by-file
   predicate: tests
   layer: testing
   targetLayer: application
@@ -89077,8 +89140,20 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.codebase-extract-decide-the-status-of-test-sketch-cards-2108-a-none-rule-counts-as-overridden-only-e3e6d0d6
+  target: application.applicationfunction.apply-project-rules
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.codebase-extract-decide-the-status-of-test-sketch-cards-2108-a-test-sketch-card-shows-the-status-4c8118f7
   target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-decide-the-status-of-test-sketch-cards-2108-says-what-it-staged-beside-an-element-d9b937e1
+  target: application.applicationfunction.same-file-by-file
   predicate: tests
   layer: testing
   targetLayer: application
@@ -90121,6 +90196,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.codebase-extract-intent-and-plan-coverage-counts-the-plan-coverage-in-a-compact-answer-to-a-call-5397a9c6
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.codebase-extract-intent-and-plan-coverage-creates-the-changeset-with-the-confirmed-intent-even-when-a2ca1c7e
   target: application.applicationcomponent.staging-area-manager
   predicate: tests
@@ -90151,6 +90232,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.codebase-extract-intent-and-plan-coverage-does-not-say-an-updates-code-is-unchanged-when-the-range-a36f9a0a
+  target: application.applicationfunction.plan-coverage
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.codebase-extract-intent-and-plan-coverage-in-a-verify-run-lists-the-planned-elements-with-no-as-c53489e6
   target: application.applicationfunction.clear-model-cache
   predicate: tests
@@ -90175,6 +90262,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.codebase-extract-intent-and-plan-coverage-lists-each-planned-element-once-after-a-narrower-run-2720
+  target: application.applicationfunction.plan-coverage
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.codebase-extract-intent-and-plan-coverage-plan-compares-with-the-named-plan-and-leaves-the-active-c03d978a
   target: application.applicationservice.create-codebase-extract-handler
   predicate: tests
@@ -90189,6 +90282,12 @@
   category: structural
 - source: testing.testcasesketch.codebase-extract-intent-and-plan-coverage-plan-says-the-plan-itself-is-still-active-when-it-was-1761
   target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-intent-and-plan-coverage-says-of-a-planned-update-whether-the-range-changed-the-2d3e03f5
+  target: application.applicationfunction.plan-coverage
   predicate: tests
   layer: testing
   targetLayer: application
@@ -101349,6 +101448,12 @@
   category: structural
 - source: testing.testcasesketch.dr-mcp-starts-over-stdio-without-an-api-key-sends-its-instructions-and-lists-the-tool-surface
   target: application.applicationfunction.unknown-arguments-message
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-mcp-the-stdio-bridge-to-the-central-process-answers-a-call-over-the-dr-processs-request-limit-by-ddc6ab66
+  target: application.applicationcomponent.mcp-stdio-bridge
   predicate: tests
   layer: testing
   targetLayer: application
@@ -126109,6 +126214,18 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.strict-arguments-inside-arrays-and-nested-objects-round-3-says-every-form-an-argument-takes-when-a-85a10bab
+  target: application.applicationfunction.argument-refusal
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.strict-arguments-inside-arrays-and-nested-objects-round-3-says-every-form-an-argument-takes-when-a-85a10bab
+  target: application.applicationfunction.registered-input-schema
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.stringify-staged-quotes-the-string-values-a-yaml-1-1-reader-would-take-for-booleans-and-nothing-else
   target: application.applicationcomponent.staged-changeset-storage
   predicate: tests
@@ -130365,6 +130482,12 @@
   category: structural
 - source: testing.testcasesketch.triage-views-names-a-nested-card-nested-in-the-filter-as-the-rows-and-groups-do-2261
   target: application.applicationfunction.kind-rows
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.triage-views-offers-first-the-symbol-that-holds-the-planned-name-when-the-code-doesnt-have-it-under-2d5dc9ff
+  target: application.applicationfunction.plan-coverage
   predicate: tests
   layer: testing
   targetLayer: application

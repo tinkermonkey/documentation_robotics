@@ -151,6 +151,7 @@ import {
   sourceSymbolOf,
   asSentence,
   symbolChangedInRange,
+  codeChangedIn,
   type ElementPlan,
   type PlannedElement,
   type PlannedRelationship,
@@ -385,8 +386,8 @@ import {
   leftOutOfRange,
   ownersOfSymbols,
 } from "./codebase-extract-reject.js";
-import { DEFAULT_HELD_SYMBOLS, UNAPPLIED, decideResultsOf, decisionNeedsAttention, heldSection, keptRuleConflicts, whatWasRecorded, type WaitingDecision } from "./codebase-extract-decide-results.js";
-export { besideWarning } from "./codebase-extract-decide-results.js";
+import { DEFAULT_HELD_SYMBOLS, UNAPPLIED, decideResultsOf, decisionNeedsAttention, heldSection, keptRuleConflicts, sameFileByFile, sameFileSection, shortSameFileRow, whatWasRecorded, type WaitingDecision } from "./codebase-extract-decide-results.js";
+export { sameFileByFile, sameFileSection, shortSameFileRow } from "./codebase-extract-decide-results.js";
 import { decisionTarget, separateTests } from "./codebase-extract-target.js";
 import { applyDecisions, type AppliedDecisions } from "./codebase-extract-apply.js";
 import { GIT_READ_CONFIG } from "../../core/git-read-config.js";
@@ -464,6 +465,7 @@ const RUN_LISTS = [
   "rangeFiles",
   "leftOut",
   "carried",
+  "sameFile",
 ] as const;
 
 /** A list `list` can read: the name a shortened list's hint gives. */
@@ -741,7 +743,7 @@ const inputSchema = {
   detail: detailField()
     .describe(
       'How much a run answers. "compact" (the default for a call that decides or accepts: decide, acceptLinks, acceptDeletes, acceptTier1; without view) gives counts and what needs ' +
-        'attention: what was staged, what the call applied, and each list\'s total (the run\'s evidence lists, such as storeCandidates, unmodelledCalls and weakCallPairs, show their total and the list: call that reads them), ' +
+        'attention: what was staged, what the call applied, and each list\'s total (the run\'s evidence lists, such as storeCandidates, contentChanges, unmodelledCalls and weakCallPairs, show their total and the list: call that reads them; planCoverage its counts), ' +
         'not the cards left, the suggested links or the other lists, and leaves the reading notes out; a decide answers with its counts and the items to check (the first ten in full, the rest grouped by reason; limit lists more). "full" is the whole report ' +
         "(the default for a run that decides nothing, and for a call with view). Read what compact leaves out with view, page or list. " +
         "Every answer's next holds the one next call and a pointer to the rest; \"full\" lists every step."
@@ -1758,6 +1760,19 @@ const SIZE_FOLDS: Array<{
     },
   },
   {
+    // What a decide call staged beside elements of its type: the count and what to do about them stay, the rows are one list call away (#2705).
+    name: "decide.sameFile (total and call)",
+    fold: (answer) => {
+      const decide = answer.decide as { sameFile?: RenderedList & { elements?: number } } | undefined;
+      const section = decide?.sameFile;
+      if (!section?.items?.length) return undefined;
+      const { items: _items, returned: _returned, nextOffset: _next, offset: _offset, ...rest } = section;
+      // A preview's list call reads its own record: naming a range or a changeset would preview again without the decide items.
+      const more = `${foldedMore("sameFile", section.total ?? section.items.length, "Rows of same-file neighbours:")}${answer.preview === true ? " After a preview, call it with preview: true and no since or changeset." : ""}`;
+      return { ...answer, decide: { ...decide, sameFile: { ...rest, returned: 0, items: [], more } } };
+    },
+  },
+  {
     // The reading guide of a run: its first lines, which say how to start, and the rest one detail: "full" call away. The last fold, for an answer nothing else brings under.
     name: "interpret.start (first lines)",
     notInFull: true,
@@ -2559,9 +2574,10 @@ function untouchedStep(untouched: number): string {
   );
 }
 
-function coverageStep(c: { total: number; staged: number; candidates: number; none: number }): string {
+function coverageStep(c: { total: number; staged: number; candidates: number; none: number; codeChanged?: number }): string {
   return (
-    `Of the ${c.total} element(s) the plan adds or updates that code can show, the as-built side has ${c.staged}: ${c.candidates} have candidate cards and ${c.none} have none (planCoverage). ` +
+    `Of the ${c.total} element(s) the plan adds or updates that code can show, the as-built side has ${c.staged}: ${c.candidates} are candidates and ${c.none} have none (list: "planCoverage" lists them). ` +
+    (c.codeChanged ? `${c.codeChanged} of the candidates are planned updates with no card (codeChanged): read their change. ` : "") +
     "Stage the candidates that are those elements before verifying, at the plan's granularity (one element per module, not one symbol picked to stand for a file); " +
     "a thin as-built makes verify report planned elements and their relationships as missing when they were built."
   );
@@ -3455,6 +3471,8 @@ type ExtractRun = SavedRun<ChangeDetection, RangeScans>;
 interface PlannedFrom {
   name: string;
   run: ExtractRun;
+  /** The code was indexed again after the run read it, and the run is still planned from: files changed since wait. */
+  indexedSince?: true;
   /** The files whose content is no longer what the run read: decisions on them wait. */
   changed: ReadonlySet<string>;
   /** Of those, the ones no commit since changed: a new index has to see them before a run can read them. */
@@ -3508,6 +3526,7 @@ async function changedSinceSaved(run: ExtractRun, codebaseRoot: string, head: st
  * A call that decides, accepts or only rejects plans from its changeset's run, whatever has been committed since: what
  * changed since then waits. With no changeset named, and for a preview, a run of the same range at this commit stands in.
  * Outside a git checkout nothing can say what changed since a run, so every call reads the code there.
+ * A run read from another index than the current one, at this commit with no file changed, is not used: the call reads the code (#2856).
  * When the changeset names a run that can't be loaded, a decision asks for a new one rather than reading the code itself:
  * its cards would no longer be the ones the agent decided on.
  */
@@ -3522,6 +3541,8 @@ async function savedRunFor(call: {
   /** The plan the call is about: with no as-built record active, rejects are for its record. */
   plan: PlanInForce | null;
   deps: CodebaseToolDeps;
+  /** Told when a run is passed over because the code was indexed again since it was read (#2856). */
+  indexedAgain: () => void;
 }): Promise<PlannedFrom | null> {
   const { args, projectRoot, codebaseRoot, manager, deps } = call;
   const decides = call.decideItems.length > 0 || call.acceptsInRun;
@@ -3573,9 +3594,9 @@ async function savedRunFor(call: {
     else own = (await atThisCommit()).find((r) => r.name.startsWith("extract-") && sameRun(r.record))?.record ?? (waitingRun && sameRun(waitingRun) ? waitingRun : null);
   }
 
-  const analyzerNow = async (run: ExtractRun) => {
+  const indexNow = async (run: ExtractRun) => {
     const now = await readIndexFreshness(projectRoot, run.index.analyzer, codebaseRoot, deps.gitHead);
-    return now.indexed ? `${run.index.analyzer}@${now.meta.analyzer_version ?? "?"}` : undefined;
+    return now.indexed ? now.meta : undefined;
   };
   const load = async (name: string | undefined): Promise<PlannedFrom | { missing: string } | null> => {
     const loaded = await loadRun<ChangeDetection, RangeScans>(projectRoot, name);
@@ -3583,12 +3604,35 @@ async function savedRunFor(call: {
     const { run } = loaded;
     // Read where git couldn't list uncommitted changes (a folder that isn't a git checkout): nothing says what changed since, so the code is read.
     if (!run.dirty) return null;
-    const indexedWith = await analyzerNow(run);
+    const meta = await indexNow(run);
+    const indexedWith = meta && `${run.index.analyzer}@${meta.analyzer_version ?? "?"}`;
     if (indexedWith && indexedWith !== run.analyzer) return { missing: `it was read from an index of ${run.analyzer}, and the index is now of ${indexedWith}` };
     // Cluster evidence is on the cards only when the run asked for it.
     if (args.clusters && !run.clusters) return null;
     const since = await changedSinceSaved(run, codebaseRoot, headNow, deps);
-    return "error" in since ? { missing: since.error } : { name: name!, run, ...since };
+    if ("error" in since) return { missing: since.error };
+    // Indexed again at this commit with no file the run read changed: nothing else says the graph may hold other symbols now
+    // (a changed ignore list, #2856), so the call reads it, an edited README or a new file beside it or not. With a commit, or an
+    // edit to a file the run read, the cards of those files wait instead. A run that doesn't say when its index was taken counts
+    // as read from another one.
+    const reindexed = !!meta && run.index.freshness?.meta?.timestamp !== meta.timestamp;
+    // Every file a decision could be put to: the range's (none listed for the whole codebase), and those with a card, a checked
+    // element's code, a link's end or a decision record in them.
+    const read = new Set(
+      [
+        ...(run.readFiles ?? []),
+        ...run.checkedFiles,
+        ...Object.keys(run.graph.fileSymbols),
+        ...run.graph.symbols.map((s) => s.card.file_path),
+        ...run.graph.edges.flatMap((e) => [e.from.file, e.to.file]),
+        ...(run.graph.decisions ?? []).map((d) => d.file),
+      ].flatMap((f) => (f ? [normFile(f)] : []))
+    );
+    if (reindexed && run.head === headNow && ![...since.changed].some((f) => read.has(f))) {
+      call.indexedAgain();
+      return null;
+    }
+    return { name: name!, run, ...since, ...(reindexed ? { indexedSince: true as const } : {}) };
   };
 
   if (own) {
@@ -3775,7 +3819,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
       // A preview read chooses no run: it reads the preview's record.
       const readsPreview = args.preview === true && readsRecord && !decideItems.length && !acceptsInRun;
       if (!readsPreview && (decideItems.length || acceptsInRun || asked || !(readsRecord || onlyRejects))) await choose();
-      const saved = await savedRunFor({ args, decideItems, rejectItems, acceptsInRun, projectRoot, codebaseRoot, manager, plan: planNow, deps });
+      let passedOver = false;
+      const saved = await savedRunFor({ args, decideItems, rejectItems, acceptsInRun, projectRoot, codebaseRoot, manager, plan: planNow, deps, indexedAgain: () => (passedOver = true) });
 
       // The uncommitted files before the index is judged: one edited (or committed) from here until the graph is read is marked in the saved
       // run, so decisions on it wait (#2670).
@@ -4295,12 +4340,16 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                 savedRun: {
                   commit: head.slice(0, 7),
                   changedSince: saved.changed.size,
+                  // Not the note, which a compact answer leaves out.
+                  ...(saved.indexedSince ? { indexedSince: "The code was indexed again after that run: a symbol only the new index holds is not in this plan. codebase_extract without decisions reads it." } : {}),
                   note:
                     "Planned from what that run read: no code was read again. The model, the plan, the rules and the recorded rejections are as they are now." +
                     (saved.changed.size ? " changedSince counts the files whose code is no longer what it read: codebase_extract without decisions reads them." : ""),
                 },
               }
-            : {};
+            : passedOver
+              ? { savedRunNotUsed: "The code was indexed again since the saved run read it, so this call read the code: its decisions apply to what the index holds now." }
+              : {};
         const unjudgedSection = (p: Pick<ElementPlan, "unjudged">, limit: number | undefined) =>
           p.unjudged.length
             ? { unjudged: { ...capped(p.unjudged, limit, "unjudged"), note: "Elements not judged: the run this call was planned from did not read their files, so whether their code is still there is not known. Neither missing nor drift: codebase_extract without decisions reads them, or read the file." } }
@@ -6598,7 +6647,9 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
               "and open: the cards left for you (needs-attributes cards included). The parts sum to symbols. Cards with a suggestion are in open: nothing is staged for a suggestion until you decide. rulesOverrodeTier0 counts what your rules decided differently from Tier 0's or the node mapping's suggestions (per rule in rules.decided).",
           },
         };
-        const decideSection = decideItems.length
+        // What the call staged beside an element of its type, once per file for the whole call (#2705).
+        const sameFileRows = decideItems.length ? sameFileByFile(decided, plan) : [];
+        const decideBase = decideItems.length
           ? {
               decide: {
                 ...shortened(
@@ -6613,7 +6664,11 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                 ...(preview || heldForWarming ? {} : whatWasRecorded(decided, decideResults, heldAlready, rulesFileWritten)),
               },
             }
-          : {};
+          : undefined;
+        const decideSection = (listLimit?: number) =>
+          decideBase
+            ? { decide: { ...decideBase.decide, ...sameFileSection(sameFileRows, capped(sameFileRows.map(shortSameFileRow), listLimit, "sameFile"), preview) } }
+            : {};
         // What a rule did to Tier 0's suggestions, where the answer starts, never only as a nested count (#1424).
         const warnings = [
           ...ruleWarnings(ruleReports, preview || heldForWarming),
@@ -6724,6 +6779,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           if (items.length) runLists[listName] = items;
         };
         keepList("candidateDeletes", plan.candidateDeletes);
+        keepList("sameFile", sameFileRows);
         keepList("sketchesToCheck", plan.sketchesToCheck);
         keepList("linksToCheck", linksWithout);
         keepList("plannedDeletesNotSuggested", plannedNotListed);
@@ -6939,7 +6995,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
               },
               ...budgetSection,
               ...rulesSection(),
-              ...decideSection,
+              ...decideSection(args.detail === "full" ? undefined : COMPACT_ATTENTION),
               ...rejectSection(),
               ...helpersSection(),
               ...(ignore ? { ignoreCandidates: ignore } : {}),
@@ -7087,7 +7143,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           const merged = narrowing ? mergeRunLists(carrySource?.lists, runLists, changes?.changed ?? exactFiles ?? new Set()) : { ...carrySource?.lists, ...runLists };
           if (merged.suggestedLinks) merged.suggestedLinks = (merged.suggestedLinks as Array<{ key: string }>).filter((l) => !acceptedKeys.has(l.key) && !decisions.notRelationships[l.key]);
           // What a stale index holds out is this pass's own (#2609): which files are stale changes between runs, so an earlier run's held items are never carried; nor is what a run did with the decisions before it.
-          for (const held of ["heldDeletes", "heldSketches", "carried"] as const) {
+          // A plan read this pass gives the whole coverage list: a row for an element taken out of the plan does not stay (#2720).
+          for (const held of ["heldDeletes", "heldSketches", "carried", "sameFile", ...(listedCoverage ? (["planCoverage"] as const) : [])] as const) {
             if (runLists[held]) merged[held] = runLists[held];
             else delete merged[held];
           }
@@ -7159,6 +7216,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         };
         // Verify mode: which planned elements the as-built side has, and which cards could be the others.
         let coverage: PlanCoverageItem[] = [];
+        // The list the run records: this pass's rows, and an earlier pass's for the planned elements outside its layers. Null when no plan was read.
+        let listedCoverage: PlanCoverageItem[] | null = null;
         let rejectionsUnread: string[] = [];
         if (since && recordedPrevious) {
           const planChangeset = await manager.load(recordedPrevious.id);
@@ -7204,19 +7263,43 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           // A planned symbol with no card may be one a recorded rejection stopped, which the answer says (#2684).
           const { rejectionOf, errors } = await recordedRejections(projectRoot, await manager.listMetadata(), decisions.notElements);
           rejectionsUnread = errors;
-          coverage = planCoverage(plannedRefs, matching.pairs, undecided, {
+          // A narrower pass read part of the range: the cards it carries are candidates still.
+          const changedOf =
+            rangeChanges &&
+            codeChangedIn(rangeChanges, extraction.symbols, {
+              // The files this pass read: a limited run's, and of those the ones a narrower pass names.
+              read: (f) => (!rangeLimit || rangeLimit.limitedTo.files.includes(f)) && (!narrowing?.files.size || fileMatches(f, [...narrowing.files])),
+              inRange: (f) => !!changesRead?.changed.has(f) || !!changesRead?.deleted.has(f),
+            });
+          coverage = planCoverage(plannedRefs, matching.pairs, [...undecided, ...carriedCards], {
             // Updates this run stages, and ones an earlier call or model_update already staged (before holds them as updated).
             staged: new Set([...plan.updates.map((u) => u.id), ...plannedUpdates.filter((u) => before.elements.get(u.id)?.status === "updated").map((u) => u.id)]),
             suggested: new Set(plan.suggestedUpdates.map((u) => u.id)),
-          }, rejectionOf).sort((a, b) => rank[a.status] - rank[b.status] || a.planned.localeCompare(b.planned));
+            changed: changedOf || undefined,
+          }, rejectionOf);
+          // Of an update a narrower pass didn't read, the candidates the run that did read it gave stand (#2720). Only those: what is
+          // staged is counted afresh, and a "none" said then may not hold now.
+          if (narrowing && changedOf) {
+            const earlier = new Map(((carrySource?.lists?.planCoverage ?? []) as PlanCoverageItem[]).flatMap((c) => (c.status === "candidates" ? [[c.planned, c] as const] : [])));
+            const unread = new Set(plannedRefs.filter((p) => p.op === "update" && changedOf(p) === "unread").map((p) => p.id));
+            coverage = coverage.map((c) => (c.status === "none" && unread.has(c.planned) ? (earlier.get(c.planned) ?? c) : c));
+          }
+          const byStatus = (a: PlanCoverageItem, b: PlanCoverageItem) => rank[a.status] - rank[b.status] || a.planned.localeCompare(b.planned);
+          coverage.sort(byStatus);
+          if (fullPlan) {
+            const outside = new Set(fullPlan.elements.filter((e) => layers && !layers.includes(e.layer)).map((e) => e.id));
+            listedCoverage = [...coverage, ...((carrySource?.lists?.planCoverage ?? []) as PlanCoverageItem[]).filter((c) => outside.has(c.planned))].sort(byStatus);
+          }
         }
         const coverageCounts = {
           total: coverage.length,
           staged: coverage.filter((c) => c.status === "staged").length,
           candidates: coverage.filter((c) => c.status === "candidates").length,
           none: coverage.filter((c) => c.status === "none").length,
+          // Of the candidates, the planned updates with no card: their changed code is what to read.
+          ...(coverage.some((c) => c.codeChanged) ? { codeChanged: coverage.filter((c) => c.codeChanged).length } : {}),
         };
-        keepList("planCoverage", coverage);
+        keepList("planCoverage", listedCoverage ?? coverage);
         const pendingPath = path.join(extractDir(projectRoot), PENDING_FILE);
         const lastRunPath = path.join(extractDir(projectRoot), LAST_RUN_FILE);
         const uncommittedHashes = saved ? saved.run.uncommitted : await uncommittedAsRead();
@@ -7457,6 +7540,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         const renderAnswer = (items: Array<Partial<UndecidedCard>>, fit: PageFit) => {
         // A compact answer shows the totals of the lists that are suggestions and bulk, and keeps the ones that need attention.
         const bulk = fit.compact ? 0 : fit.listLimit;
+        // The range's other files and the plan's elements, each a `list` call away: a compact answer to a call that decides or accepts counts them (#2720).
+        const counted = fit.compact && actingCall;
         return {
             ...(fallbackNotice ? { detectChangesFallback: fallbackNotice } : {}),
             // The one number of cards left to decide, first after a warning, with the call that lists them (#2160).
@@ -7539,8 +7624,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             ...(contentChanges.length
               ? {
                   contentChanges: {
-                    // Listed for the agent to check, not a bulk suggestion: a compact answer keeps them (#2433), and one held to the budget says the call that lists them.
-                    ...capped(contentChanges, fit.compact ? COMPACT_CONTENT_CHANGES : fit.listLimit, "contentChanges"),
+                    // Listed for the agent to check, not a bulk suggestion: a compact answer keeps them (#2433), except one to a call that decides or accepts (#2720), and one held to the budget says the call that lists them.
+                    ...capped(contentChanges, counted ? 0 : fit.compact ? COMPACT_CONTENT_CHANGES : fit.listLimit, "contentChanges"),
                     // total counts the folders the list holds (unit says so); files counts what changed in them (#2226, #2618).
                     ...contentChangesUnit(contentFiles),
                     note: CONTENT_CHANGES_NOTE,
@@ -7894,7 +7979,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             ...rejectSection(),
             ...budgetSection,
             ...rulesSection(bulk),
-            ...decideSection,
+            // Not a bulk list: it is what to check about what was just staged, so a compact answer lists its first rows.
+            ...decideSection(fit.compact ? Math.min(fit.listLimit ?? COMPACT_ATTENTION, COMPACT_ATTENTION) : fit.listLimit),
             ...helpersSection(bulk),
             ...(since && recordedPrevious && !coverage.length
               ? {
@@ -7913,17 +7999,21 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                     plan: recordedPrevious!.name,
                     ...coverageCounts,
                     ...(rejectionsUnread.length ? { rejectionsUnread } : {}),
-                    items: fit.compact
-                      ? compactCoverage(coverage.filter((c) => c.status !== "staged"))
-                      : capped(
-                          coverage.filter((c) => c.status !== "staged"),
-                          Math.min(fit.listLimit ?? 30, 30),
-                          "planCoverage"
-                        ),
-                    note:
-                      "The plan's added and updated elements that code can show, against this as-built side (an update is staged when this run stages it; a suggested update is a candidate until you accept it). candidates: no as-built element yet, and these cards could be it " +
-                      "(stage a card with decide: [{card, as: <the planned type>, reason}] when it is that element). none: nothing in the range is a candidate. " +
-                      "items lists those two; the staged ones are counted. One file can back elements in several layers, so staging one does not cover another.",
+                    ...(counted
+                      ? { more: 'list: "planCoverage" lists each element with its candidates (nothing is extracted or staged).' }
+                      : {
+                          items: fit.compact
+                            ? compactCoverage(coverage.filter((c) => c.status !== "staged"))
+                            : capped(
+                                coverage.filter((c) => c.status !== "staged"),
+                                Math.min(fit.listLimit ?? 30, 30),
+                                "planCoverage"
+                              ),
+                          note:
+                            "The plan's added and updated elements that code can show, against this as-built side (an update is staged when this run stages it; a suggested update is a candidate until you accept it). candidates: no as-built element yet, and these cards could be it " +
+                            "(stage a card with decide: [{card, as: <the planned type>, reason}] when it is that element), or an update whose code changed (codeChanged: read it). none: nothing in the range is a candidate. " +
+                            "items lists those two; the staged ones are counted. One file can back elements in several layers, so staging one does not cover another.",
+                        }),
                   },
                 }
               : {}),
@@ -8119,7 +8209,7 @@ export const codebaseExtractTool: McpToolDefinition<typeof inputSchema> = {
     "Read cards with view (a filter; {} for all) and page; read any shortened list in full with list, limit and offset. Every list gives its true total " +
     "and, when shortened, the call for the rest. " +
     "Stages only what you decided and what differs from the model (matched by source file and symbol): new symbols are cards with a suggestion, and what the code says about an element the model has is a suggested update (suggestedUpdates), neither staged until you decide. " +
-    "A run saves what it read, in this checkout's git-ignored .dr/ (source text of the files it read included): a later call that decides, accepts, rejects or previews is planned from it and reads no code (scope.savedRun). " +
+    "A run saves what it read, in this checkout's git-ignored .dr/ (source text of the files it read included): a later call that decides, accepts, rejects or previews is planned from it and reads no code (scope.savedRun), unless the code was indexed again at the same commit with no file it read changed. " +
     "What it decides on a file that changed since that run waits, listed in waiting with the call that reads the file, and the call's other decisions apply; unjudged lists elements whose files that run did not read. " +
     "Relationships (from calls and other CBM edges, and tests links inferred from a test file's name) and deletions are suggestions: suggested.links lists each relationship with its evidence (the edge, call sites, resolution confidence) and candidateDeletes each element with code that is gone (file-deleted, symbol-missing, ...), and nothing is staged for either until you accept it, in bulk, with acceptLinks (by edge, predicate, files, source, target, minConfidence, keys or all) or acceptDeletes (by evidence, files, ids or all), as your own decision (origin agent); list: \"suggestedLinks\" with linkFilter reads them by the same conditions. A test case's tests links are calls its code makes, so setup calls are among them, and an open card lists in notFollowed calls that could not be followed, not all of them: read the case. A since run also says, on each suggested delete, where its symbol is declared now (movedTo) or which of its locations are not found gone (otherLocations), why each element the plan deletes is not suggested (plannedDeletesNotSuggested), and lists the model's links that a call supported at since and none does now (linksToCheck): to check against the code, never drift and never staged. since (a git ref) limits it to " +
     "files changed since then, for verifying a branch (read the diff and the code too: a change no card shows is yours to find and stage): its cards are the symbols the range changed, and the symbols it did not touch are counted " +
