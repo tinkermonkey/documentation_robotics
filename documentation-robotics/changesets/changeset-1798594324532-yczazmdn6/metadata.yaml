@@ -2,7 +2,8 @@ id: changeset-1798594324532-yczazmdn6
 name: extract-bd274d9..1c80e82
 description: "As-built record of commit 1c80e823e: model_show answers sized to fit and batch write lists carrying resolved conflicts."
 created: 2026-12-30T01:32:04.625Z
-status: staged
+modified: 2026-12-30T03:12:44.312Z
+status: recorded
 baseSnapshot: v2:sha256:176afbc0a05b964e9f5e16a55aea228cafff82721e4b1d6ddb802f9c7adf3db5
 origin:
   kind: extract

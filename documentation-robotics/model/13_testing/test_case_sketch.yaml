@@ -5181,6 +5181,96 @@ testing.testcasesketch.a-model-on-the-releases-spec-passes-whatever-cli-last-wro
     created_at: 2026-12-23T14:44:32.074Z
     updated_at: 2026-12-23T14:44:32.074Z
     version: 1
+testing.testcasesketch.a-model-update-list-that-settles-conflicts-2863-carries-a-long-value-whole-when-the-plan-depends-on-c4fd531e:
+  id: 9cf1ce96-f10f-4f9c-9d2e-d846451bb0c0
+  path: testing.testcasesketch.a-model-update-list-that-settles-conflicts-2863-carries-a-long-value-whole-when-the-plan-depends-on-c4fd531e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a model_update list that settles conflicts (#2863) > carries a long value whole when the plan depends on another, which the committed model may not have
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/batch-resolved-conflicts.test.ts
+        symbol: a model_update list that settles conflicts (#2863) > carries a long value whole when the plan depends on another, which the committed model may not have
+  metadata:
+    created_at: 2026-12-30T01:33:30.986Z
+    updated_at: 2026-12-30T01:33:30.986Z
+    version: 1
+testing.testcasesketch.a-model-update-list-that-settles-conflicts-2863-carries-what-the-base-held-on-each-item-every-one-2d1ed94d:
+  id: fb5e276d-4ee8-4a09-a2e5-665332ce8ae4
+  path: testing.testcasesketch.a-model-update-list-that-settles-conflicts-2863-carries-what-the-base-held-on-each-item-every-one-2d1ed94d
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a model_update list that settles conflicts (#2863) > carries what the base held on each item, every one of them past the limit
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/batch-resolved-conflicts.test.ts
+        symbol: a model_update list that settles conflicts (#2863) > carries what the base held on each item, every one of them past the limit
+  metadata:
+    created_at: 2026-12-30T01:33:30.987Z
+    updated_at: 2026-12-30T01:33:30.987Z
+    version: 1
+testing.testcasesketch.a-model-update-list-that-settles-conflicts-2863-cuts-short-base-values-too-when-a-list-of-them-9b9bc94d:
+  id: 8f4615e9-9dfa-4007-ba77-25e023383b27
+  path: testing.testcasesketch.a-model-update-list-that-settles-conflicts-2863-cuts-short-base-values-too-when-a-list-of-them-9b9bc94d
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a model_update list that settles conflicts (#2863) > cuts short base values too when a list of them would pass the client's limit
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/batch-resolved-conflicts.test.ts
+        symbol: a model_update list that settles conflicts (#2863) > cuts short base values too when a list of them would pass the client's limit
+  metadata:
+    created_at: 2026-12-30T02:40:17.763Z
+    updated_at: 2026-12-30T02:40:17.763Z
+    version: 1
+testing.testcasesketch.a-model-update-list-that-settles-conflicts-2863-gives-a-long-base-value-as-its-size-with-the-call-14314919:
+  id: ce9c58e5-9987-4593-86a4-9d8e32b4a92c
+  path: testing.testcasesketch.a-model-update-list-that-settles-conflicts-2863-gives-a-long-base-value-as-its-size-with-the-call-14314919
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a model_update list that settles conflicts (#2863) > gives a long base value as its size, with the call that reads it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/batch-resolved-conflicts.test.ts
+        symbol: a model_update list that settles conflicts (#2863) > gives a long base value as its size, with the call that reads it
+  metadata:
+    created_at: 2026-12-30T01:33:30.987Z
+    updated_at: 2026-12-30T01:33:30.987Z
+    version: 1
+testing.testcasesketch.a-model-update-list-that-settles-conflicts-2863-names-the-id-the-base-has-for-an-element-the-same-1bee82ee:
+  id: 74d9bd30-ed2e-4033-bab8-ba3e5c33d4dc
+  path: testing.testcasesketch.a-model-update-list-that-settles-conflicts-2863-names-the-id-the-base-has-for-an-element-the-same-1bee82ee
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a model_update list that settles conflicts (#2863) > names the id the base has for an element the same item renames
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/batch-resolved-conflicts.test.ts
+        symbol: a model_update list that settles conflicts (#2863) > names the id the base has for an element the same item renames
+  metadata:
+    created_at: 2026-12-30T01:33:30.987Z
+    updated_at: 2026-12-30T01:33:30.987Z
+    version: 1
 testing.testcasesketch.a-name-that-happens-to-match-is-no-call-2387-leaves-out-reads-and-writes-matched-by-name-and-calls-1e105ba4:
   id: 99dd7ce4-5ebb-4463-be96-8c2e0b4703b4
   path: testing.testcasesketch.a-name-that-happens-to-match-is-no-call-2387-leaves-out-reads-and-writes-matched-by-name-and-calls-1e105ba4
@@ -58646,6 +58736,42 @@ testing.testcasesketch.gap-accept-and-gap-reopen-with-a-gaps-list-2533-reopens-s
     created_at: 2026-12-30T00:01:13.160Z
     updated_at: 2026-12-30T00:01:13.160Z
     version: 1
+testing.testcasesketch.gap-lists-that-settle-conflicts-2863-gap-accept-carries-them-too-when-it-lands-a-gap-again-that-the-05ba103e:
+  id: c623dd95-6475-48b5-8201-3bba5cee0b00
+  path: testing.testcasesketch.gap-lists-that-settle-conflicts-2863-gap-accept-carries-them-too-when-it-lands-a-gap-again-that-the-05ba103e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: gap lists that settle conflicts (#2863) > gap_accept carries them too, when it lands a gap again that the base took back
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/batch-resolved-conflicts.test.ts
+        symbol: gap lists that settle conflicts (#2863) > gap_accept carries them too, when it lands a gap again that the base took back
+  metadata:
+    created_at: 2026-12-30T01:33:30.987Z
+    updated_at: 2026-12-30T01:33:30.987Z
+    version: 1
+testing.testcasesketch.gap-lists-that-settle-conflicts-2863-gap-reopen-carries-the-bases-accepted-gaps-on-the-item-a-long-66c8374e:
+  id: 31170f09-c7e1-4b26-91a1-d672cbfd05d9
+  path: testing.testcasesketch.gap-lists-that-settle-conflicts-2863-gap-reopen-carries-the-bases-accepted-gaps-on-the-item-a-long-66c8374e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: gap lists that settle conflicts (#2863) > gap_reopen carries the base's accepted gaps on the item, a long list as its size with the call that reads it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/batch-resolved-conflicts.test.ts
+        symbol: gap lists that settle conflicts (#2863) > gap_reopen carries the base's accepted gaps on the item, a long list as its size with the call that reads it
+  metadata:
+    created_at: 2026-12-30T01:33:30.987Z
+    updated_at: 2026-12-30T01:33:30.987Z
+    version: 1
 testing.testcasesketch.get-api-tier1-a-cap-of-0-capped-from-the-start-percent-used-null-never-near-cap:
   id: 8af08a4e-f87e-4554-a09e-d9ff930835cf
   path: testing.testcasesketch.get-api-tier1-a-cap-of-0-capped-from-the-start-percent-used-null-never-near-cap
@@ -70265,6 +70391,312 @@ testing.testcasesketch.model-show-sections-2320-with-ids-one-entry-per-element-t
   metadata:
     created_at: 2026-12-23T15:31:10.363Z
     updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.model-show-with-one-id-2795-cuts-a-hubs-relationship-lists-at-detail-full-and-the-calls-it-names-2e48037a:
+  id: 098369dc-7fd9-43ca-8a4f-dfde6936287a
+  path: testing.testcasesketch.model-show-with-one-id-2795-cuts-a-hubs-relationship-lists-at-detail-full-and-the-calls-it-names-2e48037a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model_show with one id (#2795) > cuts a hub's relationship lists at detail full, and the calls it names read every one once
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-show-answers-fit.test.ts
+        symbol: model_show with one id (#2795) > cuts a hub's relationship lists at detail full, and the calls it names read every one once
+  metadata:
+    created_at: 2026-12-30T01:33:30.987Z
+    updated_at: 2026-12-30T01:33:30.987Z
+    version: 1
+testing.testcasesketch.model-show-with-one-id-2795-keeps-a-default-reads-relationships-when-the-elements-own-text-is-past-36fa3a5e:
+  id: 8a5fab60-a021-49d2-a858-285fd312189b
+  path: testing.testcasesketch.model-show-with-one-id-2795-keeps-a-default-reads-relationships-when-the-elements-own-text-is-past-36fa3a5e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model_show with one id (#2795) > keeps a default read's relationships when the element's own text is past the budget anyway
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-show-answers-fit.test.ts
+        symbol: model_show with one id (#2795) > keeps a default read's relationships when the element's own text is past the budget anyway
+  metadata:
+    created_at: 2026-12-30T02:40:17.762Z
+    updated_at: 2026-12-30T02:40:17.762Z
+    version: 1
+testing.testcasesketch.model-show-with-one-id-2795-keeps-an-element-whole-when-it-fits-with-no-page:
+  id: 16f7f38e-9511-4744-8f4b-4604c2eb6f4c
+  path: testing.testcasesketch.model-show-with-one-id-2795-keeps-an-element-whole-when-it-fits-with-no-page
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model_show with one id (#2795) > keeps an element whole when it fits, with no page
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-show-answers-fit.test.ts
+        symbol: model_show with one id (#2795) > keeps an element whole when it fits, with no page
+  metadata:
+    created_at: 2026-12-30T01:33:30.987Z
+    updated_at: 2026-12-30T01:33:30.987Z
+    version: 1
+testing.testcasesketch.model-show-with-one-id-2795-lists-no-relationship-next-to-text-that-fits-with-no-room-for-one-and-71251c02:
+  id: e3535712-28f7-480c-9aa4-f999c3aa2db2
+  path: testing.testcasesketch.model-show-with-one-id-2795-lists-no-relationship-next-to-text-that-fits-with-no-room-for-one-and-71251c02
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model_show with one id (#2795) > lists no relationship next to text that fits with no room for one, and names the call
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-show-answers-fit.test.ts
+        symbol: model_show with one id (#2795) > lists no relationship next to text that fits with no room for one, and names the call
+  metadata:
+    created_at: 2026-12-30T02:40:17.762Z
+    updated_at: 2026-12-30T02:40:17.762Z
+    version: 1
+testing.testcasesketch.model-show-with-one-id-2795-lowers-a-default-reads-cap-when-the-element-is-too-long-for-it-and-3c89fb29:
+  id: a96a1960-1325-48f5-b393-d22c47eebd20
+  path: testing.testcasesketch.model-show-with-one-id-2795-lowers-a-default-reads-cap-when-the-element-is-too-long-for-it-and-3c89fb29
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model_show with one id (#2795) > lowers a default read's cap when the element is too long for it, and never cuts the description
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-show-answers-fit.test.ts
+        symbol: model_show with one id (#2795) > lowers a default read's cap when the element is too long for it, and never cuts the description
+  metadata:
+    created_at: 2026-12-30T01:33:30.987Z
+    updated_at: 2026-12-30T01:33:30.987Z
+    version: 1
+testing.testcasesketch.model-show-with-one-id-2795-names-the-call-for-the-connections-a-card-read-with-id-only-counts:
+  id: ffb8f1f7-a8a7-4ad0-9dfe-daf615a036ca
+  path: testing.testcasesketch.model-show-with-one-id-2795-names-the-call-for-the-connections-a-card-read-with-id-only-counts
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model_show with one id (#2795) > names the call for the connections a card read with id only counts
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-show-answers-fit.test.ts
+        symbol: model_show with one id (#2795) > names the call for the connections a card read with id only counts
+  metadata:
+    created_at: 2026-12-30T02:40:17.762Z
+    updated_at: 2026-12-30T02:40:17.762Z
+    version: 1
+testing.testcasesketch.model-show-with-one-id-2795-names-the-call-for-what-max-connections-leaves-off-every-page:
+  id: 44b981ae-9c78-41db-bca9-0d047ce11b15
+  path: testing.testcasesketch.model-show-with-one-id-2795-names-the-call-for-what-max-connections-leaves-off-every-page
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model_show with one id (#2795) > names the call for what maxConnections leaves off every page
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-show-answers-fit.test.ts
+        symbol: model_show with one id (#2795) > names the call for what maxConnections leaves off every page
+  metadata:
+    created_at: 2026-12-30T02:40:17.762Z
+    updated_at: 2026-12-30T02:40:17.762Z
+    version: 1
+testing.testcasesketch.model-show-with-one-id-2795-pages-an-elements-relationships-with-limit-and-offset:
+  id: 4617fb8d-fc63-42f1-a04b-5f2cc9ba6e83
+  path: testing.testcasesketch.model-show-with-one-id-2795-pages-an-elements-relationships-with-limit-and-offset
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model_show with one id (#2795) > pages an element's relationships with limit and offset
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-show-answers-fit.test.ts
+        symbol: model_show with one id (#2795) > pages an element's relationships with limit and offset
+  metadata:
+    created_at: 2026-12-30T01:33:30.987Z
+    updated_at: 2026-12-30T01:33:30.987Z
+    version: 1
+testing.testcasesketch.model-show-with-one-id-2795-says-when-a-limit-was-lowered-to-fit:
+  id: df917fde-5d34-4c3a-a8f2-286f6bcbcc42
+  path: testing.testcasesketch.model-show-with-one-id-2795-says-when-a-limit-was-lowered-to-fit
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model_show with one id (#2795) > says when a limit was lowered to fit
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-show-answers-fit.test.ts
+        symbol: model_show with one id (#2795) > says when a limit was lowered to fit
+  metadata:
+    created_at: 2026-12-30T01:33:30.987Z
+    updated_at: 2026-12-30T01:33:30.987Z
+    version: 1
+testing.testcasesketch.model-show-with-several-ids-2795-counts-ids-that-are-not-in-the-model-in-the-page-it-took-them-from:
+  id: 52519f90-e4ad-47a7-ba87-fed42b4a8d94
+  path: testing.testcasesketch.model-show-with-several-ids-2795-counts-ids-that-are-not-in-the-model-in-the-page-it-took-them-from
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model_show with several ids (#2795) > counts ids that are not in the model in the page it took them from
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-show-answers-fit.test.ts
+        symbol: model_show with several ids (#2795) > counts ids that are not in the model in the page it took them from
+  metadata:
+    created_at: 2026-12-30T01:33:30.987Z
+    updated_at: 2026-12-30T01:33:30.987Z
+    version: 1
+testing.testcasesketch.model-show-with-several-ids-2795-cuts-an-element-too-big-for-a-page-on-its-own-and-gives-it-its-own-b849d68e:
+  id: 5f96d199-9e42-446b-bca2-bdd8474b5bd7
+  path: testing.testcasesketch.model-show-with-several-ids-2795-cuts-an-element-too-big-for-a-page-on-its-own-and-gives-it-its-own-b849d68e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model_show with several ids (#2795) > cuts an element too big for a page on its own, and gives it its own page
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-show-answers-fit.test.ts
+        symbol: model_show with several ids (#2795) > cuts an element too big for a page on its own, and gives it its own page
+  metadata:
+    created_at: 2026-12-30T01:33:30.987Z
+    updated_at: 2026-12-30T01:33:30.987Z
+    version: 1
+testing.testcasesketch.model-show-with-several-ids-2795-does-not-repeat-a-long-list-of-ids-in-the-next-pages-call:
+  id: 0c0d8b7c-300e-4f82-886c-f99908bcfd29
+  path: testing.testcasesketch.model-show-with-several-ids-2795-does-not-repeat-a-long-list-of-ids-in-the-next-pages-call
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model_show with several ids (#2795) > does not repeat a long list of ids in the next page's call
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-show-answers-fit.test.ts
+        symbol: model_show with several ids (#2795) > does not repeat a long list of ids in the next page's call
+  metadata:
+    created_at: 2026-12-30T01:33:30.987Z
+    updated_at: 2026-12-30T01:33:30.987Z
+    version: 1
+testing.testcasesketch.model-show-with-several-ids-2795-honours-a-larger-limit-as-far-as-the-answer-allows-and-says-so:
+  id: 823a7e5c-edb3-4b85-9a8e-b5b5a941bba8
+  path: testing.testcasesketch.model-show-with-several-ids-2795-honours-a-larger-limit-as-far-as-the-answer-allows-and-says-so
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model_show with several ids (#2795) > honours a larger limit as far as the answer allows, and says so
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-show-answers-fit.test.ts
+        symbol: model_show with several ids (#2795) > honours a larger limit as far as the answer allows, and says so
+  metadata:
+    created_at: 2026-12-30T01:33:30.987Z
+    updated_at: 2026-12-30T01:33:30.987Z
+    version: 1
+testing.testcasesketch.model-show-with-several-ids-2795-keeps-a-page-of-25-cards-whole-when-it-fits-and-cuts-a-larger-one-4fb53969:
+  id: 0fe9ff37-f957-4c72-91f0-96402e4ca281
+  path: testing.testcasesketch.model-show-with-several-ids-2795-keeps-a-page-of-25-cards-whole-when-it-fits-and-cuts-a-larger-one-4fb53969
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model_show with several ids (#2795) > keeps a page of 25 cards whole when it fits, and cuts a larger one by size
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-show-answers-fit.test.ts
+        symbol: model_show with several ids (#2795) > keeps a page of 25 cards whole when it fits, and cuts a larger one by size
+  metadata:
+    created_at: 2026-12-30T02:40:17.762Z
+    updated_at: 2026-12-30T02:40:17.762Z
+    version: 1
+testing.testcasesketch.model-show-with-several-ids-2795-pages-the-ids-by-size-and-the-next-pages-call-reads-the-rest:
+  id: 7c50f6b3-708b-4d64-95b8-5a936b0537fb
+  path: testing.testcasesketch.model-show-with-several-ids-2795-pages-the-ids-by-size-and-the-next-pages-call-reads-the-rest
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model_show with several ids (#2795) > pages the ids by size, and the next page's call reads the rest
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-show-answers-fit.test.ts
+        symbol: model_show with several ids (#2795) > pages the ids by size, and the next page's call reads the rest
+  metadata:
+    created_at: 2026-12-30T01:33:30.988Z
+    updated_at: 2026-12-30T01:33:30.988Z
+    version: 1
+testing.testcasesketch.model-show-with-several-ids-2795-pages-unknown-ids-too-which-the-answer-lists-back:
+  id: 5a63deb7-d74b-46ce-a855-ebd74a51d5ce
+  path: testing.testcasesketch.model-show-with-several-ids-2795-pages-unknown-ids-too-which-the-answer-lists-back
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model_show with several ids (#2795) > pages unknown ids too, which the answer lists back
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-show-answers-fit.test.ts
+        symbol: model_show with several ids (#2795) > pages unknown ids too, which the answer lists back
+  metadata:
+    created_at: 2026-12-30T02:40:17.762Z
+    updated_at: 2026-12-30T02:40:17.762Z
+    version: 1
+testing.testcasesketch.model-show-with-several-ids-2795-starts-a-new-page-for-an-element-the-unknown-ids-ahead-of-it-leave-0f01fd94:
+  id: 3eb6bd85-d789-4da0-a729-77d67aed90b9
+  path: testing.testcasesketch.model-show-with-several-ids-2795-starts-a-new-page-for-an-element-the-unknown-ids-ahead-of-it-leave-0f01fd94
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model_show with several ids (#2795) > starts a new page for an element the unknown ids ahead of it leave no room for
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-show-answers-fit.test.ts
+        symbol: model_show with several ids (#2795) > starts a new page for an element the unknown ids ahead of it leave no room for
+  metadata:
+    created_at: 2026-12-30T02:40:17.762Z
+    updated_at: 2026-12-30T02:40:17.762Z
     version: 1
 testing.testcasesketch.model-stats-and-model-validate-over-the-same-view-1214-agree-that-a-changesets-relationships-e0810e81:
   id: 93de41bb-4390-4d9f-8203-118280b50999
@@ -98686,6 +99118,60 @@ testing.testcasesketch.the-shared-option-helpers-root-path-of-parse-integer-and-
   metadata:
     created_at: 2026-12-14T02:34:25.716Z
     updated_at: 2026-12-14T02:34:25.716Z
+    version: 1
+testing.testcasesketch.the-size-of-a-lists-answer-with-settled-conflicts-2863-keeps-a-value-whose-call-would-be-longer-ae1de6f9:
+  id: 4e8ee0d6-3dc1-4ff4-8ddd-574312960c95
+  path: testing.testcasesketch.the-size-of-a-lists-answer-with-settled-conflicts-2863-keeps-a-value-whose-call-would-be-longer-ae1de6f9
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the size of a list's answer with settled conflicts (#2863) > keeps a value whose call would be longer than the value
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/batch-resolved-conflicts.test.ts
+        symbol: the size of a list's answer with settled conflicts (#2863) > keeps a value whose call would be longer than the value
+  metadata:
+    created_at: 2026-12-30T02:40:17.763Z
+    updated_at: 2026-12-30T02:40:17.763Z
+    version: 1
+testing.testcasesketch.the-size-of-a-lists-answer-with-settled-conflicts-2863-keeps-values-too-short-to-be-worth-a-second-beaab1f8:
+  id: c7b838ff-84f8-4df0-80a5-749bb337f816
+  path: testing.testcasesketch.the-size-of-a-lists-answer-with-settled-conflicts-2863-keeps-values-too-short-to-be-worth-a-second-beaab1f8
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the size of a list's answer with settled conflicts (#2863) > keeps values too short to be worth a second call
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/batch-resolved-conflicts.test.ts
+        symbol: the size of a list's answer with settled conflicts (#2863) > keeps values too short to be worth a second call
+  metadata:
+    created_at: 2026-12-30T02:40:17.763Z
+    updated_at: 2026-12-30T02:40:17.763Z
+    version: 1
+testing.testcasesketch.the-size-of-a-lists-answer-with-settled-conflicts-2863-stays-within-the-clients-limit-wherever-the-e8d70663:
+  id: 7bccff94-071b-4bdc-bfe4-131f833e4010
+  path: testing.testcasesketch.the-size-of-a-lists-answer-with-settled-conflicts-2863-stays-within-the-clients-limit-wherever-the-e8d70663
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the size of a list's answer with settled conflicts (#2863) > stays within the client's limit wherever the listed items leave room
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/batch-resolved-conflicts.test.ts
+        symbol: the size of a list's answer with settled conflicts (#2863) > stays within the client's limit wherever the listed items leave room
+  metadata:
+    created_at: 2026-12-30T02:40:17.763Z
+    updated_at: 2026-12-30T02:40:17.763Z
     version: 1
 testing.testcasesketch.the-specs-words-for-a-broken-rule-2363-an-invalid-triple-is-explained-from-the-same-text-whatever-ded79ca0:
   id: 86dc1493-17f6-4788-8be5-1dd7b2499efa

@@ -1,0 +1,17 @@
+id: changeset-1798592864322-qn0814f8o
+name: model-show-and-batch-answers-fit-and-name-the-rest
+description: |-
+  An MCP answer fits the client, and whatever it leaves out can be read with a call it names (#2795, #2863).
+
+  **In scope:**
+  - `model_show` (`modelShowHandler`): an answer is held to the answer budget (40 KB). With `ids`, elements are paged by size; a long relationship list is cut, with its total and the exact call for the rest. With one `id`, `limit` and `offset` page its relationship lists.
+  - Batch writes (`batchCauses`, `batchReport`): a listed item whose write settled a landing conflict carries `resolvedConflicts` in the compact answer, a large base value given as its size with the `model_show` call that reads it.
+
+  **Done when:** an element with hundreds of relationships reads within the budget, and a `model_update`, `gap_accept` or `gap_reopen` list that settles a conflict shows what the base held.
+created: 2026-12-30T01:07:44.415Z
+modified: 2026-12-30T03:12:44.067Z
+status: committed
+baseSnapshot: v2:sha256:176afbc0a05b964e9f5e16a55aea228cafff82721e4b1d6ddb802f9c7adf3db5
+origin:
+  kind: plan
+purpose: plan
