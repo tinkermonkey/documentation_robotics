@@ -1,0 +1,232 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798588658255-7jrpy96d5",
+  "changesetName": "extract-a26891b..136e709",
+  "gitHead": "136e709461e47b1d6ef28868edcbe61cdbada78b",
+  "since": "origin/main",
+  "base": "a26891b5f46ddf97bdccb65c83df4a078cbc2840",
+  "layers": null,
+  "writtenAt": "2026-12-30T00:00:47.417Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.accept-batch",
+      "file": "cli/src/mcp/tools/gap-tools.ts",
+      "symbol": "acceptBatch",
+      "name": "acceptBatch",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.find-target",
+      "file": "cli/src/mcp/tools/gap-tools.ts",
+      "symbol": "findTarget",
+      "name": "findTarget",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.gap-to-accept",
+      "file": "cli/src/mcp/tools/gap-tools.ts",
+      "symbol": "gapToAccept",
+      "name": "gapToAccept",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.reopen-batch",
+      "file": "cli/src/mcp/tools/gap-tools.ts",
+      "symbol": "reopenBatch",
+      "name": "reopenBatch",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.stage-batch",
+      "file": "cli/src/mcp/tools/gap-tools.ts",
+      "symbol": "stageBatch",
+      "name": "stageBatch",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.settle-source-block",
+      "file": "cli/src/utils/source-reference.ts",
+      "symbol": "settleSourceBlock",
+      "name": "settleSourceBlock",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.accept-item",
+      "file": "cli/src/mcp/tools/gap-tools.ts",
+      "symbol": "AcceptItem",
+      "name": "AcceptItem",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.gap-batch-result",
+      "file": "cli/src/mcp/tools/gap-tools.ts",
+      "symbol": "GapBatchResult",
+      "name": "GapBatchResult",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.reopen-item",
+      "file": "cli/src/mcp/tools/gap-tools.ts",
+      "symbol": "ReopenItem",
+      "name": "ReopenItem",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.source-block",
+      "file": "cli/src/utils/source-reference.ts",
+      "symbol": "SourceBlock",
+      "name": "SourceBlock",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.gap-accept-and-gap-reopen-with-a-gaps-list-2533-accepts-eight-gaps-on-four-elements-in-one-call-0457fb78",
+      "file": "cli/tests/unit/mcp/accepted-gaps.test.ts",
+      "symbol": "gap_accept and gap_reopen with a gaps list (#2533) > accepts eight gaps on four elements in one call, reporting the one refused",
+      "name": "gap_accept and gap_reopen with a gaps list (#2533) > accepts eight gaps on four elements in one call, reporting the one refused",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.gap-accept-and-gap-reopen-with-a-gaps-list-2533-answers-every-item-with-detail-full-and-notes-an-3c57cf81",
+      "file": "cli/tests/unit/mcp/accepted-gaps.test.ts",
+      "symbol": "gap_accept and gap_reopen with a gaps list (#2533) > answers every item with detail: full, and notes an acceptance it replaced",
+      "name": "gap_accept and gap_reopen with a gaps list (#2533) > answers every item with detail: full, and notes an acceptance it replaced",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.gap-accept-and-gap-reopen-with-a-gaps-list-2533-counts-a-repeated-item-once-and-refuses-one-that-4fc8ea53",
+      "file": "cli/tests/unit/mcp/accepted-gaps.test.ts",
+      "symbol": "gap_accept and gap_reopen with a gaps list (#2533) > counts a repeated item once and refuses one that contradicts an earlier one",
+      "name": "gap_accept and gap_reopen with a gaps list (#2533) > counts a repeated item once and refuses one that contradicts an earlier one",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.gap-accept-and-gap-reopen-with-a-gaps-list-2533-refuses-the-single-forms-fields-beside-the-list-a-a33df129",
+      "file": "cli/tests/unit/mcp/accepted-gaps.test.ts",
+      "symbol": "gap_accept and gap_reopen with a gaps list (#2533) > refuses the single form's fields beside the list, a half-given single gap, and a list with no changeset",
+      "name": "gap_accept and gap_reopen with a gaps list (#2533) > refuses the single form's fields beside the list, a half-given single gap, and a list with no changeset",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.gap-accept-and-gap-reopen-with-a-gaps-list-2533-reopens-several-and-reads-one-this-changeset-4de220d5",
+      "file": "cli/tests/unit/mcp/accepted-gaps.test.ts",
+      "symbol": "gap_accept and gap_reopen with a gaps list (#2533) > reopens several, and reads one this changeset already reopened as unchanged",
+      "name": "gap_accept and gap_reopen with a gaps list (#2533) > reopens several, and reads one this changeset already reopened as unchanged",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-source-reference-block-copied-from-one-elements-read-is-written-to-another-by-model-update-and-f4d517f1",
+      "file": "cli/tests/unit/mcp/source-reference-block.test.ts",
+      "symbol": "a source_reference block > copied from one element's read, is written to another by model_update, and sent again changes nothing",
+      "name": "a source_reference block > copied from one element's read, is written to another by model_update, and sent again changes nothing",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-source-reference-block-is-staged-in-a-changeset-and-lands-with-all-its-locations",
+      "file": "cli/tests/unit/mcp/source-reference-block.test.ts",
+      "symbol": "a source_reference block > is staged in a changeset and lands with all its locations",
+      "name": "a source_reference block > is staged in a changeset and lands with all its locations",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-source-reference-block-is-written-by-model-add-as-it-is-and-reads-back-the-same",
+      "file": "cli/tests/unit/mcp/source-reference-block.test.ts",
+      "symbol": "a source_reference block > is written by model_add as it is, and reads back the same",
+      "name": "a source_reference block > is written by model_add as it is, and reads back the same",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-source-reference-block-keeps-the-elements-provenance-and-repository-when-it-names-neither-and-the-4f8f6a28",
+      "file": "cli/tests/unit/mcp/source-reference-block.test.ts",
+      "symbol": "a source_reference block > keeps the element's provenance and repository when it names neither and the files are the element's own",
+      "name": "a source_reference block > keeps the element's provenance and repository when it names neither and the files are the element's own",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-source-reference-block-refuses-a-flat-field-that-says-otherwise-naming-both-and-holds-no-other-60257241",
+      "file": "cli/tests/unit/mcp/source-reference-block.test.ts",
+      "symbol": "a source_reference block > refuses a flat field that says otherwise, naming both, and holds no other item",
+      "name": "a source_reference block > refuses a flat field that says otherwise, naming both, and holds no other item",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-source-reference-block-refuses-what-it-cant-mean",
+      "file": "cli/tests/unit/mcp/source-reference-block.test.ts",
+      "symbol": "a source_reference block > refuses what it can't mean",
+      "name": "a source_reference block > refuses what it can't mean",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-source-reference-block-takes-flat-fields-that-agree-with-it",
+      "file": "cli/tests/unit/mcp/source-reference-block.test.ts",
+      "symbol": "a source_reference block > takes flat fields that agree with it",
+      "name": "a source_reference block > takes flat fields that agree with it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-source-reference-block-sent-over-mcp-passes-the-input-schema-and-a-key-it-does-not-take-is-named",
+      "file": "cli/tests/unit/mcp/source-reference-block.test.ts",
+      "symbol": "a source_reference block, sent over MCP > passes the input schema, and a key it does not take is named",
+      "name": "a source_reference block, sent over MCP > passes the input schema, and a key it does not take is named",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.source-block-schema",
+      "file": "cli/src/mcp/tools/source-block.ts",
+      "symbol": "sourceBlockSchema",
+      "name": "sourceBlockSchema",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [],
+  "suggestedDeletes": []
+}

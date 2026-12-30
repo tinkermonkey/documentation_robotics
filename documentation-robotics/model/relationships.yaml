@@ -7962,6 +7962,61 @@
   predicate: triggers
   layer: application
   category: structural
+- source: application.applicationfunction.accept-batch
+  target: data-model.objectschema.accept-item
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.accept-batch
+  target: data-model.objectschema.accepted-gap
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.accept-batch
+  target: data-model.objectschema.gap-accept-args
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.accept-batch
+  target: data-model.objectschema.gap-batch-result
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.accept-batch
+  target: data-model.schemadefinition.error-category
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.accept-batch
+  target: application.applicationfunction.changeset-graph-build
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.accept-batch
+  target: application.applicationfunction.find-target
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.accept-batch
+  target: application.applicationfunction.gap-to-accept
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.accept-batch
+  target: application.applicationfunction.stage-batch
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.accept-batch
+  target: application.applicationservice.gap-accept-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.accept-deletes-report
   target: data-model.objectschema.accept-delete-item
   predicate: accesses
@@ -26522,6 +26577,38 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.find-target
+  target: data-model.objectschema.target
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.find-target
+  target: data-model.schemadefinition.error-category
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.find-target
+  target: application.applicationfunction.find-element-layer
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.find-target
+  target: application.applicationfunction.model-get-layer
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.find-target
+  target: application.applicationservice.gap-accept-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.find-target
+  target: application.applicationservice.gap-reopen-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.find-test-call
   target: data-model.objectschema.code-evidence-code-site
   predicate: accesses
@@ -27267,6 +27354,61 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.gap-to-accept
+  target: data-model.objectschema.accept-item
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.gap-to-accept
+  target: data-model.objectschema.accepted-gap
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.gap-to-accept
+  target: data-model.objectschema.target
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.gap-to-accept
+  target: data-model.schemadefinition.error-category
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.gap-to-accept
+  target: data-model.schemadefinition.gap-direction
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.gap-to-accept
+  target: application.applicationfunction.changeset-graph-neighbors
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.gap-to-accept
+  target: application.applicationfunction.describe-triple
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.gap-to-accept
+  target: application.applicationfunction.gap-catalog-problem
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.gap-to-accept
+  target: application.applicationfunction.gap-triple-key
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.gap-to-accept
+  target: application.applicationservice.gap-accept-handler
+  predicate: realizes
+  layer: application
   category: structural
 - source: application.applicationfunction.gap-triple-key
   target: application.applicationfunction.to-gap-direction
@@ -40758,6 +40900,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.prepare-element
+  target: application.applicationfunction.settle-source-block
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.prepare-element
   target: application.applicationfunction.spec-ahead-note
   predicate: depends-on
   layer: application
@@ -45115,6 +45262,16 @@
   layer: application
   category: structural
 - source: application.applicationfunction.reload-model
+  target: application.applicationservice.gap-accept-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.reload-model
+  target: application.applicationservice.gap-reopen-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.reload-model
   target: application.applicationservice.model-add-handler
   predicate: realizes
   layer: application
@@ -45611,6 +45768,61 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.reopen-batch
+  target: data-model.objectschema.accepted-gap
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.reopen-batch
+  target: data-model.objectschema.gap-batch-result
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.reopen-batch
+  target: data-model.objectschema.gap-reopen-args
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.reopen-batch
+  target: data-model.objectschema.reopen-item
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.reopen-batch
+  target: data-model.schemadefinition.gap-direction
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.reopen-batch
+  target: application.applicationfunction.describe-triple
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.reopen-batch
+  target: application.applicationfunction.find-target
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.reopen-batch
+  target: application.applicationfunction.gap-triple-key
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.reopen-batch
+  target: application.applicationfunction.stage-batch
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.reopen-batch
+  target: application.applicationservice.gap-reopen-handler
+  predicate: realizes
+  layer: application
   category: structural
 - source: application.applicationfunction.replaced-by-nothing
   target: data-model.objectschema.carried-edits
@@ -49762,6 +49974,40 @@
   layer: application
   targetLayer: motivation
   category: structural
+- source: application.applicationfunction.settle-source-block
+  target: data-model.objectschema.source-block
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.settle-source-block
+  target: data-model.objectschema.source-reference
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.settle-source-block
+  target: data-model.objectschema.source-reference-options
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.settle-source-block
+  target: application.applicationservice.model-add-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.settle-source-block
+  target: application.applicationservice.model-update-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.settle-source-block
+  target: motivation.requirement.a-write-tool-takes-what-a-read-tool-returns
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.settle-source-location-adds
   target: data-model.objectschema.settled-location-change
   predicate: accesses
@@ -51357,6 +51603,47 @@
   category: structural
 - source: application.applicationfunction.split-verify-layers
   target: application.applicationservice.create-codebase-verify-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.stage-batch
+  target: data-model.objectschema.gap-batch-result
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.stage-batch
+  target: application.applicationfunction.batch-report
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.stage-batch
+  target: application.applicationfunction.batch-report-options
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.stage-batch
+  target: application.applicationfunction.json-result
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.stage-batch
+  target: application.applicationfunction.reload-model
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.stage-batch
+  target: application.applicationfunction.resolved-warning
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.stage-batch
+  target: application.applicationservice.gap-accept-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.stage-batch
+  target: application.applicationservice.gap-reopen-handler
   predicate: realizes
   layer: application
   category: structural
@@ -56949,6 +57236,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.update-element
+  target: application.applicationfunction.settle-source-block
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.update-element
   target: application.applicationfunction.settle-source-location-change
   predicate: depends-on
   layer: application
@@ -62285,6 +62577,12 @@
   layer: application
   category: structural
 - source: application.applicationservice.gap-accept-handler
+  target: data-model.objectschema.accept-item
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationservice.gap-accept-handler
   target: data-model.objectschema.accepted-gap
   predicate: accesses
   layer: application
@@ -62310,6 +62608,12 @@
   category: structural
 - source: application.applicationservice.gap-reopen-handler
   target: data-model.objectschema.gap-reopen-args
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationservice.gap-reopen-handler
+  target: data-model.objectschema.reopen-item
   predicate: accesses
   layer: application
   targetLayer: data-model
@@ -62519,6 +62823,12 @@
   category: structural
 - source: application.applicationservice.model-add-handler
   target: data-model.objectschema.rejected-element
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationservice.model-add-handler
+  target: data-model.objectschema.source-block-schema
   predicate: accesses
   layer: application
   targetLayer: data-model
@@ -62745,6 +63055,12 @@
   category: structural
 - source: application.applicationservice.model-update-handler
   target: data-model.objectschema.model-update-args
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationservice.model-update-handler
+  target: data-model.objectschema.source-block-schema
   predicate: accesses
   layer: application
   targetLayer: data-model
@@ -66447,6 +66763,12 @@
   category: structural
 - source: product.feature.stage-element-changes
   target: motivation.requirement.a-write-can-name-its-changeset
+  predicate: satisfies
+  layer: product
+  targetLayer: motivation
+  category: structural
+- source: product.feature.stage-element-changes
+  target: motivation.requirement.a-write-tool-takes-what-a-read-tool-returns
   predicate: satisfies
   layer: product
   targetLayer: motivation
@@ -73310,6 +73632,60 @@
   predicate: tests
   layer: testing
   targetLayer: product
+  category: structural
+- source: testing.testcasesketch.a-source-reference-block-copied-from-one-elements-read-is-written-to-another-by-model-update-and-f4d517f1
+  target: application.applicationservice.model-update-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-source-reference-block-is-staged-in-a-changeset-and-lands-with-all-its-locations
+  target: application.applicationservice.model-add-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-source-reference-block-is-written-by-model-add-as-it-is-and-reads-back-the-same
+  target: application.applicationservice.model-add-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-source-reference-block-keeps-the-elements-provenance-and-repository-when-it-names-neither-and-the-4f8f6a28
+  target: application.applicationservice.model-update-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-source-reference-block-refuses-a-flat-field-that-says-otherwise-naming-both-and-holds-no-other-60257241
+  target: application.applicationservice.model-add-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-source-reference-block-refuses-what-it-cant-mean
+  target: application.applicationservice.model-update-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-source-reference-block-sent-over-mcp-passes-the-input-schema-and-a-key-it-does-not-take-is-named
+  target: application.applicationservice.model-add-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-source-reference-block-sent-over-mcp-passes-the-input-schema-and-a-key-it-does-not-take-is-named
+  target: application.applicationservice.model-update-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-source-reference-block-takes-flat-fields-that-agree-with-it
+  target: application.applicationservice.model-add-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
   category: structural
 - source: testing.testcasesketch.a-staged-change-is-compared-with-the-base-through-what-it-was-staged-on-an-update-restaged-on-the-96a46fc7
   target: application.applicationcomponent.staging-area-manager
@@ -106379,6 +106755,66 @@
   category: structural
 - source: testing.testcasesketch.gap-accept-and-gap-reopen-stages-the-gap-shows-it-in-model-show-and-spec-type-and-lands-it-on-commit
   target: application.applicationservice.spec-type-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.gap-accept-and-gap-reopen-with-a-gaps-list-2533-accepts-eight-gaps-on-four-elements-in-one-call-0457fb78
+  target: application.applicationservice.gap-accept-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.gap-accept-and-gap-reopen-with-a-gaps-list-2533-answers-every-item-with-detail-full-and-notes-an-3c57cf81
+  target: application.applicationservice.gap-accept-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.gap-accept-and-gap-reopen-with-a-gaps-list-2533-counts-a-repeated-item-once-and-refuses-one-that-4fc8ea53
+  target: application.applicationservice.gap-accept-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.gap-accept-and-gap-reopen-with-a-gaps-list-2533-doesnt-read-a-gap-another-plan-reopened-as-reopened-1f5fa75f
+  target: application.applicationservice.gap-reopen-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.gap-accept-and-gap-reopen-with-a-gaps-list-2533-reads-a-reopen-that-changeset-merge-carried-in-as-45a619a4
+  target: application.applicationservice.gap-reopen-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.gap-accept-and-gap-reopen-with-a-gaps-list-2533-refuses-an-elements-items-their-duplicates-too-when-aaae9095
+  target: application.applicationservice.gap-accept-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.gap-accept-and-gap-reopen-with-a-gaps-list-2533-refuses-the-single-forms-fields-beside-the-list-a-a33df129
+  target: application.applicationservice.gap-accept-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.gap-accept-and-gap-reopen-with-a-gaps-list-2533-refuses-the-single-forms-fields-beside-the-list-a-a33df129
+  target: application.applicationservice.gap-reopen-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.gap-accept-and-gap-reopen-with-a-gaps-list-2533-reopens-several-and-reads-one-this-changeset-4de220d5
+  target: application.applicationservice.gap-accept-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.gap-accept-and-gap-reopen-with-a-gaps-list-2533-reopens-several-and-reads-one-this-changeset-4de220d5
+  target: application.applicationservice.gap-reopen-handler
   predicate: tests
   layer: testing
   targetLayer: application

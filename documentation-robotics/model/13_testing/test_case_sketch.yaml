@@ -9133,6 +9133,150 @@ testing.testcasesketch.a-since-runs-message-claims-only-what-it-read-2632-says-n
     created_at: 2026-12-28T15:18:04.679Z
     updated_at: 2026-12-28T15:18:04.679Z
     version: 1
+testing.testcasesketch.a-source-reference-block-copied-from-one-elements-read-is-written-to-another-by-model-update-and-f4d517f1:
+  id: 3be101fe-cb76-43ba-be74-47a8bee65c87
+  path: testing.testcasesketch.a-source-reference-block-copied-from-one-elements-read-is-written-to-another-by-model-update-and-f4d517f1
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a source_reference block > copied from one element's read, is written to another by model_update, and sent again changes nothing
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/source-reference-block.test.ts
+        symbol: a source_reference block > copied from one element's read, is written to another by model_update, and sent again changes nothing
+  metadata:
+    created_at: 2026-12-30T00:01:13.160Z
+    updated_at: 2026-12-30T00:01:13.160Z
+    version: 1
+testing.testcasesketch.a-source-reference-block-is-staged-in-a-changeset-and-lands-with-all-its-locations:
+  id: 7a84a360-d01e-40aa-8a99-dc49a3bc0c5f
+  path: testing.testcasesketch.a-source-reference-block-is-staged-in-a-changeset-and-lands-with-all-its-locations
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a source_reference block > is staged in a changeset and lands with all its locations
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/source-reference-block.test.ts
+        symbol: a source_reference block > is staged in a changeset and lands with all its locations
+  metadata:
+    created_at: 2026-12-30T00:01:13.160Z
+    updated_at: 2026-12-30T00:01:13.160Z
+    version: 1
+testing.testcasesketch.a-source-reference-block-is-written-by-model-add-as-it-is-and-reads-back-the-same:
+  id: 5e2e5041-a286-4ece-afd2-29586292eaec
+  path: testing.testcasesketch.a-source-reference-block-is-written-by-model-add-as-it-is-and-reads-back-the-same
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a source_reference block > is written by model_add as it is, and reads back the same
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/source-reference-block.test.ts
+        symbol: a source_reference block > is written by model_add as it is, and reads back the same
+  metadata:
+    created_at: 2026-12-30T00:01:13.160Z
+    updated_at: 2026-12-30T00:01:13.160Z
+    version: 1
+testing.testcasesketch.a-source-reference-block-keeps-the-elements-provenance-and-repository-when-it-names-neither-and-the-4f8f6a28:
+  id: dc89c40b-6bfb-4861-8e2c-047b12426e34
+  path: testing.testcasesketch.a-source-reference-block-keeps-the-elements-provenance-and-repository-when-it-names-neither-and-the-4f8f6a28
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a source_reference block > keeps the element's provenance and repository when it names neither and the files are the element's own
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/source-reference-block.test.ts
+        symbol: a source_reference block > keeps the element's provenance and repository when it names neither and the files are the element's own
+  metadata:
+    created_at: 2026-12-30T00:01:13.160Z
+    updated_at: 2026-12-30T00:01:13.160Z
+    version: 1
+testing.testcasesketch.a-source-reference-block-refuses-a-flat-field-that-says-otherwise-naming-both-and-holds-no-other-60257241:
+  id: 376752df-a8ce-4fc8-aa7d-761359260089
+  path: testing.testcasesketch.a-source-reference-block-refuses-a-flat-field-that-says-otherwise-naming-both-and-holds-no-other-60257241
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a source_reference block > refuses a flat field that says otherwise, naming both, and holds no other item
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/source-reference-block.test.ts
+        symbol: a source_reference block > refuses a flat field that says otherwise, naming both, and holds no other item
+  metadata:
+    created_at: 2026-12-30T00:01:13.160Z
+    updated_at: 2026-12-30T00:01:13.160Z
+    version: 1
+testing.testcasesketch.a-source-reference-block-refuses-what-it-cant-mean:
+  id: 9a5cbd14-ba35-4a78-a103-470e947dba85
+  path: testing.testcasesketch.a-source-reference-block-refuses-what-it-cant-mean
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a source_reference block > refuses what it can't mean
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/source-reference-block.test.ts
+        symbol: a source_reference block > refuses what it can't mean
+  metadata:
+    created_at: 2026-12-30T00:01:13.160Z
+    updated_at: 2026-12-30T00:01:13.160Z
+    version: 1
+testing.testcasesketch.a-source-reference-block-sent-over-mcp-passes-the-input-schema-and-a-key-it-does-not-take-is-named:
+  id: fe751817-99ff-4446-9856-2d038b469084
+  path: testing.testcasesketch.a-source-reference-block-sent-over-mcp-passes-the-input-schema-and-a-key-it-does-not-take-is-named
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a source_reference block, sent over MCP > passes the input schema, and a key it does not take is named
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/source-reference-block.test.ts
+        symbol: a source_reference block, sent over MCP > passes the input schema, and a key it does not take is named
+  metadata:
+    created_at: 2026-12-30T00:01:13.160Z
+    updated_at: 2026-12-30T00:01:13.160Z
+    version: 1
+testing.testcasesketch.a-source-reference-block-takes-flat-fields-that-agree-with-it:
+  id: af44e176-0f84-4092-8124-2cf0bd39d28b
+  path: testing.testcasesketch.a-source-reference-block-takes-flat-fields-that-agree-with-it
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a source_reference block > takes flat fields that agree with it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/source-reference-block.test.ts
+        symbol: a source_reference block > takes flat fields that agree with it
+  metadata:
+    created_at: 2026-12-30T00:01:13.160Z
+    updated_at: 2026-12-30T00:01:13.160Z
+    version: 1
 testing.testcasesketch.a-staged-add-and-delete-of-one-element-2278-does-not-name-a-pair-a-changeset-it-depends-on-staged-07d1f51c:
   id: ebf1b6a6-2289-49d1-b084-45253ae12996
   path: testing.testcasesketch.a-staged-add-and-delete-of-one-element-2278-does-not-name-a-pair-a-changeset-it-depends-on-staged-07d1f51c
@@ -58087,6 +58231,150 @@ testing.testcasesketch.gap-accept-and-gap-reopen-stages-the-gap-shows-it-in-mode
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.gap-accept-and-gap-reopen-with-a-gaps-list-2533-accepts-eight-gaps-on-four-elements-in-one-call-0457fb78:
+  id: 012836f0-ca6c-490d-8a2d-ff82981433c9
+  path: testing.testcasesketch.gap-accept-and-gap-reopen-with-a-gaps-list-2533-accepts-eight-gaps-on-four-elements-in-one-call-0457fb78
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: gap_accept and gap_reopen with a gaps list (#2533) > accepts eight gaps on four elements in one call, reporting the one refused
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/accepted-gaps.test.ts
+        symbol: gap_accept and gap_reopen with a gaps list (#2533) > accepts eight gaps on four elements in one call, reporting the one refused
+  metadata:
+    created_at: 2026-12-30T00:01:13.160Z
+    updated_at: 2026-12-30T00:01:13.160Z
+    version: 1
+testing.testcasesketch.gap-accept-and-gap-reopen-with-a-gaps-list-2533-answers-every-item-with-detail-full-and-notes-an-3c57cf81:
+  id: 4c6c9740-7c62-46bb-b65c-b85adbe3ed85
+  path: testing.testcasesketch.gap-accept-and-gap-reopen-with-a-gaps-list-2533-answers-every-item-with-detail-full-and-notes-an-3c57cf81
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "gap_accept and gap_reopen with a gaps list (#2533) > answers every item with detail: full, and notes an acceptance it replaced"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/accepted-gaps.test.ts
+        symbol: "gap_accept and gap_reopen with a gaps list (#2533) > answers every item with detail: full, and notes an acceptance it replaced"
+  metadata:
+    created_at: 2026-12-30T00:01:13.160Z
+    updated_at: 2026-12-30T00:01:13.160Z
+    version: 1
+testing.testcasesketch.gap-accept-and-gap-reopen-with-a-gaps-list-2533-counts-a-repeated-item-once-and-refuses-one-that-4fc8ea53:
+  id: a88ddb76-9a52-4fb1-a7e5-741aa81b278a
+  path: testing.testcasesketch.gap-accept-and-gap-reopen-with-a-gaps-list-2533-counts-a-repeated-item-once-and-refuses-one-that-4fc8ea53
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: gap_accept and gap_reopen with a gaps list (#2533) > counts a repeated item once and refuses one that contradicts an earlier one
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/accepted-gaps.test.ts
+        symbol: gap_accept and gap_reopen with a gaps list (#2533) > counts a repeated item once and refuses one that contradicts an earlier one
+  metadata:
+    created_at: 2026-12-30T00:01:13.160Z
+    updated_at: 2026-12-30T00:01:13.160Z
+    version: 1
+testing.testcasesketch.gap-accept-and-gap-reopen-with-a-gaps-list-2533-doesnt-read-a-gap-another-plan-reopened-as-reopened-1f5fa75f:
+  id: aadf0d6e-d610-4a10-bb38-f0430e335ceb
+  path: testing.testcasesketch.gap-accept-and-gap-reopen-with-a-gaps-list-2533-doesnt-read-a-gap-another-plan-reopened-as-reopened-1f5fa75f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: gap_accept and gap_reopen with a gaps list (#2533) > doesn't read a gap another plan reopened as reopened by a plan that holds it unchanged
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/accepted-gaps.test.ts
+        symbol: gap_accept and gap_reopen with a gaps list (#2533) > doesn't read a gap another plan reopened as reopened by a plan that holds it unchanged
+  metadata:
+    created_at: 2026-12-30T00:38:27.429Z
+    updated_at: 2026-12-30T00:38:27.429Z
+    version: 1
+testing.testcasesketch.gap-accept-and-gap-reopen-with-a-gaps-list-2533-reads-a-reopen-that-changeset-merge-carried-in-as-45a619a4:
+  id: 8e703a80-3e9a-4abb-9aec-6582a55e4016
+  path: testing.testcasesketch.gap-accept-and-gap-reopen-with-a-gaps-list-2533-reads-a-reopen-that-changeset-merge-carried-in-as-45a619a4
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: gap_accept and gap_reopen with a gaps list (#2533) > reads a reopen that changeset_merge carried in as already reopened
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/accepted-gaps.test.ts
+        symbol: gap_accept and gap_reopen with a gaps list (#2533) > reads a reopen that changeset_merge carried in as already reopened
+  metadata:
+    created_at: 2026-12-30T00:38:27.429Z
+    updated_at: 2026-12-30T00:38:27.429Z
+    version: 1
+testing.testcasesketch.gap-accept-and-gap-reopen-with-a-gaps-list-2533-refuses-an-elements-items-their-duplicates-too-when-aaae9095:
+  id: 63676c3f-90c1-45f8-9be9-1b1cada13c18
+  path: testing.testcasesketch.gap-accept-and-gap-reopen-with-a-gaps-list-2533-refuses-an-elements-items-their-duplicates-too-when-aaae9095
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: gap_accept and gap_reopen with a gaps list (#2533) > refuses an element's items, their duplicates too, when its write fails, and stages the rest
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/accepted-gaps.test.ts
+        symbol: gap_accept and gap_reopen with a gaps list (#2533) > refuses an element's items, their duplicates too, when its write fails, and stages the rest
+  metadata:
+    created_at: 2026-12-30T00:38:27.429Z
+    updated_at: 2026-12-30T00:38:27.429Z
+    version: 1
+testing.testcasesketch.gap-accept-and-gap-reopen-with-a-gaps-list-2533-refuses-the-single-forms-fields-beside-the-list-a-a33df129:
+  id: 07923817-1a59-4a5c-bcb8-04f7590dccc2
+  path: testing.testcasesketch.gap-accept-and-gap-reopen-with-a-gaps-list-2533-refuses-the-single-forms-fields-beside-the-list-a-a33df129
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: gap_accept and gap_reopen with a gaps list (#2533) > refuses the single form's fields beside the list, a half-given single gap, and a list with no changeset
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/accepted-gaps.test.ts
+        symbol: gap_accept and gap_reopen with a gaps list (#2533) > refuses the single form's fields beside the list, a half-given single gap, and a list with no changeset
+  metadata:
+    created_at: 2026-12-30T00:01:13.160Z
+    updated_at: 2026-12-30T00:01:13.160Z
+    version: 1
+testing.testcasesketch.gap-accept-and-gap-reopen-with-a-gaps-list-2533-reopens-several-and-reads-one-this-changeset-4de220d5:
+  id: 444933b0-386f-492b-901f-c7316e324513
+  path: testing.testcasesketch.gap-accept-and-gap-reopen-with-a-gaps-list-2533-reopens-several-and-reads-one-this-changeset-4de220d5
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: gap_accept and gap_reopen with a gaps list (#2533) > reopens several, and reads one this changeset already reopened as unchanged
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/accepted-gaps.test.ts
+        symbol: gap_accept and gap_reopen with a gaps list (#2533) > reopens several, and reads one this changeset already reopened as unchanged
+  metadata:
+    created_at: 2026-12-30T00:01:13.160Z
+    updated_at: 2026-12-30T00:01:13.160Z
     version: 1
 testing.testcasesketch.get-api-tier1-a-cap-of-0-capped-from-the-start-percent-used-null-never-near-cap:
   id: 8af08a4e-f87e-4554-a09e-d9ff930835cf

@@ -15,6 +15,22 @@ application.applicationfunction.abortable-wait:
     created_at: 2026-11-20T15:07:47.609Z
     updated_at: 2026-11-20T15:07:47.609Z
     version: 1
+application.applicationfunction.accept-batch:
+  id: 054d1302-b33c-4b29-af7d-ecf56f19929b
+  path: application.applicationfunction.accept-batch
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: acceptBatch
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/gap-tools.ts
+        symbol: acceptBatch
+  metadata:
+    created_at: 2026-12-30T00:01:13.159Z
+    updated_at: 2026-12-30T00:01:13.159Z
+    version: 1
 application.applicationfunction.accept-deletes-report:
   id: 36a3663d-04a8-4954-8b47-68a7e3d223fb
   path: application.applicationfunction.accept-deletes-report
@@ -16943,6 +16959,23 @@ application.applicationfunction.find-symbol-declaration:
     created_at: 2026-12-14T23:07:22.269Z
     updated_at: 2026-12-28T20:43:55.676Z
     version: 2
+application.applicationfunction.find-target:
+  id: 2ed2e86e-1d5b-4225-8d51-d64b5ae17117
+  path: application.applicationfunction.find-target
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: findTarget
+  description: The element as the changeset leaves it.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/gap-tools.ts
+        symbol: findTarget
+  metadata:
+    created_at: 2026-12-30T00:01:13.159Z
+    updated_at: 2026-12-30T00:01:13.159Z
+    version: 1
 application.applicationfunction.find-test-call:
   id: 98c53a19-2e3c-48da-9d13-2e74caab04e4
   path: application.applicationfunction.find-test-call
@@ -17849,7 +17882,7 @@ application.applicationfunction.forms-hint:
   type: applicationfunction
   layer_id: application
   name: formsHint
-  description: The one-or-several forms of a write tool (model_add, model_update, model_delete, relationship_add, relationship_delete, changeset_unstage), from one table keyed by tool, for a refusal of a list argument or of a name a list was sent under.
+  description: The one-or-several forms of a write tool (model_add, model_update, model_delete, relationship_add, relationship_delete, changeset_unstage, gap_accept, gap_reopen), from one table keyed by tool, for a refusal of a list argument or of a name a list was sent under.
   source_reference:
     provenance: manual
     locations:
@@ -17859,8 +17892,8 @@ application.applicationfunction.forms-hint:
         symbol: ONE_OR_SEVERAL
   metadata:
     created_at: 2026-12-29T20:59:56.940Z
-    updated_at: 2026-12-29T20:59:56.940Z
-    version: 1
+    updated_at: 2026-12-30T00:40:40.770Z
+    version: 2
 application.applicationfunction.from-committed-summary:
   id: 493bbb94-4584-4963-bb08-cf1a933dd3c5
   path: application.applicationfunction.from-committed-summary
@@ -18012,6 +18045,23 @@ application.applicationfunction.gap-section-line:
   metadata:
     created_at: 2026-12-03T17:02:11.953Z
     updated_at: 2026-12-03T17:02:11.953Z
+    version: 1
+application.applicationfunction.gap-to-accept:
+  id: 19218f0b-1438-4071-8e81-ea0f30d474b8
+  path: application.applicationfunction.gap-to-accept
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: gapToAccept
+  description: The gap to store for one acceptance, once the catalog and the element's connections allow it.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/gap-tools.ts
+        symbol: gapToAccept
+  metadata:
+    created_at: 2026-12-30T00:01:13.159Z
+    updated_at: 2026-12-30T00:01:13.159Z
     version: 1
 application.applicationfunction.gap-triple-key:
   id: ca5b9436-28ba-4aa8-9c86-fdc5938f1759
@@ -30744,7 +30794,7 @@ application.applicationfunction.prepare-element:
   type: applicationfunction
   layer_id: application
   name: prepareElement
-  description: Validates one element and builds it; throws a CLIError saying what is wrong. An id sent beside the name is accepted only when it is the id the name derives, or that id uncut for a name too long for one (#2248); any other is refused naming the derived id (#2333).
+  description: Validates one element and builds it; throws a CLIError saying what is wrong. An id sent beside the name is accepted only when it is the id the name derives, or that id uncut for a name too long for one (#2248); any other is refused naming the derived id (#2333). A source_reference block, as the read tools return it, is settled with the flat source fields first (#2630).
   source_reference:
     provenance: extracted
     locations:
@@ -30752,8 +30802,8 @@ application.applicationfunction.prepare-element:
         symbol: prepareElement
   metadata:
     created_at: 2026-12-22T21:07:45.183Z
-    updated_at: 2026-12-28T19:39:21.237Z
-    version: 3
+    updated_at: 2026-12-30T00:40:40.770Z
+    version: 4
 application.applicationfunction.prepare-landing:
   id: 982b66ed-a1bb-4e74-bba1-26a139f43098
   path: application.applicationfunction.prepare-landing
@@ -35496,6 +35546,22 @@ application.applicationfunction.renumber-duplicate-sequences:
     created_at: 2026-12-05T10:32:49.094Z
     updated_at: 2026-12-05T10:32:49.094Z
     version: 1
+application.applicationfunction.reopen-batch:
+  id: c2dbf2ea-28d2-4d07-a7b0-3498afd4cb0c
+  path: application.applicationfunction.reopen-batch
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: reopenBatch
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/gap-tools.ts
+        symbol: reopenBatch
+  metadata:
+    created_at: 2026-12-30T00:01:13.159Z
+    updated_at: 2026-12-30T00:01:13.159Z
+    version: 1
 application.applicationfunction.replaced-by-nothing:
   id: 6e7fc536-cc43-4f61-868f-50672ef19b94
   path: application.applicationfunction.replaced-by-nothing
@@ -39164,6 +39230,23 @@ application.applicationfunction.settle-removed-links:
     created_at: 2026-12-29T02:43:58.951Z
     updated_at: 2026-12-29T13:10:28.360Z
     version: 2
+application.applicationfunction.settle-source-block:
+  id: 22f0ac47-7add-4cfe-b406-0f88a3899b92
+  path: application.applicationfunction.settle-source-block
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: settleSourceBlock
+  description: Settles a source_reference block sent to model_add or model_update against the flat fields beside it and the element's current reference, under the flat fields' provenance rules.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/utils/source-reference.ts
+        symbol: settleSourceBlock
+  metadata:
+    created_at: 2026-12-29T23:32:18.456Z
+    updated_at: 2026-12-29T23:32:18.456Z
+    version: 1
 application.applicationfunction.settle-source-location-adds:
   id: 5eda7cc6-6f67-4aed-8eb4-166202c5738a
   path: application.applicationfunction.settle-source-location-adds
@@ -41284,6 +41367,23 @@ application.applicationfunction.split-verify-layers:
   metadata:
     created_at: 2026-11-20T15:06:35.165Z
     updated_at: 2026-11-20T15:06:35.165Z
+    version: 1
+application.applicationfunction.stage-batch:
+  id: 769371f7-0396-47e7-a54b-77354b6fdddd
+  path: application.applicationfunction.stage-batch
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: stageBatch
+  description: Stages each element's items as one update, rereads the model once, and reports the list.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/gap-tools.ts
+        symbol: stageBatch
+  metadata:
+    created_at: 2026-12-30T00:01:13.159Z
+    updated_at: 2026-12-30T00:01:13.159Z
     version: 1
 application.applicationfunction.stage-fills:
   id: 96347f4c-f8fb-49f6-aeed-30a5d89b3136
@@ -45945,7 +46045,7 @@ application.applicationfunction.update-element:
   type: applicationfunction
   layer_id: application
   name: updateElement
-  description: "Validates and applies one update to the loaded model; throws a CLIError saying what is wrong. renameId: true with a name renames the id to the one the new name derives, with its relationships, in the same call; a hashed long id needs no copying (#2052). descriptionPatch is applied to the description the changeset leaves, and the result is written as a description update. A field sent again whole that a staged update and the base both changed settles that landing conflict: the value sent lands over the base's (#2711). A rename that leaves fields at the base's value, not the one the changeset deleted, is applied with a warning that names them (#2771)."
+  description: "Validates and applies one update to the loaded model; throws a CLIError saying what is wrong. renameId: true with a name renames the id to the one the new name derives, with its relationships, in the same call; a hashed long id needs no copying (#2052). descriptionPatch is applied to the description the changeset leaves, and the result is written as a description update. A field sent again whole that a staged update and the base both changed settles that landing conflict: the value sent lands over the base's (#2711). A rename that leaves fields at the base's value, not the one the changeset deleted, is applied with a warning that names them (#2771). A source_reference block replaces the element's source locations with all of its own, keeping the provenance and repository when it names neither and the files are the element's (#2630)."
   source_reference:
     provenance: extracted
     locations:
@@ -45953,8 +46053,8 @@ application.applicationfunction.update-element:
         symbol: updateElement
   metadata:
     created_at: 2026-12-03T19:22:58.804Z
-    updated_at: 2026-12-29T03:41:58.830Z
-    version: 4
+    updated_at: 2026-12-30T00:40:40.770Z
+    version: 5
 application.applicationfunction.update-entry:
   id: 3e9ded4c-6772-40be-818b-1b2c4e8ae9dd
   path: application.applicationfunction.update-entry
