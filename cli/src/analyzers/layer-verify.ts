@@ -405,9 +405,14 @@ function testSketchStillThere(files: string[], symbol: string | undefined, input
   }
   const title = (symbol.split(/\s*>\s*/).filter(Boolean).pop() ?? symbol).trim();
   // Another sketch that already pairs the case: the check pairs a case with one sketch, so this one is a duplicate of it (#2098).
+  // Its name is the last segment of `suite > case`. A dot splits only a segment with no space (`OwnerTests.testShowOwner`):
+  // split in a title, "saves a.yaml" and "loads b.yaml" would read as one case, and a deleted test as this sketch's duplicate.
+  const tail = (t: string) => {
+    const last = (t.split(/\s*>\s*/).filter(Boolean).pop() ?? t).trim();
+    return /\s/.test(last) ? last : (last.split(".").filter(Boolean).pop() ?? last);
+  };
   for (const [id, other] of matched) {
     if (!other.symbol || !other.files.some((f) => files.includes(f))) continue;
-    const tail = (t: string) => (t.split(/\s*>\s*|\./).filter(Boolean).pop() ?? t).trim();
     const reads = (a: string, b: string) => ["same", "trailing"].includes(testTitleMatches(a, b) ?? "");
     if (reads(symbol, other.symbol) || reads(other.symbol, symbol) || tail(symbol) === tail(other.symbol)) {
       return {

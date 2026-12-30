@@ -372,6 +372,28 @@ describe("layer-verify (#1082)", () => {
     expect(testing.not_checked!.find((g) => g.duplicate_of)!.duplicate_of).toEqual({ "testing.testcasesketch.show-owner-again": "testing.testcasesketch.owner-tests-test-show-owner" });
   });
 
+  it("does not take a title's last dot as the start of its name: a deleted test stays drift (#2912)", async () => {
+    const file = "web/store.test.ts";
+    await mkdir(join(rootPath, "web"), { recursive: true });
+    await writeFile(join(rootPath, file), 'import { it } from "vitest";\nit("saves manifest.yaml", () => {});\n');
+    await add("testing", "testcasesketch", "saves", { status: "automated" }, file, "saves manifest.yaml");
+    await add("testing", "testcasesketch", "loads", { status: "automated" }, file, "loads model.yaml");
+
+    const graph = fakeGraph();
+    const withTestFile: CardGraph = {
+      ...graph,
+      rows: async (cypher) => {
+        if (/^MATCH \(m:Module\) RETURN m\.file_path, m\.qualified_name, m\.is_test$/.test(cypher)) return [[file, `${P}.web.store.test`, "true"]];
+        if (/^MATCH \(f:File\) RETURN f\.file_path$/.test(cypher)) return [...(await graph.rows(cypher)), [file]];
+        return graph.rows(cypher);
+      },
+    };
+    const [testing] = await verify(["testing"], new Map(), { graph: withTestFile });
+    expect(testing.buckets.matched.map((e) => e.id)).toEqual(["testing.testcasesketch.saves"]);
+    expect(testing.buckets.in_model_only.map((e) => e.id)).toEqual(["testing.testcasesketch.loads"]);
+    expect((testing.not_checked ?? []).some((g) => g.duplicate_of)).toBe(false);
+  });
+
   it("checks test cases and the tests relationships of the ones that match", async () => {
     await add("application", "applicationfunction", "OwnerController showOwner", {}, CONTROLLER_FILE, "OwnerController.showOwner");
     await add("application", "applicationfunction", "VetController list", {}, "src/vet/VetController.java", "VetController.list");
@@ -940,6 +962,8 @@ describe("codebase_verify on a large model with many duplicate test case sketche
     }
     const first = await verify({});
     expect(first.bytes).toBeLessThanOrEqual(VERIFY_SIZE_TARGET);
+    // The default answer keeps its explanation: nothing had to give way.
+    expect(first.answer.layers[0].checks).toBe(layer.checks);
     expect(first.answer.page.limit).toBeGreaterThanOrEqual(5);
   });
 
