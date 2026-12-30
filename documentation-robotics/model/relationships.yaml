@@ -115946,6 +115946,18 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.merge-run-lists-replaces-a-range-lead-by-its-element-drops-one-whose-calling-file-was-read-again-9f1b5bf1
+  target: application.applicationfunction.merge-run-lists
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.merge-run-lists-takes-an-element-a-pass-reads-as-changed-out-of-the-unchanged-code-leads-it-carries-1607a19f
+  target: application.applicationfunction.merge-run-lists
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.merge-staged-update-has-the-plans-value-for-a-field-in-conflict-which-the-landing-refuses
   target: application.applicationfunction.merge-staged-update
   predicate: tests
@@ -135296,6 +135308,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.used-by-changed-2721-does-not-read-a-reworded-comment-in-a-guards-function-as-a-changed-one
+  target: application.applicationfunction.used-by-changed
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.used-by-changed-2721-does-not-take-a-built-in-method-of-the-same-name-for-a-changed-function
   target: application.applicationfunction.used-by-changed
   predicate: tests
@@ -135308,6 +135326,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.used-by-changed-2721-judges-a-callees-own-code-by-the-whole-range-not-the-files-a-narrowed-pass-3f505619
+  target: application.applicationfunction.used-by-changed
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.used-by-changed-2721-leaves-a-reworded-comment-and-a-call-handed-a-function-whose-body-changed-alone
   target: application.applicationfunction.used-by-changed
   predicate: tests
@@ -135315,6 +135339,12 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.used-by-changed-2721-leaves-out-a-callee-whose-own-code-changed-an-element-the-run-excludes-a-test-d3e4bbfe
+  target: application.applicationfunction.used-by-changed
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.used-by-changed-2721-names-a-call-made-for-what-it-does-that-an-earlier-exits-changed-condition-now-eca09aef
   target: application.applicationfunction.used-by-changed
   predicate: tests
   layer: testing
@@ -135344,6 +135374,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.used-by-changed-2721-names-every-element-that-names-a-callees-symbol-in-the-runs-layers
+  target: application.applicationfunction.used-by-changed
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.used-by-changed-2721-names-the-system-software-element-of-a-program-run-on-a-changed-line-once
   target: application.applicationfunction.used-by-changed
   predicate: tests
@@ -135356,7 +135392,25 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.used-by-changed-2721-reads-a-file-whose-tree-is-too-deep-to-walk-by-name-on-its-changed-lines
+  target: application.applicationfunction.used-by-changed
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.used-by-changed-2721-reads-every-condition-of-an-else-if-chain-that-leaves-and-takes-a-logical-left-87839bfa
+  target: application.applicationfunction.used-by-changed
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.used-by-changed-2721-says-it-has-no-reading-when-git-could-not-give-the-changed-lines
+  target: application.applicationfunction.used-by-changed
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.used-by-changed-2721-takes-a-promises-chain-and-a-logical-right-side-as-made-for-what-they-do-under-876bb656
   target: application.applicationfunction.used-by-changed
   predicate: tests
   layer: testing
@@ -139646,6 +139700,24 @@
   layer: testing
   targetLayer: product
   category: structural
+- source: testing.testcasesketch.what-a-since-run-names-of-its-range-2835-2721-does-not-name-a-callee-as-unchanged-when-its-own-code-87859c9e
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.what-a-since-run-names-of-its-range-2835-2721-does-not-read-a-file-the-index-is-behind-on-against-7a79eeb5
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.what-a-since-run-names-of-its-range-2835-2721-gives-up-the-leads-items-before-a-card-counts-and-the-b44dd3d4
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.what-a-since-run-names-of-its-range-2835-2721-names-the-elements-whose-code-changed-apart-from-d8ea04e5
   target: application.applicationfunction.leads-on-changed-files
   predicate: tests
@@ -139663,6 +139735,18 @@
   predicate: tests
   layer: testing
   targetLayer: product
+  category: structural
+- source: testing.testcasesketch.what-a-since-run-names-of-its-range-2835-2721-reads-a-limited-runs-decision-against-the-whole-range-b264085b
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.what-a-since-run-names-of-its-range-2835-2721-reads-a-test-case-in-a-changed-test-file-the-run-b17ff7ef
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
   category: structural
 - source: testing.testcasesketch.what-a-verifys-counts-hold-counts-a-planned-delete-the-code-still-has-as-missing-not-built
   target: application.applicationfunction.counts-of-code-evidence
