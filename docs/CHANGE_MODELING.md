@@ -1233,20 +1233,6 @@ the calling `symbol`, its `hop`, and `via` and `viaEdge`, the symbol and edge it
 through; a caller with no element of its own is credited to its class or module (`rolledUp`).
 Elements whose own code changed are left out. They are review hints, never staged, and `next`
 names the first few.
-
-A `since` run also names what the range changed, by git's changed lines, with or without
-`detect_changes`. `onChangedFiles` lists the model's elements sourced to a changed file, each with its
-`reading` as `changeset_verify` gives it: `changed` (a symbol it names holds a changed line, or it names
-the whole file), `unplaced` (its symbol could not be placed) and `unchanged` (its file changed
-elsewhere). The run's own adds and deletes are left out; unlike `changeset_verify`'s list, elements a
-plan covers are kept. `usedByChanged` lists elements whose own code didn't change but that the changed
-code calls or runs. `why: "condition"` says the call's condition changed, or (for a call made for what
-it does) reads what a changed function returns, so when it happens may differ; `why: "changedLine"`
-says it is called, or run as a program, on a changed line. A program is tied to the
-`technology.systemsoftware` element named for it. A callee that more than 8 symbols outside test files
-call is listed last with `callers`. Calls the index matched by name alone are left out, test files
-are not read, and outside JavaScript and TypeScript only calls on changed lines are found. Both lists
-are leads to read, never staged: most need no edit.
 `layers` limits it to those layers. The changeset (`changeset`, default `extract-<short sha>`,
 `extract-<base>..<head>` with `since`, or `extract-<sha>+worktree` for a range of uncommitted edits
 only) is created when absent and reused when staged. With none named, a run goes on with the staged
@@ -1259,6 +1245,22 @@ plan (or the plan an active verification record verifies), or with the one `plan
 (with `since`); the result's `plan` says which. A named plan does not decide the purpose: that follows
 `since` as it does with no plan (the reconciled commit makes a reconcile, any other `since` a verification
 record naming the plan).
+
+A `since` run also names what the range changed, by git's changed lines, with or without
+`detect_changes`. `onChangedFiles` lists the model's elements sourced to a changed file, each with its
+`reading` as `changeset_verify` gives it: `changed` (a symbol it names holds a changed line, or it names
+the whole file), `unplaced` (its symbol could not be placed, as in a file the index is behind on) and
+`unchanged` (its file changed elsewhere). The run's own adds and deletes are left out; unlike
+`changeset_verify`'s list, elements a plan covers are kept. `usedByChanged` lists elements whose own code
+didn't change but that the changed code calls or runs. `why: "condition"` says when the call happens may
+differ: a condition around it, or an earlier `if` that leaves before it, changed, or (for a call made for
+what it does) reads what a changed function returns. `why: "changedLine"` says it is called, or run as a
+program, on a changed line. A program is tied to the `technology.systemsoftware` element named for it. A
+callee that more than 8 symbols outside test files call is listed last with `callers`. Calls the index
+matched by name alone are left out, test files are not read, a removed condition leaves nothing to read,
+and outside JavaScript and TypeScript only calls on changed lines are found. A run answer shows up to 10
+of each list, and the counts alone when they would take room from the cards; `list:` reads them all. Both
+lists are leads to read, never staged: most need no edit.
 
 Decisions stay with their as-built changeset
 ([#2454](https://github.com/tinkermonkey/documentation_robotics/issues/2454)). Each is recorded with a

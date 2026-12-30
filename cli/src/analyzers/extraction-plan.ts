@@ -995,7 +995,7 @@ export function findBySymbol(index: ExistingIndex, file: string | null, spelling
 }
 
 /** Every element naming a symbol in a file, by the first of its spellings any names. */
-function allBySymbol(index: ExistingIndex, file: string | null, spellings: string[]): GraphElement[] {
+export function allBySymbol(index: ExistingIndex, file: string | null, spellings: string[]): GraphElement[] {
   if (!file) return [];
   for (const s of spellings) {
     const hit = index.matcher.bySymbol(file, s);

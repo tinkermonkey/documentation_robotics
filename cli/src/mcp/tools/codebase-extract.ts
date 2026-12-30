@@ -1346,6 +1346,8 @@ interface PageFit {
   readOn?: string;
   /** The lists other than the cards (candidate deletes, updates, retyped, recorded decisions) show at most this many items. */
   listLimit?: number;
+  /** The range's lead lists show their counts alone: they take no room from a card or another list (#2835). */
+  noLeads?: true;
   /** Nothing fitted: even this, the smallest response, is over the budget. */
   overBudget?: true;
 }
@@ -1417,12 +1419,18 @@ function fitCards(
     return fits(folded) ? folded : undefined;
   };
   const compact = cards.map((c) => cardAt(c, "compact"));
+  // The lead lists keep their items only in an answer that fits with them unfolded and its cards whole (#2835).
+  const withLeads = (draw: typeof render, items: Array<Partial<UndecidedCard>>, lists: PageFit): Record<string, unknown> | undefined => {
+    const whole = draw(items, lists);
+    return fits(whole) ? whole : fitted(draw(items, { ...lists, noLeads: true }));
+  };
   let last: { draw: typeof render; lists: PageFit } = { draw: render, lists: {} };
   const smallest = (): Record<string, unknown> => {
     const smallestFit: PageFit = {
       ...last.lists,
       // The smallest answer shows no list items at all: a list's items are a sample, the card is what is asked for.
       listLimit: 0,
+      noLeads: true,
       ...(cards.length ? { detail: "compact", note: PAGE_NOTES.compact } : {}),
       ...(cards.length > 1 ? { shown: 1, readOn: cutInstruction(p, 1, prefix) } : {}),
     };
@@ -1436,14 +1444,14 @@ function fitCards(
     let lists: PageFit | undefined;
     for (const limit of LIST_LIMITS) {
       const candidate: PageFit = limit < MAX_LISTED ? { listLimit: limit } : {};
-      if (fitted(draw([], candidate), true)) {
+      if (fitted(draw([], { ...candidate, noLeads: true }), true)) {
         lists = candidate;
         break;
       }
     }
     // No list length fits with the light folds alone: fold what else there is, before every list is emptied and the cards are cut to one (#2809).
     if (!lists && lastLevel) {
-      const limit = LIST_LIMITS.find((l) => fitted(draw([], l < MAX_LISTED ? { listLimit: l } : {})));
+      const limit = LIST_LIMITS.find((l) => fitted(draw([], { ...(l < MAX_LISTED ? { listLimit: l } : {}), noLeads: true })));
       if (limit !== undefined) lists = limit < MAX_LISTED ? { listLimit: limit } : {};
     }
     // The reading notes go before any list is shortened.
@@ -1454,14 +1462,14 @@ function fitCards(
     last = { draw, lists };
     let result: Record<string, unknown> | undefined;
     if (!options.compact) {
-      result = fitted(draw(cards, lists));
+      result = withLeads(draw, cards, lists);
       if (result) return result;
     }
     for (const detail of options.compact ? (["compact"] as const) : (["shortened", "compact"] as const)) {
       result = fitted(
         draw(
           cards.map((c) => cardAt(c, detail)),
-          { ...lists, detail, note: PAGE_NOTES[detail] }
+          { ...lists, noLeads: true, detail, note: PAGE_NOTES[detail] }
         )
       );
       if (result) return result;
@@ -1469,7 +1477,7 @@ function fitCards(
     // Cards are cut only once the notes are out too.
     if (!lastLevel) continue;
     for (let shown = compact.length - 1; shown >= 1; shown--) {
-      result = fitted(draw(compact.slice(0, shown), { ...lists, detail: "compact", note: PAGE_NOTES.compact, shown, readOn: cutInstruction(p, shown, prefix) }));
+      result = fitted(draw(compact.slice(0, shown), { ...lists, noLeads: true, detail: "compact", note: PAGE_NOTES.compact, shown, readOn: cutInstruction(p, shown, prefix) }));
       if (result) return result;
     }
   }
@@ -2492,16 +2500,19 @@ const ON_CHANGED_FILES_LEADS_NOTE =
   "unchanged (its file changed elsewhere). Leads to read, not edits to make: most changes leave a description true.";
 
 const USED_BY_CHANGED_NOTE =
-  "Not staged: elements whose own code didn't change but that the changed code calls or runs. why: condition (the call's condition changed, or reads what a changed function returns, " +
-  "so when it happens may differ), changedLine (called, or run as a program, on a changed line). A common helper (callers: how many symbols call it) is listed last. " +
+  "Not staged: elements whose own code didn't change but that the changed code calls or runs. why: condition (a condition around the call, or an earlier if that leaves before it, " +
+  "changed or reads what a changed function returns, so when it happens may differ), changedLine (called, or run as a program, on a changed line). A common helper (callers: how many symbols call it) is listed last. " +
   "Leads to read: most need no edit. impacted lists the callers of changed code, linksToCheck the calls the range removed. Outside JavaScript and TypeScript only calls on changed lines are found.";
+
+/** The most items a run answer shows of each lead list: `list:` reads the rest. */
+const LEAD_ITEMS = 10;
 
 /** The answer's `onChangedFiles` and `usedByChanged` (#2835, #2721): counts and the first items, or the call that lists them. */
 function changedSections(
   leads: ChangedFileLead[],
   uses: ChangedUse[],
   why: { unplacedWhy?: string; notComputed?: string },
-  limit: number | undefined,
+  limit: number,
   repeated: { onChangedFiles?: boolean; usedByChanged?: boolean; changeset?: string } = {}
 ): Record<string, unknown> {
   const sameAsLastRun = (name: "onChangedFiles" | "usedByChanged", total: number) => `The same ${total} element(s) as the last run of '${repeated.changeset}': list: "${name}" lists them.`;
@@ -5392,6 +5403,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         let inCodeScope: ((file: string) => boolean) | null = null;
         /** Git's account of the range as it was read, before it is cut to code: what a saved run keeps. */
         const changesRead = changes;
+        /** The range cut to code, before a narrowed re-run cuts it further. */
+        let codeRange: CodeChangesResult | null = null;
         let rangeLimit: RangeLimit | null = null;
         if (changes) {
           const drDirs = [path.join(projectRoot, "documentation-robotics"), path.join(projectRoot, ".dr")]
@@ -5411,6 +5424,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           inCodeScope = (f) =>
             readBySaved && ofRange.has(f) ? readBySaved.has(f) : isExtractedFile(f) || referenced.has(f);
           changes = scopeChanges(rangeChanges, inCodeScope);
+          codeRange = changes;
         }
         // A narrower re-run (files, forAdded): inside the run's range, never beyond it.
         let narrowing = narrowRerun({
@@ -5586,7 +5600,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                   ...(searched ? { files: searched } : {}),
                   ...(carriedNodes ? { carried: carriedNodes } : {}),
                   checkFiles: [...checkFiles],
-                  ...(changes ? { changedFiles: changes.changed } : {}),
+                  // The whole range's code files, so a narrowed run can still say whether a callee's own code changed (#2721).
+                  ...(changes ? { changedFiles: codeRange!.changed } : {}),
                   deadline,
                   // A preview counts what would be staged; cluster evidence is never staged, so it isn't asked for.
                   ...(args.clusters && !preview ? { clusters: true } : {}),
@@ -6487,12 +6502,15 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           const candidates = [...before.elements.values()]
             .filter((e) => e.status !== "deleted" && e.status !== "added" && !going.has(e.id) && (!layers || layers.includes(e.layer)))
             .map((e) => ({ id: e.id, locations: elementLocations(e, { renames }) }));
-          const symbolLines = extraction.symbolLines;
+          // A file the index is behind on has other lines than the graph's: its elements are unplaced, never unchanged.
+          const symbolLines = extraction.symbolLines && new Map([...extraction.symbolLines].filter(([f]) => !behind.has(normFile(f)!)));
           const placed = await leadsOnChangedFiles(candidates, changes.changed, changes.hunksError ? undefined : changes.hunks, symbolLines && (async () => symbolLines));
           changedLeads = placed.leads;
           leadsUnplacedWhy = placed.unplacedWhy;
           const used = usedByChanged({
             changes,
+            range: changesRead!,
+            stale: behind,
             textOf: saved ? (file) => saved.run.files[file]?.text : (file) => reader.text(file),
             extraction,
             graph: before,
@@ -7816,7 +7834,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                     : { ...capped(impactedList, bulk, "impacted"), note: IMPACT_NOTE },
                 }
               : {}),
-            ...changedSections(changedLeads, changedUses, { unplacedWhy: leadsUnplacedWhy, notComputed: usesNotComputed }, bulk, {
+            ...changedSections(changedLeads, changedUses, { unplacedWhy: leadsUnplacedWhy, notComputed: usesNotComputed }, fit.noLeads ? 0 : Math.min(bulk ?? LEAD_ITEMS, LEAD_ITEMS), {
               ...leadsRepeated,
               changeset: changesetRef?.name ?? name,
             }),

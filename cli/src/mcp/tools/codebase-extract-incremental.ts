@@ -169,7 +169,13 @@ export function decidedByFile(rangeFiles: Iterable<string>, decidedKeys: Iterabl
 /** The fields that say which item of a run's list an item is, so this pass's item replaces the earlier run's. */
 const IDENTITY_FIELDS = ["id", "key", "cardId", "callee", "source", "predicate", "target", "edge", "file", "symbol", "folder", "path"];
 /** The fields that place a list item in a file. */
-const FILE_FIELDS = ["file", "callerFile", "calleeFile", "sourceFile", "targetFile"];
+const FILE_FIELDS = ["file", "callerFile", "calleeFile", "sourceFile", "targetFile", "viaFile"];
+
+/** The lead lists (#2835, #2721) hold one item an element, in a set order: a merge keeps both. */
+const LEAD_ORDER: Partial<Record<string, (item: { reading?: string; why?: string; callers?: number }) => number>> = {
+  onChangedFiles: (l) => ["changed", "unplaced", "unchanged"].indexOf(l.reading!),
+  usedByChanged: (u) => (u.callers === undefined ? 0 : 2) + (u.why === "condition" ? 0 : 1),
+};
 
 /** Whether a list item names a file this pass read again. */
 function touches(item: unknown, reread: ReadonlySet<string>): boolean {
@@ -201,9 +207,12 @@ export function mergeRunLists(
   const out: Record<string, unknown[]> = {};
   for (const key of new Set([...Object.keys(carried ?? {}), ...Object.keys(pass)])) {
     const now = pass[key] ?? [];
-    const seen = new Set(now.map(identity));
-    const kept = (carried?.[key] ?? []).filter((i) => !touches(i, reread) && !seen.has(identity(i)));
-    out[key] = [...now, ...kept];
+    const order = LEAD_ORDER[key];
+    const identify = order ? (i: unknown) => (i as { id: string }).id : identity;
+    const seen = new Set(now.map(identify));
+    const kept = (carried?.[key] ?? []).filter((i) => !touches(i, reread) && !seen.has(identify(i)));
+    const all = [...now, ...kept];
+    out[key] = order ? all.sort((a, b) => order(a as never) - order(b as never)) : all;
   }
   return out;
 }

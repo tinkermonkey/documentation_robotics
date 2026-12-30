@@ -173,6 +173,23 @@ describe("decidedByFile", () => {
 });
 
 describe("mergeRunLists", () => {
+  it("replaces a range lead by its element, drops one whose calling file was read again, and keeps the lists' order (#2835, #2721)", () => {
+    const use = (id: string, why: string, viaFile: string, extra: object = {}) => ({ id, symbol: id, via: "run", viaFile, line: 1, why, ...extra });
+    const merged = mergeRunLists(
+      {
+        usedByChanged: [use("kept", "condition", "a.ts"), use("gone", "condition", "b.ts"), use("moved", "changedLine", "a.ts")],
+        onChangedFiles: [{ id: "old", files: ["a.ts"], reading: "changed" }],
+      },
+      {
+        usedByChanged: [use("common", "condition", "b.ts", { callers: 9 }), { ...use("moved", "changedLine", "b.ts"), symbol: "other" }],
+        onChangedFiles: [{ id: "idle", files: ["b.ts"], reading: "unchanged" }],
+      },
+      new Set(["b.ts"])
+    );
+    expect(merged.usedByChanged.map((u: any) => [u.id, u.viaFile])).toEqual([["kept", "a.ts"], ["moved", "b.ts"], ["common", "b.ts"]]);
+    expect(merged.onChangedFiles.map((l: any) => l.id)).toEqual(["old", "idle"]);
+  });
+
   it("keeps this pass's items, and the earlier run's of files not read again that the pass doesn't replace", () => {
     const merged = mergeRunLists(
       {

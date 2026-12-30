@@ -35,6 +35,12 @@ interface Case {
   symbols?: Record<string, Array<[name: string, start: number, end: number]>>;
   callers?: Record<string, number>;
   exclude?: string[];
+  /** Qualified names of symbols declared inside another function: a call onto one from another file is weak. */
+  nested?: string[];
+  /** The range's changes in files the pass doesn't read, by changed line. */
+  outside?: Record<string, number[]>;
+  stale?: string[];
+  layers?: string[];
 }
 
 function uses(c: Case) {
@@ -52,13 +58,21 @@ function uses(c: Case) {
         Object.entries(c.symbols ?? {}).map(([file, list]) => [file, list.map(([name, start, last]) => ({ qualifiedName: qn(file, name), name, start, end: last }))])
       ),
       callerCounts: new Map(Object.entries(c.callers ?? {})),
+      symbols: (c.nested ?? []).map((qualifiedName) => ({ qualifiedName, triage: { nested: true } })) as never,
     },
     graph: { elements: new Map(c.elements.map((e) => [e.id, e])) } as unknown as ChangesetGraph,
     exclude: new Set(c.exclude ?? []),
+    ...(c.stale ? { stale: new Set(c.stale) } : {}),
+    ...(c.layers ? { layers: c.layers } : {}),
   };
+  if (c.outside) {
+    const outside = Object.entries(c.outside).map(([f, lines]) => [f, lines.map((l) => [l, l] as [number, number])] as const);
+    input.range = { changed: new Set([...input.changes.changed, ...Object.keys(c.outside)]), hunks: new Map([...input.changes.hunks!, ...outside]) };
+  }
   return usedByChanged(input);
 }
 
+const fnId = (name: string) => `application.applicationfunction.${name}`;
 const ids = (c: Case) => uses(c).uses.map((u) => [u.id.split(".").pop(), u.why]);
 
 const HELPERS = "src/helpers.ts";
@@ -132,7 +146,6 @@ describe("usedByChanged (#2721)", () => {
   });
 
   it("leaves out a callee whose own code changed, an element the run excludes, a test file's calls and a weak call", () => {
-    const weak = { ...call(["src/run.ts", "run"], [HELPERS, "guessed"]), evidence: { confidence: 0.2, strategy: "unique_name", callerFile: "src/run.ts", calleeFile: HELPERS, importedFrom: [] } };
     const text = "export function run() {\n  edited();\n  excluded();\n  guessed();\n}\n";
     const found = uses({
       files: {
@@ -140,13 +153,13 @@ describe("usedByChanged (#2721)", () => {
         "src/run.test.ts": { text: "run(() => tested());\n", lines: "all" },
         [HELPERS]: { text: "export function edited() {\n  return 1;\n}\n", lines: [2] },
       },
-      edges: [...callsFromRun("edited", "excluded"), weak, call(["src/run.test.ts", "t"], [HELPERS, "tested"])],
+      edges: [...callsFromRun("edited", "excluded", "guessed"), call(["src/run.test.ts", "t"], [HELPERS, "tested"])],
+      nested: [qn(HELPERS, "guessed")],
       elements: helpers("edited", "excluded", "guessed", "tested"),
       symbols: { [HELPERS]: [["edited", 1, 3]] },
       exclude: ["application.applicationfunction.excluded"],
     });
-    // The config here has no call gate, so the weak call stays: the gate is what marks one weak.
-    expect(found.uses.map((u) => u.id.split(".").pop())).toEqual(["guessed"]);
+    expect(found.uses).toEqual([]);
   });
 
   it("puts conditions first, calls made for what they do next, and common helpers last with their callers", () => {
@@ -189,5 +202,47 @@ describe("usedByChanged (#2721)", () => {
   it("says it has no reading when git could not give the changed lines", () => {
     const input = { changes: { changed: new Set(["src/run.ts"]), hunks: new Map(), hunksError: "fatal: bad object abc123" }, textOf: () => "", extraction: { project: P, edges: [], config: { rules: [], edgeMappings: [] } as never }, graph: { elements: new Map() } as never, exclude: new Set<string>() };
     expect(usedByChanged(input)).toEqual({ uses: [], notComputed: "fatal: bad object abc123" });
+  });
+
+  const RUN = "src/run.ts";
+  const run = (text: string, lines: number[], names: string[]): Case => ({ files: { [RUN]: { text, lines } }, edges: callsFromRun(...names), elements: helpers(...names) });
+
+  it("names every element that names a callee's symbol, in the run's layers", () => {
+    const c = run("export function run() {\n  send();\n}\n", [2], ["send"]);
+    c.elements = [element("first", HELPERS, "send", { id: "product.feature.first", layer: "product", type: "feature" }), element("send", HELPERS, "send")];
+    expect(uses(c).uses.map((u) => u.id)).toEqual([fnId("send"), "product.feature.first"]);
+    expect(uses({ ...c, layers: ["application"] }).uses.map((u) => u.id)).toEqual([fnId("send")]);
+  });
+
+  it("names a call that an earlier exit's changed condition now lets through or stops", () => {
+    const text = "export function run(a: string) {\n  if (!a || a === 'x') return;\n  announce();\n}\nexport function other(a: string) {\n  announce2();\n  if (a) {\n    return;\n  }\n}\n";
+    expect(ids(run(text, [2, 7], ["announce", "announce2"]))).toEqual([["announce", "condition"]]);
+  });
+
+  it("takes a promise's chain and a logical right side as made for what they do, under a guard that reads a changed function", () => {
+    const text = "export function run(x: boolean) {\n  if (!busy()) {\n    void refresh().catch(log);\n  }\n  x || warm();\n  if (busy()) return;\n  send().then(done);\n}\nfunction busy() {\n  return true;\n}\n";
+    const c = run(text, [10], ["refresh", "warm", "send"]);
+    expect(ids(c)).toEqual([["refresh", "condition"], ["send", "condition"]]);
+  });
+
+  it("does not read a reworded comment in a guard's function as a changed one", () => {
+    const text = "export function run() {\n  if (busy()) {\n    refresh();\n  }\n}\nfunction busy() {\n  // reworded\n  return true;\n}\n";
+    const c = run(text, [7], ["refresh", "busy"]);
+    c.symbols = { [RUN]: [["run", 1, 5], ["busy", 6, 9]] };
+    c.edges = [...callsFromRun("refresh"), call([RUN, "run"], [RUN, "busy"])];
+    expect(ids(c)).toEqual([]);
+  });
+
+  it("judges a callee's own code by the whole range, not the files a narrowed pass reads", () => {
+    const c = run("export function run() {\n  edited();\n  kept();\n}\n", [2, 3], ["edited", "kept"]);
+    c.symbols = { [HELPERS]: [["edited", 1, 3], ["kept", 4, 6]] };
+    expect(ids({ ...c, outside: { [HELPERS]: [2] } })).toEqual([["kept", "changedLine"]]);
+    // A changed file the index is behind on can't say which of its symbols changed.
+    expect(ids({ ...c, outside: { [HELPERS]: [2] }, stale: [HELPERS] })).toEqual([]);
+  });
+
+  it("reads a file whose tree is too deep to walk by name on its changed lines", () => {
+    const text = `const long = ${Array.from({ length: 20000 }, () => '"a"').join(" + ")};\nexport function run() {\n  send();\n}\n`;
+    expect(ids(run(text, [3], ["send"]))).toEqual([["send", "changedLine"]]);
   });
 });

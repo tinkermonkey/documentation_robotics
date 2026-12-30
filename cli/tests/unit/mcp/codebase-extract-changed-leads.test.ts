@@ -151,6 +151,35 @@ describe("what a since run names of its range (#2835, #2721)", () => {
     expect((await call({ list: "onChangedFiles" })).total).toBe(3);
   }, SLOW);
 
+  it("gives up the leads' items before a card: counts and the list call take no room from the page", async () => {
+    const modelled = Array.from({ length: 40 }, (_, i) => `modelledOperationNumber${i}`);
+    const added = Array.from({ length: 15 }, (_, i) => `brandNewFunctionNumber${i}`);
+    const text = (names: string[], v: number) => names.map((n) => `export function ${n}(input: string) { return input + ${v}; }\n`).join("");
+    const file = "src/services/orders/order-processing.ts";
+    await code({ [file]: text(modelled, 1) });
+    for (const name of modelled) {
+      clearModelCache();
+      ok(await modelAddHandler({ layer: "application", type: "applicationfunction", name, sourceFile: file, sourceSymbol: name, sourceProvenance: "manual", rootPath: root } as any));
+    }
+    await commit("modelled");
+    git("tag", "modelled");
+    project.nodes.push(...modelled.map((n, i) => node(n, file, i + 1, i + 1)), ...added.map((n, i) => node(n, "src/services/orders/new.ts", i + 1, i + 1)));
+    try {
+      await code({ "src/services/orders/new.ts": text(added, 1) });
+      await commit("added");
+      const before = await run({ since: "modelled", detail: undefined });
+      await code({ [file]: text(modelled, 2) });
+      await commit("changed");
+      const after = await run({ since: "modelled", detail: undefined });
+      expect(after.onChangedFiles).toMatchObject({ total: 40, changed: 40 });
+      expect(after.onChangedFiles.more).toContain('list: "onChangedFiles"');
+      expect(after.onChangedFiles.items.length).toBeLessThanOrEqual(10);
+      expect(after.undecided.items.length).toBeGreaterThanOrEqual(before.undecided.items.length);
+    } finally {
+      project.nodes.splice(nodes.length);
+    }
+  }, SLOW);
+
   it("answers counts and the list calls in a compact answer", async () => {
     const r = await run({ detail: "compact" });
     expect(r.onChangedFiles).toMatchObject({ total: 3, changed: 2, items: [] });
