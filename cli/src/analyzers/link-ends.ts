@@ -4,6 +4,8 @@
  * (#2367, #2387). planRelationships (extraction-plan.ts) turns these into suggested links.
  */
 
+import { toKebabCase } from "../utils/id-generator.js";
+
 /** Elements that say why or what for, and cite the code that answers them. */
 const INTENT_LAYERS: ReadonlySet<string> = new Set(["motivation", "business", "product"]);
 /** Elements that cite code they are about rather than implement. */
@@ -111,6 +113,18 @@ export function callersByLine<S extends DeclaredSymbol>(
     const own = nested ? linesOf(s!) : undefined;
     return { own: !nested || !topLevel.has(e.from.qualifiedName), around: own ? around(e.from.file, own, s) : [] };
   };
+}
+
+/**
+ * Whether a test case's title path names a function: its words in a row (`inCliTerms on a named call`), the class's before
+ * them for a method of one word (`Storage.load`), or the tool a handler serves (`changeset_brief` for
+ * `changesetBriefHandler`). A name of one word is a word of the sentence as often as it is the function.
+ */
+export function titleNames(title: string, symbol: string): boolean {
+  const words = (s: string) => s.split(/[^A-Za-z0-9]+/).filter(Boolean).map(toKebabCase).join("-");
+  const name = symbol.slice(symbol.lastIndexOf(".") + 1);
+  const said = `-${words(title)}-`;
+  return [words(symbol), words(name), words(name).replace(/^create-|-handler$/g, "")].some((w) => w.includes("-") && said.includes(`-${w}-`));
 }
 
 /** How many helpers in a row a call is followed through. */

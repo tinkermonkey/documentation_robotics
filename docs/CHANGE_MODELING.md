@@ -1311,8 +1311,9 @@ the file, a variable or another closure of that name, the call site's `writtenIn
 all the closures of one name in a file, and gives a closure in a class method to the file: when two
 functions reach the same callee through such closures, it has the line of one call only, and the other's
 link is not suggested. A call made
-through a private helper you rejected is its modelled caller's, as `CALL_VIA_HELPER` with the helper in
-`via`; a helper more than three elements call, or one reached only through more than three helpers, is
+through a private function or method with no element is its modelled caller's, as `CALL_VIA_HELPER` with the helper in
+`via`, unless the helper's card suggests an element; a private method counts though its class is modelled
+([#2774](https://github.com/tinkermonkey/documentation_robotics/issues/2774)); a helper more than three elements call, or one reached only through more than three helpers, is
 listed in `helperCallsLeftOut` for you to read instead ([#2367](https://github.com/tinkermonkey/documentation_robotics/issues/2367),
 [#2387](https://github.com/tinkermonkey/documentation_robotics/issues/2387)). `changeset_verify` lists a planned link or
 deletion that extraction suggested and nobody decided under `suggestedToCheck`, not as missing or

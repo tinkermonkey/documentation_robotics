@@ -124,6 +124,11 @@ export function isExtractedFile(file: string): boolean {
 export const SAMPLE_EXCLUDE =
   /(^|\/)(tests?|__tests__|fixtures?|__fixtures__|test-[^/]*|examples?|scripts|dist|node_modules|\.venv|venv)(\/|$)|\.(test|spec)\.[cm]?[jt]sx?$|(^|\/)test_[^/]*\.py$|(^|\/)conftest\.py$/;
 
+/** The comment nearest the declaration, of two doc comments stacked above it: the analyzer gives both as one text. */
+export function ownDocComment(docstring: string | null): string | null {
+  return docstring && /^\s*\/\*\*/.test(docstring) ? docstring.replace(/^[\s\S]*\*\/\s*(?=\/\*\*)/, "") : docstring;
+}
+
 /** Stable card id for a symbol (full, project-prefixed qualified name) within a scope. */
 export function cardId(scope: string, qualifiedName: string): string {
   return createHash("sha1").update(`${scope}:${qualifiedName}`).digest("hex").slice(0, 12);
@@ -332,7 +337,7 @@ export class CardBuilder {
       start_line: start,
       end_line: end,
       signature: strOrNull(node.signature),
-      docstring: strOrNull(node.docstring),
+      docstring: ownDocComment(strOrNull(node.docstring)),
       is_exported: boolOrNull(node.is_exported),
       is_entry_point: boolOrNull(node.is_entry_point),
       complexity: numOrNull(node.complexity),

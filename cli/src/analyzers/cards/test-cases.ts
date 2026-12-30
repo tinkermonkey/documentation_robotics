@@ -16,7 +16,9 @@
  *   the other cases making the same call. A call to a helper defined in the test file counts as
  *   the calls of the helper the case's own scope names (cards/test-scope.ts): CBM holds same-named
  *   helpers as one (#2755). A call of what a factory returned counts as the factory's call, wherever
- *   the value was made (#2729). A call with a line that no case makes (a hook, a suite body, the
+ *   the value was made (#2729). A method called on an instance (`storage.load()`), which CBM records no call
+ *   for, counts as a call of its class's method when the text says which class the value is of
+ *   (cards/instance-calls.ts, #2774). A call with a line that no case makes (a hook, a suite body, the
  *   module's top level) is left out; a plain call with no line that no case names is attributed
  *   to every case in the file (file level), an HTTP call only when the file has one case. Each way
  *   is counted in the stats;
@@ -43,6 +45,7 @@ import { SOURCE_EXT, VENDOR_EXCLUDE } from "./build.js";
 import { codeHashes } from "./code-hash.js";
 import type { ExtractedEdge, ExtractedSymbol } from "./extract.js";
 import { JS_SOURCE, loadTypeScript, parseJsImports, parseJsTestCalls, parseSource, requireTypeScript, type JsTestCall } from "./js-tests.js";
+import { instanceMethods, testFilesCalling, type InstanceCaller } from "./instance-calls.js";
 import { TEST_PATH, normRoutePath, urlMatchesRoute } from "./routes.js";
 import { readTestScopes, type MadeCall, type Maker, type Meaning, type ScopedBody, type TestScopes } from "./test-scope.js";
 import type { CardFacts, CardGraph, NotFollowed, SymbolCard } from "./types.js";
@@ -135,6 +138,8 @@ export interface TestCaseExtraction {
   fileSuites: Record<string, string[]>;
   /** What each case calls in production code, with the line of the call where the graph has one (#2398): the case's title as in {@link fileCases}. */
   calls: Array<{ file: string; title: string; callee: string; calleeQn: string; calleeFile: string | null; line: number | null; /** How the call was given to this case: by its name or its line, never by the file alone (which says nothing of this case). */ by: "byName" | "byLine" | "byFile" }>;
+  /** For each method a case calls on an instance: how many test files, of the whole project, call it so. */
+  methodTestFiles: Map<string, number>;
   stats: TestCaseStats;
 }
 
@@ -382,7 +387,7 @@ export async function collectJsTestCases(
     misbound: 0,
     edges: 0,
   };
-  const result: TestCaseExtraction = { symbols: [], edges: [], filesRead: [], fileSymbols: {}, fileCases: {}, fileSuites: {}, calls: [], stats };
+  const result: TestCaseExtraction = { symbols: [], edges: [], filesRead: [], fileSymbols: {}, fileCases: {}, fileSuites: {}, calls: [], methodTestFiles: new Map(), stats };
   const root = path.resolve(options.sourceRoot);
 
   // Test modules, and every test file (a call into one is never production code).
@@ -408,18 +413,20 @@ export async function collectJsTestCases(
 
   const ts = await loadTypeScript();
   const realRoot = await realpath(root).catch(() => root);
-  const parsed = new Map<string, { scopes: TestScopes; lines: string[]; aliases: Map<string, string> }>();
-  for (const file of [...moduleOf.keys()].sort()) {
+  const textOf = async (file: string): Promise<string | undefined> => {
     const abs = path.resolve(root, file);
-    if (!abs.startsWith(root + path.sep)) continue;
-    let text: string;
+    if (!abs.startsWith(root + path.sep)) return undefined;
     try {
       // A link that leads out of the project is not read.
-      if (!(await realpath(abs)).startsWith(realRoot + path.sep)) continue;
-      text = await readFile(abs, "utf-8");
+      return (await realpath(abs)).startsWith(realRoot + path.sep) ? await readFile(abs, "utf-8") : undefined;
     } catch {
-      continue;
+      return undefined;
     }
+  };
+  const parsed = new Map<string, { scopes: TestScopes; lines: string[]; aliases: Map<string, string> }>();
+  for (const file of [...moduleOf.keys()].sort()) {
+    const text = await textOf(file);
+    if (text === undefined) continue;
     stats.files++;
     result.filesRead.push(file);
     const source = parseSource(ts, file, text);
@@ -476,17 +483,50 @@ export async function collectJsTestCases(
         !testFiles.has(r.calleeFile) &&
         !TEST_PATH.test(r.calleeFile) &&
         !TEST_SUPPORT.test(r.calleeFile);
-  for (const [file, { scopes, lines, aliases }] of parsed) {
-    const { calls } = scopes;
-    // CBM bound the call to a symbol of another name (`path.join` to a function `path`).
-    const misbound = (r: CallRow) =>
-      r.type === "CALLS" && !!r.callee && calledName(r.callee) !== r.calleeName && aliases.get(r.callee) !== r.calleeName && r.calleeName !== "constructor";
-    const moduleQn = moduleOf.get(file)!;
+  const rowsIn = new Map<string, CallRow[]>();
+  for (const r of rows) (rowsIn.get(r.callerFile) ?? rowsIn.set(r.callerFile, []).get(r.callerFile)!).push(r);
+  /** What can't be a call the file makes, by its imports and names. */
+  const doubtsIn = (file: string, aliases: ReadonlyMap<string, string>) => {
     const imported = imports.get(file) ?? new Set<string>();
     const resolvedByImport = (r: CallRow) => !!r.strategy && r.strategy.startsWith("import_map");
-    // A call CBM bound by a bare name into a file this test file doesn't import is not one it makes.
-    const unimported = (r: CallRow) => r.type === "CALLS" && !imported.has(r.calleeFile) && !resolvedByImport(r);
-    const fileRows = rows.filter((r) => r.callerFile === file);
+    return {
+      // CBM bound the call to a symbol of another name (`path.join` to a function `path`).
+      misbound: (r: CallRow) =>
+        r.type === "CALLS" && !!r.callee && calledName(r.callee) !== r.calleeName && aliases.get(r.callee) !== r.calleeName && r.calleeName !== "constructor",
+      // A call CBM bound by a bare name into a file this test file doesn't import is not one it makes.
+      unimported: (r: CallRow) => r.type === "CALLS" && !imported.has(r.calleeFile) && !resolvedByImport(r),
+    };
+  };
+
+  const callers = new Map<string, InstanceCaller>();
+  for (const [file, { scopes, aliases }] of options.edgeTypes.has("CALLS") ? parsed : []) {
+    const { misbound, unimported } = doubtsIn(file, aliases);
+    callers.set(file, {
+      calls: scopes.calls.flatMap((call) => (call.kind === "case" ? (scopes.bodyOf(call)?.instances() ?? []) : [])),
+      exported: (local) => {
+        const name = aliases.get(local);
+        return name && name !== "default" && name !== "*" ? name : local;
+      },
+      imports: imports.get(file) ?? new Set(),
+      reaches: (callee) =>
+        (rowsIn.get(file) ?? [])
+          .filter((r) => r.type === "CALLS" && !!r.callee && callKey(r.callee) === callKey(callee) && production(r) && !unimported(r) && !misbound(r))
+          .map((r) => ({ qualifiedName: r.calleeQn, file: r.calleeFile })),
+    });
+  }
+  const methodCalled = await instanceMethods(graph, callers);
+  if (methodCalled.size) {
+    result.methodTestFiles = await testFilesCalling(graph, methodCalled.values(), {
+      isTest: (file) => testFiles.has(file) && JS_SOURCE.test(file),
+      text: async (file) => parsed.get(file)?.lines.join("\n") ?? (await textOf(file)),
+    });
+  }
+
+  for (const [file, { scopes, lines, aliases }] of parsed) {
+    const { calls } = scopes;
+    const { misbound, unimported } = doubtsIn(file, aliases);
+    const moduleQn = moduleOf.get(file)!;
+    const fileRows = rowsIn.get(file) ?? [];
     const moduleRows = fileRows.filter((r) => r.callerQn === moduleQn || r.callerLabel === "Module");
 
     // A call of a value a factory made is the factory's call, wherever in the file the value was made (#2729).
@@ -657,6 +697,13 @@ export async function collectJsTestCases(
         for (const p of found) link(p, symbol, "byName", "byName");
         const why = found.length ? undefined : unread(made);
         if (why) note(symbol.card, made.name, why);
+      }
+      for (const called of scopes.bodyOf(call)?.instances() ?? []) {
+        const method = methodCalled.get(called);
+        if (!method) continue;
+        // The class is one the file imports, or that a factory it calls is declared to return: no name was guessed.
+        const p: CallRow = { type: "CALLS", callerQn: symbol.qualifiedName, callerLabel: TEST_CASE_LABEL, callerFile: file, calleeQn: method.qualifiedName, calleeLabel: "Method", calleeName: method.name, calleeFile: method.file, callee: called.callee, line: null, strategy: "import_map" };
+        if (production(p)) link(p, symbol, "byName", "byName");
       }
     }
     const short = (qn: string) => (qn.startsWith(graph.project + ".") ? qn.slice(graph.project.length + 1) : qn);

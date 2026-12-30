@@ -11,6 +11,7 @@ import { CONFIG as FAKE_CONFIG, fakeGraph, type FakeNode } from "../../helpers/f
 import { DEFAULT_CALL_GATE } from "../../../src/analyzers/call-evidence.js";
 import { collectExtraction, extractionConfigFrom, type ExtractedEdge, type ExtractionGraph } from "../../../src/analyzers/cards/extract.js";
 import { changedSymbolNames, linkTouchesRange, planRelationships, sameFileElements } from "../../../src/analyzers/extraction-plan.js";
+import { titleNames } from "../../../src/analyzers/link-ends.js";
 import { tier0RulesFrom } from "../../../src/analyzers/tier0-rules.js";
 import type { AnalyzerHeuristic } from "../../../src/analyzers/types.js";
 import { getValidRelationships } from "../../../src/generated/relationship-index.js";
@@ -336,8 +337,7 @@ describe("a call made through a private helper that is no element (#2387)", () =
     expect(r.relationships[0].evidence?.sites.map((s) => [s.from, s.to])).toEqual([[qn(run), qn(helper)], [qn(helper), qn(save)]]);
   });
 
-  it("is not suggested while the helper is undecided, nor for an exported one", () => {
-    expect(pairs(plan([run, helper, save], edges, els, { run: RUN, save: SAVE }))).toEqual([]);
+  it("is not suggested for an exported one", () => {
     expect(pairs(plan([run, { ...helper, visibility: "exported" }, save], edges, els, { run: RUN, save: SAVE }, rejected))).toEqual([]);
   });
 
@@ -358,6 +358,92 @@ describe("a call made through a private helper that is no element (#2387)", () =
     expect(of(4).relationships).toEqual([]);
     expect(of(3).helperCallsLeftOut).toEqual([]);
     expect(of(4).helperCallsLeftOut).toEqual([{ helper: "src.a.changedFields", why: "shared", callers: callers.map(id), callerCount: 4, reaches: [SAVE] }]);
+  });
+});
+
+describe("a call made in a private method (#2774)", () => {
+  const MODEL = "application.applicationcomponent.model";
+  const method = (name: string, lines: [number, number], visibility: string) => ({
+    qualifiedName: `p.src.a.Model.${name}`,
+    card: { label: "Method", name, file_path: A, start_line: lines[0], end_line: lines[1], parent_class: "p.src.a.Model" },
+    triage: { visibility },
+    tier0: null as unknown,
+  });
+  const at = (name: string) => ({ name: `Model.${name}`, file: A });
+  const cls = { qualifiedName: "p.src.a.Model", card: { label: "Class", name: "Model", file_path: A, start_line: 1, end_line: 99, parent_class: null }, triage: { visibility: "exported" }, tier0: null };
+  const MANIFEST = "application.applicationfunction.save-manifest";
+  const els: El[] = [{ id: MODEL, file: A, symbol: "Model" }, { id: MANIFEST, file: A, symbol: "Model.saveManifest" }, { id: SAVE, file: B, symbol: "save" }];
+  const planned = (write: ReturnType<typeof method>) => {
+    const live = new Map(els.map((e) => [e.id, { ...typeOf(e.id), id: e.id, status: "unchanged", attributes: {}, sourceReference: { locations: [{ file: e.file, symbol: e.symbol }] } }]));
+    const symbols = [cls, method("saveManifest", [10, 20], "public"), write, symbol(save)];
+    const edges = [call(at("saveManifest"), at("writeManifest")), call(at("writeManifest"), save)];
+    const extraction = { analyzer: "cbm", project: "p", config: CONFIG, symbols, edges, fileSymbols: {}, routes: [], summary: {} } as unknown as ExtractionGraph;
+    const elementOf = new Map([["p.src.a.Model", MODEL], ["p.src.a.Model.saveManifest", MANIFEST], [qn(save), SAVE]]);
+    return planRelationships(extraction, { elements: live, getRelationship: () => undefined } as any, elementOf, new Map(els.map((e) => [e.id, typeOf(e.id)])), hasTriple);
+  };
+
+  it("counts as the modelled method's that calls it, though its class is modelled", () => {
+    const r = planned(method("writeManifest", [30, 40], "private"));
+    const link = r.relationships.find((x) => x.source === MANIFEST && x.target === SAVE);
+    expect(link?.evidence).toMatchObject({ kind: "edge:CALL_VIA_HELPER", via: ["src.a.Model.writeManifest"] });
+    // A public one is a method of its own to decide on: its calls are the class's.
+    expect(pairs(planned(method("writeManifest", [30, 40], "public")))).not.toContain(`${MANIFEST} > ${SAVE}`);
+  });
+
+  it("rolls up through a private function nobody has decided on, and not through one that is to be an element", () => {
+    const helper = method("writeManifest", [30, 40], "private");
+    expect(pairs(planned(helper))).toContain(`${MANIFEST} > ${SAVE}`);
+    const suggested = { ...helper, tier0: { kind: "decide", rule: "x", layer: "application", type: "applicationfunction" } };
+    expect(pairs(planned(suggested))).not.toContain(`${MANIFEST} > ${SAVE}`);
+    // The same for a plain function of the file.
+    const fn: Fn = { name: "changedFields", file: A, lines: [50, 60], visibility: "private" };
+    const r = plan([run, fn, save], [call(run, fn), call(fn, save)], [{ id: RUN, file: A, symbol: "run" }, { id: SAVE, file: B, symbol: "save" }], { run: RUN, save: SAVE });
+    expect(pairs(r)).toEqual([`${RUN} > ${SAVE}`]);
+  });
+});
+
+describe("a shared handler a test case names (#2774)", () => {
+  it("stays the subject of the cases whose title names it", () => {
+    const BRIEF = "application.applicationfunction.changeset-brief-handler";
+    const handler: Fn = { name: "changesetBriefHandler", file: B, lines: [1, 9] };
+    const cases = ["changeset_brief > keeps to its budget", "a plan > is cut short", "x > y", "z"].map((title, i) => {
+      const file = `tests/t${i}.test.ts`;
+      return { id: `testing.testcasesketch.c${i}`, file, title, name: title };
+    });
+    const symbols = [symbol(handler), ...cases.map((c) => ({ ...symbol({ name: c.title, file: c.file, lines: [1, 5] }), qualifiedName: qn(c), card: { label: "TestCase", name: c.title, file_path: c.file, start_line: 1, end_line: 5, parent_class: null } }))];
+    const extraction = { analyzer: "cbm", project: "p", config: CONFIG, symbols, edges: cases.map((c) => call(c, handler)), fileSymbols: {}, routes: [], summary: {} } as unknown as ExtractionGraph;
+    const els: El[] = [{ id: BRIEF, file: B, symbol: "changesetBriefHandler" }, ...cases.map((c) => ({ id: c.id, file: c.file, symbol: c.title }))];
+    const live = new Map(els.map((e) => [e.id, { ...typeOf(e.id), id: e.id, status: "unchanged", attributes: {}, sourceReference: { locations: [{ file: e.file, symbol: e.symbol }] } }]));
+    const r = planRelationships(extraction, { elements: live, getRelationship: () => undefined } as any, new Map([[qn(handler), BRIEF], ...cases.map((c) => [qn(c), c.id] as [string, string])]), new Map(els.map((e) => [e.id, typeOf(e.id)])), hasTriple);
+    expect(pairs(r)).toEqual([`testing.testcasesketch.c0 > ${BRIEF}`]);
+    expect(r.sharedTestHelpers).toEqual([{ id: BRIEF, files: 4 }]);
+  });
+
+  it("confirms a link the model holds, whatever the title says and however many files call it", () => {
+    const LOAD = "application.applicationfunction.load";
+    const OWNER = "application.applicationcomponent.store";
+    const load: Fn = { name: "load", file: "src/store.ts", lines: [1, 9] };
+    const cases = [0, 1, 2].map((i) => ({ id: `testing.testcasesketch.c${i}`, file: i ? `tests/t${i}.test.ts` : "tests/store.test.ts", name: `case ${i}` }));
+    const symbols = [symbol(load), ...cases.map((c) => ({ ...symbol({ ...c, lines: [1, 5] }), card: { label: "TestCase", name: c.name, file_path: c.file, start_line: 1, end_line: 5, parent_class: null } }))];
+    const extraction = { analyzer: "cbm", project: "p", config: CONFIG, symbols, edges: cases.map((c) => call(c, load)), fileSymbols: {}, routes: [], summary: {} } as unknown as ExtractionGraph;
+    const els: El[] = [{ id: LOAD, file: load.file, symbol: "load" }, { id: OWNER, file: load.file }, ...cases.map((c) => ({ id: c.id, file: c.file, symbol: c.name }))];
+    const live = new Map(els.map((e) => [e.id, { ...typeOf(e.id), id: e.id, status: "unchanged", attributes: {}, sourceReference: { locations: [{ file: e.file, ...(e.symbol ? { symbol: e.symbol } : {}) }] } }]));
+    const held = [[cases[1].id, LOAD], [cases[0].id, OWNER]].map(([source, target]) => ({ source, predicate: "tests", target, status: "unchanged" }));
+    const model = { elements: live, relationships: () => held, getRelationship: (a: string, q: string, b: string) => held.find((r) => r.source === a && r.predicate === q && r.target === b) } as any;
+    const r = planRelationships(extraction, model, new Map([[qn(load), LOAD], ...cases.map((c) => [qn(c), c.id] as [string, string])]), new Map(els.map((e) => [e.id, typeOf(e.id)])), hasTriple, undefined, { includePresent: true, matchInferredPresent: true });
+    // store.test.ts is named after store.ts, so its call counts too: the link to the file's owner is still confirmed beside it.
+    expect(pairs(r)).toEqual([`${cases[0].id} > ${LOAD}`]);
+    expect(r.present!.map((x) => `${x.source} > ${x.target} ${x.edge}`).sort()).toEqual([`${cases[0].id} > ${OWNER} TEST_FILE_NAME`, `${cases[1].id} > ${LOAD} CALLS`]);
+  });
+
+  it("is named by its words in a row, never by one word alone", () => {
+    expect(titleNames("changeset_brief names > keeps to 15 KB", "changesetBriefHandler")).toBe(true);
+    expect(titleNames("inCliTerms on a named call", "inCliTerms")).toBe(true);
+    expect(titleNames("Storage.load > reads", "Storage.load")).toBe(true);
+    expect(titleNames("codebase_verify answers", "createCodebaseVerifyHandler")).toBe(true);
+    expect(titleNames("loads a model", "load")).toBe(false);
+    expect(titleNames("we load what storage has", "Storage.load")).toBe(false);
+    expect(titleNames("a brief of the changeset", "changesetBriefHandler")).toBe(false);
   });
 });
 

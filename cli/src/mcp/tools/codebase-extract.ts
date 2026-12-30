@@ -151,6 +151,7 @@ import {
   sortUndecided,
   sourceSymbolOf,
   asSentence,
+  INFERRED_TEST_EDGE,
   symbolChangedInRange,
   codeChangedIn,
   type ElementPlan,
@@ -489,7 +490,7 @@ const acceptLinkItemSchema = strictItem("An acceptLinks[] item", {
   edge: z
     .union([z.string().min(1), z.array(z.string().min(1)).min(1)])
     .optional()
-    .describe("The evidence the suggestion rests on: the CBM edge (CALLS, USAGE, ...), TEST_FILE_NAME (a tests link inferred from a test file's name), TEST_CALL_VIA_REJECTED (a test's call followed through code no element stands for) or CALL_VIA_HELPER (a call made through a private helper rejected as not an element)."),
+    .describe("The evidence the suggestion rests on: the CBM edge (CALLS, USAGE, ...), TEST_FILE_NAME (a tests link inferred from a test file's name), TEST_CALL_VIA_REJECTED (a test's call followed through code no element stands for) or CALL_VIA_HELPER (a call made through a private helper that is no element)."),
   predicate: z.union([z.string().min(1), z.array(z.string().min(1)).min(1)]).optional().describe("The suggested relationship's predicate (tests, depends-on, ...)."),
   files: z
     .union([z.string().min(1), z.array(z.string().min(1)).min(1)])
@@ -6376,6 +6377,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         const relationships = acceptance.accepted.filter((r) => !linkConflicts.has(linkKey(r)));
         const acceptedKeys = new Set(relationships.map(linkKey));
         const suggestedLinks = suggestedAll.filter((r) => !acceptedKeys.has(linkKey(r)));
+        // Of the links this run suggests, accepted ones too: not those the range left out or a decision rejected (#2774).
+        const inferredTests = suggestedAll.filter((r) => r.edge === INFERRED_TEST_EDGE).length;
         const acceptConflicts = acceptance.accepted.filter((r) => linkConflicts.has(linkKey(r)));
 
         // What each rule decided, and how each decide item of this call fared.
@@ -8130,7 +8133,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                       ...rangeSection(rangeUnmodelled, planned.unmodelledCalls.length, fit.compact ? 0 : Math.min(fit.listLimit ?? 20, 20), "unmodelledCalls", apart),
                       note:
                         "Calls from an element's code to code no element names and no element contains (its class or module, or an element sourced at its whole file), so no link is suggested: " +
-                        "a function or class that only shares the callee's file is not what the call reaches. With since, items and total are the callees a changed symbol calls or is; outsideRange counts the rest. nameOnlyCalls counts the calls the index matched by the name alone, with no import of the callee's file that it resolved: read the caller before you believe those (callees with only such calls sort last). nameMatchesLeftOut counts the uses not listed because only a variable's name, or a name of one or two letters, matched them. helperCallsLeftOut names private helpers you rejected whose calls to elements (reaches) or to callees no element names (unmodelled) are not suggested for the callers listed, because more than three elements call the helper (shared) or these do only through more than three helpers (deep): read them, and relationship_add a link that is real. Read the callee: model it (model_add), or leave it out when it is a detail of its callers.",
+                        "a function or class that only shares the callee's file is not what the call reaches. With since, items and total are the callees a changed symbol calls or is; outsideRange counts the rest. nameOnlyCalls counts the calls the index matched by the name alone, with no import of the callee's file that it resolved: read the caller before you believe those (callees with only such calls sort last). nameMatchesLeftOut counts the uses not listed because only a variable's name, or a name of one or two letters, matched them. helperCallsLeftOut names private helpers with no element whose calls to elements (reaches) or to callees no element names (unmodelled) are not suggested for the callers listed, because more than three elements call the helper (shared) or these do only through more than three helpers (deep): read them, and relationship_add a link that is real. Read the callee: model it (model_add), or leave it out when it is a detail of its callers.",
                     },
                   }
                 : {}),
@@ -8233,10 +8236,10 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                   },
                   layout
                 ),
-            ...(planned.unwiredTests.length || planned.inferredTests || planned.sharedTestHelpers.length
+            ...(planned.unwiredTests.length || inferredTests || planned.sharedTestHelpers.length
               ? {
                   testLinks: {
-                    ...(planned.inferredTests ? { inferredFromFileName: planned.inferredTests } : {}),
+                    ...(inferredTests ? { inferredFromFileName: inferredTests } : {}),
                     ...(planned.sharedTestHelpers.length
                       ? (() => {
                           // Shortened with the other lists (bulk): 20 at most, none in a compact answer or a shortened one (#2612); what is not listed says the call that lists it.
@@ -8259,7 +8262,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                     note:
                       "Test cases with an element that test nothing: no call from the test reaches an element, and no source file is named as the test file is. " +
                       "inferredFromFileName counts links made from the name alone (foo.spec.ts tests the element that owns foo.ts; origin rule edge:TEST_FILE_NAME); a link made by following a test's calls through a symbol a rule rejected has origin rule edge:TEST_CALL_VIA_REJECTED. " +
-                      "sharedHelpers are elements many test files call and none is named after: no tests link was staged for them. " +
+                      "sharedHelpers are elements many test files call: a tests link is suggested only from a file named after one or a case whose title names it. " +
                       "Each unwired file lists candidates, the elements its calls or its name point at: work for you to check, then wire with relationship_add (testcasesketch tests <element>). " +
                       "A wrong group of test links goes in reject as {files: <test file or glob>, predicate: \"tests\", reason}.",
                   },
