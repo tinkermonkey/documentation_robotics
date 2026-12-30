@@ -335,7 +335,8 @@ export function usedByChanged(input: ChangedUsesInput): { uses: ChangedUse[]; no
       for (const edge of calls) {
         if (edge.to.name !== site.name) continue;
         const caller = extraction.symbolLines?.get(file)?.find((s) => s.qualifiedName === edge.from.qualifiedName);
-        if (caller && caller.start !== null && (site.line < caller.start || site.line > (caller.end ?? caller.start))) continue;
+        // A call the graph leaves on the file itself has a node with no lines (0 to 0): any line of the file may be its.
+        if (caller?.start && caller.end && (site.line < caller.start || site.line > caller.end)) continue;
         const to = edge.to.file!;
         if (TEST_PATH.test(to) || ownCodeTouched(to, edge.to.qualifiedName)) continue;
         const spellings = symbolSpellings(edge.to.qualifiedName, edge.to.name, extraction.project);
