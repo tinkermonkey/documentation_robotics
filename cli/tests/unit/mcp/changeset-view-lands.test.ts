@@ -1585,6 +1585,17 @@ describe("a base edit made after another element took a deleted element's id (#2
       expect((await landsAsShown()).description).toBe("other's");
     });
 
+    it("refuses an edit that makes an element read like the one the base put in its place", async () => {
+      await twins({ description: "other's" });
+      await ok("model_update", { id: THING, name: "other", description: "other's" });
+      await inBase("swaps", async () => {
+        await ok("model_update", { id: THING, newId: FRESH });
+        await ok("model_update", { id: OTHER, newId: THING });
+        await ok("model_update", { id: FRESH, newId: OTHER });
+      });
+      await refused('the plan edits "thing" (product.feature.thing), and the base now has "other" there', OTHER);
+    });
+
     it.each([
       ["whole, over a base edit to the deleted one", {}, undefined],
       ["the edit alone", { ids: [THING] }, "other's"],

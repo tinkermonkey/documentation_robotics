@@ -456,8 +456,9 @@ function misplacedEdits(folded: ReadonlyArray<Staged>, baseElement: BaseElement)
     const elsewhere = place && place !== path;
     const renamed = now.name !== found.name;
     if (!elsewhere && madeAgain(change, found, now)) continue;
-    // The base has already what the update leaves: it moved the elements as the plan does.
-    if (change.type === "update" && sameContent(change.after!, now)) continue;
+    // The base moved the elements as the plan does: it has what the update leaves, in an element the plan takes from another id.
+    const takes = [...first].some(([id, { before }]) => id !== path && !!before?.id && [String(before.id), standInId(String(before.id), path)].includes(String(now.id)));
+    if (change.type === "update" && takes && sameContent(change.after!, now)) continue;
     refuse(change, path, unclearMerge(
       `the plan ${change.type === "delete" ? "deletes" : "edits"} ${called({ ...found, path })}, and the base now has ${renamed ? called({ name: now.name }) : "another element of that name"} there${elsewhere ? `, and ${called({ name: found.name })} at ${place}` : ""}`,
       [renamed ? { field: "name", base: excerpt(now.name), plan: excerpt(found.name) } : { field: "id", base: excerpt(now.id), plan: excerpt(found.id) }]
