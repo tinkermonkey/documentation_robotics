@@ -1268,8 +1268,9 @@ function rangeSection<T>(inRange: T[], all: number, limit: number | undefined, n
   const call = `list: "${name}"`;
   const rest = apart.limited ? "not in this run's files or not touched by the range" : "the range did not touch";
   if (!section.items.length) {
-    const first = inRange.length ? `the range's ${inRange.length}, then ` : "";
-    return { ...section, more: `None are listed here: ${call} lists ${first}the ${count} ${rest}.`, outsideRange: { count } };
+    // total and outsideRange carry the two counts, so a whole run's sentence repeats neither: a large range's answer is at its budget.
+    const lists = !inRange.length ? `the ${count} ${rest}` : apart.limited ? `the run's ${inRange.length}, then the ${count} ${rest}` : "them, the range's first";
+    return { ...section, more: `None shown: ${call} lists ${lists}.`, outsideRange: { count } };
   }
   return { ...section, outsideRange: { count, more: `${count} ${rest}: ${call}${apart.merged ? " lists them too" : ` and offset: ${inRange.length} reads them`}.` } };
 }
