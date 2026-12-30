@@ -4,10 +4,11 @@ description: |-
   `changeset_verify`'s answer for an ordinary plan shows the items to check, inside its size (#2923, #2885).
 
   **In scope:**
-  - The default and later pages: while a list would get fewer than a useful page, fixed text gives way before list entries, in steps: the lists' reading notes and a warning said twice, then the leads (already), then the report's notes and `interpret` in short.
-  - `detail: "full"` without `sections`: every field kept, the lists paged so the answer fits one tool result; `limit` takes any size.
+  - The default and later pages: fixed text gives way before list entries. The reading notes and a warning said twice go as soon as the default page doesn't fit; while a list is still under a useful page, the leads are counted and `interpret` is said in short, then long notes are cut.
+  - `detail: "full"` without `sections`, against the code too: every field kept, the lists paged so the answer fits one tool result; `limit` takes any size, and an answer that still can't fit says so.
+  - Long lists an answer carried whole (unindexed files, contradicted accepted gaps, a description-only plan's `attention`) are pages.
 
-  **Out of scope:** `sections` answers' items (whole, already paged), `against: {code: true}`, what is compared and how.
+  **Out of scope:** what `sections` answers carry per item, what is compared and how.
 
   **Done when:** on a made-up plan of ordinary size every non-empty list of the default answer has a useful page within 15 KB, `detail: "full"` fits 40 KB on a big record, and nothing is left out without its count and the call that reads it.
 created: 2026-12-30T20:20:22.389Z
