@@ -344,7 +344,7 @@ export function createdAt(snapshot: Record<string, unknown> | undefined): unknow
  * Whether an update that doesn't say so (`takerOf`) still gives the id to another element: its two sides were
  * created at different times. An older version staged it, and nothing says which of the two the base has.
  */
-export function replacesUnnamed(change: Pick<Change, "before" | "after" | "madeOn">): boolean {
+function replacesUnnamed(change: Pick<Change, "before" | "after" | "madeOn">): boolean {
   const [was, is] = [createdAt(recordedBefore(change)), createdAt(change.after)];
   return !takerOf(change) && !!was && !!is && was !== is;
 }
@@ -674,7 +674,7 @@ export const UNCLEAR_HINT =
   "read the elements named as the base has them now (model_show with base: true). Then changeset_unstage the plan's changes to those ids, " +
   "with the links a rename moved (each relationship change on either id: changeset_show lists them), and stage again what is still to do: " +
   "the delete or the rename (model_delete, model_update with newId), an edit of the element there now (model_update), or a link " +
-  "(changeset_unstage takes one by source and target, again while the plan still has a change to it, and relationship_add or relationship_delete stages it). " +
+  "(changeset_unstage takes one by source and target, and relationship_add or relationship_delete stages it). " +
   "When only a part is landing, adding the other element named to it can be enough";
 
 /**

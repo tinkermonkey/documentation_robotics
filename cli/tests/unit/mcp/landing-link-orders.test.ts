@@ -197,25 +197,6 @@ describe("a link of an element the plan moves back to its first id", () => {
   });
 });
 
-describe("a link whose removal is left of a swap taken back in part", () => {
-  it("is not lost when the base made the swap and the plan then moves its element", async () => {
-    await link(THING, "theirs");
-    await w.ok("changeset_commit", { changeset: "plan" });
-    const swap = async () => {
-      await rename(THING, SPARE);
-      await rename(OTHER, THING);
-      await rename(SPARE, OTHER);
-    };
-    await w.ok("changeset_create", { name: "half", description: "Half a swap" });
-    await swap();
-    await w.ok("changeset_unstage", { elementId: OTHER });
-    await base(swap, "half");
-    await rename(OTHER, SPARE);
-    expect(await land({ changeset: "half" })).toContain('"thing"');
-    expect(await rows()).toEqual([[OTHER, SELLER, "theirs"]]);
-  });
-});
-
 describe("a link the plan removes with an element it replaces", () => {
   it("stays with the element where the base has given it another id, and the plan's its own", async () => {
     await link(THING, "theirs");
@@ -250,25 +231,6 @@ describe("a part of a move onto an id the plan deletes and the base has emptied"
     expect(await land({ ids: [OTHER] })).toContain(THING);
     expect(await land({ ids: [OTHER], crossing: "include" })).toBe("landed");
     expect(await w.places("base")).toMatchObject({ [THING]: { who: "other" } });
-  });
-});
-
-describe("a landing refuses, naming both elements", () => {
-  it("when a link would go through the removal staged of another element's", async () => {
-    const swap = async () => {
-      await rename(OTHER, SPARE);
-      await rename(THING, OTHER);
-      await rename(SPARE, THING);
-    };
-    await base(swap);
-    await swap();
-    await w.ok("changeset_unstage", { changeset: "plan", elementId: OTHER });
-    await base(swap);
-    await w.ok("model_delete", { id: THING });
-    await rename(OTHER, THING);
-    const said = await land();
-    expect(said).toContain('from "thing"');
-    expect(said).toContain('from "other"');
   });
 });
 
@@ -465,10 +427,8 @@ describe("a refusal about a link the plan moves along", () => {
     await base(() => link(THIRD, "old"));
     await change(THIRD, "mine");
     await base(() => change(THIRD, "theirs"));
-    expect(await land()).toContain("again while the plan still has a change to it");
-    const one = { source: THIRD, target: SELLER, predicate: "serves" };
-    await w.ok("changeset_unstage", one);
-    await w.ok("changeset_unstage", one);
+    expect(await land()).toContain("changeset_unstage takes one by source and target");
+    await w.ok("changeset_unstage", { source: THIRD, target: SELLER, predicate: "serves" });
     await change(THIRD, "mine");
     expect(await land()).toBe("landed");
     expect(await rows()).toEqual([[THIRD, SELLER, "mine"]]);
@@ -536,21 +496,19 @@ it("a part can't leave one half of a link that moves with it", async () => {
   expect(await rows()).toEqual([[SPARE, SELLER, "old"]]);
 });
 
-describe("unstaging the delete of an element that took an id", () => {
-  it.each<[string, () => Promise<unknown>]>([["", async () => {}], [", with a link made on it there", () => link(THIRD, "mine")]])("brings back the first one's links%s", async (_, more) => {
-    await base(async () => {
-      await link(THIRD, "old");
-      await link(OTHER, "other's");
-    });
-    await w.ok("model_delete", { id: THIRD });
-    await unlink(OTHER);
-    await rename(OTHER, THIRD);
-    await more();
-    await w.ok("model_delete", { id: THIRD });
-    await w.ok("changeset_unstage", { elementId: THIRD });
-    expect(await land()).toBe("landed");
-    expect((await rows()).filter(([source]) => source === THIRD)).toEqual([[THIRD, SELLER, "old"]]);
+it("unstaging the delete of an element that took an id brings back the first one's link, where the plan had made one over its removal", async () => {
+  await base(async () => {
+    await link(THIRD, "old");
+    await link(OTHER, "other's");
   });
+  await w.ok("model_delete", { id: THIRD });
+  await unlink(OTHER);
+  await rename(OTHER, THIRD);
+  await link(THIRD, "mine");
+  await w.ok("model_delete", { id: THIRD });
+  await w.ok("changeset_unstage", { elementId: THIRD });
+  expect(await land()).toBe("landed");
+  expect((await rows()).filter(([source]) => source === THIRD)).toEqual([[THIRD, SELLER, "old"]]);
 });
 
 it("a delete at an id the element took removes the base's link there, written by stored ids", async () => {
@@ -700,13 +658,70 @@ describe("in an older version's plan that gives an id to another element", () =>
     expect(await land()).toBe("landed");
     expect(await rows()).toEqual([[THIRD, THING, "o"]]);
   });
+});
 
-  it("unstaging a delete there takes a link made since with it", async () => {
-    await older();
-    await link(THIRD, "mine");
-    await w.ok("model_delete", { id: THIRD });
-    await w.ok("changeset_unstage", { elementId: THIRD });
-    await land();
+describe("the plan's own change of a link whose element the base has moved since", () => {
+  const swapThird = () => base(async () => { await rename(THIRD, SPARE); await rename(OTHER, THIRD); await rename(SPARE, OTHER); });
+
+  it.each<[string, () => Promise<unknown>, string, () => Promise<unknown>, string[]]>([
+    ["renames the target, the base the source", () => base(() => rename(THIRD, EXTRA)), OTHER, () => rename(OTHER, SPARE), [EXTRA, SPARE, "mine"]],
+    ["renames the source, the base the target", () => base(() => rename(OTHER, EXTRA)), OTHER, () => rename(THIRD, SPARE), [SPARE, EXTRA, "mine"]],
+    ["renames the target, the base swaps the source", () => base(async () => { await rename(THIRD, SPARE); await rename(THING, THIRD); await rename(SPARE, THING); }), OTHER, () => rename(OTHER, SPARE), [THING, SPARE, "mine"]],
+  ])("goes along once when the plan %s", async (_, theirs, target, mine, row) => {
+    await base(() => link(THIRD, "old", target));
+    await w.ok("relationship_delete", { source: THIRD, predicate: "depends-on", target });
+    await link(THIRD, "mine", target);
+    await theirs();
+    await mine();
+    expect(await land()).toBe("landed");
+    expect(await rows()).toEqual([row]);
+  });
+
+  it.each<[string, () => Promise<unknown>, string]>([
+    ["renamed", () => base(() => rename(THIRD, EXTRA)), EXTRA],
+    ["swapped", swapThird, OTHER],
+  ])("goes with the element the plan deletes when the base has %s it", async (_, theirs, at) => {
+    await base(() => link(THIRD, "old"));
+    await change(THIRD, "mine");
+    await theirs();
+    await w.ok("model_delete", { id: at });
+    expect(await land()).toBe("landed");
     expect(await rows()).toEqual([]);
   });
+
+  it("goes with the element a dependent plan deletes when the plan before it has moved it", async () => {
+    await base(() => link(THIRD, "old"));
+    await w.ok("model_update", { id: THING, description: "The plan's" });
+    await w.ok("changeset_create", { name: "next", description: "The next", dependsOn: ["plan"] });
+    await change(THIRD, "mine");
+    await w.ok("changeset_activate", { changeset: "plan" });
+    await rename(THIRD, EXTRA);
+    await w.ok("changeset_activate", { changeset: "next" });
+    await w.ok("model_delete", { id: EXTRA });
+    expect(await land()).toBe("landed");
+    expect(await land({ changeset: "next" })).toBe("landed");
+    expect(await rows()).toEqual([]);
+  });
+});
+
+it.each([["by dotted ids", () => link(THIRD, "old")], ["by stored ids", () => byId(THIRD, "old")]])("a link the base names %s is there once the delete of its element is unstaged, though the plan had changed it", async (_, theirs) => {
+  if (_ === "by dotted ids") await base(theirs);
+  else await theirs();
+  await change(THIRD, "mine");
+  await w.ok("model_delete", { id: THIRD });
+  await w.ok("changeset_unstage", { elementId: THIRD });
+  expect(await land()).toBe("landed");
+  expect(await rows()).toHaveLength(1);
+  expect((await rows())[0][2]).toBe("old");
+});
+
+it.each([["dotted", false], ["stored", true]])("a link both sides changed alike is gone from the plan once it removes it, where the base names it by %s ids", async (_, stored) => {
+  await (stored ? byId(THIRD, "old") : base(() => link(THIRD, "old")));
+  await change(THIRD, "new");
+  await base(() => change(THIRD, "new"));
+  if (stored) await byId(THIRD, "new");
+  await unlink(THIRD);
+  expect([...(await w.notes("view")).keys()].filter((one) => one.endsWith(SELLER))).toEqual([]);
+  expect(await land()).toBe("landed");
+  expect(await rows()).toEqual([]);
 });

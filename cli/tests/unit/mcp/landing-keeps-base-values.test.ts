@@ -14,13 +14,13 @@
 import { describe, it, expect, afterEach } from "bun:test";
 import { StagedChangesetStorage } from "../../../src/core/staged-changeset-storage.js";
 import { clearModelCache } from "../../../src/mcp/tools/shared.js";
-import { EVERYONE, FIELDS, MovingElements, NAMES, note, ordersToTry, PREFIX, where, whoOf, WIDER, type Notes, type Places } from "../../helpers/moving-elements.js";
+import { EVERYONE, FIELDS, FURTHER, MovingElements, NAMES, note, ordersToTry, PREFIX, where, whoOf, WIDER, type Notes, type Places } from "../../helpers/moving-elements.js";
 
 /** Orders where the base edits an element whose id the plan has given away already. */
 const EDITED_ONCE_REPLACED = [15, 60, 145];
 /** From this order on, a second plan depends on the first and lands after it, and the base deletes more. */
 const DEPENDENT = 1000;
-const USUAL = [...Array(12).keys(), ...EDITED_ONCE_REPLACED, ...[0, 1, 2, 3].map((n) => DEPENDENT + n), ...[0, 1, 2, 3, 4, 5].map((n) => WIDER + n)];
+const USUAL = [...Array(12).keys(), ...EDITED_ONCE_REPLACED, ...[0, 1, 2, 3].map((n) => DEPENDENT + n), ...[0, 1, 2, 3, 4, 5].map((n) => WIDER + n), ...[0, 1, 2, 3].map((n) => FURTHER + n)];
 
 /** What a changeset does to links, by the elements at their ends. */
 interface LinkEdits {
@@ -100,11 +100,13 @@ describe("a landing keeps each element's values its own, in any order of moves a
     const w = (world = await MovingElements.create(seed));
     const { next, order, set, rootPath } = w;
     const wider = seed >= WIDER;
+    const further = seed >= FURTHER;
     const [call, ok, places, links] = [w.call.bind(w), w.ok.bind(w), w.places.bind(w), w.links.bind(w)];
     /** When the plan let an element go. */
     const gone = new Map<string, number>();
     /** When this side set the value, or undefined when it didn't. */
     const setBy = (side: string, value: string) => (value.startsWith(`${side}-`) ? set.get(value) : undefined);
+    if (further && seed % 3 === 1) await w.allById();
     await ok("changeset_create", { name: "plan", description: "The plan" });
 
     const edits = new Map<string, LinkEdits>();
@@ -150,6 +152,23 @@ describe("a landing keeps each element's values its own, in any order of moves a
       }
     };
 
+    /** Checks that unstaging a delete left each link as the plan showed it, as the base has it, or as the plan left it before. */
+    const tookBack = async (changeset: string, seen: Notes, held: Places): Promise<void> => {
+      const [shown, base, now, there] = [await w.notes("view"), await w.notes("base"), await places("view"), await places("base")];
+      const wrong: string[] = [];
+      for (const link of new Set([...seen.keys(), ...shown.keys()])) {
+        if (link.includes("gone:") || !whoOf(link).every((who) => placeOf(now, who) && placeOf(there, who))) continue;
+        const has = noteOf(shown, link);
+        const was = whoOf(link).every((who) => placeOf(held, who));
+        const earlier = noteEditsOf(changeset).get(link);
+        const right = [noteOf(base, link), ...(was ? [noteOf(seen, link)] : []), ...(earlier ? [earlier.to] : [])];
+        // The base's, or the plan's own: what a removal leaves is neither, unless the plan showed no link before.
+        if (!right.includes(has)) wrong.push(`${link} is ${has === null ? "no link" : `"${has}"`} once the delete is unstaged: ${JSON.stringify(right)}`);
+      }
+      if (wrong.length > 0) await note({ seed, order: [...order], did: "wrong", detail: wrong, rows: await w.staged(changeset) });
+      expect({ order, wrong }).toEqual({ order, wrong: [] });
+    };
+
     const act = async (side: "plan" | "base", kinds: string[], changeset = "plan"): Promise<void> => {
       const seen = await links("view");
       const [notes, had] = [await w.notes("view"), await places("view")];
@@ -161,6 +180,7 @@ describe("a landing keeps each element's values its own, in any order of moves a
         return made.some((change) => change.elementId === `${at(source)}::${predicate}::${at(target)}` && String(change.after.properties?.note ?? "") === note);
       };
       await w.act(side, kinds, changeset, wider);
+      if (further && side === "plan" && order.some((line, n) => n === order.length - 1 && line.includes(": delete-unstage "))) await tookBack(changeset, notes, had);
       if (wider && side === "plan") await follow(changeset, notes, had, isOwn);
       const left = await links("view");
       const { added, removed } = editsOf(changeset);
@@ -196,8 +216,11 @@ describe("a landing keeps each element's values its own, in any order of moves a
         const needless =
           wider && !ids && changeset === "plan" && reasons.length > 0 && reasons.every((line) => line.includes("the link ")) &&
           !order.some((step) => /^plan: (half-swap|unstage)/.test(step)) && !hasReason(noteEditsOf(changeset), movedBy(changeset), noted, before, shown, viewed);
-        await did(needless ? "wrong" : "refused", needless ? [`refused for nothing: ${reasons.join(" ")}`] : said);
-        expect({ order, needless, reasons: needless ? reasons : [] }).toEqual({ order, needless: false, reasons: [] });
+        // A link staged at an id nothing is at: the plan's own changes disagree, unless the base deleted its element.
+        const bereft = [...noteEditsOf(changeset).keys()].some((link) => whoOf(link).some((who) => EVERYONE.includes(who) && !placeOf(before, who)));
+        const adrift = further && !bereft && said.includes("Relationship Schema") && said.includes("not found");
+        await did(needless || adrift ? "wrong" : "refused", needless || adrift ? [`refused for nothing: ${adrift ? said.slice(0, 600) : reasons.join(" ")}`] : said);
+        expect({ order, needless, adrift, reasons: needless ? reasons : [] }).toEqual({ order, needless: false, adrift: false, reasons: [] });
         return "refused";
       }
 
@@ -270,7 +293,7 @@ describe("a landing keeps each element's values its own, in any order of moves a
         const dependent = dependents && next() < 0.5 && (await staged("plan"));
         if (dependent && !(await staged("next"))) await call("changeset_create", { name: "next", description: "Builds on the plan", dependsOn: ["plan"] });
         if (dependent) await ok("changeset_activate", { changeset: "next" });
-        await act("plan", ["edit", "edit", "take", "take", "take-name", "swap", "move", "delete", "unstage", "link", "link", "unlink", ...(wider ? ["link", "link", "half-swap", "new"] : [])], dependent ? "next" : "plan");
+        await act("plan", ["edit", "edit", "take", "take", "take-name", "swap", "move", "delete", "unstage", "link", "link", "unlink", ...(wider ? ["link", "link", "half-swap", "new"] : []), ...(further ? ["change", "change", "change", "name", "delete", "delete-unstage", "delete-unstage", "delete-unstage", ...(seed % 4 === 0 ? ["forget"] : [])] : [])], dependent ? "next" : "plan");
         if (dependent) await ok("changeset_activate", { changeset: "plan" });
         const left = await places("view");
         const there = await places("base");
@@ -292,9 +315,10 @@ describe("a landing keeps each element's values its own, in any order of moves a
       await ok("changeset_deactivate");
       await ok("changeset_create", { name: `base-${step}`, description: "The base moves" });
       edits.delete(`base-${step}`);
-      await act("base", ["edit", "edit", "edit", "take", "take-name", "swap", "move", "delete", "link", "link", "unlink", ...(dependents ? ["delete", "delete"] : []), ...(wider ? ["link", "link", "again", "again", "again", "new"] : [])], `base-${step}`);
+      await act("base", ["edit", "edit", "edit", "take", "take-name", "swap", "move", "delete", "link", "link", "unlink", ...(dependents ? ["delete", "delete"] : []), ...(wider ? ["link", "link", "again", "again", "again", "new"] : []), ...(further ? ["move", "move", "swap", "change", "name"] : [])], `base-${step}`);
       if (await staged(`base-${step}`)) await ok("changeset_commit", { changeset: `base-${step}` });
       if (wider) await w.landById();
+      if (further && seed % 3 === 1) await w.allById();
       await ok("changeset_activate", { changeset: "plan" });
     }
     if (await staged("plan")) order.push(`whole: ${await land()}`);

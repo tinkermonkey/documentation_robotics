@@ -251,8 +251,8 @@ export async function addRelationshipBatch(
 }
 
 /**
- * Stages `elementChanges` and the plan's relationship adds in one write, then unstages the
- * deletions the plan restores. With no active changeset, writes the relationships to the model in
+ * Stages `elementChanges` and the plan's relationship adds, and unstages the deletions the plan
+ * restores, in one write. With no active changeset, writes the relationships to the model in
  * one save (the caller has already written any elements).
  */
 export async function applyRelationshipPlan(
@@ -263,10 +263,7 @@ export async function applyRelationshipPlan(
   elementChanges: Array<Omit<StagedChange, "sequenceNumber">>
 ): Promise<void> {
   if (active) {
-    await manager.stageMany(active.id!, [...elementChanges, ...plan.changes]);
-    for (const key of plan.unstageKeys) {
-      await manager.unstage(active.id!, key);
-    }
+    await manager.stageMany(active.id!, [...elementChanges, ...plan.changes], [], [...new Set(plan.unstageKeys)]);
     return;
   }
   if (plan.changes.length === 0) return;

@@ -11,8 +11,9 @@
 import { LayerFileConflictError, Model } from "./model.js";
 import { Element, stampUpdatedMetadata } from "./element.js";
 import { elementIdentifiers } from "./relationships.js";
-import { endReader, linkEnds, type Row, rowsOfLink } from "./link-ends.js";
-import { stagedAddKeysOf } from "./relationship-staging.js";
+import { carriedLinks, endReader, linkEnds, type Row, rowsOfLink } from "./link-ends.js";
+import { ChangesetGraph } from "./changeset-graph.js";
+import { madeInBase, stagedAddKeysOf, stagedRelationshipTriple } from "./relationship-staging.js";
 import { StagingAreaManager } from "./staging-area.js";
 import { CLIError } from "../utils/errors.js";
 import { ChangesetOnlyError } from "./changeset-only-guard.js";
@@ -419,29 +420,58 @@ export class MutationHandler {
       // A cascade delete stages one handler per element; a row between two deleted
       // elements must not be staged for removal twice.
       // One removed at this id and then added for the element that took it is there to remove (#2866). Where a rename
-      // brought it, its add is taken off: a removal beside it would be left once the id's own element is back.
+      // brought it, its add is taken off: a removal beside it would be left once the id's own element is back. An older
+      // version's add doesn't say whose it is, and is left as that version leaves it.
       const alreadyStaged = new Set<string>();
       const brought: StagedChange[] = [];
+      const own: StagedChange[] = [];
       /** The base's own rows of links a rename brought too: a removal names the row as the base has it. */
       const inBase = new Map<string, Row>();
+      const removed: StagedChange[] = [];
+      let outdated = false;
       for (const change of activeChangeset.changes as StagedChange[]) {
-        if (change.type === "relationship-delete") alreadyStaged.add(change.elementId);
-        else if (change.type === "relationship-add") {
+        if (change.type === "relationship-delete") {
+          alreadyStaged.add(change.elementId);
+          removed.push(change);
+        } else if (change.type === "relationship-add" && change.madeOn) {
           const { source, target } = linkEnds(change);
           const [from, , to] = change.elementId.split("::");
           if ((ids.has(from) && source?.path) || (ids.has(to) && target?.path)) brought.push(change);
-          else alreadyStaged.delete(change.elementId);
+          else {
+            alreadyStaged.delete(change.elementId);
+            if (ids.has(from) || ids.has(to)) own.push(change);
+          }
+          const isMovedAway = (end: typeof source, id: string) => !!end?.id && end.id === element.id && !end.path && !ids.has(id);
+          outdated ||= isMovedAway(source, from) || isMovedAway(target, to);
         }
       }
-      if (brought.length > 0) {
+      const gone = new Set<StagedChange>(brought);
+      if (brought.length + own.length > 0) {
         const base = await this.context.model.getVirtualProjectionEngine().landingBase(this.context.model, activeChangeset);
         const rows = base.getBaseRelationships?.() ?? [];
-        const pathOf = await endReader(base, rows);
+        const pathOf = await endReader(base, [...rows, ...removed.flatMap((change) => stagedRelationshipTriple(change) ?? [])]);
         for (const change of brought) {
           const [source, predicate, target] = change.elementId.split("::");
           const theirs = rowsOfLink(rows, { source, predicate, target }, pathOf)[0];
           if (theirs) inBase.set(change.elementId, theirs);
           else alreadyStaged.add(change.elementId);
+        }
+        // The removal a link of the plan's was made over is this delete's now: staged after it, with the add taken off, so
+        // that unstaging the delete brings back what the plan found. Not one that is half of a move: it goes with its add.
+        const placeOf = (change: StagedChange) => {
+          const { source, predicate, target } = stagedRelationshipTriple(change) ?? { source: "", target: "" };
+          return `${pathOf(source)}::${predicate}::${pathOf(target)}`;
+        };
+        const removedAt = new Map<string, StagedChange[]>();
+        for (const change of removed) removedAt.set(placeOf(change), [...(removedAt.get(placeOf(change)) ?? []), change]);
+        const moves = [...brought, ...own].some((add) => removedAt.has(placeOf(add))) ? carriedLinks(activeChangeset.changes as StagedChange[]) : new Map<StagedChange, StagedChange>();
+        for (const add of [...brought, ...own]) {
+          for (const removal of (removedAt.get(placeOf(add)) ?? []).filter((change) => !moves.has(change) && !gone.has(change))) {
+            const { sequenceNumber: _sequence, ...again } = removal;
+            gone.add(removal).add(add);
+            alreadyStaged.add(add.elementId);
+            changes.push({ ...again, timestamp });
+          }
         }
       }
       const dangling = this.context.model.relationships
@@ -466,7 +496,16 @@ export class MutationHandler {
           timestamp,
         });
       }
-      await this.stagingManager.stageMany(activeChangeset.id, changes, [], brought);
+      // What the plan staged of these links where the element was before the base moved it has nothing left to do.
+      if (outdated) {
+        const graph = await ChangesetGraph.build(this.context.model, activeChangeset);
+        const inBaseToo = madeInBase(graph, activeChangeset);
+        for (const { source, predicate, target } of dangling) {
+          const rel = graph.getRelationship(source, predicate, target);
+          if (rel) for (const change of inBaseToo(rel).staged) gone.add(change);
+        }
+      }
+      await this.stagingManager.stageMany(activeChangeset.id, changes, [], [...gone]);
       return;
     }
 

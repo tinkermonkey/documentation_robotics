@@ -234,19 +234,36 @@ export function madeInBase(graph: ChangesetGraph, changeset: Changeset): (rel: G
   const [addsOfLink, removalsOfLink] = (["relationship-add", "relationship-delete"] as const).map((type) => changesByLink(changeset.changes as StagedChange[], type));
   return (rel) => {
     const ends = graph.linkEnds(rel);
-    const here = rel.alreadyInBase ? stagedRelationshipKeys(graph, changeset, "relationship-add", rel, ends) : [];
+    const ofLink = addsOfLink(rel, ends);
+    const here = rel.alreadyInBase || ofLink.length > 0 ? stagedRelationshipKeys(graph, changeset, "relationship-add", rel, ends) : [];
     // Not one the plan moved there itself: that element is at two ids then.
-    const before = addsOfLink(rel, ends).filter((add) => {
+    const before = ofLink.filter((add) => {
       const triple = stagedRelationshipTriple(add);
       return !linkEnds(add).source?.path && !linkEnds(add).target?.path && !!triple && (graph.resolve(triple.source) !== rel.source || graph.resolve(triple.target) !== rel.target);
     });
-    const changed = before.length > 0 ? removalsOfLink(rel, ends).filter((removal) => before.some((add) => add.elementId === removal.elementId)) : [];
-    const adds = [...here, ...before];
-    const removals = [...new Set([...adds.flatMap(removalsOf), ...changed])].sort((a, b) => a.sequenceNumber - b.sequenceNumber);
+    const adds = [...new Set([...here, ...before])];
+    // The base has the link in one place, and the call's own change says what becomes of it there: no earlier removal does.
+    const removals = [...new Set([...adds.flatMap(removalsOf), ...(adds.length > 0 ? removalsOfLink(rel, ends) : [])])].sort((a, b) => a.sequenceNumber - b.sequenceNumber);
     const [found, given] = [propertiesOf(removals[0]?.before), propertiesOf(adds.at(-1)?.after)];
     const changes = removals.length > 0 && stableJson(found ?? null) !== stableJson(given ?? null);
     return { staged: [...adds, ...removals], ...(changes ? { properties: { found, given } } : {}) };
   };
+}
+
+/**
+ * The links among those at an element that a call has to remove or move: not a plan's own add, at the id an end had, of
+ * one the base has since moved. That goes with the link where it is now (`made`), and by itself would name an id
+ * nothing is at (#2866).
+ */
+export function withoutOutdated(graph: ChangesetGraph, changeset: Changeset, rels: GraphRelationship[], made: (rel: GraphRelationship) => MadeInBase): GraphRelationship[] {
+  const isOwn = (rel: GraphRelationship) => rel.status === "added" && !rel.alreadyInBase;
+  if (!rels.some(isOwn)) return rels;
+  const outdated = new Set(rels.filter((rel) => !isOwn(rel)).flatMap((rel) => made(rel).staged));
+  if (outdated.size === 0) return rels;
+  return rels.filter((rel) => {
+    const adds = isOwn(rel) ? stagedRelationshipKeys(graph, changeset, "relationship-add", rel) : [];
+    return adds.length === 0 || !adds.every((add) => outdated.has(add));
+  });
 }
 
 /**

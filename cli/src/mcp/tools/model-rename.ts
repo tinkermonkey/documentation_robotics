@@ -26,7 +26,7 @@ import { Layer } from "../../core/layer.js";
 import type { Model } from "../../core/model.js";
 import { MutationHandler } from "../../core/mutation-handler.js";
 import { elementIdentifiers, type Relationship } from "../../core/relationships.js";
-import { madeInBase, stableJson, stagedRelationshipKeys } from "../../core/relationship-staging.js";
+import { madeInBase, stableJson, stagedRelationshipKeys, withoutOutdated } from "../../core/relationship-staging.js";
 import { readStagedSourceReference, setStagedSourceReference } from "../../core/staged-source-reference.js";
 import { StagingAreaManager } from "../../core/staging-area.js";
 import { CLIError, ErrorCategory } from "../../utils/errors.js";
@@ -161,7 +161,9 @@ export async function renameElementId(model: Model, layerName: string, element: 
   // A link the base has made since to an element the plan deletes goes with that one, and one it has made at this id to the
   // element the plan replaced is not this element's to take along (#2866).
   const deleted = (id: string) => graph.getElement(id)?.status === "deleted";
-  const touching = graph.relationships().filter((rel) => rel.status !== "deleted" && !graph.isOfAnother(rel) && (rel.source === oldId || rel.target === oldId) && !deleted(rel.source === oldId ? rel.target : rel.source));
+  const atOldId = graph.relationships().filter((rel) => rel.status !== "deleted" && !graph.isOfAnother(rel) && (rel.source === oldId || rel.target === oldId) && !deleted(rel.source === oldId ? rel.target : rel.source));
+  const inBaseToo = madeInBase(graph, active ?? previewChangeset());
+  const touching = active ? withoutOutdated(graph, active, atOldId, inBaseToo) : atOldId;
   const moved = (end: string) => (end === oldId ? newId : end);
   const mentions = await mentionsOf(model, oldId, element);
 
@@ -248,7 +250,6 @@ export async function renameElementId(model: Model, layerName: string, element: 
     }
     const baseLinks = base.getBaseRelationships?.() ?? [];
     const pathOf = await endReader(base, baseLinks);
-    const inBaseToo = madeInBase(graph, active);
     for (const rel of touching) {
       // Who staged the link goes with it under its new ids: an accepted suggestion doesn't become the agent's own edit.
       let origin: (typeof staged)[number]["origin"];

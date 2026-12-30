@@ -7,6 +7,10 @@
  * Orders from WIDER on do more: links have properties (a note that says who gave it) and some of the base's name
  * their ends by stored id, each side makes an element of its own, swaps are half unstaged, and the base makes some
  * of the plan's changes too.
+ *
+ * Orders from FURTHER on add what reviews found and those orders never made: elements renamed by name alone, links given
+ * other properties often, an element deleted and the delete unstaged at once, a model whose links all name stored ids, and
+ * a plan an older version writes to partway.
  */
 
 import { appendFile, mkdir, readdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
@@ -27,6 +31,7 @@ const SIZES: Record<string, string> = { thing: "s", other: "m", third: "l" };
 export const MADE: Record<string, { name: string; priority: string }> = { plan: { name: "planned", priority: "low" }, base: { name: "built", priority: "medium" } };
 export const EVERYONE = [...NAMES, ...Object.values(MADE).map((made) => made.name)];
 export const WIDER = 2000;
+export const FURTHER = 20000;
 const PERSONAS = ["product.persona.buyer", "product.persona.seller"];
 const SERVICE = "application.applicationservice.shop";
 export const PREFIX = "product.feature.";
@@ -237,6 +242,23 @@ export class MovingElements {
     clearModelCache();
   }
 
+  /** Names the ends of every link the base has by stored id. */
+  async allById(): Promise<void> {
+    clearModelCache();
+    const model = await Model.load(this.rootPath);
+    const elements = (await Promise.all(model.getLayerNames().map((name) => model.getBaseLayer(name)))).flatMap((layer) => layer?.listElements() ?? []);
+    const idOf = (end: string) => elements.find((e) => e.path === end)?.id ?? end;
+    for (const row of [...model.getBaseRelationships()]) {
+      const [source, target] = [idOf(row.source), idOf(row.target)];
+      if (source === row.source && target === row.target) continue;
+      model.relationships.delete(row.source, row.target, row.predicate);
+      model.relationships.add({ ...row, source, target });
+    }
+    await model.saveRelationships();
+    await model.saveManifest();
+    clearModelCache();
+  }
+
   /**
    * One change by `side` in the active changeset (`changeset`), of one of `kinds`. A call may be refused (a rename
    * over a conflict): the order goes on without it.
@@ -314,6 +336,21 @@ export class MovingElements {
       }
     }
     if (kind === "delete") await does("model_delete", { id: a });
+    if (kind === "name") await does("model_update", { id: a, name: `${names[a].split(" ")[0]} ${++this.clock}` });
+    if (kind === "delete-unstage" && (await does("model_delete", { id: a }))) await does("changeset_unstage", { changeset, elementId: a });
+    if (kind === "forget") await this.forgetElements();
+    if (kind === "change") {
+      const model = await Model.load(this.rootPath);
+      const elements = (await Promise.all(model.getLayerNames().map((name) => model.getLayer(name)))).flatMap((layer) => layer?.listElements() ?? []);
+      const pathOf = (end: string) => elements.find((e) => e.id === end || e.path === end)?.path;
+      const rows = model.relationships.getAll().map((r) => ({ source: pathOf(r.source), predicate: r.predicate, target: pathOf(r.target) })).filter((r) => r.source && r.target);
+      if (rows.length > 0) {
+        const link = this.pick(rows);
+        const note = `${side}-${++this.clock}`;
+        const done = (await does("relationship_delete", link)) && (await does("relationship_add", { ...link, properties: { note } }));
+        order.push(`  changes ${link.source} ${link.predicate} ${link.target} ${note} ${done}`);
+      }
+    }
     if (kind === "unstage") await does("changeset_unstage", { changeset, ...(next() < 0.7 ? { elementId: a } : { source: a }) });
     if (side === "plan" && made.length > 0) this.calls.push(made);
   }

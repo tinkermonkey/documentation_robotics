@@ -579,7 +579,9 @@ export async function misplacedLinks(model: LinkedModel, changes: ReadonlyArray<
       else if (hit) refuse(hit, `the plan removes ${said(hit)}, and in the base that is ${said(now)} now`, { base: triple(now), plan: null });
       else if (now) refuse(now, `the base has ${said(now)}, which the plan does not move along: ${whereabouts(now) || "it would be lost"}`, { base: triple(now), plan: null }, true);
     } else if (plans?.removed) {
-      refuse(plans.removed, `the plan removes ${said(plans.removed)}, and it would be left as ${triple(link)}: ${whereabouts(plans.removed) || "the element is there twice"}`, { base: triple(link), plan: null });
+      const other = [...planned].filter(([made]) => made !== key).flatMap(([, { adds }]) => adds).find((add) => triple(add) === triple(link));
+      const why = whereabouts(plans.removed) || (other ? `the plan makes ${said(other)}, which is not that element's` : "the element is there twice");
+      refuse(plans.removed, `the plan removes ${said(plans.removed)}, and it would be left as ${triple(link)}: ${why}`, { base: triple(link), plan: null });
     } else {
       const is = (other: Link | undefined): other is Link => !!other && triple(other) === triple(link) && linkKey(other) !== key;
       const added = [...planned.values()].flatMap((other) => other.adds).find(is);

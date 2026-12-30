@@ -490,12 +490,19 @@ supposed to confirm it, and git already shows everything that changed.
 
   A link removal doesn't say that it was staged with an element's delete (#2866). When renames onto that id have taken the delete back, and the base has moved the
   element itself, its link removals look meant and the landing is refused, naming the link and the ids: take each removal off with `changeset_unstage`
-  (`source`, `predicate` and `target`, as `changeset_show` lists them; where the plan has added a link there too, that goes first, so repeat the call) and land again, until
-  no refusal names one. For the same reason, unstaging the delete of an element whose id the plan gave away more than
-  once may not bring back a link it had, the base's or the plan's: make it again with `relationship_add`.
+  (`source`, `predicate` and `target`, as the refusal names them) and land again, until no refusal names one. A link the plan made there itself goes
+  with it: make that one again with `relationship_add`. For the same reason, unstaging the delete of an element can take a link removal that was
+  meant along with it, and unstaging the delete of one whose id the plan gave away may not bring back a link it had: read what
+  is left with `changeset_show`, and remove or make the link again.
 
   A link the plan removes and makes again, on an element it moved, is refused too when the base has removed and made that link itself since: both have
-  made it, with other properties. Unstage the plan's, and make it again as it should be.
+  made it, with other properties. The same goes for one the plan removed at two ids of its element. Unstage the plan's rename, both ids in one call
+  (`changeset_unstage` with `changes: [{elementId: <new id>}, {elementId: <old id>}]`), rename the element again, and then change the link.
+
+  Where the model file names a link by the stored ids of its elements, as older versions wrote some, and the plan changes that link, the change stays at the
+  id its element had. If the base moves the element after that, the landing is refused: unstage the link at the id the refusal names, and add it again at the
+  id the element has now. A plan that only removes such a link isn't refused, and the link stays (#2866): once the base's move has landed, unstage the removal
+  and remove the link again.
 
   What is not seen (#2866): a link staged before 0.26.0, or in a changeset an older dr has written to since, says nothing of its elements, so it lands
   on whatever has the id. An element whose model file holds no stored id is known by one made from its path, so two such elements that changed places
@@ -508,7 +515,7 @@ supposed to confirm it, and git already shows everything that changed.
 - A part of a plan (`ids`, `milestone`, `withSourceReference`) takes both halves of a move or neither: the change that puts the element at its
   new id and the one that takes it from the old. A part with one half is refused with the id to add, and `crossing: "include"` brings the other.
   A link that goes along with a moved element is two changes, the removal at its old id and the add at its new one. A part takes both or neither, and
-  `changeset_unstage` keeps the removal, and says so, while the add stays; `leaveStaged` with one of the two is refused (#2866).
+  `leaveStaged` with one of the two is refused (#2866).
 
 - A plan that lands after the slices built from it lands with `onConflict: "keep-base"`
   (`changeset_commit` and `changeset_commit_preview`, parts and `changesets: [...]` included;

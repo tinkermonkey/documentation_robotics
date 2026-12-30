@@ -77,13 +77,12 @@ describe("a staged link says which elements it was made on", () => {
     expect(await links()).toEqual([]);
   });
 
-  it("goes with the change that gave its element the id, when that is unstaged", async () => {
+  it("is refused, naming both elements, once the change that gave its element the id is unstaged", async () => {
     await take(OTHER, THING);
     await w.ok("changeset_unstage", { changeset: "plan", elementId: THING });
-    // The element it replaced is back with the link its delete had taken away.
-    expect(await at(`${THING}::serves::${BUYER}`)).toEqual([]);
-    expect((await land()).isError).toBeFalsy();
-    expect(await w.links("base")).toContain(`thing serves ${BUYER}`);
+    const said = await refusal();
+    expect(said).toContain('"thing"');
+    expect(said).toContain('"other"');
   });
 
   it("deletes an element that took an id with its own link", async () => {
@@ -183,12 +182,13 @@ describe("a landing puts a link between its own elements, or names them", () => 
     };
     beforeEach(() => base(() => add("old")));
 
-    it("changes them by a delete and an add, and takes the add back alone", async () => {
+    it("changes them by a delete and an add, and takes both back in one call", async () => {
       await w.ok("relationship_delete", LINK);
       await add("new");
       expect((await links()).map((c) => c.type)).toEqual(["relationship-delete", "relationship-add"]);
       await w.ok("changeset_unstage", { changeset: "plan", ...LINK });
-      expect((await links()).map((c) => c.type)).toEqual(["relationship-delete"]);
+      expect(await links()).toEqual([]);
+      await w.ok("relationship_delete", LINK);
       await add("new");
       expect((await land()).isError).toBeFalsy();
       expect(await notes()).toEqual([[THIRD, "new"]]);
