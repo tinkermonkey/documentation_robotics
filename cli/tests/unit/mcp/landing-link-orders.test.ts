@@ -579,3 +579,18 @@ describe("a part that takes neither of two swapped elements", () => {
     expect(await rows()).toEqual([[OTHER, SELLER, "third's"], [THING, SELLER, "mine"]]);
   });
 });
+
+it("an element back at its id keeps what the base gave it while the plan had it elsewhere", async () => {
+  await rename(OTHER, SPARE);
+  await rename(THIRD, OTHER);
+  await rename(SPARE, THIRD);
+  await w.ok("changeset_unstage", { elementId: THIRD });
+  await base(() => w.ok("model_update", { id: THIRD, description: "The base's" }));
+  await w.ok("model_delete", { id: THIRD });
+  await rename(OTHER, THIRD);
+  await w.ok("model_update", { id: THIRD, attributePatch: { documentation: "The plan's" } });
+  expect(await land({ ids: [THIRD] })).toBe("landed");
+  clearModelCache();
+  const third = (await (await Model.load(w.rootPath)).getBaseLayer("product"))!.getElement(THIRD)!;
+  expect([third.description, third.attributes?.documentation]).toEqual(["The base's", "The plan's"]);
+});
