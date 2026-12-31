@@ -438,6 +438,9 @@ A changeset is for a change to the model; a change to behavior only, which leave
    reconcile the model with the code: `project_status` keeps counting code drift from that landing.
    A model with none yet counts drift from its last commit, so committing the landed plan resets
    it. `changeset_commit`'s `codeDrift` says which applies.
+   `codeDrift.recordedNotInModel` and `leftUndecided` list what landed as-built records name and nobody
+   settled. Read each in the code: add an element in a new plan; for one that is not, call
+   `codebase_extract` with only `reject: [{card: "<file>#<symbol>", keep: true, reason}]` and commit the rules file.
 
    **When main moves after the landing.** Another PR's landing into the same model files is
    normal while several branches build at once. Merge main into the branch locally (GitHub's merge

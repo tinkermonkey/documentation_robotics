@@ -97,7 +97,7 @@ export const rejectItemSchema = strictItem("A reject[] item", {
           .optional()
           .describe(
             "true: write it as a rule to documentation-robotics/extraction-rules.yaml (commit that file) instead of recording it for this worktree, " +
-              "so other checkouts leave it out too. A card becomes a rule on its file and symbol; files a rule on the pattern (not with except); a relationship a relationship rule."
+              "so other checkouts leave it out too. A card becomes a rule on its file and symbol, which also stops drift listing what a landed as-built record says of it; files a rule on the pattern (not with except); a relationship a relationship rule."
           ),
         reason: z.string().min(1).describe("Why it is not a model element (or relationship), in a few words."),
       });
@@ -340,6 +340,8 @@ export interface FoundReject {
   elementId?: string;
   /** No run showed it as a card: whether its file's text has the symbol (#2378). */
   outsideCards?: "in-file" | "not-found";
+  /** A landed as-built record adds it or left it undecided (#2695): a kept rule on it says so for drift, though its code may be gone. */
+  recorded?: true;
 }
 
 /** What tells whether code no run showed is there, and whose it is (#2378). */
@@ -347,6 +349,8 @@ export interface RejectEvidence {
   /** The live elements (the model's, the extraction changeset's, the plan's) that name a `file#symbol`. */
   owners: (key: string) => string[];
   read: (file: string, symbol: string) => "no-file" | "in-file" | "not-found";
+  /** Whether a landed as-built record adds that symbol of that file, or left it undecided. */
+  recorded?: (file: string, symbol: string) => boolean;
 }
 
 /** `file#symbol`, split at the first `#` (a private method's own `#` stays in the symbol; a test's title may have spaces), or null. */
@@ -448,12 +452,14 @@ export function cardsToReject(
         problems.push({ index: ref.index, item, status: "modelled", message: `${owners.join(", ")} name${owners.length === 1 ? "s" : ""} it: nothing recorded. If it is not an element, model_delete that one (or unstage it) instead` });
         continue;
       }
-      const seen = route ? undefined : evidence.read(named.file, named.symbol);
+      const read = route ? undefined : evidence.read(named.file, named.symbol);
+      const recorded = read !== undefined && read !== "in-file" && !!evidence.recorded?.(named.file, named.symbol);
+      const seen = recorded ? "not-found" : read;
       if (seen === "no-file") {
         problems.push({ index: ref.index, item, status: "unknown", message: `not among the cards or staged symbols of '${changesetName}', and there is no file ${named.file} under the codebase root` });
         continue;
       }
-      found.push({ ...named, ...(route ? { label: "Route" } : {}), reason: ref.reason, index: ref.index, ...(seen ? { outsideCards: seen } : {}) });
+      found.push({ ...named, ...(route ? { label: "Route" } : {}), reason: ref.reason, index: ref.index, ...(seen ? { outsideCards: seen } : {}), ...(recorded ? { recorded } : {}) });
     }
   }
   return { found, problems };

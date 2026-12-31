@@ -14323,6 +14323,44 @@ data-model.objectschema.left-out-symbol:
     created_at: 2026-12-30T20:59:34.922Z
     updated_at: 2026-12-30T20:59:34.922Z
     version: 1
+data-model.objectschema.left-undecided:
+  id: e925ca6a-edc8-430c-9f5f-0a55f054f759
+  path: data-model.objectschema.left-undecided
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: LeftUndecided
+  description: "A symbol a landed plan's as-built record left undecided and nobody settled since (#2695), for the agent to read and decide: the file, the symbol, the plan and the record."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/drift-rule.ts
+        symbol: LeftUndecided
+  metadata:
+    created_at: 2026-12-30T23:22:03.967Z
+    updated_at: 2026-12-30T23:22:03.967Z
+    version: 1
+data-model.objectschema.left-undecided-section:
+  id: 53d027f1-f33a-4abb-ba79-50b0dac552de
+  path: data-model.objectschema.left-undecided-section
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: LeftUndecidedSection
+  description: "codeDrift.leftUndecided in project_status (#2695): how many symbols landed plans' records left undecided, on how many files, and the first ones; the leftUndecided list pages them all."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/project-status-collectors.ts
+        symbol: LeftUndecidedSection
+  metadata:
+    created_at: 2026-12-30T23:29:30.057Z
+    updated_at: 2026-12-30T23:29:30.057Z
+    version: 1
 data-model.objectschema.legacy-farm-entry:
   id: 2ceb9abe-43f1-4bbd-a6fd-9c15894bc3e9
   path: data-model.objectschema.legacy-farm-entry
@@ -17142,6 +17180,25 @@ data-model.objectschema.not-element-decision:
     created_at: 2026-11-20T15:05:47.923Z
     updated_at: 2026-12-28T21:28:19.010Z
     version: 2
+data-model.objectschema.not-element-rule:
+  id: bb97a855-6ddb-4d8b-93f4-e591eb086390
+  path: data-model.objectschema.not-element-rule
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: NotElementRule
+  description: A kept rule that one symbol of one file is not a model element, with when it was decided (#2695).
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/drift-rule.ts
+        symbol: NotElementRule
+  metadata:
+    created_at: 2026-12-30T23:22:03.967Z
+    updated_at: 2026-12-30T23:22:03.967Z
+    version: 1
 data-model.objectschema.not-followed:
   id: e8604211-1e3e-43fa-b974-1ad0b05d16c6
   path: data-model.objectschema.not-followed
@@ -18206,7 +18263,7 @@ data-model.objectschema.plan-coverage:
   type: objectschema
   layer_id: data-model
   name: PlanCoverage
-  description: "A changed file a verified, landed plan covers (#2025, #2447): the plan, and what the agent should check of it."
+  description: "A changed file a verified, landed plan covers (#2025, #2447): the plan, and what the agent should check of it, with whether the record's run read the file as it is now when the record says (#2695)."
   attributes:
     type: object
   source_reference:
@@ -18216,8 +18273,8 @@ data-model.objectschema.plan-coverage:
         symbol: PlanCoverage
   metadata:
     created_at: 2026-12-26T23:24:00.220Z
-    updated_at: 2026-12-28T18:43:04.579Z
-    version: 2
+    updated_at: 2026-12-31T01:05:54.756Z
+    version: 3
 data-model.objectschema.plan-coverage-item:
   id: cde36e3f-a2d3-43f9-adcb-ba07ea4a83f9
   path: data-model.objectschema.plan-coverage-item
@@ -18301,7 +18358,7 @@ data-model.objectschema.plan-record:
   type: objectschema
   layer_id: data-model
   name: PlanRecord
-  description: "A plan's kept as-built record as the drift rule reads it: the plan and the record's name, the code it read, where it landed, the files it names, the elements it adds and deletes, with their locations, and the files it was limited to, outside which its landing covers nothing."
+  description: "A plan's kept as-built record as the drift rule reads it: the plan and the record's name, the code it read, where it landed, when it was last written, the files it names, the elements it adds and deletes, with their locations, the files it was limited to, outside which its landing covers nothing, and what became of the files of its range when it says (#2695)."
   attributes:
     type: object
   source_reference:
@@ -18311,8 +18368,8 @@ data-model.objectschema.plan-record:
         symbol: PlanRecord
   metadata:
     created_at: 2026-12-28T17:32:40.598Z
-    updated_at: 2026-12-29T09:56:10.498Z
-    version: 2
+    updated_at: 2026-12-31T01:05:54.756Z
+    version: 3
 data-model.objectschema.plan-relationships-options:
   id: b0a562ab-693c-4ffb-b46e-d8dca6ca6c60
   path: data-model.objectschema.plan-relationships-options
@@ -20042,6 +20099,25 @@ data-model.objectschema.recorded-element:
     created_at: 2026-12-28T18:38:23.953Z
     updated_at: 2026-12-28T18:38:23.953Z
     version: 1
+data-model.objectschema.recorded-files:
+  id: dc0278b5-9b47-416a-888e-9ae216f87708
+  path: data-model.objectschema.recorded-files
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: RecordedFiles
+  description: "What became of the files of an as-built record's range (#2695), as extraction.json's files keeps it: undecided, each file with the symbols whose cards were left open, that were decided as a type the model's spec version lacks, or that only an element made by hand in the changeset names (a reader passes over those the record or the model has); and notRead, the files the run read nothing from. base, the commit the range starts at (extraction.json's own base), says with the record's codeCommit which files the range has: the others were read and decided. A record without files doesn't say: unknown, never all decided."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/drift-rule.ts
+        symbol: RecordedFiles
+  metadata:
+    created_at: 2026-12-30T23:22:03.967Z
+    updated_at: 2026-12-30T23:22:03.967Z
+    version: 1
 data-model.objectschema.recorded-not-in-model:
   id: a0d1f707-f6cb-4481-ab82-84b22293ca2a
   path: data-model.objectschema.recorded-not-in-model
@@ -20049,7 +20125,7 @@ data-model.objectschema.recorded-not-in-model:
   type: objectschema
   layer_id: data-model
   name: RecordedNotInModel
-  description: "An element a plan's as-built record adds on a file that never reached the model (#2623), for the agent to read: its id, the file, the plan and the record. symbolNotFound says the file's text no longer has its symbol, historyNotRead that git could not say whether the model had it; one marked either way is listed and doesn't hold back the file's credit."
+  description: "An element a plan's as-built record adds on a file that never reached the model (#2623), for the agent to read: its id, the file, its symbols there, the plan and the record. symbolNotFound says the file's text no longer has its symbol, historyNotRead that git could not say whether the model had it; one marked either way is listed and doesn't hold back the file's credit."
   attributes:
     type: object
   source_reference:
@@ -20059,8 +20135,8 @@ data-model.objectschema.recorded-not-in-model:
         symbol: RecordedNotInModel
   metadata:
     created_at: 2026-12-28T17:32:40.598Z
-    updated_at: 2026-12-28T17:32:40.598Z
-    version: 1
+    updated_at: 2026-12-31T01:05:54.756Z
+    version: 2
 data-model.objectschema.recorded-not-in-model-section:
   id: b358a752-ed30-478e-b7bc-6e670b0b0fba
   path: data-model.objectschema.recorded-not-in-model-section
@@ -20125,7 +20201,7 @@ data-model.objectschema.records-coverage:
   type: objectschema
   layer_id: data-model
   name: RecordsCoverage
-  description: "What the kept as-built records cover of the changed files: the covered files, each with its plan and what to check of it; the files a plan reached but no longer covers, with their landing points; and the recorded elements not in the model (#2623)."
+  description: "What the kept as-built records cover of the changed files: the covered files, each with its plan and what to check of it; the files a plan reached but no longer covers, with their landing points; the recorded elements not in the model (#2623); and the symbols left undecided (#2695)."
   attributes:
     type: object
   source_reference:
@@ -20135,8 +20211,8 @@ data-model.objectschema.records-coverage:
         symbol: RecordsCoverage
   metadata:
     created_at: 2026-12-28T18:38:23.953Z
-    updated_at: 2026-12-28T18:38:23.953Z
-    version: 1
+    updated_at: 2026-12-31T01:05:54.756Z
+    version: 2
 data-model.objectschema.reference:
   id: 97fdc6d8-d6e8-47ff-9462-3c31a32ae89d
   path: data-model.objectschema.reference

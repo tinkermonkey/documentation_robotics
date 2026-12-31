@@ -481,14 +481,14 @@ motivation.requirement.a-plan-is-credited-only-for-what-reached-the-model:
   type: requirement
   layer_id: motivation
   name: A plan is credited only for what reached the model
-  description: Drift credits a file to a verified, landed plan only when every element the plan's as-built record adds on it reached the model (#2623). An element is accounted for when the model has it, a landed record deletes it, a commit took it out of the model again, or another element that is new at its source location since the baseline stands for it (a rename or a merge of two). One that isn't, such as one a merge lost, holds the file's credit back while its symbol is still in the file. It is listed either way for the agent to read, also when its symbol is not found or git could not say, and neither of those holds the credit back. The commits the landing reconciled stay out of the count. A file the plan read and found nothing to add on stays credited.
+  description: Drift credits a file to a verified, landed plan only when every element the plan's as-built record adds on it reached the model (#2623). An element is accounted for when the model has it, a landed record deletes it, a commit took it out of the model again, another element that is new at its source location since the baseline stands for it (a rename or a merge of two), or a kept rule decided since the record was written says every symbol it names is not an element (#2695). One that isn't, such as one a merge lost, holds the file's credit back while its symbol is still in the file. It is listed either way for the agent to read, also when its symbol is not found or git could not say, and neither of those holds the credit back. The commits the landing reconciled stay out of the count. A file the plan read and found nothing to add on stays credited, unless the record left symbols on it undecided that nothing settled since (#2695).
   attributes:
     requirementType: functional
     priority: high
   metadata:
     created_at: 2026-12-28T17:32:40.598Z
-    updated_at: 2026-12-28T17:32:40.598Z
-    version: 1
+    updated_at: 2026-12-31T01:05:54.809Z
+    version: 2
 motivation.requirement.a-plan-landing-after-its-slices-keeps-what-they-landed:
   id: ab5a9ae2-5399-4b65-8970-9b2c62cada69
   path: motivation.requirement.a-plan-landing-after-its-slices-keeps-what-they-landed
@@ -1038,14 +1038,14 @@ motivation.requirement.drift-counts-only-what-is-unreconciled:
   type: requirement
   layer_id: motivation
   name: Drift counts only what is unreconciled
-  description: Code drift (project_status's codeDrift and the PR model check) counts only what no reconcile and no verified, landed plan accounts for (#2447). A file a verified, landed plan's kept as-built record names or its landing brought in is covered from the commit the plan landed in, unless an element the record adds on it never reached the model (#2623). A change that only moves a package or plugin manifest's version is not drift (#2624). The commit count counts only commits that changed a file drift still counts. Covered files are listed for the agent to check, never hidden.
+  description: Code drift (project_status's codeDrift and the PR model check) counts only what no reconcile and no verified, landed plan accounts for (#2447). A file a verified, landed plan's kept as-built record names or its landing brought in is covered from the commit the plan landed in, unless an element the record adds on it never reached the model (#2623) or the record left symbols on it undecided that nothing settled since (#2695). A change that only moves a package or plugin manifest's version is not drift (#2624). The commit count counts only commits that changed a file drift still counts. Covered files are listed for the agent to check, never hidden, and say whether the run read them when the record says.
   attributes:
     requirementType: functional
     priority: high
   metadata:
     created_at: 2026-12-23T16:59:35.945Z
-    updated_at: 2026-12-28T18:43:04.489Z
-    version: 2
+    updated_at: 2026-12-31T01:05:54.756Z
+    version: 3
 motivation.requirement.drift-is-known-before-landing:
   id: 6d3aed99-7cba-451a-8a2d-11515b661066
   path: motivation.requirement.drift-is-known-before-landing

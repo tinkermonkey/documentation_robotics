@@ -5,7 +5,7 @@
  */
 
 import { readDecisionsText, writeDecisionsText } from "../../core/extraction-decisions.js";
-import { writeExtractionSummary } from "../../core/extraction-summary.js";
+import { readExtractionSummary, writeExtractionSummary } from "../../core/extraction-summary.js";
 import { projectRulesPath } from "../../analyzers/project-rules.js";
 import { readFile, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -13,6 +13,9 @@ import { type IncrementalBasis } from "./codebase-extract-incremental.js";
 import { type CodeHashes } from "../../analyzers/cards/code-hash.js";
 import { decisionKey, type UndecidedCard } from "../../analyzers/extraction-plan.js";
 import { Changeset, type ChangeOrigin, type StagedChange } from "../../core/changeset.js";
+import { StagedChangesetStorage } from "../../core/staged-changeset-storage.js";
+import type { SourceReference } from "../../types/source-reference.js";
+import { normFile } from "../../analyzers/triage.js";
 import { ChangesetGraph } from "../../core/changeset-graph.js";
 import { stagedRelationshipTriple } from "../../core/relationship-staging.js";
 import type { Model } from "../../core/model.js";
@@ -233,11 +236,33 @@ export function extractDir(projectRoot: string): string {
 
 /**
  * Writes a changeset's extraction record (`.dr/`, ignored by git) and, beside the changeset itself,
- * the small summary of it that travels with the changeset (core/extraction-summary.ts, #1431).
+ * the small summary of it that travels with the changeset (core/extraction-summary.ts, #1431). `ran`: the record is a
+ * run's own, whose cards and lists say what became of the range's files (#2695).
  */
-export async function writeCardsRecord(projectRoot: string, changesetId: string, record: StoredCards): Promise<void> {
+export async function writeCardsRecord(projectRoot: string, changesetId: string, record: StoredCards, options: Parameters<typeof writeExtractionSummary>[2] = {}): Promise<void> {
   await atomicWrite(cardsPath(projectRoot, changesetId), JSON.stringify(record));
-  await writeExtractionSummary(projectRoot, record);
+  await writeExtractionSummary(projectRoot, record, options);
+}
+
+/**
+ * The symbols ({@link decisionKey}) the landed as-built records add or left undecided (#2695): what drift can list, so what a
+ * kept `reject` may write a rule for when the code is gone.
+ */
+export async function symbolsOfLandedRecords(projectRoot: string): Promise<Set<string>> {
+  const out = new Set<string>();
+  const { changesets } = await new StagedChangesetStorage(projectRoot).listWithProblems();
+  for (const record of changesets) {
+    if (record.status !== "recorded" || !record.id) continue;
+    for (const change of record.changes) {
+      if (change.type !== "add") continue;
+      const source = (change.after as { source_reference?: SourceReference } | undefined)?.source_reference;
+      for (const { file, symbol } of source?.locations ?? []) if (symbol) out.add(decisionKey(normFile(file), symbol));
+    }
+    for (const { file, symbols } of (await readExtractionSummary(projectRoot, record.id))?.files?.undecided ?? []) {
+      for (const symbol of symbols) out.add(decisionKey(file, symbol));
+    }
+  }
+  return out;
 }
 
 export function cardsPath(projectRoot: string, changesetId: string): string {

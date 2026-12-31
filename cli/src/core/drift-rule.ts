@@ -205,6 +205,100 @@ export interface PlanRecord {
   adds: RecordedElement[];
   /** The elements it deletes. */
   deletes: string[];
+  /** When the record was last written (its `modified`): a kept rule judges it only when decided since. */
+  modified?: string;
+  /** What became of the files of its range (recordedFiles); absent when the record doesn't say. */
+  files?: RecordedFiles;
+}
+
+/**
+ * What a record says became of the files of its range (#2695), as extraction.json's `files` holds it. The range's other
+ * files were read and every card on them decided. A record without it doesn't say: unknown, never all decided.
+ */
+export interface RecordedFiles {
+  /** The files with cards the run left open, each with their symbols. */
+  undecided: Array<{ file: string; symbols: string[] }>;
+  /** The files the run read nothing from. */
+  notRead: string[];
+  /** The commit the range starts at (extraction.json's `base`): with the record's codeCommit, it says which files the range has. */
+  base?: string;
+}
+
+/** What a record's extraction.json says of its range's files; undefined when it says nothing (an older record) or can't be read. */
+export function recordedFiles(json: string | undefined): RecordedFiles | undefined {
+  if (!json) return undefined;
+  try {
+    const { files, base } = JSON.parse(json) as { files?: Partial<RecordedFiles>; base?: unknown };
+    if (!Array.isArray(files?.undecided) || !Array.isArray(files.notRead)) return undefined;
+    return {
+      undecided: files.undecided.filter((entry) => typeof entry?.file === "string" && Array.isArray(entry.symbols)),
+      notRead: files.notRead,
+      ...(typeof base === "string" && /^[0-9a-f]{7,40}$/.test(base) ? { base } : {}),
+    };
+  } catch {
+    return undefined;
+  }
+}
+
+/** A kept rule that one symbol of one file is not an element (#2695), and when that was decided. */
+export interface NotElementRule {
+  file: string;
+  symbol: string;
+  at: string;
+}
+
+/**
+ * The rules of extraction-rules.yaml that say exactly one symbol of one file is not an element, as `reject` with
+ * `keep: true` writes them, read without a parser (the CI script has nothing installed). A rule with any other condition,
+ * an undated one, or one written in another YAML form is left out by both readers: what it covers stays listed.
+ */
+export function notElementRules(yaml: string | undefined): NotElementRule[] {
+  const out: NotElementRule[] = [];
+  const text = (yaml ?? "").replace(/\r\n/g, "\n");
+  // The rules are the list's own items: a deeper "- " is a list in a rule, or a line of its reason.
+  const [, list = "", item = ""] = /^rules:[^\n]*\n((?: *(?:#[^\n]*)?\n)*( *)- [\s\S]*)/m.exec(text) ?? [];
+  for (const rule of list.split(new RegExp(`^(?=${item}- )`, "m")).filter((part) => part.startsWith(`${item}- `))) {
+    const fields = new Map<string, string | undefined>();
+    const lines = rule.replace("-", " ").split("\n");
+    const indentOf = (line: string) => /^ */.exec(line)![0].length;
+    const top = indentOf(lines[0]);
+    let section = "";
+    for (let i = 0; i < lines.length; i++) {
+      if (!lines[i].trim() || /^ *#/.test(lines[i])) continue;
+      const indent = indentOf(lines[i]);
+      if (indent < top) break; // past the list
+      const [, key = lines[i], value] = /^ *([A-Za-z0-9]+):(?: +(\S.*))?$/.exec(lines[i]) ?? [];
+      if (indent === top) section = key;
+      const name = indent === top ? key : `${section}.${key}`;
+      if (value === undefined) {
+        fields.set(name, undefined);
+        continue;
+      }
+      const scalar = [/^["']/.test(value) ? value : value.replace(/ +#.*$/, "")];
+      while (i + 1 < lines.length && lines[i + 1].trim() && indentOf(lines[i + 1]) > indent) scalar.push(lines[++i]);
+      fields.set(name, yamlScalar(scalar));
+    }
+    const where = [...fields.keys()].filter((name) => name.startsWith("where."));
+    const [file, symbol, at] = [fields.get("where.file"), exactSymbol(fields.get("where.symbol")), fields.get("decided.at")];
+    if (fields.get("as") === "none" && where.length === 2 && file && symbol && /^\d{4}-\d\d-\d\d/.test(at ?? "")) out.push({ file, symbol, at: at! });
+  }
+  return out;
+}
+
+/** The symbol a pattern matches when it matches only that one (`^Class\\.method$`); undefined for any other pattern. */
+function exactSymbol(pattern: string | undefined): string | undefined {
+  const inner = /^\^(.+)\$$/s.exec(pattern ?? "")?.[1];
+  if (!inner || /[.*+?^${}()|[\]\\]/.test(inner.replace(/\\[^A-Za-z0-9]/g, ""))) return undefined;
+  return inner.replace(/\\(.)/gs, "$1");
+}
+
+/**
+ * Whether a kept rule, decided since the record was written, says the symbol is not an element. A later record that names
+ * the symbol again was made knowing the code as it is then, so it wins over the rule and the symbol is listed.
+ */
+function judgedSince(rules: readonly NotElementRule[], record: PlanRecord, file: string, symbol: string | undefined): boolean {
+  const written = Date.parse(record.modified ?? "");
+  return rules.some((rule) => rule.file === file && rule.symbol === symbol && Date.parse(rule.at) >= written);
 }
 
 /** What the rule asks of the model: its element ids, and the ids at each source location (sourceKey). */
@@ -232,6 +326,19 @@ export function sourceKey(file: string, symbol?: string): string {
   return `${file}#${symbol ?? ""}`;
 }
 
+/** A route's key with its parameters unnamed and no trailing slash, as core/code-matcher.ts routeKey reads it (this file imports nothing); null for no route. */
+function routeSource(key: string): string | null {
+  const route = /^(.*?#[A-Z]+) (\/\S*)$/.exec(key);
+  return route && `${route[1]} ${route[2].replace(/\{[^}]*\}|:[A-Za-z_]\w*/g, "{}").replace(/\/+$/, "") || "/"}`;
+}
+
+/** Whether a source is there; a route also under another spelling: a card says `GET /a/{id}` where an element says `GET /a/:id`. */
+function hasSource(sources: ReadonlyMap<string, unknown>, key: string): boolean {
+  if (sources.has(key)) return true;
+  const route = routeSource(key);
+  return route !== null && [...sources.keys()].some((source) => routeSource(source) === route);
+}
+
 /** A changed file a verified, landed plan covers (#2025, #2447): the plan, and what the agent should check of it. */
 export interface PlanCoverage {
   plan: string;
@@ -239,12 +346,24 @@ export interface PlanCoverage {
   changedAfterRead: boolean;
   /** The plan's range changed it but its record names no element on it: the elements sourced there are leads to check. */
   rangeOnly: boolean;
+  /** Whether the record's run read the file as it is now (#2695): with rangeOnly, true is "read, adds nothing" and false "nobody read it". Absent when the record doesn't say. */
+  read?: boolean;
+}
+
+/** A symbol a landed plan's as-built record left undecided (#2695), for the agent to read and decide. */
+export interface LeftUndecided {
+  file: string;
+  symbol: string;
+  plan: string;
+  record: string;
 }
 
 /** An element a plan's as-built record adds on a file, that never reached the model (#2623), for the agent to read. */
 export interface RecordedNotInModel {
   id: string;
   file: string;
+  /** The symbols of the file the record gives it: what a kept `reject` names when it is not an element (#2695). Absent when it names the whole file. */
+  symbols?: string[];
   plan: string;
   record: string;
   /** The file's text no longer has the element's symbol by name: it is listed, and doesn't hold back the file's credit. */
@@ -258,6 +377,15 @@ export interface RecordsCoverage {
   /** A file a plan reached but no longer covers, to the landing points that reconciled it through (reconciledThrough). */
   reached: Map<string, string[]>;
   recordedNotInModel: RecordedNotInModel[];
+  leftUndecided: LeftUndecided[];
+}
+
+/** Where the rule measures, and the kept rules that say what is not an element. */
+export interface DriftOptions {
+  modelDir: string;
+  from: string;
+  head: string;
+  notElements?: readonly NotElementRule[];
 }
 
 /**
@@ -368,12 +496,12 @@ async function locationsAt(git: DriftGit, ids: string[], commit: string, modelDi
   return out;
 }
 
-/** The elements landed records add that never reached the model (#2623), one entry per file each names. */
+/** The elements landed records add that never reached the model (#2623), one entry per file each names, less those a kept rule decided since are none (#2695). */
 export async function elementsNotInModel(
   git: DriftGit,
   records: readonly PlanRecord[],
   model: ModelIndex,
-  options: { modelDir: string; from: string; head: string }
+  options: DriftOptions
 ): Promise<RecordedNotInModel[]> {
   const deleted = new Set(records.flatMap((record) => (record.landing ? record.deletes : [])));
   // For each element the model lacks, the elements it has for the same code: this one renamed, or merged into it, unless
@@ -384,6 +512,7 @@ export async function elementsNotInModel(
     const recorded = indexModel(record.adds);
     for (const element of record.adds) {
       if (element.locations.length === 0 || model.ids.has(element.id) || deleted.has(element.id)) continue;
+      if (element.locations.every((at) => judgedSince(options.notElements ?? [], record, at.file, at.symbol))) continue;
       const others = element.locations.flatMap((at) => {
         const key = sourceKey(at.file, at.symbol);
         return [...(model.sources.get(key) ?? [])].filter((id) => !recorded.sources.get(key)?.has(id)).map((id) => ({ id, at }));
@@ -411,9 +540,11 @@ export async function elementsNotInModel(
       seen.add(file);
       if (!texts.has(file)) texts.set(file, await git(["show", `${options.head}:${file}`]));
       const found = element.locations.some((l) => l.file === file && hasSymbol(texts.get(file), l.symbol));
+      const symbols = [...new Set(element.locations.flatMap((l) => (l.file === file && l.symbol ? [l.symbol] : [])))];
       entries.push({
         id: element.id,
         file,
+        ...(symbols.length > 0 ? { symbols } : {}),
         plan: record.plan,
         record: record.name,
         ...(found ? {} : { symbolNotFound: true as const }),
@@ -430,20 +561,53 @@ export function filesNotCredited(entries: Iterable<RecordedNotInModel>): Set<str
 }
 
 /**
+ * The symbols landed records left undecided (#2695) that nothing settled since: not an element's in the model, not one the
+ * record itself adds (elementsNotInModel says those), not judged by a kept rule since, and still in the code when the file
+ * changed after the read.
+ */
+async function symbolsLeftUndecided(git: DriftGit, records: readonly PlanRecord[], model: ModelIndex, options: DriftOptions): Promise<LeftUndecided[]> {
+  const out = new Map<string, LeftUndecided>();
+  for (const record of records) {
+    if (!record.landing) continue; // landed before the count's start: the baseline accounts for it
+    if (!record.files?.undecided.length) continue;
+    const added = indexModel(record.adds).sources;
+    // Undefined when the clone lacks the commit the record read (a squash merge leaves it out): any file may differ then.
+    const changed = (await git(["diff", "--name-only", "--no-renames", "-z", record.codeCommit, options.head, "--"]))?.split("\0");
+    for (const { file, symbols } of record.files.undecided) {
+      if (record.limitedTo && !record.limitedTo.has(file)) continue;
+      let left = symbols.filter((symbol) => {
+        const key = sourceKey(file, symbol);
+        return !hasSource(model.sources, key) && !hasSource(added, key) && !judgedSince(options.notElements ?? [], record, file, symbol);
+      });
+      if (left.length > 0 && (!changed || changed.includes(file))) {
+        const text = await git(["show", `${options.head}:${file}`]);
+        const gone = text === undefined && (await git(["ls-tree", "--name-only", options.head, "--", file])) === "";
+        // A test's title or a route is not always in the text as it is written, so one not found there is still listed.
+        left = left.filter((symbol) => !gone && (text === undefined || /\s/.test(symbol) || hasSymbol(text, symbol)));
+      }
+      for (const symbol of left) {
+        const key = sourceKey(file, symbol);
+        if (!out.has(key)) out.set(key, { file, symbol, plan: record.plan, record: record.name });
+      }
+    }
+  }
+  return [...out.values()];
+}
+
+/**
  * What the records cover of the changed `files`, measured at `head`: the rule above, for each record in turn. A file
- * with a recorded element still in its code and not in the model is reached, never covered, whichever plan reached it.
+ * with a recorded element still in its code and not in the model, or with symbols a record left undecided, is reached,
+ * never covered, whichever plan reached it.
  */
 export async function coveredByRecords(
   git: DriftGit,
   records: readonly PlanRecord[],
   files: Iterable<string>,
   model: ModelIndex,
-  options: { modelDir: string; from: string; head: string }
+  options: DriftOptions
 ): Promise<RecordsCoverage> {
   const covered = new Map<string, PlanCoverage>();
   const reached = new Map<string, string[]>();
-  const recordedNotInModel = await elementsNotInModel(git, records, model, options);
-  const held = filesNotCredited(recordedNotInModel);
   const wanted = [...files];
   const diff = async (from: string, to: string, paths: string[] = []) => {
     const out = await git(["diff", "--name-only", "--no-renames", "-z", from, to, "--", ...paths]);
@@ -451,7 +615,11 @@ export async function coveredByRecords(
   };
   // One order for both readers, whichever way each lists its records: they name the same plan for a file.
   const ordered = [...records].sort((a, b) => (`${a.plan}\0${a.name}\0${a.codeCommit}` < `${b.plan}\0${b.name}\0${b.codeCommit}` ? -1 : 1));
-  const toCheck = (c: PlanCoverage) => Number(c.rangeOnly) * 2 + Number(c.changedAfterRead);
+  const recordedNotInModel = await elementsNotInModel(git, ordered, model, options);
+  const leftUndecided = await symbolsLeftUndecided(git, ordered, model, options);
+  const held = filesNotCredited(recordedNotInModel);
+  for (const { file } of leftUndecided) held.add(file);
+  const toCheck = (c: PlanCoverage) => Number(c.rangeOnly) * 4 + Number(c.changedAfterRead) * 2 + Number(c.read === false);
   for (const record of ordered) {
     const { landing, limitedTo } = record;
     const within = (set: ReadonlySet<string>) => (limitedTo ? new Set([...set].filter((f) => limitedTo.has(f))) : set);
@@ -462,18 +630,22 @@ export async function coveredByRecords(
     if (candidates.length === 0) continue;
     const sinceRead = await diff(record.codeCommit, options.head, candidates);
     const sinceLanding = landing ? await diff(landing, options.head, candidates) : undefined;
+    // The files the record's own range has: of the others, its landing may have brought in, it says nothing.
+    const ranged = record.files?.base ? await diff(record.files.base, record.codeCommit, candidates) : undefined;
+    const notRead = new Set(record.files?.notRead);
     for (const file of candidates) {
       const covers = held.has(file) ? undefined : planCovers(file, { named, range, sinceRead, sinceLanding });
       const known = covered.get(file);
       if (covers) {
         // The plan that says most of the file: one that names it, read as it is now, before one whose landing brought it in.
-        const coverage = { plan: record.plan, ...covers };
+        const says = !!ranged?.has(file) && !!sinceRead && !sinceRead.has(file);
+        const coverage = { plan: record.plan, ...covers, ...(says ? { read: !notRead.has(file) } : {}) };
         if (!known || toCheck(coverage) < toCheck(known)) covered.set(file, coverage);
       } else if (landing) reached.set(file, [...(reached.get(file) ?? []), landing]);
     }
   }
   for (const file of covered.keys()) reached.delete(file);
-  return { covered, reached, recordedNotInModel };
+  return { covered, reached, recordedNotInModel, leftUndecided };
 }
 
 /**

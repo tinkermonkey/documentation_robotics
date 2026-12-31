@@ -8,11 +8,14 @@ import { mkdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Model } from "../../../src/core/model.js";
+import { notElementRules } from "../../../src/core/drift-rule.js";
+import { readExtractionSummary } from "../../../src/core/extraction-summary.js";
 import { StagingAreaManager } from "../../../src/core/staging-area.js";
 import { clearModelCache } from "../../../src/mcp/tools/shared.js";
 import { modelAddHandler } from "../../../src/mcp/tools/model-add.js";
 import { modelUpdateHandler } from "../../../src/mcp/tools/model-update.js";
 import { changesetActivateHandler, changesetCreateHandler } from "../../../src/mcp/tools/changeset-lifecycle.js";
+import { modelDeleteHandler } from "../../../src/mcp/tools/model-delete.js";
 import { codebaseExtractTool, createCodebaseExtractHandler } from "../../../src/mcp/tools/codebase-extract.js";
 import type { CodebaseToolDeps } from "../../../src/mcp/tools/codebase-shared.js";
 import { loadProjectRules } from "../../../src/analyzers/project-rules.js";
@@ -24,6 +27,9 @@ import type { CodeChangesResult } from "../../../src/analyzers/code-changes.js";
 import { CONFIG, P, fakeGraph, type FakeNode, type FakeProject } from "../../helpers/fake-cbm-graph.js";
 
 const HEAD = "1111111111111111111111111111111111111111";
+/** A later commit: `headNow` is what the harness's git says HEAD is. */
+const LATER = "2222222222222222222222222222222222222222";
+let headNow = HEAD;
 const META = { git_head: HEAD, timestamp: "2026-11-20T12:00:00.000Z", node_count: 120, edge_count: 340 };
 const SLOW = 120_000;
 
@@ -93,7 +99,7 @@ function harness(p: FakeProject = project()): Harness {
     spawn,
     drCommand: { command: "/usr/bin/node", args: ["/opt/dr/dist/cli.js"] },
     isAlive: () => true,
-    gitHead: () => HEAD,
+    gitHead: () => headNow,
     codeChanges: async () => {
       if (!h.changes.value) throw new Error("no changes configured");
       return h.changes.value;
@@ -105,6 +111,7 @@ function harness(p: FakeProject = project()): Harness {
 let rootPath: string;
 
 beforeEach(async () => {
+  headNow = HEAD;
   clearModelCache();
   const dir = join(tmpdir(), `dr-mcp-triage-${Date.now()}-${Math.random().toString(36).slice(2)}`);
   await mkdir(dir, { recursive: true });
@@ -143,6 +150,11 @@ const write = async (file: string, text: string) => {
   await mkdir(join(rootPath, file, ".."), { recursive: true });
   await writeFile(join(rootPath, file), text);
 };
+/** The since run's own changeset. */
+async function asBuilt() {
+  clearModelCache();
+  return (await new StagingAreaManager(rootPath, await Model.load(rootPath)).list()).find((c) => c.name === "as-built")!;
+}
 /** A staged plan with one element, left active. */
 async function planWith(element: Record<string, unknown>): Promise<void> {
   ok(await changesetCreateHandler({ name: "the-plan", description: "A change.", rootPath }));
@@ -413,6 +425,32 @@ describe("codebase_extract: rejecting code no run showed (#2378)", () => {
     expect(await notElements()).toEqual(["src/lib/date.ts#formatDate"]);
   }, SLOW);
 
+  it("keeps the rule for a symbol a landed record names, though its code or its file is gone (#2695)", async () => {
+    await write("src/lib/date.ts", "export class Dates { format() {} }\n");
+    const handler = await since();
+    ok(await handler({ since: "main", changeset: "as-built", decide: [{ card: `${PLAN}#buildPlan`, as: FUNCTION, reason: "it plans" }], rootPath } as any));
+    const id = (await asBuilt()).id!;
+    const dir = join(rootPath, "documentation-robotics", "changesets", id);
+    const reject = ["src/lib/date.ts#formatDate", "src/lib/gone.ts#parseDate", "src/lib/gone.ts#other"].map((card) => ({ card, reason: "a helper", keep: true }));
+    const judge = async () => ok(await handler({ verbose: true, reject, rootPath } as any)).reject.results.map((r: any) => [r.status, r.notKept !== undefined]);
+    const summary = JSON.parse(await readFile(join(dir, "extraction.json"), "utf-8"));
+    summary.files.undecided = [{ file: "src/lib/date.ts", symbols: ["formatDate"] }, { file: "src/lib/gone.ts", symbols: ["parseDate"] }];
+    const leave = () => writeFile(join(dir, "extraction.json"), JSON.stringify(summary));
+    await leave();
+    // Not landed: only this run knows of them.
+    expect(await judge()).toEqual([["recorded", true], ["unknown", false], ["unknown", false]]);
+    await leave();
+    const metadata = join(dir, "metadata.yaml");
+    await writeFile(metadata, (await readFile(metadata, "utf-8")).replace(/^status: .*$/m, "status: recorded"));
+    clearModelCache();
+    ok(await handler({ clearRejected: ["src/lib/date.ts#formatDate"], rootPath } as any));
+    expect(await judge()).toEqual([["kept", false], ["kept", false], ["unknown", false]]);
+    expect(notElementRules(await readFile(join(rootPath, "documentation-robotics", "extraction-rules.yaml"), "utf-8")).map((r) => `${r.file}#${r.symbol}`)).toEqual([
+      "src/lib/date.ts#formatDate",
+      "src/lib/gone.ts#parseDate",
+    ]);
+  }, SLOW);
+
   it("records nothing for code an element of the model or of the plan names", async () => {
     ok(await modelAddHandler({ rootPath, layer: "application", type: "applicationfunction", name: "Format Date", sourceFile: "src/lib/date.ts", sourceSymbol: "formatDate", sourceProvenance: "extracted" } as any));
     clearModelCache();
@@ -433,6 +471,176 @@ describe("codebase_extract: rejecting code no run showed (#2378)", () => {
     expect(again.notElements.inRange).toEqual({ total: 5, rejected: 5, unstaged: 0, more: expect.stringContaining('list: "notElementsInRange"') });
     expect(again.message).toContain("5 symbol(s) the range changed are left out");
     expect(again.message).toContain("clearRejected");
+  }, SLOW);
+});
+
+describe("codebase_extract: what the committed record says became of the range's files (#2695)", () => {
+  const filesOf = async () => {
+    const id = (await asBuilt()).id!;
+    return (await readExtractionSummary(rootPath, id))?.files;
+  };
+  const OPEN = [{ file: PLAN, symbols: ["PlanOptions", "applyPlan", "pluralize", "tally"] }];
+  const range = (h = harness()) => {
+    h.changes.value = inRange(PLAN, "src/app/empty.ts");
+    return handlerOf(h);
+  };
+  // A run that stages nothing makes no changeset, so nothing is committed for it.
+  const RUN = { since: "main", changeset: "as-built", intent: "as built", decide: [{ card: `${PLAN}#buildPlan`, as: FUNCTION, reason: "it plans" }] };
+
+  it("names the symbols left open and the files not read, and follows a decision made without a run", async () => {
+    const handler = range();
+    ok(await handler({ ...RUN, rootPath } as any));
+    expect(await filesOf()).toEqual({ undecided: OPEN, notRead: ["src/app/empty.ts"] });
+    const reject = [{ card: `${PLAN}#tally`, reason: "a helper" }, { card: `${PLAN}#pluralize`, reason: "a helper", keep: true }];
+    ok(await handler({ preview: true, reject, rootPath } as any));
+    expect((await filesOf())?.undecided).toEqual(OPEN);
+    ok(await handler({ reject, rootPath } as any));
+    expect((await filesOf())?.undecided).toEqual([{ file: PLAN, symbols: ["PlanOptions", "applyPlan"] }]);
+    ok(await handler({ ...RUN, confirm: true, decide: [{ where: { files: PLAN }, as: "none", reason: "helpers" }], rootPath } as any));
+    // Both lists are there when nothing is left: decided is not the same as unknown.
+    expect(await filesOf()).toEqual({ undecided: [], notRead: ["src/app/empty.ts"] });
+  }, SLOW);
+
+  it("says nothing once a decision is cleared, until the next run", async () => {
+    const handler = range();
+    ok(await handler({ ...RUN, rootPath } as any));
+    ok(await handler({ reject: [{ card: `${PLAN}#tally`, reason: "a helper" }], rootPath } as any));
+    ok(await handler({ clearRejected: [`${PLAN}#tally`], rootPath } as any));
+    expect(await filesOf()).toBeUndefined();
+    ok(await handler({ ...RUN, rootPath } as any));
+    expect((await filesOf())?.undecided).toEqual(OPEN);
+  }, SLOW);
+
+  /** The branch gets another commit, indexed. */
+  const move = async (h: ReturnType<typeof harness>) => {
+    headNow = LATER;
+    await writeIndexMeta({ ...META, git_head: LATER }, rootPath, "cbm");
+    h.changes.value = { ...(h.changes.value as any), head: LATER };
+  };
+
+  it("forgets it too when the cleared decision is not this call's changeset's", async () => {
+    const all = ["tally", "pluralize", "PlanOptions", "applyPlan"].map((s) => ({ card: `${PLAN}#${s}`, reason: "a helper" }));
+    const h = harness();
+    const handler = range(h);
+    ok(await handler({ ...RUN, rootPath } as any));
+    ok(await handler({ reject: all, rootPath } as any));
+    expect((await filesOf())?.undecided).toEqual([]);
+    await move(h);
+    ok(await handler({ clearRejected: [`${PLAN}#tally`], rootPath } as any));
+    expect(await filesOf()).toBeUndefined();
+  }, SLOW);
+
+  it("stays unknown after a clear until a run reads the whole range again", async () => {
+    const h = harness();
+    h.changes.value = inRange(PLAN, REPORT);
+    const handler = handlerOf(h);
+    // Decided in the run, so the record holds no card for it that a narrower run could carry.
+    ok(await handler({ ...RUN, decide: [...RUN.decide, { card: `${PLAN}#tally`, as: "none", reason: "a helper" }], rootPath } as any));
+    ok(await handler({ clearRejected: [`${PLAN}#tally`], rootPath } as any));
+    ok(await handler({ since: "main", changeset: "as-built", files: [REPORT], rootPath } as any));
+    expect(await filesOf()).toBeUndefined();
+    ok(await handler({ since: "main", changeset: "as-built", rootPath } as any));
+    expect((await filesOf())?.undecided.find((e) => e.file === PLAN)?.symbols).toContain("tally");
+  }, SLOW);
+
+  it("is unknown after a pass over fewer layers, and after a kept rule is replaced", async () => {
+    const h = harness();
+    h.changes.value = inRange(PLAN, REPORT);
+    const handler = handlerOf(h);
+    const keep = (file: string) => ({ where: { files: file, visibility: "local" }, as: "none", reason: "helpers", keep: true, name: "helpers" });
+    ok(await handler({ ...RUN, confirm: true, decide: [...RUN.decide, keep(PLAN)], rootPath } as any));
+    expect((await filesOf())?.undecided[0].symbols).toEqual(["PlanOptions", "applyPlan"]);
+    // The rule now decides the other file, so nothing decides this one's helpers.
+    ok(await handler({ since: "main", changeset: "as-built", files: [REPORT], confirm: true, decide: [keep(REPORT)], rootPath } as any));
+    expect(await filesOf()).toBeUndefined();
+    ok(await handler({ since: "main", changeset: "as-built", rootPath } as any));
+    expect((await filesOf())?.undecided[0].symbols).toEqual(OPEN[0].symbols);
+    await move(h);
+    h.project.nodes.push(fn(PLAN, "brandNew", 50));
+    ok(await handler({ since: "main", changeset: "as-built", files: [REPORT], rootPath } as any));
+    expect((await filesOf())?.notRead).toEqual([PLAN]);
+    // It reads every file, and makes no card for the new function.
+    ok(await handler({ since: "main", changeset: "as-built", layers: ["api"], rootPath } as any));
+    expect(await filesOf()).toBeUndefined();
+  }, SLOW);
+
+  it("names a file of a limited record that a later, narrower run did not read", async () => {
+    const h = harness();
+    h.changes.value = inRange(PLAN, REPORT);
+    const handler = handlerOf(h);
+    ok(await handler({ ...RUN, files: [PLAN, REPORT], rootPath } as any));
+    ok(await handler({ changeset: "as-built", reject: ["renderReport", "pad", "ReportRow"].map((s) => ({ card: `${REPORT}#${s}`, reason: "x" })), rootPath } as any));
+    expect(await filesOf()).toEqual({ undecided: OPEN, notRead: [] });
+    await move(h);
+    h.project.nodes.push(fn(REPORT, "brandNew", 50));
+    ok(await handler({ since: "main", changeset: "as-built", files: [PLAN], rootPath } as any));
+    expect(await filesOf()).toEqual({ undecided: OPEN, notRead: [REPORT] });
+  }, SLOW);
+
+  it("keeps a symbol undecided when its decided type is one the model's spec version lacks", async () => {
+    const manifest = join(rootPath, "documentation-robotics/model/manifest.yaml");
+    await writeFile(manifest, (await readFile(manifest, "utf-8")).replace(/^spec_version:.*$/m, "spec_version: 0.9.0"));
+    clearModelCache();
+    const h = harness();
+    h.changes.value = inRange(PLAN, REPORT);
+    const handler = handlerOf(h);
+    const card = `${PLAN}#applyPlan`;
+    const run = ok(await handler({ ...RUN, decide: [...RUN.decide, { card, as: "business.businesscapability", reason: "a try" }], rootPath } as any));
+    expect(run.declaredSpec.notStaged.items[0]).toMatchObject({ file: PLAN, symbol: "applyPlan" });
+    expect((await filesOf())?.undecided[0]).toEqual(OPEN[0]);
+    // A pass over another file carries it.
+    ok(await handler({ since: "main", changeset: "as-built", files: [REPORT], rootPath } as any));
+    expect((await filesOf())?.undecided[0]).toEqual(OPEN[0]);
+    ok(await handler({ since: "main", changeset: "as-built", decide: [{ card, as: FUNCTION, reason: "it applies" }], rootPath } as any));
+    expect((await filesOf())?.undecided[0].symbols).toEqual(["PlanOptions", "pluralize", "tally"]);
+  }, SLOW);
+
+  it("is unknown after a pass over some files once the range starts elsewhere", async () => {
+    const h = harness();
+    h.changes.value = inRange(PLAN, REPORT);
+    const handler = handlerOf(h);
+    ok(await handler({ ...RUN, rootPath } as any));
+    h.changes.value = { ...h.changes.value!, base: "def4560000000000000000000000000000000000" };
+    ok(await handler({ since: "main", changeset: "as-built", files: [REPORT], rootPath } as any));
+    expect(await filesOf()).toBeUndefined();
+    ok(await handler({ since: "main", changeset: "as-built", rootPath } as any));
+    expect((await filesOf())?.undecided[0]).toEqual(OPEN[0]);
+  }, SLOW);
+
+  it("names the symbol of an element made by hand, and still knows the files after a reject of a staged one", async () => {
+    const h = harness();
+    h.changes.value = inRange(PLAN, REPORT);
+    const handler = handlerOf(h);
+    ok(await handler({ ...RUN, rootPath } as any));
+    await move(h);
+    // No run has shown it, and the next makes no card for it: an element names it.
+    h.project.nodes.push(fn(PLAN, "brandNew", 50));
+    ok(await modelAddHandler({ layer: "application", type: "applicationfunction", name: "brandNew", sourceFile: PLAN, sourceSymbol: "brandNew", sourceProvenance: "extracted", changeset: "as-built", rootPath } as any));
+    const run = ok(await handler({ since: "main", changeset: "as-built", rootPath } as any));
+    expect(run.undecided.items.map((c: any) => c.symbol)).not.toContain("brandNew");
+    const withNew = ["PlanOptions", "applyPlan", "brandNew", "pluralize", "tally"];
+    expect((await filesOf())?.undecided[0].symbols).toEqual(withNew);
+    // A symbol is written as the element spells it: drift finds the landed element by that.
+    ok(await modelAddHandler({ layer: "application", type: "applicationfunction", name: "getUser", sourceFile: REPORT, sourceSymbol: "GET /users/:id", sourceProvenance: "extracted", changeset: "as-built", rootPath } as any));
+    ok(await handler({ since: "main", changeset: "as-built", rootPath } as any));
+    expect((await filesOf())?.undecided[1].symbols).toContain("GET /users/:id");
+    ok(await modelDeleteHandler({ id: "application.applicationfunction.brand-new", changeset: "as-built", rootPath } as any));
+    ok(await handler({ since: "main", changeset: "as-built", files: [REPORT], rootPath } as any));
+    // The element is gone, and nothing says what became of the symbol until a run reads the file.
+    expect((await filesOf())?.undecided[0]?.symbols).toContain("brandNew");
+    ok(await handler({ changeset: "as-built", reject: [{ card: `${PLAN}#buildPlan`, reason: "not one" }], rootPath } as any));
+    expect(await adds((await asBuilt()).id!)).toEqual(["application.applicationfunction.get-user"]);
+    expect((await filesOf())?.undecided[0].symbols).toEqual(withNew);
+  }, SLOW);
+
+  it("says nothing for a run of some layers, or without since", async () => {
+    ok(await range()({ ...RUN, layers: ["application"], rootPath } as any));
+    expect(await filesOf()).toBeUndefined();
+    ok(await handlerOf()({ changeset: "whole", intent: "all", decide: [{ card: `${REPORT}#renderReport`, as: FUNCTION, reason: "it renders" }], rootPath } as any));
+    clearModelCache();
+    const whole = (await new StagingAreaManager(rootPath, await Model.load(rootPath)).list()).find((c) => c.name === "whole");
+    expect(whole).toBeDefined();
+    expect((await readExtractionSummary(rootPath, whole!.id!))?.files).toBeUndefined();
   }, SLOW);
 });
 

@@ -315,6 +315,7 @@ import {
   SHOWN_FILE,
   KEEP_FILES,
   extractDir,
+  symbolsOfLandedRecords,
   writeCardsRecord,
   cardsPath,
   emptyChangeset,
@@ -331,6 +332,7 @@ import {
   markRecords,
   unstagedIds,
 } from "./codebase-extract-records.js";
+import { forgetFiles, readExtractionSummary, settleUndecided } from "../../core/extraction-summary.js";
 import { askedEntries, limitBlock, limitDetection, limitHeld, limitRange, limitSentence, readBefore, sameLimit, type RangeLimit } from "./codebase-extract-limit.js";
 import {
   changesetForRun,
@@ -4726,12 +4728,13 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         const stagedIds = new Set(allChangesets.filter((c) => c.status === "staged").map((c) => c.id));
         const landedIds = new Set(allChangesets.filter((c) => c.status === "committed" || c.status === "recorded").map((c) => c.id));
         let pruned = false;
+        let prunedElement = false;
         // An unstaged element or relationship stays decided once its changeset lands without it;
         // discarding the changeset drops the decision.
         for (const [key, d] of Object.entries(decisions.notElements)) {
           if (d.how === "unstaged" && !(d.changesetId && (stagedIds.has(d.changesetId) || landedIds.has(d.changesetId)))) {
             delete decisions.notElements[key];
-            pruned = true;
+            pruned = prunedElement = true;
           }
         }
         for (const [key, d] of Object.entries(decisions.notRelationships)) {
@@ -4817,6 +4820,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         const symbolKeptFor = new Map<number, string[]>();
         /** Reject items that name code no run showed as a card, by index, and whether its file has the symbol (#2378). */
         const outsideCards = new Map<number, { key: string; found: boolean }>();
+        /** The symbols this call's rejects decide, for the changeset's committed summary (#2695). */
+        const settledNow: Array<{ file: string | null; symbol: string }> = [];
         const inBase: string[] = [];
         const keptElements: Array<{ id: string; alsoNames: string[] }> = [];
         const relationshipsToUnstage: Array<RelationshipRef & { key: string }> = [];
@@ -4998,10 +5003,13 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             decideKeys.add(d.card);
           }
           const cardRefs = [...rejects.cards, ...inFiles.refs];
+          // Read only for a kept item, whose rule is what drift reads.
+          const recorded = rejects.cards.some((c) => keepAt(c.index)) ? await symbolsOfLandedRecords(projectRoot) : undefined;
           const fromCards = cardRefs.length
             ? cardsToReject(stored, changesetRejectables(extractionChangeset, graph), changesetLabel, cardRefs, {
                 owners: await symbolOwners(graph),
                 read: (file, symbol) => (path.relative(codebaseRoot, path.resolve(codebaseRoot, file)).startsWith("..") || !existsSync(path.resolve(codebaseRoot, file)) ? "no-file" : fileHoldsSymbol(codebaseRoot, file, symbol) ? "in-file" : "not-found"),
+                recorded: (file, symbol) => !!recorded?.has(decisionKey(file, symbol)),
               })
             : { found: [], problems: [] };
           const decidedHere: RejectProblem[] = [];
@@ -5107,9 +5115,10 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
               continue;
             }
             rejectedKeys.set(key, card.symbol);
+            settledNow.push({ file: card.file, symbol: card.symbol });
             if (card.outsideCards) outsideCards.set(card.index, { key, found: card.outsideCards === "in-file" });
             if (keepAt(card.index)) {
-              const why = card.outsideCards === "not-found" ? "its file does not have the symbol's text, so a rule on it may hold nothing" : unkeepable(card);
+              const why = card.outsideCards === "not-found" && !card.recorded ? "its file does not have the symbol's text, so a rule on it may hold nothing" : unkeepable(card);
               if (!why && filesItems.has(card.index) && ruledFiles.has(card.index)) continue;
               if (!why && !filesItems.has(card.index)) {
                 // A card kept is a rule on its file and symbol. It was named one at a time, as a recorded
@@ -5217,6 +5226,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           await writeCardsRecord(projectRoot, changeset.id!, stored);
           if (wasPending) await rm(path.join(extractDir(projectRoot), PENDING_FILE), { force: true });
         }
+        if (!preview && (cleared || prunedElement)) await forgetFiles(projectRoot);
+        else if (!preview && settledNow.length && changeset?.status === "staged") await settleUndecided(projectRoot, changeset.id!, settledNow);
         if (unstaged.length || unstagedRels.length) await reloadModel(args.rootPath);
         // Each reject item's result, in the shape of the other batch writes (batch-result.ts): counts
         // over the whole call, and in full only the items that did nothing. A preview's say what a
@@ -5696,8 +5707,10 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         const liveIds = new Set<string>();
         // The elements this changeset adds, by the symbols they name: a card the agent staged.
         const addedAt = new Map<string, string>();
+        /** The same symbols as the elements spell them: a key is not (a route's parameters). */
+        const addedSymbols = new Map<string, { file: string; symbol: string }>();
         const readLive = () => {
-          for (const held of [referenced, referencedCount, liveKeys, liveIds, addedAt]) held.clear();
+          for (const held of [referenced, referencedCount, liveKeys, liveIds, addedAt, addedSymbols]) held.clear();
           for (const e of before.elements.values()) {
             if (e.status === "deleted") continue;
             liveIds.add(e.id);
@@ -5710,7 +5723,10 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
               if (!l.symbol) continue;
               const key = decisionKey(file || null, l.symbol);
               liveKeys.add(key);
-              if (e.status === "added" && !e.alreadyInBase && !addedAt.has(key)) addedAt.set(key, e.id);
+              if (e.status === "added" && !e.alreadyInBase && !addedAt.has(key)) {
+                addedAt.set(key, e.id);
+                if (file) addedSymbols.set(key, { file, symbol: l.symbol });
+              }
             }
           }
         };
@@ -6410,14 +6426,15 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         // would refuse it (#1411). Against the version assumed for a manifest with no spec_version
         // it is staged, as model_add stages it, with the warning. Leaving an element out also
         // leaves out its relationships: they are planned from the staged elements only.
-        const notInDeclaredSpec: Array<{ kind: "element" | "relationship"; id: string; type: string; since: string }> = [];
+        const notInDeclaredSpec: Array<{ kind: "element" | "relationship"; id: string; type: string; since: string; file?: string; symbol?: string }> = [];
         const assumedSpecWarnings: string[] = [];
         const valid = validAll.filter(({ add }) => {
           const type = `${add.layer}.${normalizeNodeType(add.layer, add.type)}`;
           const gap = typeNotInDeclaredSpec(model.manifest, type);
           if (gap?.assumed) assumedSpecWarnings.push(gap.message);
           if (!gap || gap.assumed) return true;
-          notInDeclaredSpec.push({ kind: "element", id: add.id, type, since: gap.since });
+          const file = add.symbol.card.file_path;
+          notInDeclaredSpec.push({ kind: "element", id: add.id, type, since: gap.since, ...(file ? { file: normFile(file), symbol: sourceSymbolOf(add.symbol) } : {}) });
           return false;
         });
         const adds = valid.map((v) => v.add);
@@ -7064,6 +7081,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             if (d.keep) {
               const saved = await saveProjectRule(projectRoot, { ...r, decided: { at: now, changeset: decidedIn } }, toKeep);
               rulesFileWritten ||= !saved.duplicateOf || saved.replaced;
+              if (saved.undecides) await forgetFiles(projectRoot);
               if (saved.duplicateOf) {
                 heldAlready.set(r.name, saved.duplicateOf);
                 const result = decideResults.find((x) => x.index === d.index);
@@ -7758,6 +7776,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           // The account is of the whole range already: this pass's entries, and the earlier run's for the files it didn't read (#2632).
           if (runLists.rangeFiles) merged.rangeFiles = runLists.rangeFiles;
           if (runLists.leftOut) merged.leftOut = runLists.leftOut;
+          // Decided since: no longer one the declared spec kept out.
+          if (merged.declaredSpecNotStaged) merged.declaredSpecNotStaged = (merged.declaredSpecNotStaged as typeof notInDeclaredSpec).filter((n) => !n.file || !n.symbol || !decidedKeys.has(decisionKey(n.file, n.symbol)) || notInDeclaredSpec.includes(n));
           return merged;
         };
         const wantedFiles = narrowing ? [...narrowing.files] : null;
@@ -7958,7 +7978,18 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             ...(Object.keys(runLists).length || narrowedRun ? { lists: narrowedRun ? carriedLists() : runLists } : {}),
             ...(stagedRelationships.length ? { stagedRelationships } : {}),
           };
-          await writeCardsRecord(projectRoot, changeset.id!, record);
+          // A pass over fewer layers makes no card for the symbols of the others, and one from another base has files and lines
+          // the run it carries from didn't read as changed: neither can say what is undecided (#2695).
+          if (narrowedRun && (!sameLayers(recordLayers ?? null, layers ?? null) || (carrySource?.base ?? null) !== (changes?.base ?? null))) await forgetFiles(projectRoot, changeset.id!);
+          // Symbols with no card (#2695): one an element made by hand names, and, outside the files a narrower pass read, one still open since such an element went.
+          const fromRuns = new Set(staged.map((s) => decisionKey(s.file, s.symbol)));
+          const byHand = [...addedSymbols].flatMap(([key, named]) => (fromRuns.has(key) ? [] : [named]));
+          const openBefore = narrowedRun ? ((await readExtractionSummary(projectRoot, changeset.id!))?.files?.undecided ?? []).flatMap((u) => u.symbols.map((symbol) => ({ file: u.file, symbol }))) : [];
+          const noCard = [
+            ...byHand.filter((b) => rangeChanges?.changed.has(b.file)),
+            ...openBefore.filter((o) => !decidedKeys.has(decisionKey(o.file, o.symbol)) && !(wantedFiles && fileMatches(o.file, wantedFiles))),
+          ];
+          await writeCardsRecord(projectRoot, changeset.id!, record, { ran: narrowedRun ? "part" : "whole", noCard });
           // The record makes a changeset this run didn't create extraction's: it declares so.
           await declareExtractionPurpose(projectRoot, manager, changeset, record);
           // Waiting cards this changeset now holds.
