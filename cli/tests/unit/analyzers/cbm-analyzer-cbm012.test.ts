@@ -198,6 +198,13 @@ describe("CbmAnalyzer with CBM 0.12.1 responses", () => {
       expect(calls.find((c) => c.tool === "search_graph")?.args.fields).toEqual(["method", "source", "external"]);
     });
 
+    it("codeRoutes(): the served routes and the ones an OpenAPI file declares, as verify() reads them (#2930)", async () => {
+      const routes = await analyzer.codeRoutes(CODEBASE_ROOT);
+      expect(routes.map((r) => `${r.file}#${r.symbol}`).sort()).toContain("openapi.yaml#GET /pets");
+      // Not the ones only called (another host's, or a URL with no handler).
+      expect(routes.map((r) => r.symbol).sort()).toEqual(["GET /", "GET /oups", "GET /pets"]);
+    });
+
     it("verify(): compares only served routes with the model", async () => {
       let compared: Array<{ http_method: string; http_path: string }> = [];
       VerifyEngine.prototype.computeReport = async function (_root: string, routes: any[]) {

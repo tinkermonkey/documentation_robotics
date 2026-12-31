@@ -2538,6 +2538,10 @@ export class CbmAnalyzer implements AnalyzerBackend {
 
   /** Runs `read` over the code graph of the indexed project, closing the analyzer after (read-only). */
   async withCodeGraph<T>(projectRoot: string, read: (graph: CardGraph) => Promise<T>, options?: AnalyzerCodebaseOptions): Promise<T> {
+    return this.withTools(projectRoot, (tools, projectName) => read(cbmCardGraph(tools, projectName)), options);
+  }
+
+  private async withTools<T>(projectRoot: string, read: (tools: CbmTools, projectName: string) => Promise<T>, options?: AnalyzerCodebaseOptions): Promise<T> {
     const effectiveCodebaseRoot = options?.codebaseRoot ?? projectRoot;
     const status = await this.status(projectRoot, { codebaseRoot: effectiveCodebaseRoot });
     if (!status.indexed) {
@@ -2552,10 +2556,94 @@ export class CbmAnalyzer implements AnalyzerBackend {
       client.spawn(status.detected.binary_path);
       await client.initialize({ name: "dr-cli", version: await getCliVersion() });
       const tools = new CbmTools(client, { timeout: EXTRACT_CALL_TIMEOUT_MS });
-      return await read(cbmCardGraph(tools, await this.resolveProjectName(tools, effectiveCodebaseRoot)));
+      return await read(tools, await this.resolveProjectName(tools, effectiveCodebaseRoot));
     } finally {
       client.close();
     }
+  }
+
+  /**
+   * The routes of the indexed code: the ones served here (the graph's, and hand-written ones read from the files' text,
+   * with the files read only in part), and the ones an OpenAPI file declares.
+   */
+  private async readRoutes(tools: CbmTools, projectName: string, codebaseRoot: string, routeLabel: string) {
+    // Search for Route nodes using the CBM label from the mapping
+    const allNodes = await this.fetchRoutes(tools, projectName, routeLabel);
+    // Keep only nodes whose qualified_name follows the __route__METHOD__/path
+    // convention. Nodes that don't match are graph artifacts (documentation
+    // strings, base URLs, etc.) that were incidentally labelled Route by the
+    // indexer — not actual HTTP routes.
+    const routeNodes = allNodes
+      .filter((n) => /^__route__[A-Z]+__(\/|$)/.test(String(n.qualified_name ?? "")))
+      .filter((n) => isLikelyHttpRoute(String(n.qualified_name ?? "")));
+    // Served here: a file or handler, not on another host, not only declared in an OpenAPI file.
+    const nodes = routeNodes.filter(isServedRoute);
+
+    // Shape routes via mapping; drop unattributed nodes (same filter as endpoints())
+    const routes = nodes
+      .map((node) => this.shapeRoute(node))
+      .filter((r) => r.source_file);
+
+    // Routes a server routes by hand (an http.createServer handler, a route table or regexes): the
+    // graph has none of them. Read from the files' text, and the files whose reading is partial are
+    // kept apart: what the model has there that no route matched is for the agent to check, not drift.
+    const partialFiles = new Set<string>();
+    try {
+      const files = (await cbmCardGraph(tools, projectName).rows("MATCH (f:File) RETURN f.file_path"))
+        .map(([f]) => f)
+        .filter((f): f is string => typeof f === "string");
+      const hand = collectHandRoutes(files, (file) => {
+        try {
+          return readFileSync(path.join(codebaseRoot, file), "utf-8");
+        } catch {
+          return null;
+        }
+      });
+      for (const file of hand.partialFiles) partialFiles.add(file);
+      const have = new Set(routes.map((r) => `${r.http_method} ${normRoutePath(r.http_path)}`));
+      for (const r of hand.routes) {
+        if (have.has(`${r.method} ${normRoutePath(r.path)}`)) continue;
+        routes.push({
+          id: `${r.file}:${r.method} ${r.path}`,
+          http_method: r.method,
+          http_path: r.path,
+          handler: r.handler ?? "",
+          source_file: r.file,
+          source_symbol: `${r.method} ${r.path}`,
+        });
+      }
+    } catch (error) {
+      handleWarning(`Could not read hand-written routes from the project's files: ${error instanceof Error ? error.message : String(error)}`);
+    }
+
+    // Routes an OpenAPI file declares (CBM `source: "openapi"`, with the file as their own):
+    // kept apart from the served ones, and compared only with the operations sourced to that
+    // file, as codebase_extract stages them. A frontend that consumes an API has only these.
+    const declaredRoutes = routeNodes
+      .filter((n) => (n.properties?.source ?? n.source) === "openapi" && !!n.file_path)
+      .map((node) => {
+        const route = this.shapeRoute(node);
+        // search_graph gives a route's name without its path when the node has no path of its
+        // own: CBM's route name (`__route__GET__/users/{}`) always carries it.
+        const named = /^__route__[A-Z]+__(\/.*)$/.exec(String(node.qualified_name ?? ""));
+        return named && route.http_path === "/" ? { ...route, http_path: named[1] } : route;
+      });
+
+    return { routes, declaredRoutes, partialFiles };
+  }
+
+  async codeRoutes(projectRoot: string, options?: AnalyzerCodebaseOptions): Promise<Array<{ file: string; symbol: string }>> {
+    const codebaseRoot = options?.codebaseRoot ?? projectRoot;
+    const label = this.mapper.getNodeMapping("Route")?.cbm_label;
+    if (!label) throw new CLIError("Route mapping not found in analyzer", ErrorCategory.VALIDATION, ["Run `npm run build:spec` to recompile the analyzer artifacts"]);
+    return this.withTools(
+      projectRoot,
+      async (tools, projectName) => {
+        const { routes, declaredRoutes } = await this.readRoutes(tools, projectName, codebaseRoot, label);
+        return [...routes, ...declaredRoutes].flatMap((r) => (r.source_file ? [{ file: r.source_file, symbol: `${r.http_method} ${r.http_path}` }] : []));
+      },
+      options
+    );
   }
 
   /**
@@ -2622,67 +2710,7 @@ export class CbmAnalyzer implements AnalyzerBackend {
       // Resolve internal project name for search_graph (requires name, not absolute path)
       const projectName = await this.resolveProjectName(tools, effectiveCodebaseRoot);
 
-      // Search for Route nodes using the CBM label from the mapping
-      const allNodes = await this.fetchRoutes(tools, projectName, routeMapping.cbm_label);
-      // Keep only nodes whose qualified_name follows the __route__METHOD__/path
-      // convention. Nodes that don't match are graph artifacts (documentation
-      // strings, base URLs, etc.) that were incidentally labelled Route by the
-      // indexer — not actual HTTP routes.
-      const routeNodes = allNodes
-        .filter((n) => /^__route__[A-Z]+__(\/|$)/.test(String(n.qualified_name ?? "")))
-        .filter((n) => isLikelyHttpRoute(String(n.qualified_name ?? "")));
-      // Served here: a file or handler, not on another host, not only declared in an OpenAPI file.
-      const nodes = routeNodes.filter(isServedRoute);
-
-      // Shape routes via mapping; drop unattributed nodes (same filter as endpoints())
-      const routes = nodes
-        .map((node) => this.shapeRoute(node))
-        .filter((r) => r.source_file);
-
-      // Routes a server routes by hand (an http.createServer handler, a route table or regexes): the
-      // graph has none of them. Read from the files' text, and the files whose reading is partial are
-      // kept apart: what the model has there that no route matched is for the agent to check, not drift.
-      const partialFiles = new Set<string>();
-      try {
-        const files = (await cbmCardGraph(tools, projectName).rows("MATCH (f:File) RETURN f.file_path"))
-          .map(([f]) => f)
-          .filter((f): f is string => typeof f === "string");
-        const hand = collectHandRoutes(files, (file) => {
-          try {
-            return readFileSync(path.join(effectiveCodebaseRoot, file), "utf-8");
-          } catch {
-            return null;
-          }
-        });
-        for (const file of hand.partialFiles) partialFiles.add(file);
-        const have = new Set(routes.map((r) => `${r.http_method} ${normRoutePath(r.http_path)}`));
-        for (const r of hand.routes) {
-          if (have.has(`${r.method} ${normRoutePath(r.path)}`)) continue;
-          routes.push({
-            id: `${r.file}:${r.method} ${r.path}`,
-            http_method: r.method,
-            http_path: r.path,
-            handler: r.handler ?? "",
-            source_file: r.file,
-            source_symbol: `${r.method} ${r.path}`,
-          });
-        }
-      } catch (error) {
-        handleWarning(`Could not read hand-written routes from the project's files: ${error instanceof Error ? error.message : String(error)}`);
-      }
-
-      // Routes an OpenAPI file declares (CBM `source: "openapi"`, with the file as their own):
-      // kept apart from the served ones, and compared only with the operations sourced to that
-      // file, as codebase_extract stages them. A frontend that consumes an API has only these.
-      const declaredRoutes = routeNodes
-        .filter((n) => (n.properties?.source ?? n.source) === "openapi" && !!n.file_path)
-        .map((node) => {
-          const route = this.shapeRoute(node);
-          // search_graph gives a route's name without its path when the node has no path of its
-          // own: CBM's route name (`__route__GET__/users/{}`) always carries it.
-          const named = /^__route__[A-Z]+__(\/.*)$/.exec(String(node.qualified_name ?? ""));
-          return named && route.http_path === "/" ? { ...route, http_path: named[1] } : route;
-        });
+      const { routes, declaredRoutes, partialFiles } = await this.readRoutes(tools, projectName, effectiveCodebaseRoot, routeMapping.cbm_label);
 
       // Files the analyzer didn't index or parsed only in part: what's sourced only there is a
       // parse gap, not drift. check_index_coverage is optional; without it nothing is.

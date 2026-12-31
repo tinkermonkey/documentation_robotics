@@ -105,7 +105,7 @@ import { readCodebaseFiles } from "../../analyzers/codebase-files.js";
 import { isJsTestFile } from "../../analyzers/cards/test-cases.js";
 import { findRouteCandidates, type RouteCandidate } from "../../analyzers/cards/route-candidates.js";
 import { findApiClientCandidates, type ApiClientCandidate } from "../../analyzers/cards/api-client-candidates.js";
-import { elementLocations, routeKey } from "../../core/code-matcher.js";
+import { elementLocations, routeKey, routerPrefixReader } from "../../core/code-matcher.js";
 import { rangeSize as gitRangeSize, type RangeSize } from "../../analyzers/range-size.js";
 import { ExtractionTimeoutError, shortQualifiedName, type ExtractedSymbol, type ExtractionGraph } from "../../analyzers/cards/extract.js";
 import type { GraphNode } from "../../analyzers/cards/types.js";
@@ -162,6 +162,7 @@ import {
   type PlannedUpdate,
   type UndecidedCard,
   type UndecidedKind,
+  parseRouteReference,
 } from "../../analyzers/extraction-plan.js";
 import { relationshipNotInDeclaredSpec, typeNotInDeclaredSpec } from "../../core/declared-spec.js";
 import { getCliBundledSpecVersion } from "../../utils/spec-version.js";
@@ -395,6 +396,9 @@ import {
   modelledKeys,
   plannedKeys,
   exactly,
+  routeInCode,
+  recordedSpelling,
+  quotesText,
   relationshipsToReject,
   relationshipsInFiles,
   namedBy,
@@ -679,7 +683,7 @@ const inputSchema = {
         "later runs leave them out; what is still staged for them in the changeset is unstaged (an element with its relationships). " +
         "An item that names nothing (a pattern no card is in, an unknown card) is listed in reject.attention and the others are still recorded; " +
         "the call is refused only when no item applies. A call with only reject or clearRejected records and runs nothing. " +
-        "Recorded decisions are this worktree's: each worktree starts from a copy of the main checkout's file, and later ones don't reach the others (not in git); keep: true writes a rule instead. A card you can name as file#symbol, and a route as file#METHOD /path (codebase_verify's in_graph_only routes, which have no card), is rejected without a run having shown it; any other name needs the run that shows its cards (codebase_extract with since in this worktree). With preview: true nothing is recorded or unstaged and each item says would-record."
+        "Recorded decisions are this worktree's: each worktree starts from a copy of the main checkout's file, and later ones don't reach the others (not in git); keep: true writes a rule instead. A card you can name as file#symbol, and a route as file#METHOD /path ({id} or :id; codebase_verify's in_graph_only routes, which have no card), is rejected without a run having shown it; any other name needs the run that shows its cards (codebase_extract with since in this worktree). With preview: true nothing is recorded or unstaged and each item says would-record."
     ),
   clearRejected: z
     .union([z.literal(true), z.array(z.string().min(1))])
@@ -4819,7 +4823,9 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         /** A reject item's element-id symbols that another element names too: reject item index → those elements (#1255). */
         const symbolKeptFor = new Map<number, string[]>();
         /** Reject items that name code no run showed as a card, by index, and whether its file has the symbol (#2378). */
-        const outsideCards = new Map<number, { key: string; found: boolean }>();
+        const outsideCards = new Map<number, { key: string; found: boolean; route: boolean }>();
+        /** Why the code's routes could not be read, so a route no card shows was not checked (#2930). */
+        let routesUnread: string | undefined;
         /** The symbols this call's rejects decide, for the changeset's committed summary (#2695). */
         const settledNow: Array<{ file: string | null; symbol: string }> = [];
         const inBase: string[] = [];
@@ -4996,20 +5002,40 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           const filesWaiting = filesWait(inFiles);
           // A card a decide item of this call names is decide's: the reject item says so and records nothing.
           const decideKeys = new Set<string>();
+          const runCards: CardRef[] = [...(stored?.cards ?? []), ...((stored?.earlierCards ?? []) as CardRef[])];
           for (const d of decideItems) {
             if (d.card === undefined) continue;
-            const known = [...(stored?.cards ?? []), ...((stored?.earlierCards ?? []) as CardRef[])];
-            for (const c of cardsNamed(known, d.card)) decideKeys.add(decisionKey(normFile(c.file), c.symbol));
+            for (const c of cardsNamed(runCards, d.card)) decideKeys.add(decisionKey(normFile(c.file), c.symbol));
             decideKeys.add(d.card);
           }
           const cardRefs = [...rejects.cards, ...inFiles.refs];
           // Read only for a kept item, whose rule is what drift reads.
           const recorded = rejects.cards.some((c) => keepAt(c.index)) ? await symbolsOfLandedRecords(projectRoot) : undefined;
+          // The routes the code has, read once, when a reject names a route that no card of a run does (#2930).
+          let codeRoutes: Array<{ file: string; symbol: string }> = [];
+          if (cardRefs.some((r) => parseRouteReference(r.card) && !cardsNamed(runCards, r.card).length)) {
+            try {
+              const reader = await deps.getAnalyzer(analyzer);
+              if (!reader?.codeRoutes) throw new Error(`the ${analyzer} analyzer does not read routes`);
+              codeRoutes = await reader.codeRoutes(projectRoot, { codebaseRoot });
+            } catch (error) {
+              routesUnread = error instanceof Error ? error.message : String(error);
+            }
+          }
+          const prefixesOf = routerPrefixReader((file) => readFileSync(path.join(codebaseRoot, file), "utf-8"));
+          const spelled = (file: string, symbol: string) => routeInCode(codeRoutes, prefixesOf(file), file, symbol);
           const fromCards = cardRefs.length
             ? cardsToReject(stored, changesetRejectables(extractionChangeset, graph), changesetLabel, cardRefs, {
                 owners: await symbolOwners(graph),
-                read: (file, symbol) => (path.relative(codebaseRoot, path.resolve(codebaseRoot, file)).startsWith("..") || !existsSync(path.resolve(codebaseRoot, file)) ? "no-file" : fileHoldsSymbol(codebaseRoot, file, symbol) ? "in-file" : "not-found"),
-                recorded: (file, symbol) => !!recorded?.has(decisionKey(file, symbol)),
+                read: (file, symbol) => {
+                  const at = path.resolve(codebaseRoot, file);
+                  if (path.relative(codebaseRoot, at).startsWith("..") || !existsSync(at)) return "no-file";
+                  if (routeKey(symbol) === null) return fileHoldsSymbol(codebaseRoot, file, symbol) ? "in-file" : "not-found";
+                  // A route the code has, or one written out as a string (a test titled by its route).
+                  return spelled(file, symbol) !== undefined || quotesText(at, symbol) ? "in-file" : "not-found";
+                },
+                recorded: (file, symbol) => recordedSpelling(recorded?.get(decisionKey(file, symbol)), symbol),
+                spelled,
               })
             : { found: [], problems: [] };
           const decidedHere: RejectProblem[] = [];
@@ -5116,9 +5142,11 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             }
             rejectedKeys.set(key, card.symbol);
             settledNow.push({ file: card.file, symbol: card.symbol });
-            if (card.outsideCards) outsideCards.set(card.index, { key, found: card.outsideCards === "in-file" });
+            const route = routeKey(card.symbol) !== null;
+            if (card.outsideCards) outsideCards.set(card.index, { key, found: card.outsideCards === "in-file", route });
             if (keepAt(card.index)) {
-              const why = card.outsideCards === "not-found" && !card.recorded ? "its file does not have the symbol's text, so a rule on it may hold nothing" : unkeepable(card);
+              const unseen = route ? "no such route was read in its file, so a rule on it may hold nothing (if the code has it, write the rule in documentation-robotics/extraction-rules.yaml)" : "its file does not have the symbol's text, so a rule on it may hold nothing";
+              const why = card.outsideCards === "not-found" && !card.recorded ? unseen : unkeepable(card);
               if (!why && filesItems.has(card.index) && ruledFiles.has(card.index)) continue;
               if (!why && !filesItems.has(card.index)) {
                 // A card kept is a rule on its file and symbol. It was named one at a time, as a recorded
@@ -5258,7 +5286,11 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                 ? { notes: [`No run showed ${outside.key} as a card; its file has it. ${preview ? "It would be recorded" : "Recorded"} as you named it.`] }
                 : {
                     warnings: [
-                      `${outside.key}: the file is there but its text does not have that symbol${/[.]/.test(outside.key.slice(outside.key.indexOf("#"))) ? "" : " (a method is named Class.method)"}. ` +
+                      (!outside.route
+                        ? `${outside.key}: the file is there but its text does not have that symbol${/[.]/.test(outside.key.slice(outside.key.indexOf("#"))) ? "" : " (a method is named Class.method)"}. `
+                        : routesUnread
+                          ? `${outside.key}: the code's routes could not be read (${routesUnread}), so it was not checked. `
+                          : `${outside.key}: the analyzer reads no such route in that file (codebase_verify lists the routes it reads; it may not read how yours is registered). `) +
                         `${preview ? "It would be recorded" : "Recorded"} as you named it${preview ? "" : `; if the name is wrong, undo it with clearRejected: ["${outside.key}"]`}.`,
                     ],
                   }

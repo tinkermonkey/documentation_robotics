@@ -218,6 +218,12 @@ export interface AnalyzerBackend {
   ): Promise<Array<string[] | null>>;
 
   /**
+   * Optional: the routes the code serves or a description declares, each a file and its `METHOD /path`, read as
+   * verify() reads them (#2930). Throws when the project is not indexed.
+   */
+  codeRoutes?(projectRoot: string, options?: AnalyzerCodebaseOptions): Promise<Array<{ file: string; symbol: string }>>;
+
+  /**
    * The symbols the code graph holds in each of some files, with their lines (changeset_verify places a lead
    * against the lines a range changed, #2605). A file the graph has nothing for maps to an empty list. Optional.
    *

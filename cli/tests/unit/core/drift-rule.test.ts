@@ -589,6 +589,12 @@ describe("one drift rule for project_status and the CI check (#2352)", () => {
       ]);
     });
 
+    it("stops listing a route a kept rule names with another spelling of its parameters (#2930)", async () => {
+      const repo = landed({ undecided: [{ file: "cli/src/open.ts", symbols: ["GET /open/{id}", "open"] }], notRead: [] });
+      await judge(repo.cwd, "cli/src/open.ts", "GET /open/:openId", "2026-12-02T00:00:00.000Z");
+      expect((await both(repo)).leftUndecided.map((e) => e.symbol)).toEqual(["open"]);
+    });
+
     it("takes a symbol whose code a later change removed as settled, but not a title or a route it can't find", async () => {
       const repo = landed({ undecided: [{ file: "cli/src/open.ts", symbols: ["GET /open", "open"] }], notRead: [] });
       commit(repo.cwd, "cli/src/open.ts", "export const reopened = 1;\n");

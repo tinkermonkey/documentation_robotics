@@ -8,7 +8,7 @@ import {
   nearTitle,
   normPath,
   renamedTitleCandidates,
-  routeKey,
+  routeKey, sameRouteSymbol,
   routeKeyOf,
   testTitleMatches,
   routeKeysWithPrefixes,
@@ -54,6 +54,16 @@ describe("routes (#2159, #2274)", () => {
     expect(routeKeyOf("post", "/api/boards/{id}/generate")).toBe("POST /api/boards/{}/generate");
     expect(routeKey("get_review_value")).toBeNull();
     expect(normPath("")).toBe("/");
+  });
+
+  it("tells one route's spellings from two routes (#2930)", () => {
+    expect(sameRouteSymbol("GET /users/{id}", "GET /users/:userId/")).toBe(true);
+    expect(sameRouteSymbol("__route__GET__/users/{}", "GET /users/:id")).toBe(true);
+    expect(sameRouteSymbol("GET /flights/{from}-{to}", "GET /flights/:from-:to")).toBe(true);
+    expect(sameRouteSymbol("POST /v1/files:batch", "POST /v1/files:copy")).toBe(false);
+    expect(sameRouteSymbol("POST /v1/files/{id}:cancel", "POST /v1/files/:id:archive")).toBe(false);
+    expect(sameRouteSymbol("GET /users", "POST /users")).toBe(false);
+    expect(sameRouteSymbol("handler", "handler")).toBe(false);
   });
 
   it("reads FastAPI and Flask router prefixes from a file", () => {

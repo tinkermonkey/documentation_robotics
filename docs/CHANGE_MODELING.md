@@ -548,6 +548,10 @@ settled in one of two ways, after reading the code (the second needs the code in
   `documentation-robotics/extraction-rules.yaml`. The judgement is kept there, as a rule on exactly that
   file and symbol, also when a landed record names a symbol whose code or file is gone.
 
+A route is named `<file>#<METHOD> <path>`, its parameters written `{id}` or `:id`: a rule on one route holds for
+both. A route no card or record has, and the analyzer doesn't read in that file, is recorded with a warning and no
+rule; if the code has it, write the rule by hand.
+
 Drift reads only such a rule: `as: none`, one `file`, one exact `symbol` and `decided.at`. A broader rule, or
 one written by hand without a date, stops cards but settles nothing here. The rule holds against records
 written before it was decided. An element in the model always wins over it, and a later record that adds

@@ -286,10 +286,20 @@ export function notElementRules(yaml: string | undefined): NotElementRule[] {
 }
 
 /** The symbol a pattern matches when it matches only that one (`^Class\\.method$`); undefined for any other pattern. */
-function exactSymbol(pattern: string | undefined): string | undefined {
+export function exactSymbol(pattern: string | undefined): string | undefined {
   const inner = /^\^(.+)\$$/s.exec(pattern ?? "")?.[1];
-  if (!inner || /[.*+?^${}()|[\]\\]/.test(inner.replace(/\\[^A-Za-z0-9]/g, ""))) return undefined;
+  // A `{id}` written unescaped is literal text too: a route rule written by hand spells it that way.
+  if (!inner || /[.*+?^${}()|[\]\\]/.test(inner.replace(/\\[^A-Za-z0-9]|\{[A-Za-z_]\w*\}/g, ""))) return undefined;
   return inner.replace(/\\(.)/gs, "$1");
+}
+
+/**
+ * A `METHOD /path` symbol with its parameters unnamed (`{id}`, `:id`) and no trailing slash; null for any other symbol.
+ * A `:` inside a segment (`/files:batch`) is part of the path, so two such routes stay apart (#2930).
+ */
+export function unnamedRoute(symbol: string): string | null {
+  const route = /^([A-Z]+) (\/\S*)$/.exec(symbol);
+  return route && `${route[1]} ${route[2].replace(/\{[^}]*\}/g, "{}").replace(/(?<![\w}]):[A-Za-z_]\w*/g, "{}").replace(/\/+$/, "") || "/"}`;
 }
 
 /**
@@ -298,7 +308,8 @@ function exactSymbol(pattern: string | undefined): string | undefined {
  */
 function judgedSince(rules: readonly NotElementRule[], record: PlanRecord, file: string, symbol: string | undefined): boolean {
   const written = Date.parse(record.modified ?? "");
-  return rules.some((rule) => rule.file === file && rule.symbol === symbol && Date.parse(rule.at) >= written);
+  const route = symbol === undefined ? null : unnamedRoute(symbol);
+  return rules.some((rule) => rule.file === file && (rule.symbol === symbol || (route !== null && unnamedRoute(rule.symbol) === route)) && Date.parse(rule.at) >= written);
 }
 
 /** What the rule asks of the model: its element ids, and the ids at each source location (sourceKey). */

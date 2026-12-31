@@ -7,6 +7,7 @@ import { mkdir, realpath, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { z } from "zod";
+import { recordedSpelling } from "../../../src/mcp/tools/codebase-extract-reject.js";
 import { Model } from "../../../src/core/model.js";
 import { clearModelCache } from "../../../src/mcp/tools/shared.js";
 import {
@@ -404,6 +405,16 @@ describe("the testing layer's findings per test file (#2449)", () => {
     expect(
       codebaseVerifyTool.inputSchema.sections.safeParse(["test_files"]).success
     ).toBe(true);
+  });
+});
+
+describe("the spelling a landed record gives a symbol (#2930)", () => {
+  it("is the same text, else the same route, never another route of one decision key", () => {
+    const spellings = ["POST /v1/files:batch", "GET /users/{id}"];
+    expect(recordedSpelling(spellings, "POST /v1/files:batch")).toBe("POST /v1/files:batch");
+    expect(recordedSpelling(spellings, "GET /users/:id")).toBe("GET /users/{id}");
+    expect(recordedSpelling(spellings, "POST /v1/files:copy")).toBeUndefined();
+    expect(recordedSpelling(undefined, "helper")).toBeUndefined();
   });
 });
 

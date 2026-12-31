@@ -51,6 +51,8 @@
  * This module imports nothing from the analyzers or the tools: core and analyzers both use it.
  */
 
+import { unnamedRoute } from "./drift-rule.js";
+
 /** A source location as the matcher reads it. */
 export interface CodeLocation {
   /** Codebase-relative, forward slashes, no leading `./`. */
@@ -134,6 +136,19 @@ export function routeKey(symbol: string): string | null {
   if (parsed) return `${parsed.method} ${normPath(parsed.path)}`;
   const m = /^([A-Z]+) (\/\S*)$/.exec(symbol.trim());
   return m ? `${m[1]} ${normPath(m[2])}` : null;
+}
+
+/**
+ * Whether two symbols are one route, however each spells its parameters ({@link unnamedRoute}). Stricter than comparing
+ * {@link routeKey}s, which reads the `:batch` of `/files:batch` as a parameter.
+ */
+export function sameRouteSymbol(a: string, b: string): boolean {
+  const route = (symbol: string): string | null => {
+    const named = parseRouteName(symbol);
+    return unnamedRoute(named ? `${named.method} ${named.path}` : symbol.trim());
+  };
+  const one = route(a);
+  return one !== null && one === route(b);
 }
 
 /** A route key from a method and a path (an operation's `http_method` and `http_path`). */

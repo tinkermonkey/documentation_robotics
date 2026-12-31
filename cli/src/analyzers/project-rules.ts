@@ -28,6 +28,8 @@ import { parse as parseYAML } from "yaml";
 import { stringifyDrYaml } from "../core/dr-yaml.js";
 import { isValidLayer } from "../generated/layer-registry.js";
 import { isValidNodeType } from "../generated/node-types.js";
+import { sameRouteSymbol } from "../core/code-matcher.js";
+import { exactSymbol } from "../core/drift-rule.js";
 import { RELATIONSHIPS_BY_PREDICATE } from "../generated/relationship-index.js";
 import { CLIError, ErrorCategory } from "../utils/errors.js";
 import { writeFile } from "../utils/file-io.js";
@@ -301,6 +303,8 @@ export function compileRule(raw: unknown, position?: number): CompiledRule {
     }
     const nameRe = w.name !== undefined ? regex(name, "name", w.name as string) : null;
     const symbolRe = w.symbol !== undefined ? regex(name, "symbol", w.symbol as string) : null;
+    // A rule on one route holds however the code spells its parameters (#2930).
+    const oneRoute = w.symbol !== undefined ? exactSymbol(w.symbol as string) : undefined;
     const declarationRe = w.declaration !== undefined ? regex(name, "declaration", w.declaration as string) : null;
     const suggestedByRe = w.suggestedBy !== undefined ? regex(name, "suggestedBy", w.suggestedBy as string) : null;
     const fileMatchers = files?.map(filesMatcher);
@@ -326,7 +330,7 @@ export function compileRule(raw: unknown, position?: number): CompiledRule {
       if (visibility && !visibilityMatches(visibility, s)) return false;
       if (nested !== undefined && !!s.nested !== nested) return false;
       if (nameRe && !nameRe.test(s.name)) return false;
-      if (symbolRe && !symbolRe.test(s.symbol ?? s.name)) return false;
+      if (symbolRe && !symbolRe.test(s.symbol ?? s.name) && !(oneRoute && sameRouteSymbol(oneRoute, s.symbol ?? s.name))) return false;
       if (declarationRe && !(s.declaration && declarationRe.test(s.declaration))) return false;
       if (ownerType && !(s.ownerType && ownerType.includes(s.ownerType))) return false;
       if (suggestedByRe && !(s.suggestion && suggestedByRe.test(s.suggestion.rule))) return false;
