@@ -1,9 +1,9 @@
 id: changeset-1798693365570-3k85ylx4c
 name: removed-links-read-each-file-once
 description: |-
-  The check for links whose calls a range removed reads each file once, and reads the code as it is now only where a call at the range's base could need it (#2894). Its answer does not change, so no behaviour in the model changes and the new helpers are private, not elements.
+  The check for links whose calls a range removed parses and walks each file once, per side of the range (#2894). Its answer does not change, so no behaviour in the model changes and the new helpers are private, not elements.
 
-  **In scope:** two test case sketches for the tests that hold the answer the same.
+  **In scope:** two test case sketches for the tests that hold the answer the same, and the link to `JsTestCall`, whose values the file index keeps.
 
   **Done when:** both sketches name their tests and `linksWithoutCalls` is linked from them.
 created: 2026-12-31T05:02:45.655Z

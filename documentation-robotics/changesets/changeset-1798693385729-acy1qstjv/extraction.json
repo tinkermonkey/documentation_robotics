@@ -2,31 +2,12 @@
   "version": 1,
   "changesetId": "changeset-1798693385729-acy1qstjv",
   "changesetName": "extract-9f0c0af..98feb07",
-  "gitHead": "98feb074d32eb3af9679cf5b1fbaa9a7e271233f",
+  "gitHead": "1b5bdf28a1ff079bb588027cac15e873397e5fe0",
   "since": "origin/main",
   "base": "9f0c0af946e1d00c808d8b0a05920f896253753f",
   "layers": null,
-  "writtenAt": "2026-12-31T05:03:16.804Z",
-  "staged": [
-    {
-      "id": "testing.testcasesketch.a-link-whose-call-the-range-removed-2712-is-not-listed-while-the-other-end-in-a-file-the-range-left-8095f6de",
-      "file": "cli/tests/unit/analyzers/removed-calls.test.ts",
-      "symbol": "a link whose call the range removed (#2712) > is not listed while the other end, in a file the range left alone, calls back",
-      "name": "a link whose call the range removed (#2712) > is not listed while the other end, in a file the range left alone, calls back",
-      "origin": {
-        "by": "agent"
-      }
-    },
-    {
-      "id": "testing.testcasesketch.a-link-whose-call-the-range-removed-2712-reads-each-symbols-own-code-where-a-file-holds-several-2894",
-      "file": "cli/tests/unit/analyzers/removed-calls.test.ts",
-      "symbol": "a link whose call the range removed (#2712) > reads each symbol's own code where a file holds several (#2894)",
-      "name": "a link whose call the range removed (#2712) > reads each symbol's own code where a file holds several (#2894)",
-      "origin": {
-        "by": "agent"
-      }
-    }
-  ],
+  "writtenAt": "2026-12-31T05:50:13.896Z",
+  "staged": [],
   "updated": [],
   "candidateDeletes": [],
   "suggestedLinks": [],

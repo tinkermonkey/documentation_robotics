@@ -10,3 +10,5 @@
 #
 - {"type":"relationship-add","elementId":"testing.testcasesketch.a-link-whose-call-the-range-removed-2712-is-not-listed-while-the-other-end-in-a-file-the-range-left-8095f6de::tests::application.applicationfunction.links-without-calls","layerName":"testing","after":{"source":"testing.testcasesketch.a-link-whose-call-the-range-removed-2712-is-not-listed-while-the-other-end-in-a-file-the-range-left-8095f6de","target":"application.applicationfunction.links-without-calls","predicate":"tests","layer":"testing","targetLayer":"application","category":"structural"},"timestamp":"2026-12-31T05:02:56.294Z","sequenceNumber":5}
 #
+- {"type":"relationship-add","elementId":"application.applicationfunction.links-without-calls::accesses::data-model.objectschema.js-test-call","layerName":"application","after":{"source":"application.applicationfunction.links-without-calls","target":"data-model.objectschema.js-test-call","predicate":"accesses","layer":"application","targetLayer":"data-model","category":"structural"},"timestamp":"2026-12-31T05:49:17.593Z","sequenceNumber":6}
+#
