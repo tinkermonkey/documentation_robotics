@@ -758,12 +758,13 @@ says how to ask for the other.
   [Settling what a landed record left](#settling-what-a-landed-record-left).
   An as-built record also says what became of its range's files (#2695): `files` in its
   `extraction.json` names the symbols left `undecided`, by file, and the files the run read nothing
-  from (`notRead`); the range's other files were read and decided. A file with a symbol left undecided
+  from (`notRead`); the range's other files were read and decided. A symbol only an element made by hand names is
+  written there too: it counts once neither the record nor the model has that element. A file with a symbol left undecided
   gets no credit from any plan, and `leftUndecided` counts those symbols and files, with
   `list: "leftUndecided"` naming each. In `coveredByVerifiedPlans`, `notRead` counts the covered files
   the run didn't read, and a listed file's `read` says which: a `rangeOnly` file with `read: true` was
   read and adds nothing. A record without `files` (from dr 0.25.0 or earlier, a run with no `since` or
-  of some layers, or one with a decision cleared, replaced or dropped or an element unstaged since, or read again for
+  of some layers, or one with a decision cleared, replaced or dropped since, or read again for
   fewer layers or, in part, from another base) says neither, and is credited
   as before. A `since` run of the whole range writes it again: make one after removing a rule from `extraction-rules.yaml` by hand, which nothing else notices.
   `scripts/dr-model-check.mjs drift` prints the same list. It never changes a PR's verdict. A file held

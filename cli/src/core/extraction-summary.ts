@@ -53,7 +53,7 @@ export interface ExtractionSummary {
    * What became of the files of a `since` run's range (#2695): both lists always there, so empty ones say that every file
    * was read and decided. Absent when the record doesn't say: written by dr 0.25.0 or earlier, a run without `since` or of
    * some layers only, waiting cards no run has staged for yet, or a decision cleared, dropped or
-   * replaced, an element unstaged, or a pass over fewer layers or from another base, since the last whole run.
+   * replaced, or a pass over fewer layers or from another base, since the last whole run.
    */
   files?: Pick<RecordedFiles, "undecided" | "notRead">;
 }
@@ -77,20 +77,22 @@ export interface SummarySource {
 }
 
 /** What became of the files of the range a run read, from its record; undefined when the run can't say it of every one. */
-function filesOfRun(record: SummarySource): ExtractionSummary["files"] {
+function filesOfRun(record: SummarySource, noCard: Iterable<{ file: string; symbol: string }>): ExtractionSummary["files"] {
   const range = record.lists?.rangeFiles as RangeFile[] | undefined;
   if (!record.since || record.layers || !range) return undefined;
   const undecided = new Map<string, Set<string>>();
+  const open = (file: string, symbol: string) => undecided.set(file, (undecided.get(file) ?? new Set()).add(symbol));
   for (const card of record.cards ?? []) {
     // A symbol the range did not touch is not this run's to decide (analyzers/triage.ts inPile).
     if (!card.file || (record.rangeOnly && !card.changedInRange && !card.checkAgain)) continue;
-    undecided.set(card.file, (undecided.get(card.file) ?? new Set()).add(card.symbol));
+    open(card.file, card.symbol);
   }
   // Decided as a type the model's spec version lacks: nothing was staged, so it is still to decide.
   const staged = new Set((record.staged ?? []).map((s) => `${s.file}#${s.symbol}`));
   for (const { file, symbol } of (record.lists?.declaredSpecNotStaged ?? []) as Array<{ file?: string; symbol?: string }>) {
-    if (file && symbol && !staged.has(`${file}#${symbol}`)) undecided.set(file, (undecided.get(file) ?? new Set()).add(symbol));
+    if (file && symbol && !staged.has(`${file}#${symbol}`)) open(file, symbol);
   }
+  for (const { file, symbol } of noCard) open(file, symbol);
   const read = new Set(["carded", "read", "deleted"]);
   return {
     undecided: [...undecided].sort(([a], [b]) => (a < b ? -1 : 1)).map(([file, symbols]) => ({ file, symbols: [...symbols].sort() })),
@@ -140,8 +142,10 @@ function summaryPath(rootPath: string, changesetId: string): string {
  * cards that wait) gets none: the folder is the changeset's, and is made with it. Only a run (`ran`) says what became of
  * its range's files; any other write of the record keeps what the summary says of them. A run of part of the record's
  * range carries the rest from the record, which holds no card for a decision cleared since: what was unknown stays so.
+ * `noCard`: the symbols still to decide that got no card, such as one an element made by hand in the changeset names. They are written as undecided: a
+ * reader passes over a symbol the record or the model has an element for, and lists it once that element is gone.
  */
-export async function writeExtractionSummary(rootPath: string, record: SummarySource, { ran }: { ran?: "whole" | "part" } = {}): Promise<void> {
+export async function writeExtractionSummary(rootPath: string, record: SummarySource, { ran, noCard = [] }: { ran?: "whole" | "part"; noCard?: Array<{ file: string; symbol: string }> } = {}): Promise<void> {
   if (!record.changesetId) return;
   const file = summaryPath(rootPath, record.changesetId);
   try {
@@ -150,7 +154,7 @@ export async function writeExtractionSummary(rootPath: string, record: SummarySo
     return;
   }
   const earlier = ran === "whole" ? undefined : (await readExtractionSummary(rootPath, record.changesetId))?.files;
-  const files = ran === "whole" || (ran && earlier) ? filesOfRun(record) : earlier;
+  const files = ran === "whole" || (ran && earlier) ? filesOfRun(record, noCard) : earlier;
   await atomicWrite(file, JSON.stringify(summarize(record, undefined, files), null, 2) + "\n");
 }
 
@@ -168,7 +172,7 @@ export async function settleUndecided(rootPath: string, changesetId: string, dec
 
 /**
  * Forgets what every staged changeset's summary (or `only` one's) says of its files, once a decision is cleared, dropped
- * or replaced: decisions are the checkout's, so any of them may rest on it. Also one's after an element is unstaged: a run makes no card for a symbol an element names. Unknown until its next whole run, never all decided. A landed record is fixed.
+ * or replaced: decisions are the checkout's, so any of them may rest on it. Unknown until its next whole run, never all decided. A landed record is fixed.
  */
 export async function forgetFiles(rootPath: string, only?: string): Promise<void> {
   const changesets = path.join(rootPath, "documentation-robotics", "changesets");

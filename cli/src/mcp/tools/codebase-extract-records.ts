@@ -239,7 +239,7 @@ export function extractDir(projectRoot: string): string {
  * the small summary of it that travels with the changeset (core/extraction-summary.ts, #1431). `ran`: the record is a
  * run's own, whose cards and lists say what became of the range's files (#2695).
  */
-export async function writeCardsRecord(projectRoot: string, changesetId: string, record: StoredCards, options: { ran?: "whole" | "part" } = {}): Promise<void> {
+export async function writeCardsRecord(projectRoot: string, changesetId: string, record: StoredCards, options: Parameters<typeof writeExtractionSummary>[2] = {}): Promise<void> {
   await atomicWrite(cardsPath(projectRoot, changesetId), JSON.stringify(record));
   await writeExtractionSummary(projectRoot, record, options);
 }

@@ -17,7 +17,6 @@ import { landedPartName, partParentName } from "./landed-part-records.js";
 import { changesetsNamed, SharedChangesetNameError } from "./changeset-lookup.js";
 import { branchChangesets } from "./branch-changes.js";
 import { copyVerifyNote } from "./verify-note.js";
-import { forgetFiles } from "./extraction-summary.js";
 import {
   clearActiveMarker,
   clearLandedNote,
@@ -871,22 +870,12 @@ export class StagingAreaManager {
       throw changesetNotStagedError(changeset);
     }
 
-    const unstaged = changeset.changes.filter((c) => c.elementId === elementId);
     // Remove the element's changes and resequence remaining changes
     await this.storage.removeChange(changesetId, elementId);
 
     // Invalidate projection cache for the removed element's layers
     const engine = await this.getProjectionEngine();
     await engine.invalidateOnUnstage(changesetId, elementId);
-    await this.forgetRecordedFiles(changeset, unstaged);
-  }
-
-  /** An as-built record no longer says what became of its files once an element is unstaged (#2695). The unstage stands whatever happens here. */
-  private async forgetRecordedFiles(changeset: Changeset, unstaged: Changeset["changes"]): Promise<void> {
-    if (unstaged.every((c) => c.type.startsWith("relationship"))) return;
-    await forgetFiles(this.rootPath, changeset.id).catch((error) =>
-      console.warn(`Warning: could not update the extraction record of '${changeset.name}' after the unstage: ${getErrorMessage(error)}. Run codebase_extract (since) into it again.`)
-    );
   }
 
   /**
@@ -910,13 +899,11 @@ export class StagingAreaManager {
       throw changesetNotStagedError(changeset);
     }
 
-    const unstaged = changeset.changes.filter((c) => elementIds.includes(c.elementId));
     await this.storage.removeChanges(changesetId, elementIds);
 
     // Several elements, possibly in several layers: drop every projection of this changeset.
     const engine = await this.getProjectionEngine();
     await engine.invalidateOnUnstage(changesetId);
-    await this.forgetRecordedFiles(changeset, unstaged);
   }
 
   /**

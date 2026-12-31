@@ -332,7 +332,7 @@ import {
   markRecords,
   unstagedIds,
 } from "./codebase-extract-records.js";
-import { forgetFiles, settleUndecided } from "../../core/extraction-summary.js";
+import { forgetFiles, readExtractionSummary, settleUndecided } from "../../core/extraction-summary.js";
 import { askedEntries, limitBlock, limitDetection, limitHeld, limitRange, limitSentence, readBefore, sameLimit, type RangeLimit } from "./codebase-extract-limit.js";
 import {
   changesetForRun,
@@ -7976,7 +7976,15 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           // A pass over fewer layers makes no card for the symbols of the others, and one from another base has files and lines
           // the run it carries from didn't read as changed: neither can say what is undecided (#2695).
           if (narrowedRun && (!sameLayers(recordLayers ?? null, layers ?? null) || (carrySource?.base ?? null) !== (changes?.base ?? null))) await forgetFiles(projectRoot, changeset.id!);
-          await writeCardsRecord(projectRoot, changeset.id!, record, { ran: narrowedRun ? "part" : "whole" });
+          // Symbols with no card (#2695): one an element made by hand names, and, outside the files a narrower pass read, one still open since such an element went.
+          const fromRuns = new Set(staged.map((s) => decisionKey(s.file, s.symbol)));
+          const byHand = [...addedAt.keys()].filter((key) => !fromRuns.has(key)).map((key) => ({ file: key.slice(0, key.indexOf("#")), symbol: key.slice(key.indexOf("#") + 1) }));
+          const openBefore = narrowedRun ? ((await readExtractionSummary(projectRoot, changeset.id!))?.files?.undecided ?? []).flatMap((u) => u.symbols.map((symbol) => ({ file: u.file, symbol }))) : [];
+          const noCard = [
+            ...byHand.filter((b) => rangeChanges?.changed.has(b.file)),
+            ...openBefore.filter((o) => !decidedKeys.has(decisionKey(o.file, o.symbol)) && !(wantedFiles && fileMatches(o.file, wantedFiles))),
+          ];
+          await writeCardsRecord(projectRoot, changeset.id!, record, { ran: narrowedRun ? "part" : "whole", noCard });
           // The record makes a changeset this run didn't create extraction's: it declares so.
           await declareExtractionPurpose(projectRoot, manager, changeset, record);
           // Waiting cards this changeset now holds.
