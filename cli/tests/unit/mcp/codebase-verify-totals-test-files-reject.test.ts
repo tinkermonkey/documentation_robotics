@@ -7,6 +7,7 @@ import { mkdir, realpath, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { z } from "zod";
+import { cardsToReject, recordedSpelling } from "../../../src/mcp/tools/codebase-extract-reject.js";
 import { Model } from "../../../src/core/model.js";
 import { clearModelCache } from "../../../src/mcp/tools/shared.js";
 import {
@@ -404,6 +405,43 @@ describe("the testing layer's findings per test file (#2449)", () => {
     expect(
       codebaseVerifyTool.inputSchema.sections.safeParse(["test_files"]).success
     ).toBe(true);
+  });
+});
+
+describe("the spelling a landed record gives a symbol (#2930)", () => {
+  it("is the same text, else the same route, never another route of one decision key", () => {
+    const spellings = ["POST /v1/files:batch", "GET /users/{id}"];
+    expect(recordedSpelling(spellings, "POST /v1/files:batch")).toBe("POST /v1/files:batch");
+    expect(recordedSpelling(spellings, "GET /users/:id")).toBe("GET /users/{id}");
+    expect(recordedSpelling(spellings, "POST /v1/files:copy")).toBeUndefined();
+    expect(recordedSpelling(undefined, "helper")).toBeUndefined();
+  });
+});
+
+describe("a route named with its router's prefix, as a landed record spells it (#2930)", () => {
+  const app = "src/api/app.py";
+  const evidence = {
+    owners: () => [],
+    read: () => "in-file" as const,
+    recorded: (_file: string, symbol: string) => (symbol === "GET /api/items/{id}" ? symbol : undefined),
+    spelled: () => "GET /items/{id}",
+  };
+  const ref = [{ card: `${app}#GET /api/items/{id}`, reason: "internal", index: 0 }];
+
+  it("is one entry under the code's spelling, which stops its cards, carrying the record's, which settles drift", () => {
+    const { found } = cardsToReject(null, [], "extract", ref, evidence);
+    expect(found.map((f) => [f.symbol, f.alsoAs])).toEqual([["GET /items/{id}", "GET /api/items/{id}"]]);
+  });
+
+  it("carries the record's other path when a record also has the code's spelling", () => {
+    const { found } = cardsToReject(null, [], "extract", ref, { ...evidence, recorded: (_file: string, symbol: string) => symbol });
+    expect(found.map((f) => [f.symbol, f.alsoAs])).toEqual([["GET /items/{id}", "GET /api/items/{id}"]]);
+  });
+
+  it("is the card a run showed under the code's spelling, with what its code hashed to", () => {
+    const card = { cardId: "c1", file: app, symbol: "GET /items/{id}", label: "Route", code: { hash: "h" } };
+    const { found } = cardsToReject({ cards: [card] } as never, [], "extract", ref, evidence);
+    expect(found.map((f) => [f.symbol, f.alsoAs, f.outsideCards ?? null, f.code])).toEqual([["GET /items/{id}", "GET /api/items/{id}", null, { hash: "h" }]]);
   });
 });
 

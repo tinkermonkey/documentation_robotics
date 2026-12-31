@@ -1,0 +1,289 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798683392650-tlgg4jxgt",
+  "changesetName": "reject-keeps-route-spelling-as-built",
+  "gitHead": "1005e1da3885bf73d4efdddd726e2b66a410bfa9",
+  "since": "origin/main",
+  "base": "bea36336e5043266a63dd08378bb30a4e1dcc136",
+  "layers": [
+    "application",
+    "data-model",
+    "testing"
+  ],
+  "writtenAt": "2026-12-31T03:40:30.500Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.cbm-analyzer-code-routes",
+      "file": "cli/src/analyzers/cbm-analyzer.ts",
+      "symbol": "CbmAnalyzer.codeRoutes",
+      "name": "CbmAnalyzer.codeRoutes",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.same-route-symbol",
+      "file": "cli/src/core/code-matcher.ts",
+      "symbol": "sameRouteSymbol",
+      "name": "sameRouteSymbol",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.exact-symbol",
+      "file": "cli/src/core/drift-rule.ts",
+      "symbol": "exactSymbol",
+      "name": "exactSymbol",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.unnamed-route",
+      "file": "cli/src/core/drift-rule.ts",
+      "symbol": "unnamedRoute",
+      "name": "unnamedRoute",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.quotes-text",
+      "file": "cli/src/mcp/tools/codebase-extract-reject.ts",
+      "symbol": "quotesText",
+      "name": "quotesText",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.recorded-spelling",
+      "file": "cli/src/mcp/tools/codebase-extract-reject.ts",
+      "symbol": "recordedSpelling",
+      "name": "recordedSpelling",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.route-in-code",
+      "file": "cli/src/mcp/tools/codebase-extract-reject.ts",
+      "symbol": "routeInCode",
+      "name": "routeInCode",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.cbm-analyzer-with-cbm-0-12-1-responses-routes-that-arent-served-here-code-routes-the-served-routes-0aa31e4c",
+      "file": "cli/tests/unit/analyzers/cbm-analyzer-cbm012.test.ts",
+      "symbol": "CbmAnalyzer with CBM 0.12.1 responses > routes that aren't served here > codeRoutes(): the served routes and the ones an OpenAPI file declares, as verify() reads them (#2930)",
+      "name": "CbmAnalyzer with CBM 0.12.1 responses > routes that aren't served here > codeRoutes(): the served routes and the ones an OpenAPI file declares, as verify() reads them (#2930)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-rules-matches-a-rule-on-one-route-however-its-parameters-are-spelled-2930",
+      "file": "cli/tests/unit/analyzers/triage-rules.test.ts",
+      "symbol": "project rules > matches a rule on one route however its parameters are spelled (#2930)",
+      "name": "project rules > matches a rule on one route however its parameters are spelled (#2930)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.routes-2159-2274-tells-one-routes-spellings-from-two-routes-2930",
+      "file": "cli/tests/unit/core/code-matcher.test.ts",
+      "symbol": "routes (#2159, #2274) > tells one route's spellings from two routes (#2930)",
+      "name": "routes (#2159, #2274) > tells one route's spellings from two routes (#2930)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-what-a-record-says-became-of-its-ranges-bc9364c4",
+      "file": "cli/tests/unit/core/drift-rule.test.ts",
+      "symbol": "one drift rule for project_status and the CI check (#2352) > what a record says became of its range's files (#2695) > stops listing a route a kept rule names with another spelling of its parameters (#2930)",
+      "name": "one drift rule for project_status and the CI check (#2352) > what a record says became of its range's files (#2695) > stops listing a route a kept rule names with another spelling of its parameters (#2930)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-01929ced",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "codebase_extract validation fixes (2026-11-10) > #2930: a route named another way than the code spells it > clears a route's decision under any spelling of its parameters",
+      "name": "codebase_extract validation fixes (2026-11-10) > #2930: a route named another way than the code spells it > clears a route's decision under any spelling of its parameters",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-61615cba",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "codebase_extract validation fixes (2026-11-10) > #2930: a route named another way than the code spells it > keeps a rule in the code's spelling, also for a path named with the file's router prefix",
+      "name": "codebase_extract validation fixes (2026-11-10) > #2930: a route named another way than the code spells it > keeps a rule in the code's spelling, also for a path named with the file's router prefix",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-963464ad",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "codebase_extract validation fixes (2026-11-10) > #2930: a route named another way than the code spells it > keeps a run's card under its own spelling, and honours a rule already written another way",
+      "name": "codebase_extract validation fixes (2026-11-10) > #2930: a route named another way than the code spells it > keeps a run's card under its own spelling, and honours a rule already written another way",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-c0533578",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "codebase_extract validation fixes (2026-11-10) > #2930: a route named another way than the code spells it > says so, and keeps no rule, for a route the code has no such spelling of",
+      "name": "codebase_extract validation fixes (2026-11-10) > #2930: a route named another way than the code spells it > says so, and keeps no rule, for a route the code has no such spelling of",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-spelling-a-landed-record-gives-a-symbol-2930-is-the-same-text-else-the-same-route-never-another-3816bfaa",
+      "file": "cli/tests/unit/mcp/codebase-verify-totals-test-files-reject.test.ts",
+      "symbol": "the spelling a landed record gives a symbol (#2930) > is the same text, else the same route, never another route of one decision key",
+      "name": "the spelling a landed record gives a symbol (#2930) > is the same text, else the same route, never another route of one decision key",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.cbm-analyzer-with-cbm-0-12-1-responses-routes-that-arent-served-here-code-routes-names-a-routes-3ab6b5f9",
+      "file": "cli/tests/unit/analyzers/cbm-analyzer-cbm012.test.ts",
+      "symbol": "CbmAnalyzer with CBM 0.12.1 responses > routes that aren't served here > codeRoutes(): names a route's parameters as CBM stores them, which search_graph leaves out (#2930)",
+      "name": "CbmAnalyzer with CBM 0.12.1 responses > routes that aren't served here > codeRoutes(): names a route's parameters as CBM stores them, which search_graph leaves out (#2930)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-b16179cb",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "codebase_extract validation fixes (2026-11-10) > #2930: a route named another way than the code spells it > holds the spelling sent where the analyzer names no parameter",
+      "name": "codebase_extract validation fixes (2026-11-10) > #2930: a route named another way than the code spells it > holds the spelling sent where the analyzer names no parameter",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-538de306",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "codebase_extract validation fixes (2026-11-10) > #2930: a route named another way than the code spells it > keeps the spelling named where the code has two, with and without the last slash",
+      "name": "codebase_extract validation fixes (2026-11-10) > #2930: a route named another way than the code spells it > keeps the spelling named where the code has two, with and without the last slash",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-fe271665",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "codebase_extract validation fixes (2026-11-10) > #2930: a route named another way than the code spells it > names the card spelled as given before one that differs in its parameters",
+      "name": "codebase_extract validation fixes (2026-11-10) > #2930: a route named another way than the code spells it > names the card spelled as given before one that differs in its parameters",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-533909c3",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "codebase_extract validation fixes (2026-11-10) > #2930: a route named another way than the code spells it > settles a landed record's prefixed spelling with the code's, and neither where decide takes the card",
+      "name": "codebase_extract validation fixes (2026-11-10) > #2930: a route named another way than the code spells it > settles a landed record's prefixed spelling with the code's, and neither where decide takes the card",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-60157c36",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "codebase_extract validation fixes (2026-11-10) > #2930: a route named another way than the code spells it > stores one decision where a record's spelling differs by a last slash alone",
+      "name": "codebase_extract validation fixes (2026-11-10) > #2930: a route named another way than the code spells it > stores one decision where a record's spelling differs by a last slash alone",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-route-named-with-its-routers-prefix-as-a-landed-record-spells-it-2930-carries-the-records-other-34562b45",
+      "file": "cli/tests/unit/mcp/codebase-verify-totals-test-files-reject.test.ts",
+      "symbol": "a route named with its router's prefix, as a landed record spells it (#2930) > carries the record's other path when a record also has the code's spelling",
+      "name": "a route named with its router's prefix, as a landed record spells it (#2930) > carries the record's other path when a record also has the code's spelling",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-route-named-with-its-routers-prefix-as-a-landed-record-spells-it-2930-is-one-entry-under-the-de0d2c11",
+      "file": "cli/tests/unit/mcp/codebase-verify-totals-test-files-reject.test.ts",
+      "symbol": "a route named with its router's prefix, as a landed record spells it (#2930) > is one entry under the code's spelling, which stops its cards, carrying the record's, which settles drift",
+      "name": "a route named with its router's prefix, as a landed record spells it (#2930) > is one entry under the code's spelling, which stops its cards, carrying the record's, which settles drift",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-route-named-with-its-routers-prefix-as-a-landed-record-spells-it-2930-is-the-card-a-run-showed-76afea43",
+      "file": "cli/tests/unit/mcp/codebase-verify-totals-test-files-reject.test.ts",
+      "symbol": "a route named with its router's prefix, as a landed record spells it (#2930) > is the card a run showed under the code's spelling, with what its code hashed to",
+      "name": "a route named with its router's prefix, as a landed record spells it (#2930) > is the card a run showed under the code's spelling, with what its code hashed to",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationcomponent.staging-area-manager::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.canonical-roots::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.cards-to-reject::depends-on::application.applicationfunction.same-route-symbol",
+    "application.applicationfunction.cards-to-reject::depends-on::application.applicationfunction.unnamed-route",
+    "application.applicationfunction.cbm-analyzer-code-routes::accesses::data-model.objectschema.analyzer-codebase-options",
+    "application.applicationfunction.cbm-analyzer-code-routes::accesses::data-model.schemadefinition.error-category",
+    "application.applicationfunction.cbm-analyzer-code-routes::depends-on::application.applicationfunction.cbm-card-graph",
+    "application.applicationfunction.cbm-analyzer-code-routes::depends-on::application.applicationfunction.named-route-path",
+    "application.applicationfunction.changeset-graph-build::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.end-span::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.file-matches::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.json-result::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.load-model::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.parse-route-reference::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.read-batch-file::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.read-build-files::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.reload-model::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.route-in-code::depends-on::application.applicationfunction.join-route-prefix",
+    "application.applicationfunction.router-prefix-reader::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.run-tool::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.set-span-attribute::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.start-active-span::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.start-span::realizes::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.a-route-named-with-its-routers-prefix-as-a-landed-record-spells-it-2930-carries-the-records-other-34562b45::tests::application.applicationfunction.cards-to-reject",
+    "testing.testcasesketch.a-route-named-with-its-routers-prefix-as-a-landed-record-spells-it-2930-is-one-entry-under-the-de0d2c11::tests::application.applicationfunction.cards-to-reject",
+    "testing.testcasesketch.a-route-named-with-its-routers-prefix-as-a-landed-record-spells-it-2930-is-the-card-a-run-showed-76afea43::tests::application.applicationfunction.cards-to-reject",
+    "testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-533909c3::tests::application.applicationcomponent.staged-changeset-storage",
+    "testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-533909c3::tests::application.applicationfunction.write-index-meta",
+    "testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-533909c3::tests::application.applicationfunction.write-session",
+    "testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-533909c3::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-538de306::tests::application.applicationfunction.write-index-meta",
+    "testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-538de306::tests::application.applicationfunction.write-session",
+    "testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-538de306::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-60157c36::tests::application.applicationcomponent.staged-changeset-storage",
+    "testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-60157c36::tests::application.applicationfunction.write-index-meta",
+    "testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-60157c36::tests::application.applicationfunction.write-session",
+    "testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-60157c36::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-b16179cb::tests::application.applicationfunction.write-index-meta",
+    "testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-b16179cb::tests::application.applicationfunction.write-session",
+    "testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-b16179cb::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-fe271665::tests::application.applicationcomponent.turn",
+    "testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-fe271665::tests::application.applicationfunction.card-id",
+    "testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-fe271665::tests::product.feature.changeset-verify"
+  ],
+  "suggestedDeletes": []
+}

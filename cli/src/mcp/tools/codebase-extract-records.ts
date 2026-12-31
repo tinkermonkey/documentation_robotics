@@ -12,6 +12,7 @@ import path from "node:path";
 import { type IncrementalBasis } from "./codebase-extract-incremental.js";
 import { type CodeHashes } from "../../analyzers/cards/code-hash.js";
 import { decisionKey, type UndecidedCard } from "../../analyzers/extraction-plan.js";
+import { namesCode } from "./codebase-extract-decide.js";
 import { Changeset, type ChangeOrigin, type StagedChange } from "../../core/changeset.js";
 import { StagedChangesetStorage } from "../../core/staged-changeset-storage.js";
 import type { SourceReference } from "../../types/source-reference.js";
@@ -245,21 +246,25 @@ export async function writeCardsRecord(projectRoot: string, changesetId: string,
 }
 
 /**
- * The symbols ({@link decisionKey}) the landed as-built records add or left undecided (#2695): what drift can list, so what a
- * kept `reject` may write a rule for when the code is gone.
+ * The symbols the landed as-built records add or left undecided (#2695), each {@link decisionKey} with the spellings the
+ * records give it: what drift can list, so what a kept `reject` may write a rule for when the code is gone.
  */
-export async function symbolsOfLandedRecords(projectRoot: string): Promise<Set<string>> {
-  const out = new Set<string>();
+export async function symbolsOfLandedRecords(projectRoot: string): Promise<Map<string, string[]>> {
+  const out = new Map<string, string[]>();
+  const add = (file: string, symbol: string): void => {
+    const key = decisionKey(file, symbol);
+    (out.get(key) ?? out.set(key, []).get(key)!).push(symbol);
+  };
   const { changesets } = await new StagedChangesetStorage(projectRoot).listWithProblems();
   for (const record of changesets) {
     if (record.status !== "recorded" || !record.id) continue;
     for (const change of record.changes) {
       if (change.type !== "add") continue;
       const source = (change.after as { source_reference?: SourceReference } | undefined)?.source_reference;
-      for (const { file, symbol } of source?.locations ?? []) if (symbol) out.add(decisionKey(normFile(file), symbol));
+      for (const { file, symbol } of source?.locations ?? []) if (symbol) add(normFile(file), symbol);
     }
     for (const { file, symbols } of (await readExtractionSummary(projectRoot, record.id))?.files?.undecided ?? []) {
-      for (const symbol of symbols) out.add(decisionKey(file, symbol));
+      for (const symbol of symbols) add(file, symbol);
     }
   }
   return out;
@@ -472,13 +477,14 @@ export async function recordLandedUnstages(
 }
 
 /**
- * Drop decisions: all, or the element decisions whose key, symbol or file#symbol is listed and the
+ * Drop decisions: all, or the element decisions whose key, symbol or file#symbol is listed (a route under any spelling of
+ * its parameters, #2930) and the
  * relationship decisions whose source::predicate::target is. Returns how many of each.
  */
 export function clearDecisions(decisions: Decisions, which: true | string[]): { elements: number; relationships: number } {
   let elements = 0;
   for (const [key, d] of Object.entries(decisions.notElements)) {
-    if (which === true || which.some((w) => w === key || w === d.symbol || w === `${d.file ?? ""}#${d.symbol}`)) {
+    if (which === true || which.some((w) => w === key || namesCode({ file: d.file, symbol: d.symbol }, w))) {
       delete decisions.notElements[key];
       elements++;
     }

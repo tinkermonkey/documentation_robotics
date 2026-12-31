@@ -13,7 +13,7 @@ import { mkdir, readFile, readdir, realpath, rm, writeFile } from "node:fs/promi
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { parse as parseYaml, stringify as stringifyYaml } from "yaml";
 import { Model } from "../../../src/core/model.js";
 import { StagingAreaManager } from "../../../src/core/staging-area.js";
@@ -82,6 +82,8 @@ import {
   type FakeNode,
   type FakeProject,
 } from "../../helpers/fake-cbm-graph.js";
+import { StagedChangesetStorage } from "../../../src/core/staged-changeset-storage.js";
+import { cardsNamed } from "../../../src/mcp/tools/codebase-extract-decide.js";
 
 const HEAD = "1111111111111111111111111111111111111111";
 const NEW_HEAD = "2222222222222222222222222222222222222222";
@@ -109,6 +111,8 @@ interface Harness {
   head: { value: string | null };
   changes: { value: CodeChangesResult | null };
   sinceCalls: string[];
+  /** The routes the analyzer reads in the code (codeRoutes), or why it can't. */
+  routes: Array<{ file: string; symbol: string }> | Error;
 }
 
 function harness(): Harness {
@@ -117,6 +121,7 @@ function harness(): Harness {
     head: { value: HEAD },
     changes: { value: null },
     sinceCalls: [],
+    routes: [],
     deps: undefined as unknown as CodebaseToolDeps,
   };
   const backend = {
@@ -124,6 +129,10 @@ function harness(): Harness {
     detect: async () => ({ installed: true, binary_path: "/bin/cbm" }),
     // The graph is faked; cards, Tier 0 and the edge reads are the real code.
     extract: async (_projectRoot: string, options: any) => collectExtraction(fakeGraph(h.project), CONFIG, "cbm", options),
+    codeRoutes: async () => {
+      if (h.routes instanceof Error) throw h.routes;
+      return h.routes;
+    },
   } as unknown as AnalyzerBackend;
   const spawn: SpawnFn = () => Object.assign(new EventEmitter(), { pid: 60000, unref() {} }) as any;
   h.deps = {
@@ -1636,11 +1645,157 @@ describe("codebase_extract validation fixes (2026-11-10)", () => {
     expect(Object.values(decisions.notElements as Record<string, any>).map((d) => d.symbol)).toEqual(["Helpers"]);
   });
 
+  describe("#2930: a route named another way than the code spells it", () => {
+    const app = "src/api/app.py";
+    const served = [{ file: app, symbol: "GET /items/{id}" }, { file: app, symbol: "POST /items:batch" }];
+    async function setup() {
+      await mkdir(join(rootPath, "src/api"), { recursive: true });
+      await writeFile(join(rootPath, app), 'router = APIRouter(prefix="/api")\n@router.get("/items/{id}")\ndef read(id): ...\n');
+      await indexed();
+      const h = harness();
+      h.routes = served;
+      return { h, handler: createRealCodebaseExtractHandler(h.deps) };
+    }
+    const rules = () => readFileSync(join(rootPath, "documentation-robotics", "extraction-rules.yaml"), "utf-8");
+    const decisionKeys = async () => Object.keys(JSON.parse(await readFile(join(rootPath, ".dr", "analyzers", "extract", "decisions.json"), "utf-8")).notElements as Record<string, unknown>);
+
+    it("keeps a rule in the code's spelling, also for a path named with the file's router prefix", async () => {
+      for (const named of ["GET /items/{id}", "GET /items/:id", "GET /api/items/:id/"]) {
+        const { handler } = await setup();
+        const answer = ok(await handler({ reject: [{ card: `${app}#${named}`, reason: "internal", keep: true }], rootPath }));
+        expect(answer.reject.counts).toEqual({ kept: 1 });
+        expect(rules()).toContain("symbol: ^GET /items/\\{id\\}$");
+        // The answer says what was recorded where that is not what was sent.
+        expect(JSON.stringify(answer.reject).includes("Recorded as GET /items/{id}.")).toBe(named !== "GET /items/{id}");
+        await rm(join(rootPath, "documentation-robotics", "extraction-rules.yaml"));
+      }
+    });
+
+    it("settles a landed record's prefixed spelling with the code's, and neither where decide takes the card", async () => {
+      const { h, handler } = await setup();
+      const qn = "__route__GET__/items/{}";
+      h.project.nodes.push({ label: "Route", name: qn, qualified_name: qn, file_path: app, method: "GET", cbm_name: "/items/{id}" });
+      const storage = new StagedChangesetStorage(rootPath);
+      await storage.create("landed", "landed", undefined, "snapshot");
+      const source_reference = { provenance: "extracted", locations: [{ file: app, symbol: "GET /api/items/{id}" }] };
+      await storage.addChange("landed", { type: "add", elementId: "api.operation.read-item", layerName: "api", timestamp: META.timestamp, after: { source_reference } });
+      const record = (await storage.load("landed"))!;
+      record.status = "recorded";
+      await storage.save(record);
+      ok(await handler({ rootPath }));
+      const named = `${app}#GET /api/items/{id}`;
+      const decided = ok(await handler({ changeset: "extract-1111111", decide: [{ card: `${app}#GET /items/{id}`, as: "none", reason: "internal" }], reject: [{ card: named, reason: "internal", keep: true }], rootPath }));
+      expect(JSON.stringify(decided.reject)).toContain("decide wins");
+      expect(existsSync(join(rootPath, "documentation-robotics", "extraction-rules.yaml"))).toBe(false);
+      expect(await decisionKeys()).not.toContain(`${app}#GET /api/items/{}`);
+      const answer = ok(await handler({ reject: [{ card: named, reason: "internal", keep: true }], rootPath }));
+      expect(answer.reject.counts).toEqual({ kept: 1 });
+      expect(JSON.stringify(answer.reject)).toContain("Recorded as GET /items/{id} and GET /api/items/{id}.");
+      for (const symbol of ["^GET /items/\\{id\\}$", "^GET /api/items/\\{id\\}$"]) expect(rules()).toContain(`symbol: ${symbol}`);
+    });
+
+    it("stores one decision where a record's spelling differs by a last slash alone", async () => {
+      const { h, handler } = await setup();
+      h.routes = [{ file: app, symbol: "GET /tags" }];
+      const storage = new StagedChangesetStorage(rootPath);
+      await storage.create("landed", "landed", undefined, "snapshot");
+      const source_reference = { provenance: "extracted", locations: [{ file: app, symbol: "GET /tags/" }] };
+      await storage.addChange("landed", { type: "add", elementId: "api.operation.list-tags", layerName: "api", timestamp: META.timestamp, after: { source_reference } });
+      const record = (await storage.load("landed"))!;
+      record.status = "recorded";
+      await storage.save(record);
+      const answer = ok(await handler({ reject: [{ card: `${app}#GET /tags/`, reason: "internal" }], rootPath }));
+      expect(await decisionKeys()).toEqual([`${app}#GET /tags`]);
+      expect(answer.notElements.recorded.total).toBe(1);
+      expect(JSON.stringify(answer.reject)).toContain("Recorded as GET /tags");
+      expect(JSON.stringify(answer.reject)).not.toContain(" and GET");
+    });
+
+    it("holds the spelling sent where the analyzer names no parameter", async () => {
+      const { h, handler } = await setup();
+      h.routes = [{ file: app, symbol: "GET /items/{}" }];
+      ok(await handler({ reject: [{ card: `${app}#GET /items/:id`, reason: "internal", keep: true }], rootPath }));
+      expect(rules()).toContain("symbol: ^GET /items/:id$");
+      // With the router's prefix left on, the sent spelling is not the code's route.
+      await rm(join(rootPath, "documentation-robotics", "extraction-rules.yaml"));
+      ok(await handler({ reject: [{ card: `${app}#GET /api/items/:key`, reason: "internal", keep: true }], rootPath }));
+      expect(rules()).toContain("symbol: ^GET /items/\\{\\}$");
+    });
+
+    it("keeps the spelling named where the code has two, with and without the last slash", async () => {
+      const { h, handler } = await setup();
+      h.routes = ["GET /tags", "GET /tags/"].map((symbol) => ({ file: app, symbol }));
+      ok(await handler({ reject: [{ card: `${app}#GET /tags/`, reason: "internal", keep: true }], rootPath }));
+      expect(rules()).toContain("symbol: ^GET /tags/$");
+    });
+
+    it("says so, and keeps no rule, for a route the code has no such spelling of", async () => {
+      const { h, handler } = await setup();
+      // A custom method is another route, under the router's prefix too.
+      for (const named of ["POST /items:copy", "POST /api/items:copy"]) {
+        const answer = ok(await handler({ reject: [{ card: `${app}#${named}`, reason: "typo", keep: true }], rootPath }));
+        expect(answer.reject.counts).toEqual({ recorded: 1 });
+        expect(JSON.stringify(answer.reject)).toContain("reads no such route in that file");
+        expect(JSON.stringify(answer.reject)).toContain("write the rule in documentation-robotics/extraction-rules.yaml");
+        expect(existsSync(join(rootPath, "documentation-robotics", "extraction-rules.yaml"))).toBe(false);
+      }
+      h.routes = new Error("no graph");
+      const unread = JSON.stringify(ok(await handler({ reject: [{ card: `${app}#DELETE /items`, reason: "typo", keep: true }], rootPath })).reject);
+      expect(unread).toContain("could not be read (no graph)");
+      expect(unread).toContain("the code's routes could not be read, so a rule on it may hold nothing");
+      expect(unread).not.toContain("no such route was read");
+      const gone = fail(await handler({ reject: [{ card: "src/api/gone.py#GET /items", reason: "x", keep: true }], rootPath }));
+      expect(JSON.stringify(gone)).toContain("there is no file src/api/gone.py");
+    });
+
+    it("names the card spelled as given before one that differs in its parameters", () => {
+      const cards = ["GET /u/{id}", "GET /u/:id"].map((symbol, i) => ({ cardId: `c${i}`, file: "a.py", symbol }));
+      for (const named of ["GET /u/{id}", "a.py#GET /u/:id"]) expect(cardsNamed(cards, named).map((c) => c.symbol)).toEqual([named.slice(named.indexOf("GET"))]);
+      expect(cardsNamed(cards, "a.py#GET /u/{userId}").map((c) => c.cardId)).toEqual(["c0", "c1"]);
+      expect(cardsNamed(cards, "GET /u/{id}/")).toEqual([]);
+    });
+
+    it("clears a route's decision under any spelling of its parameters", async () => {
+      for (const named of [`${app}#GET /items/{id}`, `${app}:GET /items/:itemId`, "GET /items/:id"]) {
+        const { handler } = await setup();
+        ok(await handler({ reject: [{ card: `${app}#GET /items/:id`, reason: "internal" }], rootPath }));
+        expect(await decisionKeys()).toEqual([`${app}#GET /items/{}`]);
+        ok(await handler({ clearRejected: [named], rootPath }));
+        expect(await decisionKeys()).toEqual([]);
+      }
+    });
+
+    it("keeps a run's card under its own spelling, and honours a rule already written another way", async () => {
+      await indexed();
+      const h = harness();
+      const handler = createRealCodebaseExtractHandler(h.deps);
+      const first = ok(await handler({ rootPath }));
+      const card = first.undecided.items.find((c: any) => c.symbol.startsWith("GET /owners/"));
+      h.routes = new Error("not read for a card");
+      // A decide item naming the card that way finds it too.
+      const decided = ok(await handler({ changeset: "extract-1111111", decide: [{ card: `${card.file}#GET /owners/:ownerId`, as: "none", reason: "internal" }], preview: true, rootPath }));
+      expect(decided.decide.counts).toEqual({ "would-apply": 1 });
+      const answer = ok(await handler({ reject: [{ card: `${card.file}#GET /owners/:ownerId`, reason: "internal", keep: true }], rootPath }));
+      expect(answer.reject.counts).toEqual({ kept: 1 });
+      expect(rules()).toContain(`symbol: ^${card.symbol.replace(/[{}]/g, "\\$&")}$`);
+      // A rule written before with the other spelling: the next run leaves the route out.
+      await writeFile(join(rootPath, "documentation-robotics", "extraction-rules.yaml"), rules().replace(/symbol: .*/, "symbol: ^GET /owners/:ownerId$"));
+      const again = ok(await handler({ rootPath }));
+      expect(JSON.stringify(again.undecided?.items ?? [])).not.toContain("GET /owners/");
+      expect(again.interpret.keptRules).toMatchObject([{ as: "none", notElements: 1 }]);
+    });
+  });
+
   it("#2189: reject takes a route in the code only as file#METHOD /path, with or without a run, and records it as verify keys it", async () => {
     await indexed();
     const h = harness();
     const handler = createCodebaseExtractHandler(h.deps);
     const decisionsFile = join(rootPath, ".dr", "analyzers", "extract", "decisions.json");
+    for (const file of ["apps/web/dev/stub-api.mjs", "tests/fixtures/app.py"]) {
+      await mkdir(dirname(join(rootPath, file)), { recursive: true });
+      await writeFile(join(rootPath, file), "// routes\n");
+    }
+    h.routes = [{ file: "tests/fixtures/app.py", symbol: "POST /todos" }];
     // No run: the route has no card, and the reference has a space in it.
     const first = ok(await handler({ reject: [{ card: "apps/web/dev/stub-api.mjs#POST /api/client-errors", reason: "a dev stub" }], rootPath }));
     expect(first.notElements.recorded.total).toBe(1);

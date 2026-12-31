@@ -138,6 +138,17 @@ describe("project rules", () => {
     expect(out.map((s) => s.tier0?.rule ?? null)).toEqual(["project:user-page", null]);
   });
 
+  it("matches a rule on one route however its parameters are spelled (#2930)", () => {
+    const routes = ["GET /items/{id}", "GET /items/{itemId}", "GET /items/{id}/", "POST /items:batch", "POST /items:copy"].map((s) => symbol("Route", s, "src/app.py", ""));
+    // As `reject` writes it, and as a hand might.
+    for (const written of ["^GET /items/:id$", "^GET /items/{id}$", "^GET /items/\\{id\\}$", "^POST /items:batch$"]) {
+      const rules = compileRules([{ name: "route", where: { file: "src/app.py", symbol: written }, as: "none", reason: "x" }]);
+      const applied = applyProjectRules(graphOf(routes), rules).extraction.symbols;
+      const matched = applied.flatMap((s) => (s.tier0 ? [s.card.qualified_name] : []));
+      expect(matched).toEqual(written.includes("batch") ? ["POST /items:batch"] : ["GET /items/{id}", "GET /items/{itemId}"]);
+    }
+  });
+
   it("refuses a rule that is malformed, naming it and what is wrong", () => {
     expect(() => compileRule({ where: { label: "Function" }, as: "none", reason: "x" })).toThrow("needs a name");
     expect(() => compileRule({ name: "r", where: {}, as: "none", reason: "x" })).toThrow("at least one condition");

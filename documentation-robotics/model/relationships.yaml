@@ -1682,6 +1682,11 @@
   layer: application
   category: structural
 - source: application.applicationcomponent.cbm-analyzer
+  target: application.applicationfunction.cbm-analyzer-code-routes
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.cbm-analyzer
   target: application.applicationfunction.cbm-analyzer-datastores
   predicate: assigned-to
   layer: application
@@ -3236,6 +3241,11 @@
   category: structural
 - source: application.applicationcomponent.code-matcher
   target: application.applicationfunction.router-prefixes
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.code-matcher
+  target: application.applicationfunction.same-route-symbol
   predicate: assigned-to
   layer: application
   category: structural
@@ -13442,6 +13452,16 @@
   layer: application
   category: structural
 - source: application.applicationfunction.cards-to-reject
+  target: application.applicationfunction.same-route-symbol
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.cards-to-reject
+  target: application.applicationfunction.unnamed-route
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.cards-to-reject
   target: application.applicationservice.create-codebase-extract-handler
   predicate: realizes
   layer: application
@@ -13851,6 +13871,64 @@
   target: application.applicationfunction.version-get-cli-version
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.cbm-analyzer-code-routes
+  target: data-model.objectschema.analyzer-codebase-options
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.cbm-analyzer-code-routes
+  target: data-model.schemadefinition.error-category
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.cbm-analyzer-code-routes
+  target: application.applicationfunction.cbm-analyzer-fetch-routes
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.cbm-analyzer-code-routes
+  target: application.applicationfunction.cbm-analyzer-shape-route
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.cbm-analyzer-code-routes
+  target: application.applicationfunction.cbm-analyzer-status
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.cbm-analyzer-code-routes
+  target: application.applicationfunction.cbm-card-graph
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.cbm-analyzer-code-routes
+  target: application.applicationfunction.collect-hand-routes
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.cbm-analyzer-code-routes
+  target: application.applicationfunction.handle-warning
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.cbm-analyzer-code-routes
+  target: application.applicationfunction.is-served-route
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.cbm-analyzer-code-routes
+  target: application.applicationfunction.named-route-path
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.cbm-analyzer-code-routes
+  target: motivation.requirement.a-decision-does-what-it-says
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.cbm-analyzer-datastores
   target: data-model.objectschema.analyzer-codebase-options
@@ -17577,6 +17655,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.clear-decisions
+  target: application.applicationfunction.same-route-symbol
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.clear-decisions
   target: application.applicationservice.create-codebase-extract-handler
   predicate: realizes
   layer: application
@@ -20217,6 +20300,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.compile-decide
+  target: application.applicationfunction.same-route-symbol
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.compile-decide
   target: application.applicationservice.create-codebase-extract-handler
   predicate: realizes
   layer: application
@@ -20263,12 +20351,22 @@
   layer: application
   category: structural
 - source: application.applicationfunction.compile-rule
+  target: application.applicationfunction.exact-symbol
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.compile-rule
   target: application.applicationfunction.files-matcher
   predicate: depends-on
   layer: application
   category: structural
 - source: application.applicationfunction.compile-rule
   target: application.applicationfunction.parse-decision
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.compile-rule
+  target: application.applicationfunction.same-route-symbol
   predicate: depends-on
   layer: application
   category: structural
@@ -24911,6 +25009,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.elements-not-in-model
+  target: application.applicationfunction.unnamed-route
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.elements-not-in-model
   target: motivation.requirement.a-plan-is-credited-only-for-what-reached-the-model
   predicate: satisfies
   layer: application
@@ -26571,6 +26674,11 @@
   category: structural
 - source: application.applicationfunction.files-reject
   target: application.applicationfunction.files-matcher
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.files-reject
+  target: application.applicationfunction.same-route-symbol
   predicate: depends-on
   layer: application
   category: structural
@@ -39118,6 +39226,11 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.not-element-rules
+  target: application.applicationfunction.exact-symbol
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.not-element-rules
   target: application.applicationfunction.yaml-scalar
   predicate: depends-on
   layer: application
@@ -44144,6 +44257,11 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.quotes-text
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.quotes-url
   target: application.applicationfunction.norm-route-path
   predicate: depends-on
@@ -46039,6 +46157,16 @@
   predicate: satisfies
   layer: application
   targetLayer: motivation
+  category: structural
+- source: application.applicationfunction.recorded-spelling
+  target: application.applicationfunction.same-route-symbol
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.recorded-spelling
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
   category: structural
 - source: application.applicationfunction.reference-amendment
   target: data-model.objectschema.source-reference
@@ -49445,6 +49573,21 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.route-in-code
+  target: application.applicationfunction.join-route-prefix
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.route-in-code
+  target: application.applicationfunction.same-route-symbol
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.route-in-code
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.route-key
   target: application.applicationfunction.norm-path
   predicate: depends-on
@@ -50927,6 +51070,22 @@
   target: application.applicationfunction.slug-reads-as-route
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.same-route-symbol
+  target: application.applicationfunction.parse-route-name
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.same-route-symbol
+  target: application.applicationfunction.unnamed-route
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.same-route-symbol
+  target: motivation.requirement.a-decision-does-what-it-says
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.same-yaml-data
   target: motivation.requirement.an-upgrade-changes-only-what-it-says
@@ -58044,6 +58203,11 @@
   category: structural
 - source: application.applicationfunction.symbols-left-undecided
   target: application.applicationfunction.source-key
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.symbols-left-undecided
+  target: application.applicationfunction.unnamed-route
   predicate: depends-on
   layer: application
   category: structural
@@ -77591,6 +77755,24 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.a-route-named-with-its-routers-prefix-as-a-landed-record-spells-it-2930-carries-the-records-other-34562b45
+  target: application.applicationfunction.cards-to-reject
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-route-named-with-its-routers-prefix-as-a-landed-record-spells-it-2930-is-one-entry-under-the-de0d2c11
+  target: application.applicationfunction.cards-to-reject
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-route-named-with-its-routers-prefix-as-a-landed-record-spells-it-2930-is-the-card-a-run-showed-76afea43
+  target: application.applicationfunction.cards-to-reject
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.a-route-read-without-its-routers-prefix-2159-pairs-with-the-operation-the-model-names-by-its-full-548be8fb
   target: application.applicationfunction.plan-elements
   predicate: tests
@@ -82597,6 +82779,18 @@
   category: structural
 - source: testing.testcasesketch.cbm-analyzer-with-cbm-0-12-1-responses-query-surfaces-a-cypher-error-as-a-query-failure
   target: application.applicationfunction.cbm-analyzer-query
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.cbm-analyzer-with-cbm-0-12-1-responses-routes-that-arent-served-here-code-routes-names-a-routes-3ab6b5f9
+  target: application.applicationfunction.cbm-analyzer-code-routes
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.cbm-analyzer-with-cbm-0-12-1-responses-routes-that-arent-served-here-code-routes-the-served-routes-0aa31e4c
+  target: application.applicationfunction.cbm-analyzer-code-routes
   predicate: tests
   layer: testing
   targetLayer: application
@@ -97427,6 +97621,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-names-the-changeset-that-holds-the-last-run-when-no-changeset-e33c8dc0
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-never-changes-a-plans-purpose-changeset-naming-a-plan-is-bdfd962c
   target: application.applicationfunction.staging-area-manager-load
   predicate: tests
@@ -99804,6 +100004,18 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2189-reject-takes-a-route-in-the-code-only-as-fe3c7689
+  target: application.applicationfunction.write-index-meta
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2189-reject-takes-a-route-in-the-code-only-as-fe3c7689
+  target: application.applicationfunction.write-session
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2189-reject-takes-a-route-in-the-code-only-as-fe3c7689
   target: application.applicationservice.create-codebase-extract-handler
   predicate: tests
   layer: testing
@@ -99823,6 +100035,108 @@
   category: structural
 - source: testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2281-a-reject-with-no-run-in-this-worktree-records-a-4421f2bf
   target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-01929ced
+  target: application.applicationfunction.write-index-meta
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-01929ced
+  target: application.applicationfunction.write-session
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-01929ced
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-533909c3
+  target: application.applicationfunction.cards-to-reject
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-538de306
+  target: application.applicationfunction.route-in-code
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-60157c36
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-61615cba
+  target: application.applicationfunction.write-index-meta
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-61615cba
+  target: application.applicationfunction.write-session
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-61615cba
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-963464ad
+  target: application.applicationfunction.write-index-meta
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-963464ad
+  target: application.applicationfunction.write-session
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-963464ad
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-b16179cb
+  target: application.applicationfunction.cards-to-reject
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-c0533578
+  target: application.applicationfunction.write-index-meta
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-c0533578
+  target: application.applicationfunction.write-session
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-c0533578
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-fe271665
+  target: application.applicationfunction.compile-decide
   predicate: tests
   layer: testing
   targetLayer: application
@@ -121433,6 +121747,36 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-what-a-record-says-became-of-its-ranges-bc9364c4
+  target: application.applicationfunction.model-index
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-what-a-record-says-became-of-its-ranges-bc9364c4
+  target: application.applicationfunction.model-load
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-what-a-record-says-became-of-its-ranges-bc9364c4
+  target: application.applicationfunction.rule-name-for
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-what-a-record-says-became-of-its-ranges-bc9364c4
+  target: application.applicationfunction.save-project-rule
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-what-a-record-says-became-of-its-ranges-bc9364c4
+  target: application.applicationfunction.verified-plan-coverage
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-what-a-record-says-became-of-its-ranges-bd6ebe49
   target: application.applicationfunction.measure-drift
   predicate: tests
@@ -123421,6 +123765,24 @@
   category: structural
 - source: testing.testcasesketch.project-rules-matches-a-path-a-folder-and-a-glob
   target: application.applicationfunction.files-matcher
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.project-rules-matches-a-rule-on-one-route-however-its-parameters-are-spelled-2930
+  target: application.applicationfunction.apply-project-rules
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.project-rules-matches-a-rule-on-one-route-however-its-parameters-are-spelled-2930
+  target: application.applicationfunction.compile-rules
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.project-rules-matches-a-rule-on-one-route-however-its-parameters-are-spelled-2930
+  target: application.applicationfunction.visibility-of
   predicate: tests
   layer: testing
   targetLayer: application
@@ -129649,6 +130011,12 @@
   category: structural
 - source: testing.testcasesketch.routes-2159-2274-reads-fast-api-and-flask-router-prefixes-from-a-file
   target: application.applicationfunction.router-prefixes
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.routes-2159-2274-tells-one-routes-spellings-from-two-routes-2930
+  target: application.applicationfunction.same-route-symbol
   predicate: tests
   layer: testing
   targetLayer: application
@@ -136159,6 +136527,12 @@
   category: structural
 - source: testing.testcasesketch.the-specs-words-for-a-broken-rule-2363-with-no-spec-text-it-still-asks-the-question
   target: application.applicationfunction.explain-rule
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-spelling-a-landed-record-gives-a-symbol-2930-is-the-same-text-else-the-same-route-never-another-3816bfaa
+  target: application.applicationfunction.recorded-spelling
   predicate: tests
   layer: testing
   targetLayer: application
@@ -144157,6 +144531,102 @@
   category: structural
 - source: testing.testcoveragetarget.a-plan-landing-after-its-slices
   target: application.applicationfunction.compute-changeset-overlaps
+  predicate: covers
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcoveragetarget.a-route-under-any-spelling
+  target: testing.testcasesketch.a-route-named-with-its-routers-prefix-as-a-landed-record-spells-it-2930-carries-the-records-other-34562b45
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.a-route-under-any-spelling
+  target: testing.testcasesketch.a-route-named-with-its-routers-prefix-as-a-landed-record-spells-it-2930-is-one-entry-under-the-de0d2c11
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.a-route-under-any-spelling
+  target: testing.testcasesketch.a-route-named-with-its-routers-prefix-as-a-landed-record-spells-it-2930-is-the-card-a-run-showed-76afea43
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.a-route-under-any-spelling
+  target: testing.testcasesketch.cbm-analyzer-with-cbm-0-12-1-responses-routes-that-arent-served-here-code-routes-names-a-routes-3ab6b5f9
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.a-route-under-any-spelling
+  target: testing.testcasesketch.cbm-analyzer-with-cbm-0-12-1-responses-routes-that-arent-served-here-code-routes-the-served-routes-0aa31e4c
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.a-route-under-any-spelling
+  target: testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-01929ced
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.a-route-under-any-spelling
+  target: testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-533909c3
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.a-route-under-any-spelling
+  target: testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-538de306
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.a-route-under-any-spelling
+  target: testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-60157c36
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.a-route-under-any-spelling
+  target: testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-61615cba
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.a-route-under-any-spelling
+  target: testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-963464ad
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.a-route-under-any-spelling
+  target: testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-b16179cb
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.a-route-under-any-spelling
+  target: testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-c0533578
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.a-route-under-any-spelling
+  target: testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-fe271665
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.a-route-under-any-spelling
+  target: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-what-a-record-says-became-of-its-ranges-bc9364c4
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.a-route-under-any-spelling
+  target: testing.testcasesketch.project-rules-matches-a-rule-on-one-route-however-its-parameters-are-spelled-2930
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.a-route-under-any-spelling
+  target: testing.testcasesketch.routes-2159-2274-tells-one-routes-spellings-from-two-routes-2930
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.a-route-under-any-spelling
+  target: testing.testcasesketch.the-spelling-a-landed-record-gives-a-symbol-2930-is-the-same-text-else-the-same-route-never-another-3816bfaa
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.a-route-under-any-spelling
+  target: application.applicationfunction.same-route-symbol
   predicate: covers
   layer: testing
   targetLayer: application

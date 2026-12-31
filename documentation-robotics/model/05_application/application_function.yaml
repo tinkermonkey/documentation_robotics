@@ -4590,7 +4590,7 @@ application.applicationfunction.cards-to-reject:
   type: applicationfunction
   layer_id: application
   name: cardsToReject
-  description: "Resolves the reject items of a call to what they name: the run's cards, the symbols extraction staged and the changeset's own elements first, then, for file#symbol, a symbol no run showed (#2378). That one is not recorded when an element names it (the answer gives the ids), or when its file is missing and no landed as-built record names the symbol. For the rest it says whether the file has the symbol, so the handler records it, with a warning and no kept rule when the file does not have the text, unless a landed record adds the symbol or left it undecided (#2695): then the rule is kept, though the code or its file is gone. A bare symbol no card has is refused, and the refusal says to name it as file#symbol."
+  description: "Resolves the reject items of a call to what they name: the run's cards, the symbols extraction staged and the changeset's own elements first, then, for file#symbol or file#METHOD /path, a symbol no run showed (#2378). Cards match exactly first, else a route under another spelling of its parameters, and take the card's spelling; a card a run showed under the code's spelling of the route is that card. A route with no card is held in the first of the code's spelling, a landed record's and the one sent that names its parameters; a record spelling it with another path (a router's prefix, a last slash) travels as alsoAs on the same entry, so it is recorded and kept too (#2930). Code no run showed is not recorded when an element names it (the answer gives the ids), or when its file is missing and no landed as-built record names it. For the rest it says whether the file has the symbol, or the code has the route, so the handler records it, with a warning and no kept rule when it does not, unless a landed record adds it or left it undecided (#2695): then the rule is kept, though the code or its file is gone. A bare symbol no card has is refused, and the refusal says to name it as file#symbol."
   source_reference:
     provenance: manual
     locations:
@@ -4598,8 +4598,8 @@ application.applicationfunction.cards-to-reject:
         symbol: cardsToReject
   metadata:
     created_at: 2026-12-28T14:52:58.077Z
-    updated_at: 2026-12-31T01:05:54.809Z
-    version: 2
+    updated_at: 2026-12-31T03:56:01.877Z
+    version: 3
 application.applicationfunction.carried-answer:
   id: abb63c13-fd0d-4953-b614-2a570131a897
   path: application.applicationfunction.carried-answer
@@ -4887,6 +4887,23 @@ application.applicationfunction.cbm-analyzer-classify:
   metadata:
     created_at: 2026-11-20T15:07:11.555Z
     updated_at: 2026-11-20T15:07:11.555Z
+    version: 1
+application.applicationfunction.cbm-analyzer-code-routes:
+  id: a76a7b4e-602c-4a03-9be1-6a1830b7662c
+  path: application.applicationfunction.cbm-analyzer-code-routes
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: CbmAnalyzer codeRoutes
+  description: "The routes the code serves or a description declares, each as a file and METHOD /path, read as codebase_verify reads them, with their parameters named from the route names the code graph stores (#2930): what a reject of a route no run showed is checked against. It is not an extraction run, which leaves out the routes of test files."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/cbm-analyzer.ts
+        symbol: CbmAnalyzer.codeRoutes
+  metadata:
+    created_at: 2026-12-31T01:54:36.466Z
+    updated_at: 2026-12-31T01:54:36.466Z
     version: 1
 application.applicationfunction.cbm-analyzer-datastores:
   id: 963a9511-88fe-4232-b9a8-a6a1d456f488
@@ -8196,7 +8213,7 @@ application.applicationfunction.clear-decisions:
   type: applicationfunction
   layer_id: application
   name: clearDecisions
-  description: "Drop decisions: all, or the element decisions whose key, symbol or file#symbol is listed and the relationship decisions whose source::predicate::target is. Returns how many of each."
+  description: "Drop decisions: all, or the element decisions whose key, symbol or file#symbol is listed (a route under any spelling of its parameters, #2930) and the relationship decisions whose source::predicate::target is. Returns how many of each."
   source_reference:
     provenance: extracted
     locations:
@@ -8204,8 +8221,8 @@ application.applicationfunction.clear-decisions:
         symbol: clearDecisions
   metadata:
     created_at: 2026-12-29T10:38:56.543Z
-    updated_at: 2026-12-29T10:38:56.543Z
-    version: 1
+    updated_at: 2026-12-31T03:56:01.877Z
+    version: 2
 application.applicationfunction.clear-model-cache:
   id: ffcc2806-788a-428e-9714-7896a6b818cc
   path: application.applicationfunction.clear-model-cache
@@ -9428,7 +9445,7 @@ application.applicationfunction.compile-decide:
   type: applicationfunction
   layer_id: application
   name: compileDecide
-  description: "Checks the decide items and turns them into rules: a where or relationship item becomes a compiled rule, and a card item is resolved to the one card it names (by cardId, symbol or file#symbol, among the last run's cards and then this run's symbols) with its decision. A card item can carry a description, and name the element the card is: one the plan or the model has (its type is then the element's), refused for a sketch that already stands for a separate test and for a card another element names (#2660). Instead of naming one it can say separate: true, its own element though an element lost the same symbol; never with element (#2381). An item that can't apply as sent (none or several of where, card and relationship; a card no card or several match, or an earlier item decides; keep on a card item; a type that is not one, or not the named element's; an element nothing has; a name another item has, a kept rule has without keep, or one that starts with decide-card-, which card items are planned under) comes back as a problem with its reason, and the other items still apply. A card ref that names no card because an element already names the symbol is answered with that element and the call that changes it (#2756). The names sent are taken before any is derived, so an unnamed item never holds the name a later one gives. The cards a refused item names are given back, so no group decides them. What each rule covers, with a count and a sample, is reported after planning (ruleReport)."
+  description: "Checks the decide items and turns them into rules: a where or relationship item becomes a compiled rule, and a card item is resolved to the one card it names (by cardId, symbol or file#symbol, exact matches first, else a route under another spelling of its parameters (#2930), among the last run's cards and then this run's symbols) with its decision. A card item can carry a description, and name the element the card is: one the plan or the model has (its type is then the element's), refused for a sketch that already stands for a separate test and for a card another element names (#2660). Instead of naming one it can say separate: true, its own element though an element lost the same symbol; never with element (#2381). An item that can't apply as sent (none or several of where, card and relationship; a card no card or several match, or an earlier item decides; keep on a card item; a type that is not one, or not the named element's; an element nothing has; a name another item has, a kept rule has without keep, or one that starts with decide-card-, which card items are planned under) comes back as a problem with its reason, and the other items still apply. A card ref that names no card because an element already names the symbol is answered with that element and the call that changes it (#2756). The names sent are taken before any is derived, so an unnamed item never holds the name a later one gives. The cards a refused item names are given back, so no group decides them. What each rule covers, with a count and a sample, is reported after planning (ruleReport)."
   source_reference:
     provenance: manual
     locations:
@@ -9436,8 +9453,8 @@ application.applicationfunction.compile-decide:
         symbol: compileDecide
   metadata:
     created_at: 2026-11-20T16:56:25.765Z
-    updated_at: 2026-12-30T04:24:03.656Z
-    version: 4
+    updated_at: 2026-12-31T03:56:01.933Z
+    version: 5
 application.applicationfunction.compile-rule:
   id: 4b963857-1eb7-42e5-912b-b360c3338a0b
   path: application.applicationfunction.compile-rule
@@ -9445,7 +9462,7 @@ application.applicationfunction.compile-rule:
   type: applicationfunction
   layer_id: application
   name: compileRule
-  description: Check a rule and build its matchers. Throws an Error naming the rule and what is wrong.
+  description: Check a rule and build its matchers. A where.symbol that is one exact route also matches a Route symbol under any spelling of its parameters (#2930). Throws an Error naming the rule and what is wrong.
   source_reference:
     provenance: extracted
     locations:
@@ -9453,8 +9470,8 @@ application.applicationfunction.compile-rule:
         symbol: compileRule
   metadata:
     created_at: 2026-11-24T21:42:21.516Z
-    updated_at: 2026-11-24T21:42:21.516Z
-    version: 1
+    updated_at: 2026-12-31T03:56:01.877Z
+    version: 2
 application.applicationfunction.compile-rules:
   id: 6b16216f-75dc-4cf1-8322-e59a916cee0a
   path: application.applicationfunction.compile-rules
@@ -15110,6 +15127,23 @@ application.applicationfunction.evict-checkout-contexts:
   metadata:
     created_at: 2026-11-21T17:14:10.904Z
     updated_at: 2026-11-21T17:14:10.904Z
+    version: 1
+application.applicationfunction.exact-symbol:
+  id: 82bd8283-9da6-499e-8f5e-badd373fc1d9
+  path: application.applicationfunction.exact-symbol
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: exactSymbol
+  description: The one symbol a kept rule's anchored pattern matches, undefined for any other pattern; an unescaped {name} is read as the text it is.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/drift-rule.ts
+        symbol: exactSymbol
+  metadata:
+    created_at: 2026-12-31T02:18:07.625Z
+    updated_at: 2026-12-31T02:18:07.625Z
     version: 1
 application.applicationfunction.excerpt:
   id: ecb45e66-809c-4070-907f-096cd281635e
@@ -33099,6 +33133,23 @@ application.applicationfunction.quoted-name:
     created_at: 2026-12-30T11:22:42.659Z
     updated_at: 2026-12-30T11:22:42.659Z
     version: 1
+application.applicationfunction.quotes-text:
+  id: 4400c308-27e1-469e-8312-116a6ac4a52a
+  path: application.applicationfunction.quotes-text
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: quotesText
+  description: Whether a file has a text as a whole string literal, the evidence for a route the analyzer did not read (#2930).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-reject.ts
+        symbol: quotesText
+  metadata:
+    created_at: 2026-12-31T02:18:07.625Z
+    updated_at: 2026-12-31T02:18:07.625Z
+    version: 1
 application.applicationfunction.quotes-url:
   id: 1d0b538e-f266-4fdf-b86f-5b10f88f4132
   path: application.applicationfunction.quotes-url
@@ -35095,6 +35146,23 @@ application.applicationfunction.recorded-rejections:
     created_at: 2026-12-28T18:11:01.217Z
     updated_at: 2026-12-28T21:28:19.047Z
     version: 2
+application.applicationfunction.recorded-spelling:
+  id: ab9eb106-a545-4dc8-9566-4fcbc44caa5a
+  path: application.applicationfunction.recorded-spelling
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: recordedSpelling
+  description: "Which of the spellings the landed records give one decision key is this symbol's: the same text, else the same route (#2930)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-reject.ts
+        symbol: recordedSpelling
+  metadata:
+    created_at: 2026-12-31T02:18:07.625Z
+    updated_at: 2026-12-31T02:18:07.625Z
+    version: 1
 application.applicationfunction.recorded-summary:
   id: 49f34750-ecae-45f7-928e-32cc09bb0c43
   path: application.applicationfunction.recorded-summary
@@ -38411,6 +38479,23 @@ application.applicationfunction.route-handlers-from-query:
     created_at: 2026-11-20T15:07:11.555Z
     updated_at: 2026-11-20T15:07:11.555Z
     version: 1
+application.applicationfunction.route-in-code:
+  id: 25f641ad-bc58-4ddd-a96f-cd5db02fe600
+  path: application.applicationfunction.route-in-code
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: routeInCode
+  description: "The spelling the code gives a route of a file, closest first: as named, under other parameter names, with or without a last slash, then a path named with the router prefix the file declares (#2930)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-reject.ts
+        symbol: routeInCode
+  metadata:
+    created_at: 2026-12-31T02:18:07.625Z
+    updated_at: 2026-12-31T02:18:07.625Z
+    version: 1
 application.applicationfunction.route-key:
   id: 6de90c67-74a6-4b42-955a-68208ee64527
   path: application.applicationfunction.route-key
@@ -39457,6 +39542,23 @@ application.applicationfunction.same-route:
   metadata:
     created_at: 2026-12-21T17:29:05.820Z
     updated_at: 2026-12-21T17:29:05.820Z
+    version: 1
+application.applicationfunction.same-route-symbol:
+  id: 42abdeef-8031-4d37-82bc-293718ce74f4
+  path: application.applicationfunction.same-route-symbol
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: sameRouteSymbol
+  description: "Whether two symbols are one route: the same method and path, a parameter spelled `{id}` or `:id` in either (#2930). A trailing slash counts, so `/items` and `/items/` are two routes. A `:` inside a segment (`files:batch`) is part of the path, so two such routes stay apart."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/code-matcher.ts
+        symbol: sameRouteSymbol
+  metadata:
+    created_at: 2026-12-31T01:54:49.811Z
+    updated_at: 2026-12-31T01:54:49.811Z
     version: 1
 application.applicationfunction.same-word:
   id: 7bef861e-55f7-4176-92ec-c22b20efcf6c
@@ -45646,7 +45748,7 @@ application.applicationfunction.symbols-left-undecided:
   type: applicationfunction
   layer_id: application
   name: symbolsLeftUndecided
-  description: "The symbols landed plans' as-built records left undecided that nothing settled since (#2695): not an element's in the model, not one the record adds, not judged by a kept rule since, and still in the code when the file changed after the read. An element's route is known under any spelling of its parameters; a kept rule must name it as the record does. A test's title or a route that isn't found in the text stays listed."
+  description: "The symbols landed plans' as-built records left undecided that nothing settled since (#2695): not an element's in the model, not one the record adds, not judged by a kept rule since, and still in the code when the file changed after the read. An element's route, and a route a kept rule names, are known under any spelling of their parameters (#2930). A test's title or a route that isn't found in the text stays listed."
   source_reference:
     provenance: extracted
     locations:
@@ -45654,8 +45756,8 @@ application.applicationfunction.symbols-left-undecided:
         symbol: symbolsLeftUndecided
   metadata:
     created_at: 2026-12-30T23:29:30.057Z
-    updated_at: 2026-12-30T23:29:30.057Z
-    version: 1
+    updated_at: 2026-12-31T03:56:01.880Z
+    version: 2
 application.applicationfunction.symbols-named:
   id: 2c7e6644-b785-4b76-887c-246b2178dffd
   path: application.applicationfunction.symbols-named
@@ -45680,7 +45782,7 @@ application.applicationfunction.symbols-of-landed-records:
   type: applicationfunction
   layer_id: application
   name: symbolsOfLandedRecords
-  description: "The symbols the landed as-built records add or left undecided (#2695): what drift can list, so what a kept reject may write a rule for when the code is gone."
+  description: "The symbols the landed as-built records add or left undecided (#2695), each under its decision key with the spellings the records give it: what drift can list, so what a kept reject may write a rule for when the code is gone, in the record's own spelling."
   source_reference:
     provenance: extracted
     locations:
@@ -45688,8 +45790,8 @@ application.applicationfunction.symbols-of-landed-records:
         symbol: symbolsOfLandedRecords
   metadata:
     created_at: 2026-12-30T23:29:30.057Z
-    updated_at: 2026-12-30T23:29:30.057Z
-    version: 1
+    updated_at: 2026-12-31T03:56:01.877Z
+    version: 2
 application.applicationfunction.symlink-on-path:
   id: 531264f8-f91d-40c3-94fc-78102a5fb661
   path: application.applicationfunction.symlink-on-path
@@ -47354,6 +47456,23 @@ application.applicationfunction.unnamed-checkout-refusal:
     created_at: 2026-12-28T16:23:56.400Z
     updated_at: 2026-12-28T21:42:36.767Z
     version: 2
+application.applicationfunction.unnamed-route:
+  id: a71f0b1d-c253-4cb1-afd6-b423f105b4f0
+  path: application.applicationfunction.unnamed-route
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: unnamedRoute
+  description: A `METHOD /path` symbol with its parameters unnamed, null for any other symbol; :name counts as a parameter only when no letter, digit, _ or } precedes it, so /files:batch and /files:copy stay apart. A trailing slash stays (#2930).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/drift-rule.ts
+        symbol: unnamedRoute
+  metadata:
+    created_at: 2026-12-31T02:18:07.625Z
+    updated_at: 2026-12-31T02:18:07.625Z
+    version: 1
 application.applicationfunction.unpack-run:
   id: 38137a30-ec2f-43eb-86a7-379a5e6e0030
   path: application.applicationfunction.unpack-run

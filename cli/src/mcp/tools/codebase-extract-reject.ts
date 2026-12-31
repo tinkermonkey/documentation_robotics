@@ -3,6 +3,7 @@
  * what it records, and how the recorded decisions read back in an answer.
  */
 
+import { readFileSync } from "node:fs";
 import { z } from "zod";
 import { type CodeHashes } from "../../analyzers/cards/code-hash.js";
 import type { NotFollowed } from "../../analyzers/cards/types.js";
@@ -14,9 +15,11 @@ import { stagedRelationshipTriple } from "../../core/relationship-staging.js";
 import { stagedSourceReference } from "../../core/staged-source-reference.js";
 import { filesMatcher } from "../../analyzers/project-rules.js";
 import { normFile } from "../../analyzers/triage.js";
+import { joinRoutePrefix, sameRouteSymbol } from "../../core/code-matcher.js";
+import { unnamedRoute } from "../../core/drift-rule.js";
 import { DECLARED_LABELS, hasWord, isExportedIn } from "../../analyzers/cards/visibility.js";
 import type { CodeChangesResult } from "../../analyzers/code-changes.js";
-import { cardsNamed, namesCode } from "./codebase-extract-decide.js";
+import { cardsNamed } from "./codebase-extract-decide.js";
 import {
   MAX_LISTED,
   type StoredCards,
@@ -342,15 +345,58 @@ export interface FoundReject {
   outsideCards?: "in-file" | "not-found";
   /** A landed as-built record adds it or left it undecided (#2695): a kept rule on it says so for drift, though its code may be gone. */
   recorded?: true;
+  /** A route a landed record spells with another path (the router's prefix, a last slash): recorded and kept under that too (#2930). */
+  alsoAs?: string;
 }
 
 /** What tells whether code no run showed is there, and whose it is (#2378). */
 export interface RejectEvidence {
   /** The live elements (the model's, the extraction changeset's, the plan's) that name a `file#symbol`. */
   owners: (key: string) => string[];
+  /** For a route, `in-file` is a route the code has there, `not-found` one it hasn't (#2930). */
   read: (file: string, symbol: string) => "no-file" | "in-file" | "not-found";
-  /** Whether a landed as-built record adds that symbol of that file, or left it undecided. */
-  recorded?: (file: string, symbol: string) => boolean;
+  /** The spelling a landed as-built record gives that symbol of that file, where one adds it or left it undecided. */
+  recorded?: (file: string, symbol: string) => string | undefined;
+  /** The code's own spelling of a route of that file. */
+  spelled?: (file: string, symbol: string) => string | undefined;
+}
+
+/**
+ * The spelling the code gives a route of a file (#2930), also for one named with the router prefix the file
+ * declares, which the code graph reads the route without.
+ */
+export function routeInCode(routes: ReadonlyArray<{ file: string; symbol: string }>, prefixes: readonly string[], file: string, symbol: string): string | undefined {
+  const inFile = routes.filter((r) => normFile(r.file) === file);
+  const unslashed = (route: string) => route.replace(/(?<=\S)\/+$/, "");
+  const same = (route: string) => sameRouteSymbol(unslashed(route), unslashed(symbol));
+  const underPrefix = (route: string): boolean => {
+    const space = route.indexOf(" ");
+    const [method, path] = [route.slice(0, space), route.slice(space + 1)];
+    // A path that already starts with the prefix keeps its own.
+    return prefixes.some((prefix) => path !== prefix && !path.startsWith(`${prefix}/`) && same(`${method} ${joinRoutePrefix(prefix, path)}`));
+  };
+  // The closest spelling first: as named, then under other parameter names, then with or without the last slash.
+  return (
+    inFile.find((r) => r.symbol === symbol) ??
+    inFile.find((r) => sameRouteSymbol(r.symbol, symbol)) ??
+    inFile.find((r) => same(r.symbol)) ??
+    inFile.find((r) => underPrefix(r.symbol))
+  )?.symbol;
+}
+
+/** Which of the spellings the records give one decision key is this symbol's: the same text, else the same route. */
+export function recordedSpelling(spellings: readonly string[] | undefined, symbol: string): string | undefined {
+  return spellings?.find((s) => s === symbol) ?? spellings?.find((s) => sameRouteSymbol(s, symbol));
+}
+
+/** Whether a file has this text as a whole string literal. */
+export function quotesText(file: string, text: string): boolean {
+  try {
+    const source = readFileSync(file, "utf-8");
+    return [`"`, `'`, "`"].some((quote) => source.includes(`${quote}${text}${quote}`));
+  } catch {
+    return false;
+  }
 }
 
 /** `file#symbol`, split at the first `#` (a private method's own `#` stays in the symbol; a test's title may have spaces), or null. */
@@ -380,7 +426,8 @@ export function ownersOfSymbols(graphs: readonly ChangesetGraph[]): (key: string
  * An entry may be a cardId (of the last run, or an earlier run's card the agent has modelled
  * since), an element id the extraction staged, or a symbol (bare, file#symbol or qualified name)
  * that only one of those has. A `file#symbol` none of those has (codebase_verify lists code outside a run's
- * range) is recorded as named when its file is there and no element names it (#2378).
+ * range) is recorded when its file is there and no element names it (#2378): a route in the spelling a landed
+ * record or the code gives it (#2930), anything else as named.
  */
 export function cardsToReject(
   stored: StoredCards | null,
@@ -417,10 +464,7 @@ export function cardsToReject(
       for (const d of distinctSymbols(ofElement)) found.push({ file: d.file, symbol: d.symbol, label: d.label, ...(codeNow(d) ? { code: codeNow(d) } : {}), reason: ref.reason, index: ref.index, elementId: ref.card });
       continue;
     }
-    const byCard = known.filter((k) => k.cardId === ref.card);
-    const matches = byCard.length
-      ? byCard
-      : known.filter((k) => namesCode(k, ref.card));
+    const matches = cardsNamed(known, ref.card);
     const distinct = distinctSymbols(matches);
     if (distinct.length === 1) found.push({ file: distinct[0].file, symbol: distinct[0].symbol, label: distinct[0].label, ...(distinct[0].code ? { code: distinct[0].code } : {}), reason: ref.reason, index: ref.index });
     else if (distinct.length > 1) {
@@ -447,19 +491,41 @@ export function cardsToReject(
         });
         continue;
       }
-      const owners = evidence.owners(decisionKey(named.file, named.symbol));
+      // The code's own spelling of a route, which may leave off the router prefix the agent wrote (#2930).
+      const spelled = route ? evidence.spelled?.(named.file, named.symbol) : undefined;
+      const spellings = spelled && spelled !== named.symbol ? [spelled, named.symbol] : [named.symbol];
+      const records = () => spellings.flatMap((s) => evidence.recorded?.(named.file, s) ?? []);
+      const recordFor = () => records()[0];
+      // A record that spells the route with another path is settled under its own spelling too, by the same entry.
+      const alsoAs = (symbol: string): { alsoAs?: string } => {
+        const record = route ? records().find((r) => unnamedRoute(r) !== unnamedRoute(symbol)) : undefined;
+        return record !== undefined ? { alsoAs: record } : {};
+      };
+      // A card a run showed under the code's spelling is that card, however the route was named.
+      const shown = spelled ? distinctSymbols(cardsNamed(known, `${named.file}#${spelled}`)) : [];
+      if (shown.length === 1) {
+        const [card] = shown;
+        found.push({ file: card.file, symbol: card.symbol, label: card.label, ...(card.code ? { code: card.code } : {}), reason: ref.reason, index: ref.index, ...alsoAs(card.symbol) });
+        continue;
+      }
+      const owners = [...new Set(spellings.flatMap((s) => evidence.owners(decisionKey(named.file, s))))];
       if (owners.length) {
         problems.push({ index: ref.index, item, status: "modelled", message: `${owners.join(", ")} name${owners.length === 1 ? "s" : ""} it: nothing recorded. If it is not an element, model_delete that one (or unstage it) instead` });
         continue;
       }
-      const read = route ? undefined : evidence.read(named.file, named.symbol);
-      const recorded = read !== undefined && read !== "in-file" && !!evidence.recorded?.(named.file, named.symbol);
+      const read = evidence.read(named.file, named.symbol);
+      const record = route || read !== "in-file" ? recordFor() : undefined;
+      const recorded = read !== "in-file" && record !== undefined;
       const seen = recorded ? "not-found" : read;
       if (seen === "no-file") {
         problems.push({ index: ref.index, item, status: "unknown", message: `not among the cards or staged symbols of '${changesetName}', and there is no file ${named.file} under the codebase root` });
         continue;
       }
-      found.push({ ...named, ...(route ? { label: "Route" } : {}), reason: ref.reason, index: ref.index, ...(seen ? { outsideCards: seen } : {}), ...(recorded ? { recorded } : {}) });
+      // A route is held in the first spelling that names its parameters (the code's, a record's, the one sent), which a kept
+      // rule then reads as written. A spelling of another path, a router's prefix left on, is not the code's route.
+      const held = [spelled, record, named.symbol].find((s) => s !== undefined && !s.includes("{}") && (spelled === undefined || sameRouteSymbol(s, spelled)));
+      const asRoute = route ? { symbol: held ?? spelled ?? named.symbol, label: "Route" } : {};
+      found.push({ ...named, ...asRoute, reason: ref.reason, index: ref.index, outsideCards: seen, ...(recorded ? { recorded } : {}), ...alsoAs(held ?? spelled ?? named.symbol) });
     }
   }
   return { found, problems };
