@@ -689,7 +689,7 @@ const inputSchema = {
     .union([z.literal(true), z.array(z.string().min(1))])
     .optional()
     .describe(
-      "Forget not-an-element and not-a-relationship decisions: true for all, or a list of symbols (or file#symbol) as notElements " +
+      "Forget not-an-element and not-a-relationship decisions: true for all, or a list of symbols (or file#symbol; a route with {id} or :id) as notElements " +
         "lists them, and relationships as source::predicate::target."
     ),
   preview: z
@@ -5011,9 +5011,11 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           const cardRefs = [...rejects.cards, ...inFiles.refs];
           // Read only for a kept item, whose rule is what drift reads.
           const recorded = rejects.cards.some((c) => keepAt(c.index)) ? await symbolsOfLandedRecords(projectRoot) : undefined;
-          // The routes the code has, read once, when a reject names a route that no card of a run does (#2930).
+          // The routes the code has, read once, when a reject names a route that no card does (#2930).
           let codeRoutes: Array<{ file: string; symbol: string }> = [];
-          if (cardRefs.some((r) => parseRouteReference(r.card) && !cardsNamed(runCards, r.card).length)) {
+          const rejectables = changesetRejectables(extractionChangeset, graph);
+          const carded = [...runCards, ...rejectables];
+          if (cardRefs.some((r) => parseRouteReference(r.card) && !cardsNamed(carded, r.card).length)) {
             try {
               const reader = await deps.getAnalyzer(analyzer);
               if (!reader?.codeRoutes) throw new Error(`the ${analyzer} analyzer does not read routes`);
@@ -5025,7 +5027,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           const prefixesOf = routerPrefixReader((file) => readFileSync(path.join(codebaseRoot, file), "utf-8"));
           const spelled = (file: string, symbol: string) => routeInCode(codeRoutes, prefixesOf(file), file, symbol);
           const fromCards = cardRefs.length
-            ? cardsToReject(stored, changesetRejectables(extractionChangeset, graph), changesetLabel, cardRefs, {
+            ? cardsToReject(stored, rejectables, changesetLabel, cardRefs, {
                 owners: await symbolOwners(graph),
                 read: (file, symbol) => {
                   const at = path.resolve(codebaseRoot, file);
@@ -5145,7 +5147,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             const route = routeKey(card.symbol) !== null;
             if (card.outsideCards) outsideCards.set(card.index, { key, found: card.outsideCards === "in-file", route });
             if (keepAt(card.index)) {
-              const unseen = route ? "no such route was read in its file, so a rule on it may hold nothing (if the code has it, write the rule in documentation-robotics/extraction-rules.yaml)" : "its file does not have the symbol's text, so a rule on it may hold nothing";
+              const unseen = route ? `${routesUnread ? "the code's routes could not be read" : "no such route was read in its file"}, so a rule on it may hold nothing (if the code has it, ${routesUnread ? "index the code and call again, or " : ""}write the rule in documentation-robotics/extraction-rules.yaml)` : "its file does not have the symbol's text, so a rule on it may hold nothing";
               const why = card.outsideCards === "not-found" && !card.recorded ? unseen : unkeepable(card);
               if (!why && filesItems.has(card.index) && ruledFiles.has(card.index)) continue;
               if (!why && !filesItems.has(card.index)) {

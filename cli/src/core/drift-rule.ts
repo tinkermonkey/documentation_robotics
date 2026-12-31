@@ -294,12 +294,12 @@ export function exactSymbol(pattern: string | undefined): string | undefined {
 }
 
 /**
- * A `METHOD /path` symbol with its parameters unnamed (`{id}`, `:id`) and no trailing slash; null for any other symbol.
+ * A `METHOD /path` symbol with its parameters unnamed (`{id}`, `:id`); null for any other symbol. A trailing slash stays.
  * A `:` inside a segment (`/files:batch`) is part of the path, so two such routes stay apart (#2930).
  */
 export function unnamedRoute(symbol: string): string | null {
   const route = /^([A-Z]+) (\/\S*)$/.exec(symbol);
-  return route && `${route[1]} ${route[2].replace(/\{[^}]*\}/g, "{}").replace(/(?<![\w}]):[A-Za-z_]\w*/g, "{}").replace(/\/+$/, "") || "/"}`;
+  return route && `${route[1]} ${route[2].replace(/\{[^}]*\}/g, "{}").replace(/(?<![\w}]):[A-Za-z_]\w*/g, "{}")}`;
 }
 
 /**

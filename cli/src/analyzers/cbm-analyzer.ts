@@ -44,7 +44,7 @@ import { StagingAreaManager } from "../core/staging-area.js";
 import { StagedChangesetStorage } from "../core/staged-changeset-storage.js";
 import { DR_OWN_DIRS } from "./code-changes.js";
 import { collectHandRoutes } from "./cards/hand-routes.js";
-import { isRoutePath, normRoutePath } from "./cards/routes.js";
+import { isRoutePath, normRoutePath, namedRoutePath } from "./cards/routes.js";
 import { VerifyEngine, apiLayerReport, type DiscoveredRoute } from "./verify-engine.js";
 import { LAYER_CHECKS, readRecordedDecisions, rejectionsApplied, rulesApplied, verifyLayers, type RecordedDecisions } from "./layer-verify.js";
 import { loadProjectRules, type CompiledRule } from "./project-rules.js";
@@ -2640,7 +2640,14 @@ export class CbmAnalyzer implements AnalyzerBackend {
       projectRoot,
       async (tools, projectName) => {
         const { routes, declaredRoutes } = await this.readRoutes(tools, projectName, codebaseRoot, label);
-        return [...routes, ...declaredRoutes].flatMap((r) => (r.source_file ? [{ file: r.source_file, symbol: `${r.http_method} ${r.http_path}` }] : []));
+        // search_graph gives parameters as `{}`; a query gives CBM's stored names, which keep the code's (`{ownerId}`), as cards do.
+        const stored = new Map(
+          (await cbmCardGraph(tools, projectName).rows("MATCH (r:Route) RETURN r.qualified_name, r.name")).map(([qn, name]) => [String(qn), name])
+        );
+        return [...routes, ...declaredRoutes].flatMap((r) => {
+          const path = namedRoutePath(r.http_path, stored.get(`__route__${r.http_method}__${r.http_path}`), null);
+          return r.source_file ? [{ file: r.source_file, symbol: `${r.http_method} ${path}` }] : [];
+        });
       },
       options
     );

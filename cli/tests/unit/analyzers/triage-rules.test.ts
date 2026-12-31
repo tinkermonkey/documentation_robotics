@@ -139,13 +139,13 @@ describe("project rules", () => {
   });
 
   it("matches a rule on one route however its parameters are spelled (#2930)", () => {
-    const routes = ["GET /items/{id}", "GET /items/{itemId}/", "POST /items:batch", "POST /items:copy"].map((s) => symbol("Route", s, "src/app.py", ""));
+    const routes = ["GET /items/{id}", "GET /items/{itemId}", "GET /items/{id}/", "POST /items:batch", "POST /items:copy"].map((s) => symbol("Route", s, "src/app.py", ""));
     // As `reject` writes it, and as a hand might.
     for (const written of ["^GET /items/:id$", "^GET /items/{id}$", "^GET /items/\\{id\\}$", "^POST /items:batch$"]) {
       const rules = compileRules([{ name: "route", where: { file: "src/app.py", symbol: written }, as: "none", reason: "x" }]);
       const applied = applyProjectRules(graphOf(routes), rules).extraction.symbols;
       const matched = applied.flatMap((s) => (s.tier0 ? [s.card.qualified_name] : []));
-      expect(matched).toEqual(written.includes("batch") ? ["POST /items:batch"] : ["GET /items/{id}", "GET /items/{itemId}/"]);
+      expect(matched).toEqual(written.includes("batch") ? ["POST /items:batch"] : ["GET /items/{id}", "GET /items/{itemId}"]);
     }
   });
 

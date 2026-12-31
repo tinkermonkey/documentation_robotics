@@ -57,7 +57,8 @@ describe("routes (#2159, #2274)", () => {
   });
 
   it("tells one route's spellings from two routes (#2930)", () => {
-    expect(sameRouteSymbol("GET /users/{id}", "GET /users/:userId/")).toBe(true);
+    expect(sameRouteSymbol("GET /users/{id}", "GET /users/:userId")).toBe(true);
+    expect(sameRouteSymbol("GET /items", "GET /items/")).toBe(false);
     expect(sameRouteSymbol("__route__GET__/users/{}", "GET /users/:id")).toBe(true);
     expect(sameRouteSymbol("GET /flights/{from}-{to}", "GET /flights/:from-:to")).toBe(true);
     expect(sameRouteSymbol("POST /v1/files:batch", "POST /v1/files:copy")).toBe(false);

@@ -15,10 +15,10 @@ import { stagedRelationshipTriple } from "../../core/relationship-staging.js";
 import { stagedSourceReference } from "../../core/staged-source-reference.js";
 import { filesMatcher } from "../../analyzers/project-rules.js";
 import { normFile } from "../../analyzers/triage.js";
-import { routeKey, routeKeysWithPrefixes, sameRouteSymbol } from "../../core/code-matcher.js";
+import { joinRoutePrefix, sameRouteSymbol } from "../../core/code-matcher.js";
 import { DECLARED_LABELS, hasWord, isExportedIn } from "../../analyzers/cards/visibility.js";
 import type { CodeChangesResult } from "../../analyzers/code-changes.js";
-import { cardsNamed, namesCode } from "./codebase-extract-decide.js";
+import { cardsNamed } from "./codebase-extract-decide.js";
 import {
   MAX_LISTED,
   type StoredCards,
@@ -364,10 +364,20 @@ export interface RejectEvidence {
  */
 export function routeInCode(routes: ReadonlyArray<{ file: string; symbol: string }>, prefixes: readonly string[], file: string, symbol: string): string | undefined {
   const inFile = routes.filter((r) => normFile(r.file) === file);
-  const key = routeKey(symbol);
+  const unslashed = (route: string) => route.replace(/(?<=\S)\/+$/, "");
+  const same = (route: string) => sameRouteSymbol(unslashed(route), unslashed(symbol));
+  const underPrefix = (route: string): boolean => {
+    const space = route.indexOf(" ");
+    const [method, path] = [route.slice(0, space), route.slice(space + 1)];
+    // A path that already starts with the prefix keeps its own.
+    return prefixes.some((prefix) => path !== prefix && !path.startsWith(`${prefix}/`) && same(`${method} ${joinRoutePrefix(prefix, path)}`));
+  };
+  // The closest spelling first: as named, then under other parameter names, then with or without the last slash.
   return (
+    inFile.find((r) => r.symbol === symbol) ??
     inFile.find((r) => sameRouteSymbol(r.symbol, symbol)) ??
-    inFile.find((r) => key !== null && routeKeysWithPrefixes(routeKey(r.symbol), prefixes).slice(1).includes(key))
+    inFile.find((r) => same(r.symbol)) ??
+    inFile.find((r) => underPrefix(r.symbol))
   )?.symbol;
 }
 
@@ -451,10 +461,7 @@ export function cardsToReject(
       for (const d of distinctSymbols(ofElement)) found.push({ file: d.file, symbol: d.symbol, label: d.label, ...(codeNow(d) ? { code: codeNow(d) } : {}), reason: ref.reason, index: ref.index, elementId: ref.card });
       continue;
     }
-    const byCard = known.filter((k) => k.cardId === ref.card);
-    const matches = byCard.length
-      ? byCard
-      : known.filter((k) => namesCode(k, ref.card));
+    const matches = cardsNamed(known, ref.card);
     const distinct = distinctSymbols(matches);
     if (distinct.length === 1) found.push({ file: distinct[0].file, symbol: distinct[0].symbol, label: distinct[0].label, ...(distinct[0].code ? { code: distinct[0].code } : {}), reason: ref.reason, index: ref.index });
     else if (distinct.length > 1) {
@@ -497,8 +504,10 @@ export function cardsToReject(
         problems.push({ index: ref.index, item, status: "unknown", message: `not among the cards or staged symbols of '${changesetName}', and there is no file ${named.file} under the codebase root` });
         continue;
       }
-      // A route is held in the spelling a record or the code gives it, which a kept rule then reads as written.
-      const asRoute = route ? { symbol: record ?? spellings[0], label: "Route" } : {};
+      // A route is held in the first spelling that names its parameters (the code's, a record's, the one sent), which a kept
+      // rule then reads as written. A spelling of another path, a router's prefix left on, is not the code's route.
+      const held = [spelled, record, named.symbol].find((s) => s !== undefined && !s.includes("{}") && (spelled === undefined || sameRouteSymbol(s, spelled)));
+      const asRoute = route ? { symbol: held ?? spelled ?? named.symbol, label: "Route" } : {};
       found.push({ ...named, ...asRoute, reason: ref.reason, index: ref.index, outsideCards: seen, ...(recorded ? { recorded } : {}) });
     }
   }

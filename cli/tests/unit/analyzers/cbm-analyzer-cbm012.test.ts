@@ -205,6 +205,22 @@ describe("CbmAnalyzer with CBM 0.12.1 responses", () => {
       expect(routes.map((r) => r.symbol).sort()).toEqual(["GET /", "GET /oups", "GET /pets"]);
     });
 
+    it("codeRoutes(): names a route's parameters as CBM stores them, which search_graph leaves out (#2930)", async () => {
+      const replay = StdioClient.prototype.invokeTool;
+      StdioClient.prototype.invokeTool = async function (tool: string, params?: unknown) {
+        if (tool === "search_graph") {
+          return { ...routePage, groups: [{ qn_prefix: "", file: WELCOME, rows: [["__route__GET__/owners/{}", "Route", "", 0, 0, "GET", "decorator", null], ["__route__GET__/pets/{}", "Route", "", 0, 0, "GET", "decorator", null]] }] };
+        }
+        if (tool === "query_graph" && (params as { query?: string })?.query === "MATCH (r:Route) RETURN r.qualified_name, r.name") {
+          // No stored name for the second one: it stays `{}`.
+          return lastPage("query_graph.route-edge-types", [["__route__GET__/owners/{}", "/owners/{ownerId}"]]);
+        }
+        return replay.call(this, tool, params);
+      };
+      const routes = await analyzer.codeRoutes(CODEBASE_ROOT);
+      expect(routes.map((r) => r.symbol).sort()).toEqual(["GET /owners/{ownerId}", "GET /pets/{}"]);
+    });
+
     it("verify(): compares only served routes with the model", async () => {
       let compared: Array<{ http_method: string; http_path: string }> = [];
       VerifyEngine.prototype.computeReport = async function (_root: string, routes: any[]) {

@@ -330,7 +330,7 @@ export function compileRule(raw: unknown, position?: number): CompiledRule {
       if (visibility && !visibilityMatches(visibility, s)) return false;
       if (nested !== undefined && !!s.nested !== nested) return false;
       if (nameRe && !nameRe.test(s.name)) return false;
-      if (symbolRe && !symbolRe.test(s.symbol ?? s.name) && !(oneRoute && sameRouteSymbol(oneRoute, s.symbol ?? s.name))) return false;
+      if (symbolRe && !symbolRe.test(s.symbol ?? s.name) && !(oneRoute && s.label === "Route" && sameRouteSymbol(oneRoute, s.symbol ?? s.name))) return false;
       if (declarationRe && !(s.declaration && declarationRe.test(s.declaration))) return false;
       if (ownerType && !(s.ownerType && ownerType.includes(s.ownerType))) return false;
       if (suggestedByRe && !(s.suggestion && suggestedByRe.test(s.suggestion.rule))) return false;

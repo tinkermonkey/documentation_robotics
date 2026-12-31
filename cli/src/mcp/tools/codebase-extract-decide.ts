@@ -305,7 +305,11 @@ export type CardRef = Pick<UndecidedCard, "cardId" | "file" | "symbol" | "label"
  * (`Foo.#bar`) is read whole.
  */
 export function namesCode(code: { file: string | null; symbol: string; qualifiedName?: string }, ref: string): boolean {
-  return code.symbol === ref || code.qualifiedName === ref || normFile(`${code.file ?? ""}#${code.symbol}`) === normFile(ref) || namesRoute(code, ref);
+  return namesExactly(code, ref) || namesRoute(code, ref);
+}
+
+function namesExactly(code: { file: string | null; symbol: string; qualifiedName?: string }, ref: string): boolean {
+  return code.symbol === ref || code.qualifiedName === ref || normFile(`${code.file ?? ""}#${code.symbol}`) === normFile(ref);
 }
 
 /** The same route under another spelling of its parameters (#2930): `METHOD /path`, or `file#METHOD /path` for one file's. */
@@ -314,10 +318,15 @@ function namesRoute(code: { file: string | null; symbol: string }, ref: string):
   return route ? normFile(route.file) === normFile(code.file) && sameRouteSymbol(code.symbol, route.symbol) : sameRouteSymbol(code.symbol, ref);
 }
 
-/** The cards a card item names: by cardId, else by symbol, file#symbol or qualified name ({@link namesCode}). */
-export function cardsNamed<T extends CardRef>(cards: readonly T[], ref: string): T[] {
+/**
+ * The cards a card item names: by cardId, else by symbol, file#symbol or qualified name as written, else a route
+ * under another spelling of its parameters.
+ */
+export function cardsNamed<T extends { cardId?: string; file: string | null; symbol: string; qualifiedName?: string }>(cards: readonly T[], ref: string): T[] {
   const byId = cards.filter((c) => c.cardId === ref);
-  return byId.length ? byId : cards.filter((c) => namesCode(c, ref));
+  if (byId.length) return byId;
+  const exact = cards.filter((c) => namesExactly(c, ref));
+  return exact.length ? exact : cards.filter((c) => namesRoute(c, ref));
 }
 
 /**
