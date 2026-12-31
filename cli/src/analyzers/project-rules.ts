@@ -355,7 +355,7 @@ export function compileRule(raw: unknown, position?: number): CompiledRule {
   return { rule, decision, matches, matchesRelationship };
 }
 
-/** Compile a list of rules; a duplicate name or a malformed rule throws, naming it. */
+/** Compile a list of rules; a name with two different decisions or a malformed rule throws, naming it. */
 export function compileRules(raw: unknown[]): CompiledRule[] {
   const out: CompiledRule[] = [];
   const seen = new Map<string, number>();
