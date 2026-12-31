@@ -766,7 +766,7 @@ says how to ask for the other.
   read and adds nothing. A record without `files` (from dr 0.25.0 or earlier, a run with no `since` or
   of some layers, or one with a decision cleared, replaced or dropped since, or read again for
   fewer layers or, in part, from another base) says neither, and is credited
-  as before. A `since` run of the whole range writes it again: make one after removing a rule from `extraction-rules.yaml` by hand, which nothing else notices.
+  as before. A `since` run of the whole range writes it again: make one after removing a rule from `extraction-rules.yaml` by hand, pointing an element at another symbol or deleting one from the model, which nothing else notices.
   `scripts/dr-model-check.mjs drift` prints the same list. It never changes a PR's verdict. A file held
   back this way has lost its credit, so the drift count includes the commits that changed it after the landing. A `package.json` or `plugin.json` change that only moves `version` is
   not drift (`versionOnly`, #2624). An

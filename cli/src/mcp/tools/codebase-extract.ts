@@ -5707,8 +5707,10 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         const liveIds = new Set<string>();
         // The elements this changeset adds, by the symbols they name: a card the agent staged.
         const addedAt = new Map<string, string>();
+        /** The same symbols as the elements spell them: a key is not (a route's parameters). */
+        const addedSymbols = new Map<string, { file: string; symbol: string }>();
         const readLive = () => {
-          for (const held of [referenced, referencedCount, liveKeys, liveIds, addedAt]) held.clear();
+          for (const held of [referenced, referencedCount, liveKeys, liveIds, addedAt, addedSymbols]) held.clear();
           for (const e of before.elements.values()) {
             if (e.status === "deleted") continue;
             liveIds.add(e.id);
@@ -5721,7 +5723,10 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
               if (!l.symbol) continue;
               const key = decisionKey(file || null, l.symbol);
               liveKeys.add(key);
-              if (e.status === "added" && !e.alreadyInBase && !addedAt.has(key)) addedAt.set(key, e.id);
+              if (e.status === "added" && !e.alreadyInBase && !addedAt.has(key)) {
+                addedAt.set(key, e.id);
+                if (file) addedSymbols.set(key, { file, symbol: l.symbol });
+              }
             }
           }
         };
@@ -7978,7 +7983,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           if (narrowedRun && (!sameLayers(recordLayers ?? null, layers ?? null) || (carrySource?.base ?? null) !== (changes?.base ?? null))) await forgetFiles(projectRoot, changeset.id!);
           // Symbols with no card (#2695): one an element made by hand names, and, outside the files a narrower pass read, one still open since such an element went.
           const fromRuns = new Set(staged.map((s) => decisionKey(s.file, s.symbol)));
-          const byHand = [...addedAt.keys()].filter((key) => !fromRuns.has(key)).map((key) => ({ file: key.slice(0, key.indexOf("#")), symbol: key.slice(key.indexOf("#") + 1) }));
+          const byHand = [...addedSymbols].flatMap(([key, named]) => (fromRuns.has(key) ? [] : [named]));
           const openBefore = narrowedRun ? ((await readExtractionSummary(projectRoot, changeset.id!))?.files?.undecided ?? []).flatMap((u) => u.symbols.map((symbol) => ({ file: u.file, symbol }))) : [];
           const noCard = [
             ...byHand.filter((b) => rangeChanges?.changed.has(b.file)),

@@ -620,12 +620,16 @@ describe("codebase_extract: what the committed record says became of the range's
     expect(run.undecided.items.map((c: any) => c.symbol)).not.toContain("brandNew");
     const withNew = ["PlanOptions", "applyPlan", "brandNew", "pluralize", "tally"];
     expect((await filesOf())?.undecided[0].symbols).toEqual(withNew);
+    // A symbol is written as the element spells it: drift finds the landed element by that.
+    ok(await modelAddHandler({ layer: "application", type: "applicationfunction", name: "getUser", sourceFile: REPORT, sourceSymbol: "GET /users/:id", sourceProvenance: "extracted", changeset: "as-built", rootPath } as any));
+    ok(await handler({ since: "main", changeset: "as-built", rootPath } as any));
+    expect((await filesOf())?.undecided[1].symbols).toContain("GET /users/:id");
     ok(await modelDeleteHandler({ id: "application.applicationfunction.brand-new", changeset: "as-built", rootPath } as any));
     ok(await handler({ since: "main", changeset: "as-built", files: [REPORT], rootPath } as any));
     // The element is gone, and nothing says what became of the symbol until a run reads the file.
     expect((await filesOf())?.undecided[0]?.symbols).toContain("brandNew");
     ok(await handler({ changeset: "as-built", reject: [{ card: `${PLAN}#buildPlan`, reason: "not one" }], rootPath } as any));
-    expect(await adds((await asBuilt()).id!)).toEqual([]);
+    expect(await adds((await asBuilt()).id!)).toEqual(["application.applicationfunction.get-user"]);
     expect((await filesOf())?.undecided[0].symbols).toEqual(withNew);
   }, SLOW);
 
