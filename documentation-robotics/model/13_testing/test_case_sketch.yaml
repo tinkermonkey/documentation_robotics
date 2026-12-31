@@ -36932,6 +36932,24 @@ testing.testcasesketch.codebase-extract-reject-keep-and-the-files-path-pr-1453-r
     created_at: 2026-12-14T15:34:27.070Z
     updated_at: 2026-12-14T15:34:27.070Z
     version: 1
+testing.testcasesketch.codebase-extract-rejecting-code-no-run-showed-2378-keeps-the-rule-for-a-symbol-a-landed-record-5dc814ee:
+  id: 92243199-9707-4572-a3b7-b6abf5dd7de7
+  path: testing.testcasesketch.codebase-extract-rejecting-code-no-run-showed-2378-keeps-the-rule-for-a-symbol-a-landed-record-5dc814ee
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract: rejecting code no run showed (#2378) > keeps the rule for a symbol a landed record names, though its code or its file is gone (#2695)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts
+        symbol: "codebase_extract: rejecting code no run showed (#2378) > keeps the rule for a symbol a landed record names, though its code or its file is gone (#2695)"
+  metadata:
+    created_at: 2026-12-31T00:09:17.406Z
+    updated_at: 2026-12-31T00:09:17.406Z
+    version: 1
 testing.testcasesketch.codebase-extract-rejecting-code-no-run-showed-2378-records-nothing-for-code-an-element-of-the-model-ac3c427c:
   id: b2a61d14-19a9-44ea-8c0e-cd852d5dcf19
   path: testing.testcasesketch.codebase-extract-rejecting-code-no-run-showed-2378-records-nothing-for-code-an-element-of-the-model-ac3c427c
@@ -40685,6 +40703,186 @@ testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-with-since-m
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.codebase-extract-what-the-committed-record-says-became-of-the-ranges-files-2695-forgets-it-too-when-9951be85:
+  id: 3c7073b0-93d4-40a3-bf2f-e3375b942e76
+  path: testing.testcasesketch.codebase-extract-what-the-committed-record-says-became-of-the-ranges-files-2695-forgets-it-too-when-9951be85
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract: what the committed record says became of the range's files (#2695) > forgets it too when the cleared decision is not this call's changeset's"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts
+        symbol: "codebase_extract: what the committed record says became of the range's files (#2695) > forgets it too when the cleared decision is not this call's changeset's"
+  metadata:
+    created_at: 2026-12-31T00:09:17.406Z
+    updated_at: 2026-12-31T00:09:17.406Z
+    version: 1
+testing.testcasesketch.codebase-extract-what-the-committed-record-says-became-of-the-ranges-files-2695-is-unknown-after-a-0ea18a00:
+  id: 4951b698-715f-46fa-beee-973f54ad9a62
+  path: testing.testcasesketch.codebase-extract-what-the-committed-record-says-became-of-the-ranges-files-2695-is-unknown-after-a-0ea18a00
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract: what the committed record says became of the range's files (#2695) > is unknown after a pass over fewer layers, and after a kept rule is replaced"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts
+        symbol: "codebase_extract: what the committed record says became of the range's files (#2695) > is unknown after a pass over fewer layers, and after a kept rule is replaced"
+  metadata:
+    created_at: 2026-12-31T00:09:17.406Z
+    updated_at: 2026-12-31T00:09:17.406Z
+    version: 1
+testing.testcasesketch.codebase-extract-what-the-committed-record-says-became-of-the-ranges-files-2695-is-unknown-after-a-2e7504cc:
+  id: 91429bd4-6f18-4209-8578-c60113cd7d7b
+  path: testing.testcasesketch.codebase-extract-what-the-committed-record-says-became-of-the-ranges-files-2695-is-unknown-after-a-2e7504cc
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract: what the committed record says became of the range's files (#2695) > is unknown after a pass over some files once the range starts elsewhere"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts
+        symbol: "codebase_extract: what the committed record says became of the range's files (#2695) > is unknown after a pass over some files once the range starts elsewhere"
+  metadata:
+    created_at: 2026-12-31T00:54:28.034Z
+    updated_at: 2026-12-31T00:54:28.034Z
+    version: 1
+testing.testcasesketch.codebase-extract-what-the-committed-record-says-became-of-the-ranges-files-2695-keeps-a-symbol-8056ff11:
+  id: e40e3084-90b2-4449-ae4c-72a823ad707f
+  path: testing.testcasesketch.codebase-extract-what-the-committed-record-says-became-of-the-ranges-files-2695-keeps-a-symbol-8056ff11
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract: what the committed record says became of the range's files (#2695) > keeps a symbol undecided when its decided type is one the model's spec version lacks"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts
+        symbol: "codebase_extract: what the committed record says became of the range's files (#2695) > keeps a symbol undecided when its decided type is one the model's spec version lacks"
+  metadata:
+    created_at: 2026-12-31T00:54:28.034Z
+    updated_at: 2026-12-31T00:54:28.034Z
+    version: 1
+testing.testcasesketch.codebase-extract-what-the-committed-record-says-became-of-the-ranges-files-2695-names-a-file-of-a-0ad3e360:
+  id: 30902fd6-080b-4169-97fb-ba5312a67bda
+  path: testing.testcasesketch.codebase-extract-what-the-committed-record-says-became-of-the-ranges-files-2695-names-a-file-of-a-0ad3e360
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract: what the committed record says became of the range's files (#2695) > names a file of a limited record that a later, narrower run did not read"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts
+        symbol: "codebase_extract: what the committed record says became of the range's files (#2695) > names a file of a limited record that a later, narrower run did not read"
+  metadata:
+    created_at: 2026-12-31T00:09:17.406Z
+    updated_at: 2026-12-31T00:09:17.406Z
+    version: 1
+testing.testcasesketch.codebase-extract-what-the-committed-record-says-became-of-the-ranges-files-2695-names-the-symbol-of-e9801f8e:
+  id: 04c554a6-fc22-48a1-a643-d4c8979ea1a3
+  path: testing.testcasesketch.codebase-extract-what-the-committed-record-says-became-of-the-ranges-files-2695-names-the-symbol-of-e9801f8e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract: what the committed record says became of the range's files (#2695) > names the symbol of an element made by hand, and still knows the files after a reject of a staged one"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts
+        symbol: "codebase_extract: what the committed record says became of the range's files (#2695) > names the symbol of an element made by hand, and still knows the files after a reject of a staged one"
+  metadata:
+    created_at: 2026-12-31T00:54:28.034Z
+    updated_at: 2026-12-31T00:54:28.034Z
+    version: 1
+testing.testcasesketch.codebase-extract-what-the-committed-record-says-became-of-the-ranges-files-2695-names-the-symbols-ddcd07e6:
+  id: 83298c39-5727-465b-9b0a-09868c501ae9
+  path: testing.testcasesketch.codebase-extract-what-the-committed-record-says-became-of-the-ranges-files-2695-names-the-symbols-ddcd07e6
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract: what the committed record says became of the range's files (#2695) > names the symbols left open and the files not read, and follows a decision made without a run"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts
+        symbol: "codebase_extract: what the committed record says became of the range's files (#2695) > names the symbols left open and the files not read, and follows a decision made without a run"
+  metadata:
+    created_at: 2026-12-31T00:09:17.406Z
+    updated_at: 2026-12-31T00:09:17.406Z
+    version: 1
+testing.testcasesketch.codebase-extract-what-the-committed-record-says-became-of-the-ranges-files-2695-says-nothing-for-a-912be6a6:
+  id: 1db6c10e-bf6b-4a9b-9562-b43ddc895472
+  path: testing.testcasesketch.codebase-extract-what-the-committed-record-says-became-of-the-ranges-files-2695-says-nothing-for-a-912be6a6
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract: what the committed record says became of the range's files (#2695) > says nothing for a run of some layers, or without since"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts
+        symbol: "codebase_extract: what the committed record says became of the range's files (#2695) > says nothing for a run of some layers, or without since"
+  metadata:
+    created_at: 2026-12-31T00:09:17.406Z
+    updated_at: 2026-12-31T00:09:17.406Z
+    version: 1
+testing.testcasesketch.codebase-extract-what-the-committed-record-says-became-of-the-ranges-files-2695-says-nothing-once-a-a1161936:
+  id: dce2acef-4b90-4ce4-af4f-70c0cbcfa2b5
+  path: testing.testcasesketch.codebase-extract-what-the-committed-record-says-became-of-the-ranges-files-2695-says-nothing-once-a-a1161936
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract: what the committed record says became of the range's files (#2695) > says nothing once a decision is cleared, until the next run"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts
+        symbol: "codebase_extract: what the committed record says became of the range's files (#2695) > says nothing once a decision is cleared, until the next run"
+  metadata:
+    created_at: 2026-12-31T00:09:17.406Z
+    updated_at: 2026-12-31T00:09:17.406Z
+    version: 1
+testing.testcasesketch.codebase-extract-what-the-committed-record-says-became-of-the-ranges-files-2695-stays-unknown-after-7b08d592:
+  id: a6a37e14-7acf-46f1-89fd-f9072c0af365
+  path: testing.testcasesketch.codebase-extract-what-the-committed-record-says-became-of-the-ranges-files-2695-stays-unknown-after-7b08d592
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract: what the committed record says became of the range's files (#2695) > stays unknown after a clear until a run reads the whole range again"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts
+        symbol: "codebase_extract: what the committed record says became of the range's files (#2695) > stays unknown after a clear until a run reads the whole range again"
+  metadata:
+    created_at: 2026-12-31T00:09:17.407Z
+    updated_at: 2026-12-31T00:09:17.407Z
     version: 1
 testing.testcasesketch.codebase-extract-with-auto-index-false-points-at-codebase-index-when-the-index-is-missing-stale-or-e6f405e0:
   id: d3340402-5c24-4927-9814-5749956f7896
@@ -79664,6 +79862,132 @@ testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-u
     created_at: 2026-12-22T21:07:45.183Z
     updated_at: 2026-12-22T21:07:45.183Z
     version: 1
+testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-what-a-record-says-became-of-its-ranges-1ead6dd8:
+  id: 08148b70-2036-4a03-842d-05d4e5ac5b34
+  path: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-what-a-record-says-became-of-its-ranges-1ead6dd8
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: one drift rule for project_status and the CI check (#2352) > what a record says became of its range's files (#2695) > reads the files of a project in a folder of its repository
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/drift-rule.test.ts
+        symbol: one drift rule for project_status and the CI check (#2352) > what a record says became of its range's files (#2695) > reads the files of a project in a folder of its repository
+  metadata:
+    created_at: 2026-12-31T00:09:17.405Z
+    updated_at: 2026-12-31T00:09:17.405Z
+    version: 1
+testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-what-a-record-says-became-of-its-ranges-352f6d3e:
+  id: 4dde1f57-6d30-4e75-b9b8-202070d6500b
+  path: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-what-a-record-says-became-of-its-ranges-352f6d3e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: one drift rule for project_status and the CI check (#2352) > what a record says became of its range's files (#2695) > knows a route the element spells another way than the card
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/drift-rule.test.ts
+        symbol: one drift rule for project_status and the CI check (#2352) > what a record says became of its range's files (#2695) > knows a route the element spells another way than the card
+  metadata:
+    created_at: 2026-12-31T00:54:28.034Z
+    updated_at: 2026-12-31T00:54:28.034Z
+    version: 1
+testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-what-a-record-says-became-of-its-ranges-69bfb66c:
+  id: 8811b81c-5015-47e0-98dd-6a77e4f88886
+  path: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-what-a-record-says-became-of-its-ranges-69bfb66c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: one drift rule for project_status and the CI check (#2352) > what a record says became of its range's files (#2695) > reads a record that doesn't say as before, and one that says every file was decided
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/drift-rule.test.ts
+        symbol: one drift rule for project_status and the CI check (#2352) > what a record says became of its range's files (#2695) > reads a record that doesn't say as before, and one that says every file was decided
+  metadata:
+    created_at: 2026-12-31T00:09:17.405Z
+    updated_at: 2026-12-31T00:09:17.405Z
+    version: 1
+testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-what-a-record-says-became-of-its-ranges-7a44f0ee:
+  id: 868eafd3-0b08-45ea-b0d3-36d7ea0158dc
+  path: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-what-a-record-says-became-of-its-ranges-7a44f0ee
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: one drift rule for project_status and the CI check (#2352) > what a record says became of its range's files (#2695) > counts a file whose cards were left undecided, and tells a file read that adds nothing from one nobody read
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/drift-rule.test.ts
+        symbol: one drift rule for project_status and the CI check (#2352) > what a record says became of its range's files (#2695) > counts a file whose cards were left undecided, and tells a file read that adds nothing from one nobody read
+  metadata:
+    created_at: 2026-12-31T00:09:17.405Z
+    updated_at: 2026-12-31T00:09:17.405Z
+    version: 1
+testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-what-a-record-says-became-of-its-ranges-901076f9:
+  id: e43160ac-6b7c-42fc-9b94-f7f832e9418a
+  path: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-what-a-record-says-became-of-its-ranges-901076f9
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: one drift rule for project_status and the CI check (#2352) > what a record says became of its range's files (#2695) > reads from the rules file only a dated rule on exactly one symbol of one file
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/drift-rule.test.ts
+        symbol: one drift rule for project_status and the CI check (#2352) > what a record says became of its range's files (#2695) > reads from the rules file only a dated rule on exactly one symbol of one file
+  metadata:
+    created_at: 2026-12-31T00:09:17.405Z
+    updated_at: 2026-12-31T00:09:17.405Z
+    version: 1
+testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-what-a-record-says-became-of-its-ranges-bd6ebe49:
+  id: 6806f8eb-2a4d-4235-8bf8-33ae640d7b71
+  path: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-what-a-record-says-became-of-its-ranges-bd6ebe49
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: one drift rule for project_status and the CI check (#2352) > what a record says became of its range's files (#2695) > takes a symbol whose code a later change removed as settled, but not a title or a route it can't find
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/drift-rule.test.ts
+        symbol: one drift rule for project_status and the CI check (#2352) > what a record says became of its range's files (#2695) > takes a symbol whose code a later change removed as settled, but not a title or a route it can't find
+  metadata:
+    created_at: 2026-12-31T00:09:17.406Z
+    updated_at: 2026-12-31T00:09:17.406Z
+    version: 1
+testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-what-a-record-says-became-of-its-ranges-c8ea8157:
+  id: 909c3e35-8007-4a30-b110-3a302780bd97
+  path: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-what-a-record-says-became-of-its-ranges-c8ea8157
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: one drift rule for project_status and the CI check (#2352) > what a record says became of its range's files (#2695) > stops listing what a kept rule judged since, and lists it again when a later record names it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/drift-rule.test.ts
+        symbol: one drift rule for project_status and the CI check (#2352) > what a record says became of its range's files (#2695) > stops listing what a kept rule judged since, and lists it again when a later record names it
+  metadata:
+    created_at: 2026-12-31T00:09:17.406Z
+    updated_at: 2026-12-31T00:09:17.406Z
+    version: 1
 testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-which-recorded-elements-reached-the-model-3ab51b8a:
   id: 63b447fa-14de-48d9-b7fd-6aaa4d577cc6
   path: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-which-recorded-elements-reached-the-model-3ab51b8a
@@ -83388,6 +83712,24 @@ testing.testcasesketch.project-rules-gives-a-card-to-the-narrower-of-two-rules-n
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-12-28T19:43:38.305Z
     version: 1
+testing.testcasesketch.project-rules-gives-a-rule-on-one-symbol-of-one-file-a-name-of-its-own-so-two-branches-can-both-d93d4bbc:
+  id: 163a9fae-5446-40b9-a2fc-f37648ebf967
+  path: testing.testcasesketch.project-rules-gives-a-rule-on-one-symbol-of-one-file-a-name-of-its-own-so-two-branches-can-both-d93d4bbc
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: project rules > gives a rule on one symbol of one file a name of its own, so two branches can both keep one (#2695)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/triage-rules.test.ts
+        symbol: project rules > gives a rule on one symbol of one file a name of its own, so two branches can both keep one (#2695)
+  metadata:
+    created_at: 2026-12-31T00:09:17.405Z
+    updated_at: 2026-12-31T00:09:17.405Z
+    version: 1
 testing.testcasesketch.project-rules-in-a-since-run-a-none-item-of-the-call-decides-the-cards-the-range-changed-and-leaves-d26f16f4:
   id: 5ed3a39b-16f1-4452-af8a-8abd775581cf
   path: testing.testcasesketch.project-rules-in-a-since-run-a-none-item-of-the-call-decides-the-cards-the-range-changed-and-leaves-d26f16f4
@@ -83570,6 +83912,24 @@ testing.testcasesketch.project-rules-the-rules-file-has-no-rules-when-there-is-n
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.project-rules-the-rules-file-reads-one-decision-kept-on-two-branches-as-one-rule-and-refuses-a-name-e3983835:
+  id: 82ee0d31-ad9b-41e7-a11e-a25f150b432a
+  path: testing.testcasesketch.project-rules-the-rules-file-reads-one-decision-kept-on-two-branches-as-one-rule-and-refuses-a-name-e3983835
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: project rules > the rules file > reads one decision kept on two branches as one rule, and refuses a name that decides two things (#2695)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/triage-rules.test.ts
+        symbol: project rules > the rules file > reads one decision kept on two branches as one rule, and refuses a name that decides two things (#2695)
+  metadata:
+    created_at: 2026-12-31T00:09:17.405Z
+    updated_at: 2026-12-31T00:09:17.405Z
+    version: 1
 testing.testcasesketch.project-rules-the-rules-file-refuses-a-file-it-cannot-read-as-rules-saying-which-rule-and-why:
   id: 71aaf310-1e45-45ae-96a2-722d146a351c
   path: testing.testcasesketch.project-rules-the-rules-file-refuses-a-file-it-cannot-read-as-rules-saying-which-rule-and-why
@@ -83587,6 +83947,24 @@ testing.testcasesketch.project-rules-the-rules-file-refuses-a-file-it-cannot-rea
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.project-rules-the-rules-file-takes-the-new-reason-and-date-of-a-symbol-judged-again-whatever-name-2c115523:
+  id: 801755f0-2d22-4b81-8d68-7408630bb455
+  path: testing.testcasesketch.project-rules-the-rules-file-takes-the-new-reason-and-date-of-a-symbol-judged-again-whatever-name-2c115523
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: project rules > the rules file > takes the new reason and date of a symbol judged again, whatever name the file has it under (#2695)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/triage-rules.test.ts
+        symbol: project rules > the rules file > takes the new reason and date of a symbol judged again, whatever name the file has it under (#2695)
+  metadata:
+    created_at: 2026-12-31T00:09:17.405Z
+    updated_at: 2026-12-31T00:09:17.405Z
     version: 1
 testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-1588-keeps-the-older-version-note-2ace0c83:
   id: c4430edb-1473-4337-99bf-4835fd3521a8
@@ -84252,6 +84630,24 @@ testing.testcasesketch.project-status-in-a-git-repository-after-an-as-built-land
   metadata:
     created_at: 2026-12-22T21:07:45.183Z
     updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
+testing.testcasesketch.project-status-in-a-git-repository-after-an-as-built-landing-a-verified-landed-plan-reconciles-the-277bef22:
+  id: 5ebcb9ab-49c6-4f48-8c08-1186de151da0
+  path: testing.testcasesketch.project-status-in-a-git-repository-after-an-as-built-landing-a-verified-landed-plan-reconciles-the-277bef22
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: project_status > in a git repository > after an as-built landing > a verified, landed plan reconciles the files its as-built record covers (#2025) > lists the symbols a landed record left undecided, says how to settle them, and counts files nobody read (#2695)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/project-status-tool.test.ts
+        symbol: project_status > in a git repository > after an as-built landing > a verified, landed plan reconciles the files its as-built record covers (#2025) > lists the symbols a landed record left undecided, says how to settle them, and counts files nobody read (#2695)
+  metadata:
+    created_at: 2026-12-31T00:09:17.407Z
+    updated_at: 2026-12-31T00:09:17.407Z
     version: 1
 testing.testcasesketch.project-status-in-a-git-repository-after-an-as-built-landing-a-verified-landed-plan-reconciles-the-32f38fd2:
   id: 8b449237-e29e-46ff-9f9d-0628926c18aa
@@ -103844,6 +104240,24 @@ testing.testcasesketch.the-drift-text-names-the-elements-to-read-and-stays-short
   metadata:
     created_at: 2026-12-28T18:38:23.954Z
     updated_at: 2026-12-28T18:38:23.954Z
+    version: 1
+testing.testcasesketch.the-drift-text-names-the-symbols-left-undecided-by-file-and-the-call-that-settles-them-2695:
+  id: 20e523fd-ff92-4f4f-ab23-191873839f23
+  path: testing.testcasesketch.the-drift-text-names-the-symbols-left-undecided-by-file-and-the-call-that-settles-them-2695
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the drift text names the symbols left undecided by file, and the call that settles them (#2695)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: scripts/dr-model-check.test.mjs
+        symbol: the drift text names the symbols left undecided by file, and the call that settles them (#2695)
+  metadata:
+    created_at: 2026-12-31T00:09:17.407Z
+    updated_at: 2026-12-31T00:09:17.407Z
     version: 1
 testing.testcasesketch.the-element-suggested-for-a-symbol-beside-others-in-its-file-2763-is-none-when-several-share-the-602e46cd:
   id: 61f697f3-0841-48b0-9f9c-ddcead4e0a42

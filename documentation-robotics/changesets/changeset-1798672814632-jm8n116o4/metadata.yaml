@@ -12,7 +12,8 @@ description: |-
   - project_status and the CI check agree;
   - older records read as before, and dr 0.25.0 opens a project holding a new one.
 created: 2026-12-30T23:20:14.744Z
-status: staged
+modified: 2026-12-31T01:06:05.437Z
+status: committed
 baseSnapshot: v2:sha256:80d9331eaa268becd1297d8459a3540c0b7f24b6480b091a8794143a24db8edb
 origin:
   kind: plan

@@ -2079,6 +2079,7 @@ data-model.schemadefinition.status-list:
       - siblingPlans
       - siblingPlansNotRead
       - recordedNotInModel
+      - leftUndecided
   source_reference:
     provenance: extracted
     locations:
@@ -2086,8 +2087,8 @@ data-model.schemadefinition.status-list:
         symbol: StatusList
   metadata:
     created_at: 2026-11-20T16:49:54.902Z
-    updated_at: 2026-12-28T18:43:04.579Z
-    version: 2
+    updated_at: 2026-12-31T01:05:54.809Z
+    version: 3
 data-model.schemadefinition.status-task:
   id: a515932d-ffd5-487b-baec-4b665fc75b91
   path: data-model.schemadefinition.status-task
