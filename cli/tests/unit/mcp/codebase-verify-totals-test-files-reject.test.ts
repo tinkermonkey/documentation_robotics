@@ -433,6 +433,11 @@ describe("a route named with its router's prefix, as a landed record spells it (
     expect(found.map((f) => [f.symbol, f.alsoAs])).toEqual([["GET /items/{id}", "GET /api/items/{id}"]]);
   });
 
+  it("carries the record's other path when a record also has the code's spelling", () => {
+    const { found } = cardsToReject(null, [], "extract", ref, { ...evidence, recorded: (_file: string, symbol: string) => symbol });
+    expect(found.map((f) => [f.symbol, f.alsoAs])).toEqual([["GET /items/{id}", "GET /api/items/{id}"]]);
+  });
+
   it("is the card a run showed under the code's spelling, with what its code hashed to", () => {
     const card = { cardId: "c1", file: app, symbol: "GET /items/{id}", label: "Route", code: { hash: "h" } };
     const { found } = cardsToReject({ cards: [card] } as never, [], "extract", ref, evidence);

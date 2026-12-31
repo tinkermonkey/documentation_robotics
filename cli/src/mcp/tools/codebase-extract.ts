@@ -5151,12 +5151,15 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
               settledNow.push({ file: card.file, symbol });
             }
             const route = routeKey(card.symbol) !== null;
+            // A decision is stored once for each key (which a last slash doesn't change); a kept rule, once for each spelling.
+            const byKey = [...new Map(spellings.map((symbol) => [decisionKey(card.file, symbol), symbol] as const).reverse())];
             if (card.outsideCards) {
-              const also = card.alsoAs !== undefined ? { alsoKey: decisionKey(card.file, card.alsoAs) } : {};
+              const also = byKey.length > 1 ? { alsoKey: decisionKey(card.file, card.alsoAs!) } : {};
               outsideCards.set(card.index, { key, ...also, found: card.outsideCards === "in-file", route });
             }
             const sent = parseRouteReference(rejectItems[card.index]?.card ?? "")?.symbol;
-            if (card.alsoAs !== undefined || (sent !== undefined && route && sent !== card.symbol)) respelled.set(card.index, spellings.join(" and "));
+            const under = keepAt(card.index) ? spellings : byKey.map(([, symbol]) => symbol);
+            if (under.length > 1 || (sent !== undefined && route && sent !== card.symbol)) respelled.set(card.index, under.join(" and "));
             if (keepAt(card.index)) {
               const unseen = route ? `${routesUnread ? "the code's routes could not be read" : "no such route was read in its file"}, so a rule on it may hold nothing (if the code has it, ${routesUnread ? "index the code and call again, or " : ""}write the rule in documentation-robotics/extraction-rules.yaml)` : "its file does not have the symbol's text, so a rule on it may hold nothing";
               const why = card.outsideCards === "not-found" && !card.recorded ? unseen : unkeepable(card);
@@ -5177,8 +5180,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
               }
               noteNotKept(card.index, why ?? refusedFiles.get(card.index) ?? NO_CODE_CARD);
             }
-            for (const symbol of spellings) {
-              decisions.notElements[decisionKey(card.file, symbol)] = notElementRecord({ ...card, symbol }, card.reason, "rejected", changesetRef, rejectedAt);
+            for (const [at, symbol] of byKey) {
+              decisions.notElements[at] = notElementRecord({ ...card, symbol }, card.reason, "rejected", changesetRef, rejectedAt);
               recordedNow.push({ symbol, file: card.file, how: "rejected" });
             }
           }
@@ -5310,7 +5313,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                         : routesUnread
                           ? `${outside.key}: the code's routes could not be read (${routesUnread}), so it was not checked. `
                           : `${outside.key}: the analyzer reads no such route in that file (codebase_verify lists the routes it reads; it may not read how yours is registered). `) +
-                        `${preview ? "It would be recorded" : "Recorded"} ${how}${preview ? "" : `; if the name is wrong, undo it with clearRejected: ["${[outside.key, ...(outside.alsoKey ? [outside.alsoKey] : [])].join('", "')}"]`}.`,
+                        `${preview ? "It would be recorded" : "Recorded"} ${how}${preview ? "" : kept ? "; if the name is wrong, remove its rule from documentation-robotics/extraction-rules.yaml" : `; if the name is wrong, undo it with clearRejected: ["${[outside.key, ...(outside.alsoKey ? [outside.alsoKey] : [])].join('", "')}"]`}.`,
                     ],
                   }
               : as !== undefined

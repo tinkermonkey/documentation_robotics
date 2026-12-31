@@ -1694,6 +1694,23 @@ describe("codebase_extract validation fixes (2026-11-10)", () => {
       for (const symbol of ["^GET /items/\\{id\\}$", "^GET /api/items/\\{id\\}$"]) expect(rules()).toContain(`symbol: ${symbol}`);
     });
 
+    it("stores one decision where a record's spelling differs by a last slash alone", async () => {
+      const { h, handler } = await setup();
+      h.routes = [{ file: app, symbol: "GET /tags" }];
+      const storage = new StagedChangesetStorage(rootPath);
+      await storage.create("landed", "landed", undefined, "snapshot");
+      const source_reference = { provenance: "extracted", locations: [{ file: app, symbol: "GET /tags/" }] };
+      await storage.addChange("landed", { type: "add", elementId: "api.operation.list-tags", layerName: "api", timestamp: META.timestamp, after: { source_reference } });
+      const record = (await storage.load("landed"))!;
+      record.status = "recorded";
+      await storage.save(record);
+      const answer = ok(await handler({ reject: [{ card: `${app}#GET /tags/`, reason: "internal" }], rootPath }));
+      expect(await decisionKeys()).toEqual([`${app}#GET /tags`]);
+      expect(answer.notElements.recorded.total).toBe(1);
+      expect(JSON.stringify(answer.reject)).toContain("Recorded as GET /tags");
+      expect(JSON.stringify(answer.reject)).not.toContain(" and GET");
+    });
+
     it("holds the spelling sent where the analyzer names no parameter", async () => {
       const { h, handler } = await setup();
       h.routes = [{ file: app, symbol: "GET /items/{}" }];

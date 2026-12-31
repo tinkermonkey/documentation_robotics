@@ -494,11 +494,12 @@ export function cardsToReject(
       // The code's own spelling of a route, which may leave off the router prefix the agent wrote (#2930).
       const spelled = route ? evidence.spelled?.(named.file, named.symbol) : undefined;
       const spellings = spelled && spelled !== named.symbol ? [spelled, named.symbol] : [named.symbol];
-      const recordFor = () => spellings.map((s) => evidence.recorded?.(named.file, s)).find((s) => s !== undefined);
+      const records = () => spellings.flatMap((s) => evidence.recorded?.(named.file, s) ?? []);
+      const recordFor = () => records()[0];
       // A record that spells the route with another path is settled under its own spelling too, by the same entry.
       const alsoAs = (symbol: string): { alsoAs?: string } => {
-        const record = route ? recordFor() : undefined;
-        return record !== undefined && unnamedRoute(record) !== unnamedRoute(symbol) ? { alsoAs: record } : {};
+        const record = route ? records().find((r) => unnamedRoute(r) !== unnamedRoute(symbol)) : undefined;
+        return record !== undefined ? { alsoAs: record } : {};
       };
       // A card a run showed under the code's spelling is that card, however the route was named.
       const shown = spelled ? distinctSymbols(cardsNamed(known, `${named.file}#${spelled}`)) : [];
