@@ -436,7 +436,7 @@ function ruleDecides(rule: ProjectRule): string {
  * replaced one. The rule is compiled first, so a malformed one is never written. A rule the file
  * already holds under another name (the same where or relationship, as, attributes and
  * attributes) is not written again: `duplicateOf` names the one that holds it. `undecides`: the rule it replaced decided
- * something else, which no rule may decide now.
+ * other symbols, or decided them otherwise, so they may be undecided now.
  */
 export async function saveProjectRule(
   projectRoot: string,
@@ -453,7 +453,7 @@ export async function saveProjectRule(
   const at = existing.findIndex((r) => r.name === rule.name);
   // A symbol judged again is judged now: drift reads when (core/drift-rule.ts notElementRules, #2695).
   const again = !!same && isOneSymbol(rule) && rule.as === "none";
-  const undecides = at >= 0 && ruleDecides(existing[at]) !== ruleDecides(rule) ? { undecides: true as const } : {};
+  const undecides = at >= 0 && existing[at].where && ruleDecides(existing[at]) !== ruleDecides(rule) ? { undecides: true as const } : {};
   if (same && at < 0 && !again) return { replaced: false, file: projectRulesPath(projectRoot), duplicateOf: same.name };
   // The rule it replaces goes, whether this one takes its place or another already says the same.
   const rules = same

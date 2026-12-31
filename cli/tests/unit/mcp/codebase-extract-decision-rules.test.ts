@@ -542,7 +542,7 @@ describe("codebase_extract: what the committed record says became of the range's
     expect((await filesOf())?.undecided.find((e) => e.file === PLAN)?.symbols).toContain("tally");
   }, SLOW);
 
-  it("is unknown after a pass over fewer layers at a new commit, and after a kept rule is replaced", async () => {
+  it("is unknown after a pass over fewer layers, and after a kept rule is replaced", async () => {
     const h = harness();
     h.changes.value = inRange(PLAN, REPORT);
     const handler = handlerOf(h);
@@ -556,6 +556,9 @@ describe("codebase_extract: what the committed record says became of the range's
     expect((await filesOf())?.undecided[0].symbols).toEqual(OPEN[0].symbols);
     await move(h);
     h.project.nodes.push(fn(PLAN, "brandNew", 50));
+    ok(await handler({ since: "main", changeset: "as-built", files: [REPORT], rootPath } as any));
+    expect((await filesOf())?.notRead).toEqual([PLAN]);
+    // It reads every file, and makes no card for the new function.
     ok(await handler({ since: "main", changeset: "as-built", layers: ["api"], rootPath } as any));
     expect(await filesOf()).toBeUndefined();
   }, SLOW);

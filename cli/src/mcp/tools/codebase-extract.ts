@@ -7970,8 +7970,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             ...(Object.keys(runLists).length || narrowedRun ? { lists: narrowedRun ? carriedLists() : runLists } : {}),
             ...(stagedRelationships.length ? { stagedRelationships } : {}),
           };
-          // A pass over fewer layers leaves the symbols of the others out, and at a new commit no earlier card stands for a new one (#2695).
-          if (narrowedRun && carrySource?.gitHead !== head && !sameLayers(recordLayers ?? null, layers ?? null)) await forgetFiles(projectRoot, changeset.id!);
+          // A pass over fewer layers makes no card for the symbols of the others, so it can't say what is undecided (#2695).
+          if (narrowedRun && !sameLayers(recordLayers ?? null, layers ?? null)) await forgetFiles(projectRoot, changeset.id!);
           await writeCardsRecord(projectRoot, changeset.id!, record, { ran: narrowedRun ? "part" : "whole" });
           // The record makes a changeset this run didn't create extraction's: it declares so.
           await declareExtractionPurpose(projectRoot, manager, changeset, record);

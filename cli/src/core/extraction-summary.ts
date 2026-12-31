@@ -52,7 +52,8 @@ export interface ExtractionSummary {
   /**
    * What became of the files of a `since` run's range (#2695): both lists always there, so empty ones say that every file
    * was read and decided. Absent when the record doesn't say: written by dr 0.25.0 or earlier, a run without `since` or of
-   * some layers only, waiting cards no run has staged for yet, or a decision cleared since the last whole run.
+   * some layers only, waiting cards no run has staged for yet, or a decision cleared, dropped or
+   * replaced, or a pass over fewer layers, since the last whole run.
    */
   files?: Pick<RecordedFiles, "undecided" | "notRead">;
 }
