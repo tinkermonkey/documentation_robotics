@@ -19,7 +19,7 @@ import { TEST_FILE, withoutComments } from "../core/build-evidence.js";
 import { createLinkReader, type CodeRef } from "../core/link-evidence.js";
 import { findSymbolDeclaration, isCFamily } from "../core/symbol-declaration.js";
 import { testTitleMatches } from "../core/code-matcher.js";
-import { parseJsTestCalls, requireTypeScript, scriptKind } from "./cards/js-tests.js";
+import { parseJsTestCalls, requireTypeScript, scriptKind, type JsTestCall } from "./cards/js-tests.js";
 import { TITLE_SEPARATOR } from "./cards/test-cases.js";
 import { DECLARABLE, SCRIPT_FILE, fileDeclares, walk } from "./moved-symbols.js";
 import type { CodeChangesResult } from "./code-changes.js";
@@ -98,6 +98,8 @@ interface ScriptFile {
   named: Map<string, TS.Node[]>;
   /** The hooks a test file runs around its cases. */
   hooks: TS.Node[];
+  /** What a symbol can name in the file: read on the first lookup, then kept (#2894). */
+  index?: ScriptIndex;
 }
 
 function readScript(path: string, text: string): ScriptFile {
@@ -143,27 +145,51 @@ function readScript(path: string, text: string): ScriptFile {
   return file;
 }
 
-/** The nodes of a file that are the symbol: its declarations, else the test cases of that title. */
-function nodesOf(file: ScriptFile, path: string, symbol: string): TS.Node[] {
-  const ts = requireTypeScript();
+/** A node a symbol can name. `prototypeOf` is there for a CommonJS assignment, which names its class in the text. */
+interface Declaration {
+  node: TS.Node;
+  prototypeOf?: { owner: string | undefined };
+}
+
+interface ScriptIndex {
+  declarations: Map<string, Declaration[]>;
+  /** A test file's cases, and its calls with the lines each spans: what a test's title is looked up in. */
+  cases: JsTestCall[];
+  calls: Array<{ node: TS.Node; lines: string }>;
+}
+
+const nameOf = (ts: typeof TS, node: TS.Node): string | null => {
+  const name = (node as TS.NamedDeclaration).name;
+  return name && (ts.isIdentifier(name) || ts.isStringLiteralLike(name) || ts.isPrivateIdentifier(name)) ? name.text : null;
+};
+
+/**
+ * One walk of a file's parsed tree for every symbol looked up in it: parsing or walking it again per symbol
+ * took half of a long range's extraction (#2894).
+ */
+function indexOf(ts: typeof TS, file: ScriptFile, path: string): ScriptIndex {
+  if (file.index) return file.index;
   const { source } = file;
-  const nameOf = (node: TS.Node): string | null => {
-    const name = (node as TS.NamedDeclaration).name;
-    return name && (ts.isIdentifier(name) || ts.isStringLiteralLike(name) || ts.isPrivateIdentifier(name)) ? name.text : null;
+  const test = TEST_FILE.test(path);
+  const index: ScriptIndex = {
+    declarations: new Map(),
+    cases: test ? parseJsTestCalls(ts, path, source.text, undefined, source).filter((c) => c.kind === "case") : [],
+    calls: [],
   };
-  const parts = symbol.split(/[.#]/).filter(Boolean);
-  const name = parts.pop();
-  const owner = parts.pop();
-  const within = (node: TS.Node): boolean => {
-    for (let up = node.parent; up; up = up.parent) if (nameOf(up) === owner) return true;
-    return false;
+  const lineOf = (pos: number) => source.getLineAndCharacterOfPosition(pos).line + 1;
+  const record = (name: string, declaration: Declaration) => {
+    const known = index.declarations.get(name);
+    if (known) known.push(declaration);
+    else index.declarations.set(name, [declaration]);
   };
-  const is = (node: TS.Node): boolean => {
+  walk(ts, source, (node) => {
     // CommonJS: `exports.run = function () {}`, `Store.prototype.save = () => {}`.
     if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.EqualsToken && (ts.isFunctionExpression(node.right) || ts.isArrowFunction(node.right))) {
       const assigned = /^(?:(?:module\.)?exports|([A-Za-z_$][\w$]*)\.prototype)\.([A-Za-z_$][\w$]*)$/.exec(node.left.getText(source));
-      return !!assigned && assigned[2] === name && (!owner || assigned[1] === owner);
+      if (assigned) record(assigned[2], { node, prototypeOf: { owner: assigned[1] } });
+      return;
     }
+    if (test && ts.isCallExpression(node)) index.calls.push({ node, lines: `${lineOf(node.getStart())}:${lineOf(node.getEnd())}` });
     const code =
       ((ts.isFunctionDeclaration(node) || ts.isMethodDeclaration(node)) && !!node.body) ||
       ts.isVariableDeclaration(node) ||
@@ -175,20 +201,31 @@ function nodesOf(file: ScriptFile, path: string, symbol: string): TS.Node[] {
       ts.isInterfaceDeclaration(node) ||
       ts.isTypeAliasDeclaration(node) ||
       ts.isEnumDeclaration(node);
-    return code && nameOf(node) === name && (!owner || within(node));
-  };
-  const lineOf = (pos: number) => source.getLineAndCharacterOfPosition(pos).line + 1;
-  const cases = TEST_FILE.test(path)
-    ? parseJsTestCalls(ts, path, source.text).filter((c) => c.kind === "case" && [c.title, [...c.suites, c.title].join(TITLE_SEPARATOR)].some((t) => t === symbol || testTitleMatches(symbol, t) !== null))
-    : [];
-  const declared: TS.Node[] = [];
-  const tested: TS.Node[] = [];
-  const declarable = DECLARABLE.test(symbol);
-  walk(ts, source, (node) => {
-    if (declarable && is(node)) declared.push(node);
-    else if (ts.isCallExpression(node) && cases.some((c) => c.startLine === lineOf(node.getStart()) && c.endLine === lineOf(node.getEnd()))) tested.push(node);
+    const name = code ? nameOf(ts, node) : null;
+    if (name !== null) record(name, { node });
   });
-  return declared.length ? declared : tested;
+  return (file.index = index);
+}
+
+/** The nodes of a file that are the symbol: its declarations, else the test cases of that title. */
+function nodesOf(file: ScriptFile, path: string, symbol: string): TS.Node[] {
+  const ts = requireTypeScript();
+  const { declarations, cases, calls } = indexOf(ts, file, path);
+  const parts = symbol.split(/[.#]/).filter(Boolean);
+  const name = parts.pop();
+  const owner = parts.pop();
+  const within = (node: TS.Node): boolean => {
+    for (let up = node.parent; up; up = up.parent) if (nameOf(ts, up) === owner) return true;
+    return false;
+  };
+  if (name !== undefined && DECLARABLE.test(symbol)) {
+    const declared = (declarations.get(name) ?? []).filter((d) => !owner || (d.prototypeOf ? d.prototypeOf.owner === owner : within(d.node)));
+    if (declared.length) return declared.map((d) => d.node);
+  }
+  const titled = cases.filter((c) => [c.title, [...c.suites, c.title].join(TITLE_SEPARATOR)].some((t) => t === symbol || testTitleMatches(symbol, t) !== null));
+  if (!titled.length) return [];
+  const spans = new Set(titled.map((c) => `${c.startLine}:${c.endLine}`));
+  return calls.filter((c) => spans.has(c.lines)).map((c) => c.node);
 }
 
 /**

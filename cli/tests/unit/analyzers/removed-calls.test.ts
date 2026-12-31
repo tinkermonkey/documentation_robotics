@@ -118,6 +118,26 @@ describe("a link whose call the range removed (#2712)", () => {
     expect(found.map((l) => l.callAtBase)).toEqual([{ caller: "tests/run.test.ts#run > loads the model", callee: "loadModel" }]);
   });
 
+  it("reads each symbol's own code where a file holds several (#2894)", async () => {
+    const elements = {
+      "loads": ["tests/run.test.ts#run > loads"],
+      "saves": ["tests/run.test.ts#run > saves"],
+      "a-run": ["src/run.js#A.run"],
+      "b-run": ["src/run.js#B.run"],
+      "stored": ["src/run.js#Store.save"],
+      callee: ["src/model.js#loadModel"],
+    };
+    const files = (first: string, second: string) => ({
+      "tests/run.test.ts": `describe("run", () => {\n  it("loads", () => {\n    ${first};\n  });\n  it("saves", () => {\n    ${second};\n  });\n});\n`,
+      "src/run.js": `class A { run() { ${first}; } }\nclass B { run() { ${second}; } }\nStore.prototype.save = function () { ${first}; };\n`,
+    });
+    const found = await read(elements, { ...files("noop()", "loadModel()"), "src/model.js": CALLEE }, files("loadModel()", "loadModel()"), [
+      ...["loads", "saves"].map((source) => link(source, "callee", "tests")),
+      ...["a-run", "b-run", "stored"].map((source) => link(source, "callee")),
+    ]);
+    expect(found.map((l) => l.source)).toEqual(["a-run", "loads", "stored"]);
+  });
+
   it("lists a link of a language it can't parse only when the caller's file names the callee no more", async () => {
     const elements = { caller: ["app/run.py#run"], callee: ["app/model.py#load_model"] };
     const found = await read(
