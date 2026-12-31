@@ -428,18 +428,15 @@ describe("a route named with its router's prefix, as a landed record spells it (
   };
   const ref = [{ card: `${app}#GET /api/items/{id}`, reason: "internal", index: 0 }];
 
-  it("is taken under the code's spelling, which stops its cards, and the record's, which settles drift", () => {
+  it("is one entry under the code's spelling, which stops its cards, carrying the record's, which settles drift", () => {
     const { found } = cardsToReject(null, [], "extract", ref, evidence);
-    expect(found.map((f) => [f.symbol, f.recorded ?? false])).toEqual([["GET /items/{id}", false], ["GET /api/items/{id}", true]]);
+    expect(found.map((f) => [f.symbol, f.alsoAs])).toEqual([["GET /items/{id}", "GET /api/items/{id}"]]);
   });
 
   it("is the card a run showed under the code's spelling, with what its code hashed to", () => {
     const card = { cardId: "c1", file: app, symbol: "GET /items/{id}", label: "Route", code: { hash: "h" } };
     const { found } = cardsToReject({ cards: [card] } as never, [], "extract", ref, evidence);
-    expect(found.map((f) => [f.symbol, f.outsideCards ?? null, f.code ?? null])).toEqual([
-      ["GET /items/{id}", null, { hash: "h" }],
-      ["GET /api/items/{id}", null, null],
-    ]);
+    expect(found.map((f) => [f.symbol, f.alsoAs, f.outsideCards ?? null, f.code])).toEqual([["GET /items/{id}", "GET /api/items/{id}", null, { hash: "h" }]]);
   });
 });
 

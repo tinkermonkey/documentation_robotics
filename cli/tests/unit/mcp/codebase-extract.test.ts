@@ -82,6 +82,7 @@ import {
   type FakeNode,
   type FakeProject,
 } from "../../helpers/fake-cbm-graph.js";
+import { StagedChangesetStorage } from "../../../src/core/staged-changeset-storage.js";
 import { cardsNamed } from "../../../src/mcp/tools/codebase-extract-decide.js";
 
 const HEAD = "1111111111111111111111111111111111111111";
@@ -1668,6 +1669,29 @@ describe("codebase_extract validation fixes (2026-11-10)", () => {
         expect(JSON.stringify(answer.reject).includes("Recorded as GET /items/{id}.")).toBe(named !== "GET /items/{id}");
         await rm(join(rootPath, "documentation-robotics", "extraction-rules.yaml"));
       }
+    });
+
+    it("settles a landed record's prefixed spelling with the code's, and neither where decide takes the card", async () => {
+      const { h, handler } = await setup();
+      const qn = "__route__GET__/items/{}";
+      h.project.nodes.push({ label: "Route", name: qn, qualified_name: qn, file_path: app, method: "GET", cbm_name: "/items/{id}" });
+      const storage = new StagedChangesetStorage(rootPath);
+      await storage.create("landed", "landed", undefined, "snapshot");
+      const source_reference = { provenance: "extracted", locations: [{ file: app, symbol: "GET /api/items/{id}" }] };
+      await storage.addChange("landed", { type: "add", elementId: "api.operation.read-item", layerName: "api", timestamp: META.timestamp, after: { source_reference } });
+      const record = (await storage.load("landed"))!;
+      record.status = "recorded";
+      await storage.save(record);
+      ok(await handler({ rootPath }));
+      const named = `${app}#GET /api/items/{id}`;
+      const decided = ok(await handler({ changeset: "extract-1111111", decide: [{ card: `${app}#GET /items/{id}`, as: "none", reason: "internal" }], reject: [{ card: named, reason: "internal", keep: true }], rootPath }));
+      expect(JSON.stringify(decided.reject)).toContain("decide wins");
+      expect(existsSync(join(rootPath, "documentation-robotics", "extraction-rules.yaml"))).toBe(false);
+      expect(await decisionKeys()).not.toContain(`${app}#GET /api/items/{}`);
+      const answer = ok(await handler({ reject: [{ card: named, reason: "internal", keep: true }], rootPath }));
+      expect(answer.reject.counts).toEqual({ kept: 1 });
+      expect(JSON.stringify(answer.reject)).toContain("Recorded as GET /items/{id} and GET /api/items/{id}.");
+      for (const symbol of ["^GET /items/\\{id\\}$", "^GET /api/items/\\{id\\}$"]) expect(rules()).toContain(`symbol: ${symbol}`);
     });
 
     it("holds the spelling sent where the analyzer names no parameter", async () => {

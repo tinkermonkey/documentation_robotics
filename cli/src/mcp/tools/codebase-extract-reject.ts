@@ -345,6 +345,8 @@ export interface FoundReject {
   outsideCards?: "in-file" | "not-found";
   /** A landed as-built record adds it or left it undecided (#2695): a kept rule on it says so for drift, though its code may be gone. */
   recorded?: true;
+  /** A route a landed record spells with another path (the router's prefix, a last slash): recorded and kept under that too (#2930). */
+  alsoAs?: string;
 }
 
 /** What tells whether code no run showed is there, and whose it is (#2378). */
@@ -493,19 +495,16 @@ export function cardsToReject(
       const spelled = route ? evidence.spelled?.(named.file, named.symbol) : undefined;
       const spellings = spelled && spelled !== named.symbol ? [spelled, named.symbol] : [named.symbol];
       const recordFor = () => spellings.map((s) => evidence.recorded?.(named.file, s)).find((s) => s !== undefined);
-      // A record that spells the route with another path (the router's prefix, a last slash) is settled under its own spelling too.
-      const alsoRecorded = (symbol: string) => {
+      // A record that spells the route with another path is settled under its own spelling too, by the same entry.
+      const alsoAs = (symbol: string): { alsoAs?: string } => {
         const record = route ? recordFor() : undefined;
-        if (record !== undefined && unnamedRoute(record) !== unnamedRoute(symbol)) {
-          found.push({ file: named.file, symbol: record, label: "Route", reason: ref.reason, index: ref.index, recorded: true });
-        }
+        return record !== undefined && unnamedRoute(record) !== unnamedRoute(symbol) ? { alsoAs: record } : {};
       };
       // A card a run showed under the code's spelling is that card, however the route was named.
       const shown = spelled ? distinctSymbols(cardsNamed(known, `${named.file}#${spelled}`)) : [];
       if (shown.length === 1) {
         const [card] = shown;
-        found.push({ file: card.file, symbol: card.symbol, label: card.label, ...(card.code ? { code: card.code } : {}), reason: ref.reason, index: ref.index });
-        alsoRecorded(card.symbol);
+        found.push({ file: card.file, symbol: card.symbol, label: card.label, ...(card.code ? { code: card.code } : {}), reason: ref.reason, index: ref.index, ...alsoAs(card.symbol) });
         continue;
       }
       const owners = [...new Set(spellings.flatMap((s) => evidence.owners(decisionKey(named.file, s))))];
@@ -525,8 +524,7 @@ export function cardsToReject(
       // rule then reads as written. A spelling of another path, a router's prefix left on, is not the code's route.
       const held = [spelled, record, named.symbol].find((s) => s !== undefined && !s.includes("{}") && (spelled === undefined || sameRouteSymbol(s, spelled)));
       const asRoute = route ? { symbol: held ?? spelled ?? named.symbol, label: "Route" } : {};
-      found.push({ ...named, ...asRoute, reason: ref.reason, index: ref.index, outsideCards: seen, ...(recorded ? { recorded } : {}) });
-      if (route) alsoRecorded(held ?? spelled ?? named.symbol);
+      found.push({ ...named, ...asRoute, reason: ref.reason, index: ref.index, outsideCards: seen, ...(recorded ? { recorded } : {}), ...alsoAs(held ?? spelled ?? named.symbol) });
     }
   }
   return { found, problems };
