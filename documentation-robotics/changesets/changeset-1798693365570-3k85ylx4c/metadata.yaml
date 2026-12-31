@@ -1,0 +1,14 @@
+id: changeset-1798693365570-3k85ylx4c
+name: removed-links-read-each-file-once
+description: |-
+  The check for links whose calls a range removed reads each file once, and reads the code as it is now only where a call at the range's base could need it (#2894). Its answer does not change, so no behaviour in the model changes and the new helpers are private, not elements.
+
+  **In scope:** two test case sketches for the tests that hold the answer the same.
+
+  **Done when:** both sketches name their tests and `linksWithoutCalls` is linked from them.
+created: 2026-12-31T05:02:45.655Z
+status: staged
+baseSnapshot: v2:sha256:5e422580a88bc07758d8e3c1630995df0eb71c3d24f7443c7fa169d52190f8d2
+origin:
+  kind: plan
+purpose: plan

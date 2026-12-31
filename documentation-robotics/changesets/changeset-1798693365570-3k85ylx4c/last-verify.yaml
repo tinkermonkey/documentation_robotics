@@ -1,0 +1,17 @@
+version: 1
+against:
+  kind: changeset
+  id: changeset-1798693385729-acy1qstjv
+  name: extract-9f0c0af..98feb07
+at: 2026-12-31T05:03:24.879Z
+commit: 98feb074d32eb3af9679cf5b1fbaa9a7e271233f
+judged:
+  - 0aff55b8a4
+  - 516bbf7983
+  - 7e1ae91e28
+  - bd981af602
+  - c08736d2b6
+  - d7e89b0756
+built: 4
+missing: 0
+unverifiable: 2
