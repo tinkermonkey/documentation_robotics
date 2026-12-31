@@ -513,13 +513,12 @@ export function linksWithoutCalls(input: LinksWithoutCallsInput): LinksWithoutCa
     const unseen: string[] = [];
     let mayBe: string | undefined;
     // A call supports a link whichever way the link points: `depends-on` runs with it, `serves` against it.
-    for (const [callers, callees] of [[source, target], [target, source]] as const) {
+    const atBase = ([[source, target], [target, source]] as const).flatMap(([callers, callees]) => {
       const targets = callable([...callees.base, ...callees.now]);
-      if (!targets.length) continue;
+      if (!targets.length) return [];
       /** The receivers the base called each target on: the same one now is the same call. */
       const receivers = new Set<string>();
       let called: typeof had;
-      let readNow = false;
       for (const from of callers.base) {
         if (!from.symbol || !touched(from.file)) continue;
         const before = body("base", from.file, from.symbol);
@@ -537,8 +536,15 @@ export function linksWithoutCalls(input: LinksWithoutCallsInput): LinksWithoutCa
           called ??= { caller: `${pathNow(from.file)}#${from.symbol}`, callee: to.name, ends: [{ file: pathNow(from.file), symbol: from.symbol }, { file: pathNow(to.file), symbol: to.symbol }] };
         }
       }
+      return [{ callers, targets, receivers, called }];
+    });
+    // With no call at the base either way there is nothing for the code now to support: an unchanged file
+    // is left unparsed, and a changed one is read only to say it couldn't be (#2894).
+    const toSupport = atBase.some((way) => way.called);
+    for (const { callers, targets, receivers, called } of atBase) {
+      let readNow = false;
       for (const from of callers.now) {
-        if (!from.symbol) continue;
+        if (!from.symbol || (!toSupport && !touched(from.file))) continue;
         const now = body("now", from.file, from.symbol);
         if (!now) {
           if (touched(from.file)) unseen.push(...unread("now", from));
