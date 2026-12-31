@@ -542,6 +542,24 @@ describe("codebase_extract: what the committed record says became of the range's
     expect((await filesOf())?.undecided.find((e) => e.file === PLAN)?.symbols).toContain("tally");
   }, SLOW);
 
+  it("is unknown after a pass over fewer layers at a new commit, and after a kept rule is replaced", async () => {
+    const h = harness();
+    h.changes.value = inRange(PLAN, REPORT);
+    const handler = handlerOf(h);
+    const keep = (file: string) => ({ where: { files: file, visibility: "local" }, as: "none", reason: "helpers", keep: true, name: "helpers" });
+    ok(await handler({ ...RUN, confirm: true, decide: [...RUN.decide, keep(PLAN)], rootPath } as any));
+    expect((await filesOf())?.undecided[0].symbols).toEqual(["PlanOptions", "applyPlan"]);
+    // The rule now decides the other file, so nothing decides this one's helpers.
+    ok(await handler({ since: "main", changeset: "as-built", files: [REPORT], confirm: true, decide: [keep(REPORT)], rootPath } as any));
+    expect(await filesOf()).toBeUndefined();
+    ok(await handler({ since: "main", changeset: "as-built", rootPath } as any));
+    expect((await filesOf())?.undecided[0].symbols).toEqual(OPEN[0].symbols);
+    await move(h);
+    h.project.nodes.push(fn(PLAN, "brandNew", 50));
+    ok(await handler({ since: "main", changeset: "as-built", layers: ["api"], rootPath } as any));
+    expect(await filesOf()).toBeUndefined();
+  }, SLOW);
+
   it("names a file of a limited record that a later, narrower run did not read", async () => {
     const h = harness();
     h.changes.value = inRange(PLAN, REPORT);

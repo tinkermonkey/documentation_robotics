@@ -435,14 +435,15 @@ function ruleDecides(rule: ProjectRule): string {
  * Add a rule to the project's file, or replace the one of the same name. Returns whether it
  * replaced one. The rule is compiled first, so a malformed one is never written. A rule the file
  * already holds under another name (the same where or relationship, as, attributes and
- * attributes) is not written again: `duplicateOf` names the one that holds it.
+ * attributes) is not written again: `duplicateOf` names the one that holds it. `undecides`: the rule it replaced decided
+ * something else, which no rule may decide now.
  */
 export async function saveProjectRule(
   projectRoot: string,
   rule: ProjectRule,
   /** Rules the same call goes on to replace: what they say now is no reason not to write this one. */
   replacedNext: ReadonlySet<string> = new Set()
-): Promise<{ replaced: boolean; file: string; duplicateOf?: string }> {
+): Promise<{ replaced: boolean; undecides?: true; file: string; duplicateOf?: string }> {
   compileRule(rule);
   if (rule.as === "suggestion") {
     throw new Error(`rule '${rule.name}': as: suggestion is not kept. A suggestion changes with the code and the rules behind it, so a kept rule names the type you decided (as: layer.type, or none)`);
@@ -452,6 +453,7 @@ export async function saveProjectRule(
   const at = existing.findIndex((r) => r.name === rule.name);
   // A symbol judged again is judged now: drift reads when (core/drift-rule.ts notElementRules, #2695).
   const again = !!same && isOneSymbol(rule) && rule.as === "none";
+  const undecides = at >= 0 && ruleDecides(existing[at]) !== ruleDecides(rule) ? { undecides: true as const } : {};
   if (same && at < 0 && !again) return { replaced: false, file: projectRulesPath(projectRoot), duplicateOf: same.name };
   // The rule it replaces goes, whether this one takes its place or another already says the same.
   const rules = same
@@ -461,7 +463,7 @@ export async function saveProjectRule(
   await mkdir(path.dirname(file), { recursive: true });
   const body: ProjectRulesFile = { version: 1, rules };
   await writeFile(file, `${FILE_HEADER}${stringifyDrYaml(body)}`);
-  return { replaced: at >= 0, file, ...(same ? { duplicateOf: same.name } : {}) };
+  return { replaced: at >= 0, ...undecides, file, ...(same ? { duplicateOf: same.name } : {}) };
 }
 
 /** Whether a rule is on one symbol pattern of one file and nothing else. */

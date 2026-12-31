@@ -4728,12 +4728,13 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         const stagedIds = new Set(allChangesets.filter((c) => c.status === "staged").map((c) => c.id));
         const landedIds = new Set(allChangesets.filter((c) => c.status === "committed" || c.status === "recorded").map((c) => c.id));
         let pruned = false;
+        let prunedElement = false;
         // An unstaged element or relationship stays decided once its changeset lands without it;
         // discarding the changeset drops the decision.
         for (const [key, d] of Object.entries(decisions.notElements)) {
           if (d.how === "unstaged" && !(d.changesetId && (stagedIds.has(d.changesetId) || landedIds.has(d.changesetId)))) {
             delete decisions.notElements[key];
-            pruned = true;
+            pruned = prunedElement = true;
           }
         }
         for (const [key, d] of Object.entries(decisions.notRelationships)) {
@@ -5225,7 +5226,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           await writeCardsRecord(projectRoot, changeset.id!, stored);
           if (wasPending) await rm(path.join(extractDir(projectRoot), PENDING_FILE), { force: true });
         }
-        if (!preview && cleared) await forgetFiles(projectRoot);
+        if (!preview && (cleared || prunedElement)) await forgetFiles(projectRoot);
         else if (!preview && settledNow.length && changeset?.status === "staged") await settleUndecided(projectRoot, changeset.id!, settledNow);
         if (unstaged.length || unstagedRels.length) await reloadModel(args.rootPath);
         // Each reject item's result, in the shape of the other batch writes (batch-result.ts): counts
@@ -7074,6 +7075,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             if (d.keep) {
               const saved = await saveProjectRule(projectRoot, { ...r, decided: { at: now, changeset: decidedIn } }, toKeep);
               rulesFileWritten ||= !saved.duplicateOf || saved.replaced;
+              if (saved.undecides) await forgetFiles(projectRoot);
               if (saved.duplicateOf) {
                 heldAlready.set(r.name, saved.duplicateOf);
                 const result = decideResults.find((x) => x.index === d.index);
@@ -7968,6 +7970,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             ...(Object.keys(runLists).length || narrowedRun ? { lists: narrowedRun ? carriedLists() : runLists } : {}),
             ...(stagedRelationships.length ? { stagedRelationships } : {}),
           };
+          // A pass over fewer layers leaves the symbols of the others out, and at a new commit no earlier card stands for a new one (#2695).
+          if (narrowedRun && carrySource?.gitHead !== head && !sameLayers(recordLayers ?? null, layers ?? null)) await forgetFiles(projectRoot, changeset.id!);
           await writeCardsRecord(projectRoot, changeset.id!, record, { ran: narrowedRun ? "part" : "whole" });
           // The record makes a changeset this run didn't create extraction's: it declares so.
           await declareExtractionPurpose(projectRoot, manager, changeset, record);

@@ -763,7 +763,8 @@ says how to ask for the other.
   `list: "leftUndecided"` naming each. In `coveredByVerifiedPlans`, `notRead` counts the covered files
   the run didn't read, and a listed file's `read` says which: a `rangeOnly` file with `read: true` was
   read and adds nothing. A record without `files` (from dr 0.25.0 or earlier, a run with no `since` or
-  of some layers, or one whose rejection was cleared since) says neither, and is credited as before.
+  of some layers, or one whose decisions were cleared or replaced since) says neither, and is credited
+  as before. A `since` run of the whole range writes it again: make one after removing a rule from `extraction-rules.yaml` by hand, which nothing else notices.
   `scripts/dr-model-check.mjs drift` prints the same list. It never changes a PR's verdict. A file held
   back this way has lost its credit, so the drift count includes the commits that changed it after the landing. A `package.json` or `plugin.json` change that only moves `version` is
   not drift (`versionOnly`, #2624). An

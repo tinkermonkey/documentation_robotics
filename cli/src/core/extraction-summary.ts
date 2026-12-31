@@ -161,12 +161,12 @@ export async function settleUndecided(rootPath: string, changesetId: string, dec
 }
 
 /**
- * Forgets what every staged changeset's summary says of its files, once a decision is cleared: decisions are the
- * checkout's, so any of them may rest on it. Unknown until its next whole run, never all decided. A landed record is fixed.
+ * Forgets what every staged changeset's summary (or `only` one's) says of its files, once a decision is cleared, dropped
+ * or replaced: decisions are the checkout's, so any of them may rest on it. Unknown until its next whole run, never all decided. A landed record is fixed.
  */
-export async function forgetFiles(rootPath: string): Promise<void> {
+export async function forgetFiles(rootPath: string, only?: string): Promise<void> {
   const changesets = path.join(rootPath, "documentation-robotics", "changesets");
-  for (const id of await readdir(changesets).catch(() => [])) {
+  for (const id of only ? [only] : await readdir(changesets).catch(() => [])) {
     const summary = await readExtractionSummary(rootPath, id);
     if (!summary?.files) continue;
     const metadata = await readFile(path.join(changesets, id, "metadata.yaml"), "utf-8").catch(() => "");
