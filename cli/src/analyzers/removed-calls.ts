@@ -145,10 +145,10 @@ function readScript(path: string, text: string): ScriptFile {
   return file;
 }
 
-/** A node a symbol can name. `prototypeOf` is there for a CommonJS assignment, which names its class in the text. */
+/** A node a symbol can name. `assigned` is there for a CommonJS assignment, which names its owner, if any, in its own text. */
 interface Declaration {
   node: TS.Node;
-  prototypeOf?: { owner: string | undefined };
+  assigned?: { owner: string | undefined };
 }
 
 interface ScriptIndex {
@@ -186,7 +186,7 @@ function indexOf(ts: typeof TS, file: ScriptFile, path: string): ScriptIndex {
     // CommonJS: `exports.run = function () {}`, `Store.prototype.save = () => {}`.
     if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.EqualsToken && (ts.isFunctionExpression(node.right) || ts.isArrowFunction(node.right))) {
       const assigned = /^(?:(?:module\.)?exports|([A-Za-z_$][\w$]*)\.prototype)\.([A-Za-z_$][\w$]*)$/.exec(node.left.getText(source));
-      if (assigned) record(assigned[2], { node, prototypeOf: { owner: assigned[1] } });
+      if (assigned) record(assigned[2], { node, assigned: { owner: assigned[1] } });
       return;
     }
     if (test && ts.isCallExpression(node)) index.calls.push({ node, lines: `${lineOf(node.getStart())}:${lineOf(node.getEnd())}` });
@@ -219,7 +219,7 @@ function nodesOf(file: ScriptFile, path: string, symbol: string): TS.Node[] {
     return false;
   };
   if (name !== undefined && DECLARABLE.test(symbol)) {
-    const declared = (declarations.get(name) ?? []).filter((d) => !owner || (d.prototypeOf ? d.prototypeOf.owner === owner : within(d.node)));
+    const declared = (declarations.get(name) ?? []).filter((d) => !owner || (d.assigned ? d.assigned.owner === owner : within(d.node)));
     if (declared.length) return declared.map((d) => d.node);
   }
   const titled = cases.filter((c) => [c.title, [...c.suites, c.title].join(TITLE_SEPARATOR)].some((t) => t === symbol || testTitleMatches(symbol, t) !== null));
@@ -513,12 +513,13 @@ export function linksWithoutCalls(input: LinksWithoutCallsInput): LinksWithoutCa
     const unseen: string[] = [];
     let mayBe: string | undefined;
     // A call supports a link whichever way the link points: `depends-on` runs with it, `serves` against it.
-    const atBase = ([[source, target], [target, source]] as const).flatMap(([callers, callees]) => {
+    for (const [callers, callees] of [[source, target], [target, source]] as const) {
       const targets = callable([...callees.base, ...callees.now]);
-      if (!targets.length) return [];
+      if (!targets.length) continue;
       /** The receivers the base called each target on: the same one now is the same call. */
       const receivers = new Set<string>();
       let called: typeof had;
+      let readNow = false;
       for (const from of callers.base) {
         if (!from.symbol || !touched(from.file)) continue;
         const before = body("base", from.file, from.symbol);
@@ -536,15 +537,8 @@ export function linksWithoutCalls(input: LinksWithoutCallsInput): LinksWithoutCa
           called ??= { caller: `${pathNow(from.file)}#${from.symbol}`, callee: to.name, ends: [{ file: pathNow(from.file), symbol: from.symbol }, { file: pathNow(to.file), symbol: to.symbol }] };
         }
       }
-      return [{ callers, targets, receivers, called }];
-    });
-    // With no call at the base either way there is nothing for the code now to support: an unchanged file
-    // is left unparsed, and a changed one is read only to say it couldn't be (#2894).
-    const toSupport = atBase.some((way) => way.called);
-    for (const { callers, targets, receivers, called } of atBase) {
-      let readNow = false;
       for (const from of callers.now) {
-        if (!from.symbol || (!toSupport && !touched(from.file))) continue;
+        if (!from.symbol) continue;
         const now = body("now", from.file, from.symbol);
         if (!now) {
           if (touched(from.file)) unseen.push(...unread("now", from));

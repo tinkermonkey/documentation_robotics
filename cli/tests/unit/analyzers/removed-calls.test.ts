@@ -129,7 +129,7 @@ describe("a link whose call the range removed (#2712)", () => {
     };
     const files = (first: string, second: string) => ({
       "tests/run.test.ts": `describe("run", () => {\n  it("loads", () => {\n    ${first};\n  });\n  it("saves", () => {\n    ${second};\n  });\n});\n`,
-      "src/run.js": `class A { run() { ${first}; } }\nclass B { run() { ${second}; } }\nStore.prototype.save = function () { ${first}; };\n`,
+      "src/run.js": `class A { run() { ${first}; } }\nclass B { run() { ${second}; } }\nStore.prototype.save = function () { ${first}; };\nOther.prototype.save = function () { loadModel(); };\n`,
     });
     const found = await read(elements, { ...files("noop()", "loadModel()"), "src/model.js": CALLEE }, files("loadModel()", "loadModel()"), [
       ...["loads", "saves"].map((source) => link(source, "callee", "tests")),
