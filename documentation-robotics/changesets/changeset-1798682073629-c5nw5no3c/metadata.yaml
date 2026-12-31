@@ -9,7 +9,8 @@ description: |-
 
   **Done when:** a rule written with another spelling matches its route, `dr` 0.25.0 still loads the rules file, and no call answers "kept" for a rule that matches nothing known.
 created: 2026-12-31T01:54:33.718Z
-status: staged
+modified: 2026-12-31T03:56:11.520Z
+status: committed
 baseSnapshot: v2:sha256:07a3b771fa4e321b698e7052d8d9ef4d56de8d2e97b24f615830f8ea2912da2c
 origin:
   kind: plan

@@ -11208,6 +11208,60 @@ testing.testcasesketch.a-route-as-reject-names-it-is-written-filemethod-path-and
     created_at: 2026-12-23T15:53:50.580Z
     updated_at: 2026-12-23T15:53:50.580Z
     version: 1
+testing.testcasesketch.a-route-named-with-its-routers-prefix-as-a-landed-record-spells-it-2930-carries-the-records-other-34562b45:
+  id: 005a6bb5-1c4c-4164-b5d2-e56489eae7e0
+  path: testing.testcasesketch.a-route-named-with-its-routers-prefix-as-a-landed-record-spells-it-2930-carries-the-records-other-34562b45
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a route named with its router's prefix, as a landed record spells it (#2930) > carries the record's other path when a record also has the code's spelling
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-totals-test-files-reject.test.ts
+        symbol: a route named with its router's prefix, as a landed record spells it (#2930) > carries the record's other path when a record also has the code's spelling
+  metadata:
+    created_at: 2026-12-31T03:41:51.985Z
+    updated_at: 2026-12-31T03:41:51.985Z
+    version: 1
+testing.testcasesketch.a-route-named-with-its-routers-prefix-as-a-landed-record-spells-it-2930-is-one-entry-under-the-de0d2c11:
+  id: fcf4d1a8-7bc8-4b58-b571-76663ca2b397
+  path: testing.testcasesketch.a-route-named-with-its-routers-prefix-as-a-landed-record-spells-it-2930-is-one-entry-under-the-de0d2c11
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a route named with its router's prefix, as a landed record spells it (#2930) > is one entry under the code's spelling, which stops its cards, carrying the record's, which settles drift
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-totals-test-files-reject.test.ts
+        symbol: a route named with its router's prefix, as a landed record spells it (#2930) > is one entry under the code's spelling, which stops its cards, carrying the record's, which settles drift
+  metadata:
+    created_at: 2026-12-31T03:41:51.986Z
+    updated_at: 2026-12-31T03:41:51.986Z
+    version: 1
+testing.testcasesketch.a-route-named-with-its-routers-prefix-as-a-landed-record-spells-it-2930-is-the-card-a-run-showed-76afea43:
+  id: 9426361f-116f-42d5-b9c2-1165821815e1
+  path: testing.testcasesketch.a-route-named-with-its-routers-prefix-as-a-landed-record-spells-it-2930-is-the-card-a-run-showed-76afea43
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a route named with its router's prefix, as a landed record spells it (#2930) > is the card a run showed under the code's spelling, with what its code hashed to
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-totals-test-files-reject.test.ts
+        symbol: a route named with its router's prefix, as a landed record spells it (#2930) > is the card a run showed under the code's spelling, with what its code hashed to
+  metadata:
+    created_at: 2026-12-31T03:41:51.986Z
+    updated_at: 2026-12-31T03:41:51.986Z
+    version: 1
 testing.testcasesketch.a-route-read-without-its-routers-prefix-2159-pairs-with-the-operation-the-model-names-by-its-full-548be8fb:
   id: 555abd04-c354-4833-8d19-61d027e0229f
   path: testing.testcasesketch.a-route-read-without-its-routers-prefix-2159-pairs-with-the-operation-the-model-names-by-its-full-548be8fb
@@ -21373,6 +21427,42 @@ testing.testcasesketch.cbm-analyzer-with-cbm-0-12-1-responses-query-surfaces-a-c
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.cbm-analyzer-with-cbm-0-12-1-responses-routes-that-arent-served-here-code-routes-names-a-routes-3ab6b5f9:
+  id: ed0dddf7-ae63-4088-8c08-7850955b89ad
+  path: testing.testcasesketch.cbm-analyzer-with-cbm-0-12-1-responses-routes-that-arent-served-here-code-routes-names-a-routes-3ab6b5f9
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "CbmAnalyzer with CBM 0.12.1 responses > routes that aren't served here > codeRoutes(): names a route's parameters as CBM stores them, which search_graph leaves out (#2930)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/cbm-analyzer-cbm012.test.ts
+        symbol: "CbmAnalyzer with CBM 0.12.1 responses > routes that aren't served here > codeRoutes(): names a route's parameters as CBM stores them, which search_graph leaves out (#2930)"
+  metadata:
+    created_at: 2026-12-31T03:41:51.985Z
+    updated_at: 2026-12-31T03:41:51.985Z
+    version: 1
+testing.testcasesketch.cbm-analyzer-with-cbm-0-12-1-responses-routes-that-arent-served-here-code-routes-the-served-routes-0aa31e4c:
+  id: f58a7a97-9299-4a67-98c2-79678e618637
+  path: testing.testcasesketch.cbm-analyzer-with-cbm-0-12-1-responses-routes-that-arent-served-here-code-routes-the-served-routes-0aa31e4c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "CbmAnalyzer with CBM 0.12.1 responses > routes that aren't served here > codeRoutes(): the served routes and the ones an OpenAPI file declares, as verify() reads them (#2930)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/cbm-analyzer-cbm012.test.ts
+        symbol: "CbmAnalyzer with CBM 0.12.1 responses > routes that aren't served here > codeRoutes(): the served routes and the ones an OpenAPI file declares, as verify() reads them (#2930)"
+  metadata:
+    created_at: 2026-12-31T02:18:07.625Z
+    updated_at: 2026-12-31T02:18:07.625Z
     version: 1
 testing.testcasesketch.cbm-analyzer-with-cbm-0-12-1-responses-routes-that-arent-served-here-endpoints-keeps-a-route-only-822dee44:
   id: 250e3fe3-60e9-4322-b2a7-5c48f7eb7bb6
@@ -40505,6 +40595,168 @@ testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2281-a-rejec
   metadata:
     created_at: 2026-12-28T20:09:17.043Z
     updated_at: 2026-12-28T20:09:17.043Z
+    version: 1
+testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-01929ced:
+  id: d0a14b47-abfa-44ce-b7e8-850eaa5e0274
+  path: testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-01929ced
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract validation fixes (2026-11-10) > #2930: a route named another way than the code spells it > clears a route's decision under any spelling of its parameters"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract.test.ts
+        symbol: "codebase_extract validation fixes (2026-11-10) > #2930: a route named another way than the code spells it > clears a route's decision under any spelling of its parameters"
+  metadata:
+    created_at: 2026-12-31T02:18:07.625Z
+    updated_at: 2026-12-31T02:18:07.625Z
+    version: 1
+testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-533909c3:
+  id: 1c21f10d-2c0e-46c9-8ef9-ea3a0192f4ee
+  path: testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-533909c3
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract validation fixes (2026-11-10) > #2930: a route named another way than the code spells it > settles a landed record's prefixed spelling with the code's, and neither where decide takes the card"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract.test.ts
+        symbol: "codebase_extract validation fixes (2026-11-10) > #2930: a route named another way than the code spells it > settles a landed record's prefixed spelling with the code's, and neither where decide takes the card"
+  metadata:
+    created_at: 2026-12-31T03:41:51.985Z
+    updated_at: 2026-12-31T03:41:51.985Z
+    version: 1
+testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-538de306:
+  id: d45a803d-fefb-46a7-9696-0bea31bfdadd
+  path: testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-538de306
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract validation fixes (2026-11-10) > #2930: a route named another way than the code spells it > keeps the spelling named where the code has two, with and without the last slash"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract.test.ts
+        symbol: "codebase_extract validation fixes (2026-11-10) > #2930: a route named another way than the code spells it > keeps the spelling named where the code has two, with and without the last slash"
+  metadata:
+    created_at: 2026-12-31T03:41:51.985Z
+    updated_at: 2026-12-31T03:41:51.985Z
+    version: 1
+testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-60157c36:
+  id: c813656f-5f36-4048-b2fa-3f7d5cef911d
+  path: testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-60157c36
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract validation fixes (2026-11-10) > #2930: a route named another way than the code spells it > stores one decision where a record's spelling differs by a last slash alone"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract.test.ts
+        symbol: "codebase_extract validation fixes (2026-11-10) > #2930: a route named another way than the code spells it > stores one decision where a record's spelling differs by a last slash alone"
+  metadata:
+    created_at: 2026-12-31T03:41:51.985Z
+    updated_at: 2026-12-31T03:41:51.985Z
+    version: 1
+testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-61615cba:
+  id: 82bf4f68-d2b4-4049-9f45-cea401b03eae
+  path: testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-61615cba
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract validation fixes (2026-11-10) > #2930: a route named another way than the code spells it > keeps a rule in the code's spelling, also for a path named with the file's router prefix"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract.test.ts
+        symbol: "codebase_extract validation fixes (2026-11-10) > #2930: a route named another way than the code spells it > keeps a rule in the code's spelling, also for a path named with the file's router prefix"
+  metadata:
+    created_at: 2026-12-31T02:18:07.625Z
+    updated_at: 2026-12-31T02:18:07.625Z
+    version: 1
+testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-963464ad:
+  id: 6880e235-0a55-40ee-8ec0-937d736e3ec4
+  path: testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-963464ad
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract validation fixes (2026-11-10) > #2930: a route named another way than the code spells it > keeps a run's card under its own spelling, and honours a rule already written another way"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract.test.ts
+        symbol: "codebase_extract validation fixes (2026-11-10) > #2930: a route named another way than the code spells it > keeps a run's card under its own spelling, and honours a rule already written another way"
+  metadata:
+    created_at: 2026-12-31T02:18:07.626Z
+    updated_at: 2026-12-31T02:18:07.626Z
+    version: 1
+testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-b16179cb:
+  id: ab4cca61-46ab-44eb-9f7a-1fa4569e2fb2
+  path: testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-b16179cb
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract validation fixes (2026-11-10) > #2930: a route named another way than the code spells it > holds the spelling sent where the analyzer names no parameter"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract.test.ts
+        symbol: "codebase_extract validation fixes (2026-11-10) > #2930: a route named another way than the code spells it > holds the spelling sent where the analyzer names no parameter"
+  metadata:
+    created_at: 2026-12-31T03:41:51.985Z
+    updated_at: 2026-12-31T03:41:51.985Z
+    version: 1
+testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-c0533578:
+  id: 53cd9325-dc49-4e37-a3d8-86c263e6aaf5
+  path: testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-c0533578
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract validation fixes (2026-11-10) > #2930: a route named another way than the code spells it > says so, and keeps no rule, for a route the code has no such spelling of"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract.test.ts
+        symbol: "codebase_extract validation fixes (2026-11-10) > #2930: a route named another way than the code spells it > says so, and keeps no rule, for a route the code has no such spelling of"
+  metadata:
+    created_at: 2026-12-31T02:18:07.626Z
+    updated_at: 2026-12-31T02:18:07.626Z
+    version: 1
+testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-fe271665:
+  id: 6d045ba4-65e5-461a-8929-1dfedc7e4cdf
+  path: testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-fe271665
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract validation fixes (2026-11-10) > #2930: a route named another way than the code spells it > names the card spelled as given before one that differs in its parameters"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract.test.ts
+        symbol: "codebase_extract validation fixes (2026-11-10) > #2930: a route named another way than the code spells it > names the card spelled as given before one that differs in its parameters"
+  metadata:
+    created_at: 2026-12-31T03:41:51.985Z
+    updated_at: 2026-12-31T03:41:51.985Z
     version: 1
 testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-bug-10-a-page-call-without-since-pages-the-runs-cards-8448ae82:
   id: b6a7ecfd-76e3-47fd-822b-171f5bf30df3
@@ -79952,6 +80204,24 @@ testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-w
     created_at: 2026-12-31T00:09:17.405Z
     updated_at: 2026-12-31T00:09:17.405Z
     version: 1
+testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-what-a-record-says-became-of-its-ranges-bc9364c4:
+  id: 8f0199a0-7306-453d-af07-3215826a7bed
+  path: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-what-a-record-says-became-of-its-ranges-bc9364c4
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: one drift rule for project_status and the CI check (#2352) > what a record says became of its range's files (#2695) > stops listing a route a kept rule names with another spelling of its parameters (#2930)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/drift-rule.test.ts
+        symbol: one drift rule for project_status and the CI check (#2352) > what a record says became of its range's files (#2695) > stops listing a route a kept rule names with another spelling of its parameters (#2930)
+  metadata:
+    created_at: 2026-12-31T02:18:07.625Z
+    updated_at: 2026-12-31T02:18:07.625Z
+    version: 1
 testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-what-a-record-says-became-of-its-ranges-bd6ebe49:
   id: 6806f8eb-2a4d-4235-8bf8-33ae640d7b71
   path: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-what-a-record-says-became-of-its-ranges-bd6ebe49
@@ -83821,6 +84091,24 @@ testing.testcasesketch.project-rules-matches-a-path-a-folder-and-a-glob:
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.project-rules-matches-a-rule-on-one-route-however-its-parameters-are-spelled-2930:
+  id: 2bc4088a-3ce6-4bef-ba61-515449a087cf
+  path: testing.testcasesketch.project-rules-matches-a-rule-on-one-route-however-its-parameters-are-spelled-2930
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: project rules > matches a rule on one route however its parameters are spelled (#2930)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/triage-rules.test.ts
+        symbol: project rules > matches a rule on one route however its parameters are spelled (#2930)
+  metadata:
+    created_at: 2026-12-31T02:18:07.625Z
+    updated_at: 2026-12-31T02:18:07.625Z
     version: 1
 testing.testcasesketch.project-rules-matches-on-nesting-name-declaration-and-the-owners-type:
   id: 07460adf-4fa9-429f-b1af-71092d48ba6e
@@ -93854,6 +94142,24 @@ testing.testcasesketch.routes-2159-2274-reads-fast-api-and-flask-router-prefixes
   metadata:
     created_at: 2026-12-21T16:03:09.705Z
     updated_at: 2026-12-21T16:03:09.705Z
+    version: 1
+testing.testcasesketch.routes-2159-2274-tells-one-routes-spellings-from-two-routes-2930:
+  id: 7a45afdd-a918-434a-904b-beacb82a8929
+  path: testing.testcasesketch.routes-2159-2274-tells-one-routes-spellings-from-two-routes-2930
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "routes (#2159, #2274) > tells one route's spellings from two routes (#2930)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/code-matcher.test.ts
+        symbol: "routes (#2159, #2274) > tells one route's spellings from two routes (#2930)"
+  metadata:
+    created_at: 2026-12-31T02:18:07.625Z
+    updated_at: 2026-12-31T02:18:07.625Z
     version: 1
 testing.testcasesketch.routes-recorded-as-not-elements-and-hints-gives-a-hint-that-names-no-deprecated-command:
   id: 33a4951a-0229-4445-9546-484d951ef5c2
@@ -106437,6 +106743,24 @@ testing.testcasesketch.the-specs-words-for-a-broken-rule-2363-with-no-spec-text-
   metadata:
     created_at: 2026-12-22T21:07:45.183Z
     updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
+testing.testcasesketch.the-spelling-a-landed-record-gives-a-symbol-2930-is-the-same-text-else-the-same-route-never-another-3816bfaa:
+  id: 9b68907b-96f2-45cb-8454-178be7e32ef4
+  path: testing.testcasesketch.the-spelling-a-landed-record-gives-a-symbol-2930-is-the-same-text-else-the-same-route-never-another-3816bfaa
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the spelling a landed record gives a symbol (#2930) > is the same text, else the same route, never another route of one decision key
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-totals-test-files-reject.test.ts
+        symbol: the spelling a landed record gives a symbol (#2930) > is the same text, else the same route, never another route of one decision key
+  metadata:
+    created_at: 2026-12-31T02:18:07.626Z
+    updated_at: 2026-12-31T02:18:07.626Z
     version: 1
 testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-does-not-put-the-plan-first-for-an-element-the-3efd710e:
   id: e11420bc-5a3e-4c27-8820-ac2b3e501ad3
