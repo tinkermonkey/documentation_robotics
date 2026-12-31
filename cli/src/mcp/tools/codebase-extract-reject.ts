@@ -16,6 +16,7 @@ import { stagedSourceReference } from "../../core/staged-source-reference.js";
 import { filesMatcher } from "../../analyzers/project-rules.js";
 import { normFile } from "../../analyzers/triage.js";
 import { joinRoutePrefix, sameRouteSymbol } from "../../core/code-matcher.js";
+import { unnamedRoute } from "../../core/drift-rule.js";
 import { DECLARED_LABELS, hasWord, isExportedIn } from "../../analyzers/cards/visibility.js";
 import type { CodeChangesResult } from "../../analyzers/code-changes.js";
 import { cardsNamed } from "./codebase-extract-decide.js";
@@ -491,13 +492,29 @@ export function cardsToReject(
       // The code's own spelling of a route, which may leave off the router prefix the agent wrote (#2930).
       const spelled = route ? evidence.spelled?.(named.file, named.symbol) : undefined;
       const spellings = spelled && spelled !== named.symbol ? [spelled, named.symbol] : [named.symbol];
+      const recordFor = () => spellings.map((s) => evidence.recorded?.(named.file, s)).find((s) => s !== undefined);
+      // A record that spells the route with another path (the router's prefix, a last slash) is settled under its own spelling too.
+      const alsoRecorded = (symbol: string) => {
+        const record = route ? recordFor() : undefined;
+        if (record !== undefined && unnamedRoute(record) !== unnamedRoute(symbol)) {
+          found.push({ file: named.file, symbol: record, label: "Route", reason: ref.reason, index: ref.index, recorded: true });
+        }
+      };
+      // A card a run showed under the code's spelling is that card, however the route was named.
+      const shown = spelled ? distinctSymbols(cardsNamed(known, `${named.file}#${spelled}`)) : [];
+      if (shown.length === 1) {
+        const [card] = shown;
+        found.push({ file: card.file, symbol: card.symbol, label: card.label, ...(card.code ? { code: card.code } : {}), reason: ref.reason, index: ref.index });
+        alsoRecorded(card.symbol);
+        continue;
+      }
       const owners = [...new Set(spellings.flatMap((s) => evidence.owners(decisionKey(named.file, s))))];
       if (owners.length) {
         problems.push({ index: ref.index, item, status: "modelled", message: `${owners.join(", ")} name${owners.length === 1 ? "s" : ""} it: nothing recorded. If it is not an element, model_delete that one (or unstage it) instead` });
         continue;
       }
       const read = evidence.read(named.file, named.symbol);
-      const record = route || read !== "in-file" ? spellings.map((s) => evidence.recorded?.(named.file, s)).find((s) => s !== undefined) : undefined;
+      const record = route || read !== "in-file" ? recordFor() : undefined;
       const recorded = read !== "in-file" && record !== undefined;
       const seen = recorded ? "not-found" : read;
       if (seen === "no-file") {
@@ -509,6 +526,7 @@ export function cardsToReject(
       const held = [spelled, record, named.symbol].find((s) => s !== undefined && !s.includes("{}") && (spelled === undefined || sameRouteSymbol(s, spelled)));
       const asRoute = route ? { symbol: held ?? spelled ?? named.symbol, label: "Route" } : {};
       found.push({ ...named, ...asRoute, reason: ref.reason, index: ref.index, outsideCards: seen, ...(recorded ? { recorded } : {}) });
+      if (route) alsoRecorded(held ?? spelled ?? named.symbol);
     }
   }
   return { found, problems };

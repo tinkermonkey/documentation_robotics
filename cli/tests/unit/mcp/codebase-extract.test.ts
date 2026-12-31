@@ -1664,6 +1664,8 @@ describe("codebase_extract validation fixes (2026-11-10)", () => {
         const answer = ok(await handler({ reject: [{ card: `${app}#${named}`, reason: "internal", keep: true }], rootPath }));
         expect(answer.reject.counts).toEqual({ kept: 1 });
         expect(rules()).toContain("symbol: ^GET /items/\\{id\\}$");
+        // The answer says what was recorded where that is not what was sent.
+        expect(JSON.stringify(answer.reject).includes("Recorded as GET /items/{id}.")).toBe(named !== "GET /items/{id}");
         await rm(join(rootPath, "documentation-robotics", "extraction-rules.yaml"));
       }
     });

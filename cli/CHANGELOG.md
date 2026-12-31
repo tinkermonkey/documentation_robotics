@@ -56,7 +56,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - **A route is one route however its parameters are spelled (#2930).** `reject` with `keep: true` on `GET /users/:id` for a route the code spells `GET /users/{id}` answered "kept" and wrote a rule that matched nothing. Now:
-  - `reject`, `decide`, `except` and `clearRejected` take either spelling. A kept rule holds the card's spelling; for a route no card has, the first of the code's, a landed record's and the one sent that names its parameters.
+  - `reject`, `decide`, `except` and `clearRejected` take either spelling. A kept rule holds the card's spelling; for a route no card has, the first of the code's, a landed record's and the one sent that names its parameters. A landed record that spells the route with another path (the router's prefix) is settled under its own spelling too, and the answer says what was recorded when it is not what was sent.
   - A rule already written the other way (`^GET /users/:id$`) now applies, so it can conflict with a later rule on the same route.
   - A `reject` of a route that no card or record has is checked against the routes the analyzer reads: one it doesn't read, and the file doesn't quote, is recorded for the worktree with a warning, and no rule is kept (write it in `extraction-rules.yaml` if the code has it). A route in a file that isn't there is refused, as `file#symbol` is.
   - A `:` inside a path segment is part of the path: `POST /files:batch` and `POST /files:copy` stay two routes here.

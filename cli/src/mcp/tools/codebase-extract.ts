@@ -4824,6 +4824,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         const symbolKeptFor = new Map<number, string[]>();
         /** Reject items that name code no run showed as a card, by index, and whether its file has the symbol (#2378). */
         const outsideCards = new Map<number, { key: string; found: boolean; route: boolean }>();
+        /** A route item recorded under another spelling than it named, by index: that spelling (#2930). */
+        const respelled = new Map<number, string>();
         /** Why the code's routes could not be read, so a route no card shows was not checked (#2930). */
         let routesUnread: string | undefined;
         /** The symbols this call's rejects decide, for the changeset's committed summary (#2695). */
@@ -5009,8 +5011,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             decideKeys.add(d.card);
           }
           const cardRefs = [...rejects.cards, ...inFiles.refs];
-          // Read only for a kept item, whose rule is what drift reads.
-          const recorded = rejects.cards.some((c) => keepAt(c.index)) ? await symbolsOfLandedRecords(projectRoot) : undefined;
+          // Read for a kept item, whose rule is what drift reads, and a route, which a record may spell another way.
+          const recorded = rejects.cards.some((c) => keepAt(c.index) || parseRouteReference(c.card)) ? await symbolsOfLandedRecords(projectRoot) : undefined;
           // The routes the code has, read once, when a reject names a route that no card does (#2930).
           let codeRoutes: Array<{ file: string; symbol: string }> = [];
           const rejectables = changesetRejectables(extractionChangeset, graph);
@@ -5146,6 +5148,9 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             settledNow.push({ file: card.file, symbol: card.symbol });
             const route = routeKey(card.symbol) !== null;
             if (card.outsideCards) outsideCards.set(card.index, { key, found: card.outsideCards === "in-file", route });
+            const sent = parseRouteReference(rejectItems[card.index]?.card ?? "")?.symbol;
+            // A card's first entry is the one it was taken as; a record's other spelling follows it.
+            if (sent !== undefined && route && !card.recorded && sent !== card.symbol) respelled.set(card.index, card.symbol);
             if (keepAt(card.index)) {
               const unseen = route ? `${routesUnread ? "the code's routes could not be read" : "no such route was read in its file"}, so a rule on it may hold nothing (if the code has it, ${routesUnread ? "index the code and call again, or " : ""}write the rule in documentation-robotics/extraction-rules.yaml)` : "its file does not have the symbol's text, so a rule on it may hold nothing";
               const why = card.outsideCards === "not-found" && !card.recorded ? unseen : unkeepable(card);
@@ -5281,11 +5286,13 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             };
           }
           const outside = outsideCards.get(index);
+          const as = respelled.get(index);
+          const how = as === undefined ? "as you named it" : `as ${as}`;
           return {
             index,
             ...(outside
               ? outside.found
-                ? { notes: [`No run showed ${outside.key} as a card; its file has it. ${preview ? "It would be recorded" : "Recorded"} as you named it.`] }
+                ? { notes: [`No run showed ${outside.key} as a card; its file has it. ${preview ? "It would be recorded" : "Recorded"} ${how}.`] }
                 : {
                     warnings: [
                       (!outside.route
@@ -5293,10 +5300,12 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                         : routesUnread
                           ? `${outside.key}: the code's routes could not be read (${routesUnread}), so it was not checked. `
                           : `${outside.key}: the analyzer reads no such route in that file (codebase_verify lists the routes it reads; it may not read how yours is registered). `) +
-                        `${preview ? "It would be recorded" : "Recorded"} as you named it${preview ? "" : `; if the name is wrong, undo it with clearRejected: ["${outside.key}"]`}.`,
+                        `${preview ? "It would be recorded" : "Recorded"} ${how}${preview ? "" : `; if the name is wrong, undo it with clearRejected: ["${outside.key}"]`}.`,
                     ],
                   }
-              : {}),
+              : as !== undefined
+                ? { notes: [`${preview ? "It would be recorded" : "Recorded"} ${how}.`] }
+                : {}),
             status: kept ? (preview ? "would-keep" : "kept") : preview ? "would-record" : "recorded",
             ...(kept ? { rule: kept } : {}),
             ...(item.files !== undefined ? { recorded: rejectedPerItem.get(index) ?? 0 } : {}),

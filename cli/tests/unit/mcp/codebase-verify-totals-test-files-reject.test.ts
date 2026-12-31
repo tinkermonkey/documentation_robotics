@@ -7,7 +7,7 @@ import { mkdir, realpath, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { z } from "zod";
-import { recordedSpelling } from "../../../src/mcp/tools/codebase-extract-reject.js";
+import { cardsToReject, recordedSpelling } from "../../../src/mcp/tools/codebase-extract-reject.js";
 import { Model } from "../../../src/core/model.js";
 import { clearModelCache } from "../../../src/mcp/tools/shared.js";
 import {
@@ -415,6 +415,31 @@ describe("the spelling a landed record gives a symbol (#2930)", () => {
     expect(recordedSpelling(spellings, "GET /users/:id")).toBe("GET /users/{id}");
     expect(recordedSpelling(spellings, "POST /v1/files:copy")).toBeUndefined();
     expect(recordedSpelling(undefined, "helper")).toBeUndefined();
+  });
+});
+
+describe("a route named with its router's prefix, as a landed record spells it (#2930)", () => {
+  const app = "src/api/app.py";
+  const evidence = {
+    owners: () => [],
+    read: () => "in-file" as const,
+    recorded: (_file: string, symbol: string) => (symbol === "GET /api/items/{id}" ? symbol : undefined),
+    spelled: () => "GET /items/{id}",
+  };
+  const ref = [{ card: `${app}#GET /api/items/{id}`, reason: "internal", index: 0 }];
+
+  it("is taken under the code's spelling, which stops its cards, and the record's, which settles drift", () => {
+    const { found } = cardsToReject(null, [], "extract", ref, evidence);
+    expect(found.map((f) => [f.symbol, f.recorded ?? false])).toEqual([["GET /items/{id}", false], ["GET /api/items/{id}", true]]);
+  });
+
+  it("is the card a run showed under the code's spelling, with what its code hashed to", () => {
+    const card = { cardId: "c1", file: app, symbol: "GET /items/{id}", label: "Route", code: { hash: "h" } };
+    const { found } = cardsToReject({ cards: [card] } as never, [], "extract", ref, evidence);
+    expect(found.map((f) => [f.symbol, f.outsideCards ?? null, f.code ?? null])).toEqual([
+      ["GET /items/{id}", null, { hash: "h" }],
+      ["GET /api/items/{id}", null, null],
+    ]);
   });
 });
 
