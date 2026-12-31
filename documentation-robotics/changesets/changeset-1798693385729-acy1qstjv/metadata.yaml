@@ -1,0 +1,14 @@
+id: changeset-1798693385729-acy1qstjv
+name: extract-9f0c0af..98feb07
+description: As-built extraction of the code at 98feb07, files changed since origin/main. Staged by codebase_extract.
+created: 2026-12-31T05:03:05.825Z
+modified: 2026-12-31T06:15:45.293Z
+status: recorded
+baseSnapshot: v2:sha256:5e422580a88bc07758d8e3c1630995df0eb71c3d24f7443c7fa169d52190f8d2
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798693365570-3k85ylx4c
+scope:
+  since: origin/main
+  codeCommit: 1b5bdf28a1ff079bb588027cac15e873397e5fe0

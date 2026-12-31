@@ -1,0 +1,13 @@
+version: 1
+against:
+  kind: code
+  name: the code graph
+at: 2026-12-31T06:16:11.283Z
+commit: a6abe585a0f0d6341925bcdfaed6019b63c018ee
+judged:
+  - ac6484d890
+  - bd655240dc
+  - ea671ca3e2
+built: 2
+missing: 0
+unverifiable: 1
