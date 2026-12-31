@@ -7,7 +7,8 @@ description: |-
 
   **Done when:** both sketches name their tests and `linksWithoutCalls` is linked from them.
 created: 2026-12-31T05:02:45.655Z
-status: staged
+modified: 2026-12-31T06:15:45.078Z
+status: committed
 baseSnapshot: v2:sha256:5e422580a88bc07758d8e3c1630995df0eb71c3d24f7443c7fa169d52190f8d2
 origin:
   kind: plan

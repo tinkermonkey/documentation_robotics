@@ -6177,6 +6177,24 @@ testing.testcasesketch.a-link-whose-call-the-range-removed-2712-is-not-listed-wh
     created_at: 2026-12-29T01:36:52.004Z
     updated_at: 2026-12-29T01:36:52.004Z
     version: 1
+testing.testcasesketch.a-link-whose-call-the-range-removed-2712-is-not-listed-while-the-other-end-in-a-file-the-range-left-8095f6de:
+  id: 637fe68f-9c9f-4bb1-806d-608e75e6e8cd
+  path: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-is-not-listed-while-the-other-end-in-a-file-the-range-left-8095f6de
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a link whose call the range removed (#2712) > is not listed while the other end, in a file the range left alone, calls back
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/removed-calls.test.ts
+        symbol: a link whose call the range removed (#2712) > is not listed while the other end, in a file the range left alone, calls back
+  metadata:
+    created_at: 2026-12-31T05:02:48.424Z
+    updated_at: 2026-12-31T05:02:48.424Z
+    version: 1
 testing.testcasesketch.a-link-whose-call-the-range-removed-2712-lists-a-link-of-a-language-it-cant-parse-only-when-the-994d59c9:
   id: 3a7564d2-9ddc-4313-bbb4-325597c94d80
   path: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-lists-a-link-of-a-language-it-cant-parse-only-when-the-994d59c9
@@ -6285,6 +6303,24 @@ testing.testcasesketch.a-link-whose-call-the-range-removed-2712-reads-a-test-cas
     created_at: 2026-12-29T01:36:52.004Z
     updated_at: 2026-12-29T01:36:52.004Z
     version: 1
+testing.testcasesketch.a-link-whose-call-the-range-removed-2712-reads-each-symbols-own-code-where-a-file-holds-several-2894:
+  id: 3dfa5500-fb49-4954-8d24-c2ac67927231
+  path: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-reads-each-symbols-own-code-where-a-file-holds-several-2894
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a link whose call the range removed (#2712) > reads each symbol's own code where a file holds several (#2894)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/removed-calls.test.ts
+        symbol: a link whose call the range removed (#2712) > reads each symbol's own code where a file holds several (#2894)
+  metadata:
+    created_at: 2026-12-31T05:02:48.424Z
+    updated_at: 2026-12-31T05:02:48.424Z
+    version: 1
 testing.testcasesketch.a-link-whose-call-the-range-removed-2712-reads-the-call-whichever-way-the-link-points:
   id: 84864a70-0c6b-48ab-8d6d-298edf22096c
   path: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-reads-the-call-whichever-way-the-link-points
@@ -6302,6 +6338,24 @@ testing.testcasesketch.a-link-whose-call-the-range-removed-2712-reads-the-call-w
   metadata:
     created_at: 2026-12-29T01:36:52.012Z
     updated_at: 2026-12-29T01:36:52.012Z
+    version: 1
+testing.testcasesketch.a-link-whose-call-the-range-removed-2712-reads-the-other-ends-current-code-though-no-call-at-the-34914e4f:
+  id: 7c069177-39a5-4c54-8a67-382be53e3729
+  path: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-reads-the-other-ends-current-code-though-no-call-at-the-34914e4f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "a link whose call the range removed (#2712) > reads the other end's current code though no call at the base needs it: a saved run holds what was read"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/removed-calls.test.ts
+        symbol: "a link whose call the range removed (#2712) > reads the other end's current code though no call at the base needs it: a saved run holds what was read"
+  metadata:
+    created_at: 2026-12-31T06:15:59.000Z
+    updated_at: 2026-12-31T06:15:59.000Z
     version: 1
 testing.testcasesketch.a-link-whose-call-the-range-removed-2712-says-nothing-of-a-type-or-of-a-name-that-is-no-declaration-290a0f73:
   id: 5fd4d7ba-c19c-4673-ab08-95e593c2aae3

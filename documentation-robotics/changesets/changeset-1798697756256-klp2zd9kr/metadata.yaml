@@ -1,0 +1,13 @@
+id: changeset-1798697756256-klp2zd9kr
+name: removed-links-unchanged-end-test
+description: |-
+  A sketch for the test added in review after `removed-links-read-each-file-once` landed (#2894): the current code of an unchanged file at a link's other end is still read.
+
+  **Done when:** the sketch names its test and `linksWithoutCalls` is linked from it.
+created: 2026-12-31T06:15:56.347Z
+modified: 2026-12-31T06:16:29.286Z
+status: committed
+baseSnapshot: v2:sha256:e5984940dd3e384712077b1d14c6f094739ca19e4735541d7f5a72f425b8f928
+origin:
+  kind: plan
+purpose: plan

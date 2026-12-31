@@ -33883,6 +33883,12 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.links-without-calls
+  target: data-model.objectschema.js-test-call
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.links-without-calls
   target: data-model.objectschema.link-without-call
   predicate: accesses
   layer: application
@@ -75025,6 +75031,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-is-not-listed-while-the-other-end-in-a-file-the-range-left-8095f6de
+  target: application.applicationfunction.links-without-calls
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-lists-a-link-of-a-language-it-cant-parse-only-when-the-994d59c9
   target: application.applicationfunction.links-without-calls
   predicate: tests
@@ -75061,7 +75073,19 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-reads-each-symbols-own-code-where-a-file-holds-several-2894
+  target: application.applicationfunction.links-without-calls
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-reads-the-call-whichever-way-the-link-points
+  target: application.applicationfunction.links-without-calls
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-reads-the-other-ends-current-code-though-no-call-at-the-34914e4f
   target: application.applicationfunction.links-without-calls
   predicate: tests
   layer: testing
@@ -145229,6 +145253,11 @@
   layer: testing
   category: structural
 - source: testing.testcoveragetarget.moved-and-deleted-code
+  target: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-is-not-listed-while-the-other-end-in-a-file-the-range-left-8095f6de
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.moved-and-deleted-code
   target: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-lists-a-link-of-a-language-it-cant-parse-only-when-the-994d59c9
   predicate: composes
   layer: testing
@@ -145259,7 +145288,17 @@
   layer: testing
   category: structural
 - source: testing.testcoveragetarget.moved-and-deleted-code
+  target: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-reads-each-symbols-own-code-where-a-file-holds-several-2894
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.moved-and-deleted-code
   target: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-reads-the-call-whichever-way-the-link-points
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.moved-and-deleted-code
+  target: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-reads-the-other-ends-current-code-though-no-call-at-the-34914e4f
   predicate: composes
   layer: testing
   category: structural
