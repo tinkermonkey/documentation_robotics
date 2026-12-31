@@ -9,6 +9,8 @@
  */
 
 import { describe, it, expect, beforeEach, afterEach } from "bun:test";
+import { readFile, writeFile } from "node:fs/promises";
+import { join } from "node:path";
 import { createTestWorkdir } from "../helpers/golden-copy.js";
 import { Model } from "../../src/core/model.js";
 import { StagingAreaManager } from "../../src/core/staging-area.js";
@@ -65,6 +67,31 @@ describe("dr write commands stage what the MCP tools stage", () => {
     expect(element).toBeDefined();
     return element!.id;
   }
+
+  describe("#2695: changeset unstage keeps an as-built record's account of its files true", () => {
+    /** The active changeset with an extraction record beside it, whose `files` this reads. */
+    async function withRecord(): Promise<() => Promise<unknown>> {
+      const active = await new StagingAreaManager(TEST_DIR, await Model.load(TEST_DIR, { lazyLoad: false })).getActive();
+      const file = join(TEST_DIR, "documentation-robotics/changesets", active!.id!, "extraction.json");
+      const summary = { version: 1, changesetId: active!.id, changesetName: "cs", gitHead: "abc", since: "main", staged: [], files: { undecided: [], notRead: [] } };
+      await writeFile(file, JSON.stringify(summary));
+      return async () => JSON.parse(await readFile(file, "utf-8")).files;
+    }
+
+    it("makes it unknown for an element, and leaves it for a relationship", async () => {
+      await addComponent("Comp A");
+      await addComponent("Comp B");
+      await activateChangeset();
+      await dr(["relationship", "add", A, B, "--predicate", "uses"]);
+      await addComponent("Comp C");
+      const files = await withRecord();
+      await dr(["changeset", "unstage", `${A}::uses::${B}`]);
+      expect(await files()).toEqual({ undecided: [], notRead: [] });
+      await dr(["changeset", "unstage", "application.applicationcomponent.comp-c"]);
+      expect(await staged()).toEqual([]);
+      expect(await files()).toBeUndefined();
+    });
+  });
 
   describe("#2045: relationship add binds to path ids", () => {
     it("stages the path ids when given the UUIDs of base elements", async () => {

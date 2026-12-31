@@ -2,7 +2,7 @@
  * codebase_extract's decisions follow one set of rules (#2660): which of several wins a card, what the answer says of each, what is held,
  * the element a card item names, rejecting code no run showed, and staying in the run's range. The analyzer's graph is faked; the rest is real.
  */
-import { afterEach, beforeEach, describe, expect, it } from "bun:test";
+import { afterEach, beforeEach, describe, expect, it, spyOn } from "bun:test";
 import { EventEmitter } from "node:events";
 import { mkdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -15,6 +15,7 @@ import { clearModelCache } from "../../../src/mcp/tools/shared.js";
 import { modelAddHandler } from "../../../src/mcp/tools/model-add.js";
 import { modelUpdateHandler } from "../../../src/mcp/tools/model-update.js";
 import { changesetActivateHandler, changesetCreateHandler } from "../../../src/mcp/tools/changeset-lifecycle.js";
+import { changesetUnstageHandler } from "../../../src/mcp/tools/changeset-editing.js";
 import { codebaseExtractTool, createCodebaseExtractHandler } from "../../../src/mcp/tools/codebase-extract.js";
 import type { CodebaseToolDeps } from "../../../src/mcp/tools/codebase-shared.js";
 import { loadProjectRules } from "../../../src/analyzers/project-rules.js";
@@ -574,6 +575,81 @@ describe("codebase_extract: what the committed record says became of the range's
     h.project.nodes.push(fn(REPORT, "brandNew", 50));
     ok(await handler({ since: "main", changeset: "as-built", files: [PLAN], rootPath } as any));
     expect(await filesOf()).toEqual({ undecided: OPEN, notRead: [REPORT] });
+  }, SLOW);
+
+  it("keeps a symbol undecided when its decided type is one the model's spec version lacks", async () => {
+    const manifest = join(rootPath, "documentation-robotics/model/manifest.yaml");
+    await writeFile(manifest, (await readFile(manifest, "utf-8")).replace(/^spec_version:.*$/m, "spec_version: 0.9.0"));
+    clearModelCache();
+    const h = harness();
+    h.changes.value = inRange(PLAN, REPORT);
+    const handler = handlerOf(h);
+    const card = `${PLAN}#applyPlan`;
+    const run = ok(await handler({ ...RUN, decide: [...RUN.decide, { card, as: "business.businesscapability", reason: "a try" }], rootPath } as any));
+    expect(run.declaredSpec.notStaged.items[0]).toMatchObject({ file: PLAN, symbol: "applyPlan" });
+    expect((await filesOf())?.undecided[0]).toEqual(OPEN[0]);
+    // A pass over another file carries it.
+    ok(await handler({ since: "main", changeset: "as-built", files: [REPORT], rootPath } as any));
+    expect((await filesOf())?.undecided[0]).toEqual(OPEN[0]);
+    ok(await handler({ since: "main", changeset: "as-built", decide: [{ card, as: FUNCTION, reason: "it applies" }], rootPath } as any));
+    expect((await filesOf())?.undecided[0].symbols).toEqual(["PlanOptions", "pluralize", "tally"]);
+  }, SLOW);
+
+  it("is unknown after a pass over some files once the range starts elsewhere", async () => {
+    const h = harness();
+    h.changes.value = inRange(PLAN, REPORT);
+    const handler = handlerOf(h);
+    ok(await handler({ ...RUN, rootPath } as any));
+    h.changes.value = { ...h.changes.value!, base: "def4560000000000000000000000000000000000" };
+    ok(await handler({ since: "main", changeset: "as-built", files: [REPORT], rootPath } as any));
+    expect(await filesOf()).toBeUndefined();
+    ok(await handler({ since: "main", changeset: "as-built", rootPath } as any));
+    expect((await filesOf())?.undecided[0]).toEqual(OPEN[0]);
+  }, SLOW);
+
+  it("is unknown once an element is unstaged, until the next run", async () => {
+    const h = harness();
+    const handler = range(h);
+    const names = ["brandNew", "newest"];
+    const id = (name: string) => `application.applicationfunction.${name === "brandNew" ? "brand-new" : name}`;
+    const again = () => handler({ since: "main", changeset: "as-built", rootPath } as any);
+    // Elements made by hand for symbols no run has shown: the runs make no card for them.
+    const byHand = async () => {
+      for (const name of names)
+        ok(await modelAddHandler({ layer: "application", type: "applicationfunction", name, sourceFile: PLAN, sourceSymbol: name, sourceProvenance: "extracted", changeset: "as-built", rootPath } as any));
+    };
+    ok(await handler({ ...RUN, rootPath } as any));
+    await move(h);
+    for (const [i, name] of names.entries()) h.project.nodes.push(fn(PLAN, name, 50 + 10 * i));
+    await byHand();
+    ok(await again());
+    expect((await filesOf())?.undecided).toEqual(OPEN);
+    ok(await changesetUnstageHandler({ changeset: "as-built", elementId: id("brandNew"), rootPath } as any));
+    expect(await filesOf()).toBeUndefined();
+    ok(await again());
+    expect((await filesOf())?.undecided[0].symbols).toContain("brandNew");
+    // The list form removes them in one write.
+    ok(await changesetUnstageHandler({ changeset: "as-built", changes: [{ elementId: id("newest") }, { elementId: "application.applicationfunction.build-plan" }], rootPath } as any));
+    expect(await filesOf()).toBeUndefined();
+  }, SLOW);
+
+  it("unstages all the same when the record can't be updated", async () => {
+    ok(await range()({ ...RUN, rootPath } as any));
+    const { id, changes } = await asBuilt();
+    clearModelCache();
+    const manager = new StagingAreaManager(rootPath, await Model.load(rootPath));
+    await manager.load(id!);
+    // No root to find the record under: the update fails after the unstage was written.
+    (manager as any).rootPath = undefined;
+    const warned = spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      await manager.unstage(id!, changes[0].elementId);
+      expect(String(warned.mock.calls[0])).toContain("could not update the extraction record");
+    } finally {
+      warned.mockRestore();
+    }
+    expect((await changesetOf(id!)).changes).toEqual([]);
+    expect(await filesOf()).toBeDefined();
   }, SLOW);
 
   it("says nothing for a run of some layers, or without since", async () => {

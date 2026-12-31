@@ -6421,14 +6421,15 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         // would refuse it (#1411). Against the version assumed for a manifest with no spec_version
         // it is staged, as model_add stages it, with the warning. Leaving an element out also
         // leaves out its relationships: they are planned from the staged elements only.
-        const notInDeclaredSpec: Array<{ kind: "element" | "relationship"; id: string; type: string; since: string }> = [];
+        const notInDeclaredSpec: Array<{ kind: "element" | "relationship"; id: string; type: string; since: string; file?: string; symbol?: string }> = [];
         const assumedSpecWarnings: string[] = [];
         const valid = validAll.filter(({ add }) => {
           const type = `${add.layer}.${normalizeNodeType(add.layer, add.type)}`;
           const gap = typeNotInDeclaredSpec(model.manifest, type);
           if (gap?.assumed) assumedSpecWarnings.push(gap.message);
           if (!gap || gap.assumed) return true;
-          notInDeclaredSpec.push({ kind: "element", id: add.id, type, since: gap.since });
+          const file = add.symbol.card.file_path;
+          notInDeclaredSpec.push({ kind: "element", id: add.id, type, since: gap.since, ...(file ? { file: normFile(file), symbol: sourceSymbolOf(add.symbol) } : {}) });
           return false;
         });
         const adds = valid.map((v) => v.add);
@@ -7770,6 +7771,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           // The account is of the whole range already: this pass's entries, and the earlier run's for the files it didn't read (#2632).
           if (runLists.rangeFiles) merged.rangeFiles = runLists.rangeFiles;
           if (runLists.leftOut) merged.leftOut = runLists.leftOut;
+          // Decided since: no longer one the declared spec kept out.
+          if (merged.declaredSpecNotStaged) merged.declaredSpecNotStaged = (merged.declaredSpecNotStaged as typeof notInDeclaredSpec).filter((n) => !n.file || !n.symbol || !decidedKeys.has(decisionKey(n.file, n.symbol)) || notInDeclaredSpec.includes(n));
           return merged;
         };
         const wantedFiles = narrowing ? [...narrowing.files] : null;
@@ -7970,8 +7973,9 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             ...(Object.keys(runLists).length || narrowedRun ? { lists: narrowedRun ? carriedLists() : runLists } : {}),
             ...(stagedRelationships.length ? { stagedRelationships } : {}),
           };
-          // A pass over fewer layers makes no card for the symbols of the others, so it can't say what is undecided (#2695).
-          if (narrowedRun && !sameLayers(recordLayers ?? null, layers ?? null)) await forgetFiles(projectRoot, changeset.id!);
+          // A pass over fewer layers makes no card for the symbols of the others, and one from another base has files and lines
+          // the run it carries from didn't read as changed: neither can say what is undecided (#2695).
+          if (narrowedRun && (!sameLayers(recordLayers ?? null, layers ?? null) || (carrySource?.base ?? null) !== (changes?.base ?? null))) await forgetFiles(projectRoot, changeset.id!);
           await writeCardsRecord(projectRoot, changeset.id!, record, { ran: narrowedRun ? "part" : "whole" });
           // The record makes a changeset this run didn't create extraction's: it declares so.
           await declareExtractionPurpose(projectRoot, manager, changeset, record);

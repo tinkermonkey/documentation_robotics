@@ -53,7 +53,7 @@ export interface ExtractionSummary {
    * What became of the files of a `since` run's range (#2695): both lists always there, so empty ones say that every file
    * was read and decided. Absent when the record doesn't say: written by dr 0.25.0 or earlier, a run without `since` or of
    * some layers only, waiting cards no run has staged for yet, or a decision cleared, dropped or
-   * replaced, or a pass over fewer layers, since the last whole run.
+   * replaced, an element unstaged, or a pass over fewer layers or from another base, since the last whole run.
    */
   files?: Pick<RecordedFiles, "undecided" | "notRead">;
 }
@@ -85,6 +85,11 @@ function filesOfRun(record: SummarySource): ExtractionSummary["files"] {
     // A symbol the range did not touch is not this run's to decide (analyzers/triage.ts inPile).
     if (!card.file || (record.rangeOnly && !card.changedInRange && !card.checkAgain)) continue;
     undecided.set(card.file, (undecided.get(card.file) ?? new Set()).add(card.symbol));
+  }
+  // Decided as a type the model's spec version lacks: nothing was staged, so it is still to decide.
+  const staged = new Set((record.staged ?? []).map((s) => `${s.file}#${s.symbol}`));
+  for (const { file, symbol } of (record.lists?.declaredSpecNotStaged ?? []) as Array<{ file?: string; symbol?: string }>) {
+    if (file && symbol && !staged.has(`${file}#${symbol}`)) undecided.set(file, (undecided.get(file) ?? new Set()).add(symbol));
   }
   const read = new Set(["carded", "read", "deleted"]);
   return {
@@ -163,7 +168,7 @@ export async function settleUndecided(rootPath: string, changesetId: string, dec
 
 /**
  * Forgets what every staged changeset's summary (or `only` one's) says of its files, once a decision is cleared, dropped
- * or replaced: decisions are the checkout's, so any of them may rest on it. Unknown until its next whole run, never all decided. A landed record is fixed.
+ * or replaced: decisions are the checkout's, so any of them may rest on it. Also one's after an element is unstaged: a run makes no card for a symbol an element names. Unknown until its next whole run, never all decided. A landed record is fixed.
  */
 export async function forgetFiles(rootPath: string, only?: string): Promise<void> {
   const changesets = path.join(rootPath, "documentation-robotics", "changesets");
