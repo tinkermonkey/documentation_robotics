@@ -326,6 +326,19 @@ export function sourceKey(file: string, symbol?: string): string {
   return `${file}#${symbol ?? ""}`;
 }
 
+/** A route's key with its parameters unnamed and no trailing slash, as core/code-matcher.ts routeKey reads it (this file imports nothing); null for no route. */
+function routeSource(key: string): string | null {
+  const route = /^(.*?#[A-Z]+) (\/\S*)$/.exec(key);
+  return route && `${route[1]} ${route[2].replace(/\{[^}]*\}|:[A-Za-z_]\w*/g, "{}").replace(/\/+$/, "") || "/"}`;
+}
+
+/** Whether a source is there; a route also under another spelling: a card says `GET /a/{id}` where an element says `GET /a/:id`. */
+function hasSource(sources: ReadonlyMap<string, unknown>, key: string): boolean {
+  if (sources.has(key)) return true;
+  const route = routeSource(key);
+  return route !== null && [...sources.keys()].some((source) => routeSource(source) === route);
+}
+
 /** A changed file a verified, landed plan covers (#2025, #2447): the plan, and what the agent should check of it. */
 export interface PlanCoverage {
   plan: string;
@@ -564,7 +577,7 @@ async function symbolsLeftUndecided(git: DriftGit, records: readonly PlanRecord[
       if (record.limitedTo && !record.limitedTo.has(file)) continue;
       let left = symbols.filter((symbol) => {
         const key = sourceKey(file, symbol);
-        return !model.sources.has(key) && !added.has(key) && !judgedSince(options.notElements ?? [], record, file, symbol);
+        return !hasSource(model.sources, key) && !hasSource(added, key) && !judgedSince(options.notElements ?? [], record, file, symbol);
       });
       if (left.length > 0 && (!changed || changed.includes(file))) {
         const text = await git(["show", `${options.head}:${file}`]);

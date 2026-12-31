@@ -16,6 +16,7 @@ import { access, readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import type { RangeFile } from "../analyzers/range-coverage.js";
 import { atomicWrite } from "../utils/file-io.js";
+import { routeKey } from "./code-matcher.js";
 import type { RecordedFiles } from "./drift-rule.js";
 
 export const EXTRACTION_SUMMARY_FILE = "extraction.json";
@@ -163,9 +164,10 @@ export async function settleUndecided(rootPath: string, changesetId: string, dec
   const summary = await readExtractionSummary(rootPath, changesetId);
   if (!summary?.files) return;
   const { files } = summary;
-  const gone = new Set(decided.map((d) => `${d.file}#${d.symbol}`));
+  const key = (file: string | null, symbol: string) => `${file}#${routeKey(symbol) ?? symbol}`;
+  const gone = new Set(decided.map((d) => key(d.file, d.symbol)));
   const undecided = files.undecided
-    .map((entry) => ({ ...entry, symbols: entry.symbols.filter((symbol) => !gone.has(`${entry.file}#${symbol}`)) }))
+    .map((entry) => ({ ...entry, symbols: entry.symbols.filter((symbol) => !gone.has(key(entry.file, symbol))) }))
     .filter((entry) => entry.symbols.length > 0);
   await atomicWrite(summaryPath(rootPath, changesetId), JSON.stringify({ ...summary, files: { ...files, undecided } }, null, 2) + "\n");
 }

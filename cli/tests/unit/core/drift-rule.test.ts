@@ -604,6 +604,16 @@ describe("one drift rule for project_status and the CI check (#2352)", () => {
       expect((await both(repo)).leftUndecided).toEqual([]);
     });
 
+    it("knows a route the element spells another way than the card", async () => {
+      const routes = ["GET /open/{id}", "GET /open/", "POST /open/{id}"];
+      const repo = landed({ undecided: [{ file: "cli/src/open.ts", symbols: routes }], notRead: [] }, [["get-open", "cli/src/open.ts", "GET /open/:id"]]);
+      expect((await both(repo)).leftUndecided.map((e) => e.symbol)).toEqual(["GET /open/", "POST /open/{id}"]);
+      writeModel(repo.cwd, [{ name: "list", file: "cli/src/open.ts", symbol: "GET /open" }, { name: "post", file: "cli/src/open.ts", symbol: "POST /open/{openId}" }]);
+      git(repo.cwd, "add", "-A");
+      git(repo.cwd, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "modelled");
+      expect((await both(repo)).leftUndecided).toEqual([]);
+    });
+
     it("reads the files of a project in a folder of its repository", async () => {
       const { cwd, base } = landed(LEFT);
       const top = mkdtempSync(path.join(tmpdir(), "drift-sub-"));
