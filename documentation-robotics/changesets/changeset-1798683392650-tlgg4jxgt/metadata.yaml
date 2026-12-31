@@ -1,0 +1,13 @@
+id: changeset-1798683392650-tlgg4jxgt
+name: reject-keeps-route-spelling-as-built
+description: As-built extraction of the code at c9ba1dd, files changed since origin/main. Staged by codebase_extract.
+created: 2026-12-31T02:16:32.738Z
+status: staged
+baseSnapshot: v2:sha256:07a3b771fa4e321b698e7052d8d9ef4d56de8d2e97b24f615830f8ea2912da2c
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798682073629-c5nw5no3c
+scope:
+  since: origin/main
+  codeCommit: c9ba1ddcced3ec98119e43c9bb2345498f3ba5d2

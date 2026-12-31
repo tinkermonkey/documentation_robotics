@@ -1,0 +1,183 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798683392650-tlgg4jxgt",
+  "changesetName": "reject-keeps-route-spelling-as-built",
+  "gitHead": "c9ba1ddcced3ec98119e43c9bb2345498f3ba5d2",
+  "since": "origin/main",
+  "base": "bea36336e5043266a63dd08378bb30a4e1dcc136",
+  "layers": [
+    "application",
+    "data-model",
+    "testing"
+  ],
+  "writtenAt": "2026-12-31T02:17:18.225Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.cbm-analyzer-code-routes",
+      "file": "cli/src/analyzers/cbm-analyzer.ts",
+      "symbol": "CbmAnalyzer.codeRoutes",
+      "name": "CbmAnalyzer.codeRoutes",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.same-route-symbol",
+      "file": "cli/src/core/code-matcher.ts",
+      "symbol": "sameRouteSymbol",
+      "name": "sameRouteSymbol",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.exact-symbol",
+      "file": "cli/src/core/drift-rule.ts",
+      "symbol": "exactSymbol",
+      "name": "exactSymbol",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.unnamed-route",
+      "file": "cli/src/core/drift-rule.ts",
+      "symbol": "unnamedRoute",
+      "name": "unnamedRoute",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.quotes-text",
+      "file": "cli/src/mcp/tools/codebase-extract-reject.ts",
+      "symbol": "quotesText",
+      "name": "quotesText",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.recorded-spelling",
+      "file": "cli/src/mcp/tools/codebase-extract-reject.ts",
+      "symbol": "recordedSpelling",
+      "name": "recordedSpelling",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.route-in-code",
+      "file": "cli/src/mcp/tools/codebase-extract-reject.ts",
+      "symbol": "routeInCode",
+      "name": "routeInCode",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.cbm-analyzer-with-cbm-0-12-1-responses-routes-that-arent-served-here-code-routes-the-served-routes-0aa31e4c",
+      "file": "cli/tests/unit/analyzers/cbm-analyzer-cbm012.test.ts",
+      "symbol": "CbmAnalyzer with CBM 0.12.1 responses > routes that aren't served here > codeRoutes(): the served routes and the ones an OpenAPI file declares, as verify() reads them (#2930)",
+      "name": "CbmAnalyzer with CBM 0.12.1 responses > routes that aren't served here > codeRoutes(): the served routes and the ones an OpenAPI file declares, as verify() reads them (#2930)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-rules-matches-a-rule-on-one-route-however-its-parameters-are-spelled-2930",
+      "file": "cli/tests/unit/analyzers/triage-rules.test.ts",
+      "symbol": "project rules > matches a rule on one route however its parameters are spelled (#2930)",
+      "name": "project rules > matches a rule on one route however its parameters are spelled (#2930)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.routes-2159-2274-tells-one-routes-spellings-from-two-routes-2930",
+      "file": "cli/tests/unit/core/code-matcher.test.ts",
+      "symbol": "routes (#2159, #2274) > tells one route's spellings from two routes (#2930)",
+      "name": "routes (#2159, #2274) > tells one route's spellings from two routes (#2930)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-what-a-record-says-became-of-its-ranges-bc9364c4",
+      "file": "cli/tests/unit/core/drift-rule.test.ts",
+      "symbol": "one drift rule for project_status and the CI check (#2352) > what a record says became of its range's files (#2695) > stops listing a route a kept rule names with another spelling of its parameters (#2930)",
+      "name": "one drift rule for project_status and the CI check (#2352) > what a record says became of its range's files (#2695) > stops listing a route a kept rule names with another spelling of its parameters (#2930)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-01929ced",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "codebase_extract validation fixes (2026-11-10) > #2930: a route named another way than the code spells it > clears a route's decision under any spelling of its parameters",
+      "name": "codebase_extract validation fixes (2026-11-10) > #2930: a route named another way than the code spells it > clears a route's decision under any spelling of its parameters",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-61615cba",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "codebase_extract validation fixes (2026-11-10) > #2930: a route named another way than the code spells it > keeps a rule in the code's spelling, also for a path named with the file's router prefix",
+      "name": "codebase_extract validation fixes (2026-11-10) > #2930: a route named another way than the code spells it > keeps a rule in the code's spelling, also for a path named with the file's router prefix",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-963464ad",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "codebase_extract validation fixes (2026-11-10) > #2930: a route named another way than the code spells it > keeps a run's card under its own spelling, and honours a rule already written another way",
+      "name": "codebase_extract validation fixes (2026-11-10) > #2930: a route named another way than the code spells it > keeps a run's card under its own spelling, and honours a rule already written another way",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-c0533578",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "codebase_extract validation fixes (2026-11-10) > #2930: a route named another way than the code spells it > says so, and keeps no rule, for a route the code has no such spelling of",
+      "name": "codebase_extract validation fixes (2026-11-10) > #2930: a route named another way than the code spells it > says so, and keeps no rule, for a route the code has no such spelling of",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-spelling-a-landed-record-gives-a-symbol-2930-is-the-same-text-else-the-same-route-never-another-3816bfaa",
+      "file": "cli/tests/unit/mcp/codebase-verify-totals-test-files-reject.test.ts",
+      "symbol": "the spelling a landed record gives a symbol (#2930) > is the same text, else the same route, never another route of one decision key",
+      "name": "the spelling a landed record gives a symbol (#2930) > is the same text, else the same route, never another route of one decision key",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationcomponent.staging-area-manager::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.canonical-roots::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.cbm-analyzer-code-routes::accesses::data-model.objectschema.analyzer-codebase-options",
+    "application.applicationfunction.cbm-analyzer-code-routes::accesses::data-model.schemadefinition.error-category",
+    "application.applicationfunction.changeset-graph-build::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.end-span::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.file-matches::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.json-result::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.load-model::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.parse-route-reference::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.read-batch-file::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.read-build-files::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.reload-model::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.router-prefix-reader::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.run-tool::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.set-span-attribute::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.start-active-span::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.start-span::realizes::application.applicationservice.create-codebase-extract-handler"
+  ],
+  "suggestedDeletes": []
+}
