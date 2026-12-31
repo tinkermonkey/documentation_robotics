@@ -138,6 +138,15 @@ describe("a link whose call the range removed (#2712)", () => {
     expect(found.map((l) => l.source)).toEqual(["a-run", "loads", "stored"]);
   });
 
+  it("reads the other end's current code though no call at the base needs it: a saved run holds what was read", async () => {
+    const now = { "src/run.ts": "export function run() { return 1; }\n", "src/model.ts": CALLEE };
+    const asked: string[] = [];
+    await read(ELEMENTS, now, { "src/run.ts": "export function run() { return 2; }\n", "src/model.ts": CALLEE }, [link("caller", "callee")], {
+      fileText: (f) => (asked.push(f), now[f as keyof typeof now] ?? null),
+    });
+    expect(asked).toContain("src/model.ts");
+  });
+
   it("is not listed while the other end, in a file the range left alone, calls back", async () => {
     const model = `import { run } from "./run.js";\nexport function loadModel() { return run(); }\n`;
     expect(await read(ELEMENTS, { "src/run.ts": AFTER, "src/model.ts": model }, { "src/run.ts": BEFORE, "src/model.ts": model }, [link("caller", "callee")])).toEqual([]);
