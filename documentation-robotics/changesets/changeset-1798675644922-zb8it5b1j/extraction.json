@@ -1,0 +1,368 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798675644922-zb8it5b1j",
+  "changesetName": "as-built-record-says-what-became-of-each-file",
+  "gitHead": "c81c56f1fad126e086d0fd6fc5d72676a7f00fd7",
+  "since": "origin/main",
+  "base": "021f39d2e40720a5bbaadda5980fadea759c8f6e",
+  "layers": null,
+  "writtenAt": "2026-12-31T00:08:31.342Z",
+  "staged": [
+    {
+      "id": "data-model.objectschema.left-undecided",
+      "file": "cli/src/core/drift-rule.ts",
+      "symbol": "LeftUndecided",
+      "name": "LeftUndecided",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.not-element-rule",
+      "file": "cli/src/core/drift-rule.ts",
+      "symbol": "NotElementRule",
+      "name": "NotElementRule",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.recorded-files",
+      "file": "cli/src/core/drift-rule.ts",
+      "symbol": "RecordedFiles",
+      "name": "RecordedFiles",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.left-undecided-section",
+      "file": "cli/src/mcp/tools/project-status-collectors.ts",
+      "symbol": "LeftUndecidedSection",
+      "name": "LeftUndecidedSection",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.not-element-rules",
+      "file": "cli/src/core/drift-rule.ts",
+      "symbol": "notElementRules",
+      "name": "notElementRules",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.recorded-files",
+      "file": "cli/src/core/drift-rule.ts",
+      "symbol": "recordedFiles",
+      "name": "recordedFiles",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.symbols-left-undecided",
+      "file": "cli/src/core/drift-rule.ts",
+      "symbol": "symbolsLeftUndecided",
+      "name": "symbolsLeftUndecided",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.forget-files",
+      "file": "cli/src/core/extraction-summary.ts",
+      "symbol": "forgetFiles",
+      "name": "forgetFiles",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.settle-undecided",
+      "file": "cli/src/core/extraction-summary.ts",
+      "symbol": "settleUndecided",
+      "name": "settleUndecided",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.symbols-of-landed-records",
+      "file": "cli/src/mcp/tools/codebase-extract-records.ts",
+      "symbol": "symbolsOfLandedRecords",
+      "name": "symbolsOfLandedRecords",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-rules-gives-a-rule-on-one-symbol-of-one-file-a-name-of-its-own-so-two-branches-can-both-d93d4bbc",
+      "file": "cli/tests/unit/analyzers/triage-rules.test.ts",
+      "symbol": "project rules > gives a rule on one symbol of one file a name of its own, so two branches can both keep one (#2695)",
+      "name": "project rules > gives a rule on one symbol of one file a name of its own, so two branches can both keep one (#2695)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-rules-the-rules-file-reads-one-decision-kept-on-two-branches-as-one-rule-and-refuses-a-name-e3983835",
+      "file": "cli/tests/unit/analyzers/triage-rules.test.ts",
+      "symbol": "project rules > the rules file > reads one decision kept on two branches as one rule, and refuses a name that decides two things (#2695)",
+      "name": "project rules > the rules file > reads one decision kept on two branches as one rule, and refuses a name that decides two things (#2695)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-rules-the-rules-file-takes-the-new-reason-and-date-of-a-symbol-judged-again-whatever-name-2c115523",
+      "file": "cli/tests/unit/analyzers/triage-rules.test.ts",
+      "symbol": "project rules > the rules file > takes the new reason and date of a symbol judged again, whatever name the file has it under (#2695)",
+      "name": "project rules > the rules file > takes the new reason and date of a symbol judged again, whatever name the file has it under (#2695)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-what-a-record-says-became-of-its-ranges-7a44f0ee",
+      "file": "cli/tests/unit/core/drift-rule.test.ts",
+      "symbol": "one drift rule for project_status and the CI check (#2352) > what a record says became of its range's files (#2695) > counts a file whose cards were left undecided, and tells a file read that adds nothing from one nobody read",
+      "name": "one drift rule for project_status and the CI check (#2352) > what a record says became of its range's files (#2695) > counts a file whose cards were left undecided, and tells a file read that adds nothing from one nobody read",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-what-a-record-says-became-of-its-ranges-69bfb66c",
+      "file": "cli/tests/unit/core/drift-rule.test.ts",
+      "symbol": "one drift rule for project_status and the CI check (#2352) > what a record says became of its range's files (#2695) > reads a record that doesn't say as before, and one that says every file was decided",
+      "name": "one drift rule for project_status and the CI check (#2352) > what a record says became of its range's files (#2695) > reads a record that doesn't say as before, and one that says every file was decided",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-what-a-record-says-became-of-its-ranges-901076f9",
+      "file": "cli/tests/unit/core/drift-rule.test.ts",
+      "symbol": "one drift rule for project_status and the CI check (#2352) > what a record says became of its range's files (#2695) > reads from the rules file only a dated rule on exactly one symbol of one file",
+      "name": "one drift rule for project_status and the CI check (#2352) > what a record says became of its range's files (#2695) > reads from the rules file only a dated rule on exactly one symbol of one file",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-what-a-record-says-became-of-its-ranges-1ead6dd8",
+      "file": "cli/tests/unit/core/drift-rule.test.ts",
+      "symbol": "one drift rule for project_status and the CI check (#2352) > what a record says became of its range's files (#2695) > reads the files of a project in a folder of its repository",
+      "name": "one drift rule for project_status and the CI check (#2352) > what a record says became of its range's files (#2695) > reads the files of a project in a folder of its repository",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-what-a-record-says-became-of-its-ranges-c8ea8157",
+      "file": "cli/tests/unit/core/drift-rule.test.ts",
+      "symbol": "one drift rule for project_status and the CI check (#2352) > what a record says became of its range's files (#2695) > stops listing what a kept rule judged since, and lists it again when a later record names it",
+      "name": "one drift rule for project_status and the CI check (#2352) > what a record says became of its range's files (#2695) > stops listing what a kept rule judged since, and lists it again when a later record names it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-what-a-record-says-became-of-its-ranges-bd6ebe49",
+      "file": "cli/tests/unit/core/drift-rule.test.ts",
+      "symbol": "one drift rule for project_status and the CI check (#2352) > what a record says became of its range's files (#2695) > takes a symbol whose code a later change removed as settled, but not a title or a route it can't find",
+      "name": "one drift rule for project_status and the CI check (#2352) > what a record says became of its range's files (#2695) > takes a symbol whose code a later change removed as settled, but not a title or a route it can't find",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-rejecting-code-no-run-showed-2378-keeps-the-rule-for-a-symbol-a-landed-record-5dc814ee",
+      "file": "cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts",
+      "symbol": "codebase_extract: rejecting code no run showed (#2378) > keeps the rule for a symbol a landed record names, though its code or its file is gone (#2695)",
+      "name": "codebase_extract: rejecting code no run showed (#2378) > keeps the rule for a symbol a landed record names, though its code or its file is gone (#2695)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-what-the-committed-record-says-became-of-the-ranges-files-2695-forgets-it-too-when-9951be85",
+      "file": "cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts",
+      "symbol": "codebase_extract: what the committed record says became of the range's files (#2695) > forgets it too when the cleared decision is not this call's changeset's",
+      "name": "codebase_extract: what the committed record says became of the range's files (#2695) > forgets it too when the cleared decision is not this call's changeset's",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-what-the-committed-record-says-became-of-the-ranges-files-2695-is-unknown-after-a-0ea18a00",
+      "file": "cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts",
+      "symbol": "codebase_extract: what the committed record says became of the range's files (#2695) > is unknown after a pass over fewer layers, and after a kept rule is replaced",
+      "name": "codebase_extract: what the committed record says became of the range's files (#2695) > is unknown after a pass over fewer layers, and after a kept rule is replaced",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-what-the-committed-record-says-became-of-the-ranges-files-2695-names-a-file-of-a-0ad3e360",
+      "file": "cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts",
+      "symbol": "codebase_extract: what the committed record says became of the range's files (#2695) > names a file of a limited record that a later, narrower run did not read",
+      "name": "codebase_extract: what the committed record says became of the range's files (#2695) > names a file of a limited record that a later, narrower run did not read",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-what-the-committed-record-says-became-of-the-ranges-files-2695-names-the-symbols-ddcd07e6",
+      "file": "cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts",
+      "symbol": "codebase_extract: what the committed record says became of the range's files (#2695) > names the symbols left open and the files not read, and follows a decision made without a run",
+      "name": "codebase_extract: what the committed record says became of the range's files (#2695) > names the symbols left open and the files not read, and follows a decision made without a run",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-what-the-committed-record-says-became-of-the-ranges-files-2695-says-nothing-for-a-912be6a6",
+      "file": "cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts",
+      "symbol": "codebase_extract: what the committed record says became of the range's files (#2695) > says nothing for a run of some layers, or without since",
+      "name": "codebase_extract: what the committed record says became of the range's files (#2695) > says nothing for a run of some layers, or without since",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-what-the-committed-record-says-became-of-the-ranges-files-2695-says-nothing-once-a-a1161936",
+      "file": "cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts",
+      "symbol": "codebase_extract: what the committed record says became of the range's files (#2695) > says nothing once a decision is cleared, until the next run",
+      "name": "codebase_extract: what the committed record says became of the range's files (#2695) > says nothing once a decision is cleared, until the next run",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-what-the-committed-record-says-became-of-the-ranges-files-2695-stays-unknown-after-7b08d592",
+      "file": "cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts",
+      "symbol": "codebase_extract: what the committed record says became of the range's files (#2695) > stays unknown after a clear until a run reads the whole range again",
+      "name": "codebase_extract: what the committed record says became of the range's files (#2695) > stays unknown after a clear until a run reads the whole range again",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-status-in-a-git-repository-after-an-as-built-landing-a-verified-landed-plan-reconciles-the-277bef22",
+      "file": "cli/tests/unit/mcp/project-status-tool.test.ts",
+      "symbol": "project_status > in a git repository > after an as-built landing > a verified, landed plan reconciles the files its as-built record covers (#2025) > lists the symbols a landed record left undecided, says how to settle them, and counts files nobody read (#2695)",
+      "name": "project_status > in a git repository > after an as-built landing > a verified, landed plan reconciles the files its as-built record covers (#2025) > lists the symbols a landed record left undecided, says how to settle them, and counts files nobody read (#2695)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-drift-text-names-the-symbols-left-undecided-by-file-and-the-call-that-settles-them-2695",
+      "file": "scripts/dr-model-check.test.mjs",
+      "symbol": "the drift text names the symbols left undecided by file, and the call that settles them (#2695)",
+      "name": "the drift text names the symbols left undecided by file, and the call that settles them (#2695)",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationcomponent.staging-area-manager::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.canonical-roots::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.changeset-graph-build::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.end-span::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.file-matches::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.json-result::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.load-model::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.read-batch-file::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.read-build-files::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.reload-model::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.run-tool::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.set-span-attribute::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.start-active-span::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.start-span::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.verified-plan-coverage::depends-on::application.applicationfunction.project-rules-path",
+    "application.applicationfunction.verified-plan-coverage::depends-on::application.applicationfunction.read-file",
+    "application.applicationfunction.with-record-named-for-its-range::depends-on::application.applicationfunction.write-cards-record",
+    "application.applicationfunction.write-extraction-summary::depends-on::application.applicationfunction.read-extraction-summary",
+    "testing.testcasesketch.a-card-decision-stages-the-planned-element-with-its-description::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.a-decision-stays-in-the-range-of-its-as-built-record::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.a-held-group-holds-only-itself::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.a-named-symbol-outside-the-range-can-be-rejected::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.a-preview-with-no-cards-says-how-many-the-ranges-rejections-hid::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.a-test-joins-an-existing-sketch-only-within-one-parameterized-family::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.cards-two-groups-share-in-part-stay-open-and-are-listed::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-a-card-item-names-its-element-2534-2628-2417-adds-the-cards-code-to-an-element-the-7bfadba9::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-a-card-item-names-its-element-2534-2628-2417-refuses-what-an-item-cant-say-of-its-9aba99fc::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-a-card-item-names-its-element-2534-2628-2417-says-when-a-card-the-plan-names-is-b8dc13fd::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-a-decision-stays-in-the-range-of-its-as-built-record-2675-refuses-it-when-the-runs-eb71a7c7::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-one-set-of-rules-for-every-decision-2660-applies-the-calls-rejects-while-one-39e9de9a::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-one-set-of-rules-for-every-decision-2660-leaves-what-an-earlier-call-staged-alone-a08d9ae1::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-one-set-of-rules-for-every-decision-2660-refuses-an-item-that-lacks-a-required-b1de3699::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-one-set-of-rules-for-every-decision-2660-says-a-recorded-decision-is-recorded-what-7bfcef02::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-rejecting-code-no-run-showed-2378-keeps-the-rule-for-a-symbol-a-landed-record-5dc814ee::tests::application.applicationcomponent.staging-area-manager",
+    "testing.testcasesketch.codebase-extract-rejecting-code-no-run-showed-2378-keeps-the-rule-for-a-symbol-a-landed-record-5dc814ee::tests::application.applicationfunction.clear-model-cache",
+    "testing.testcasesketch.codebase-extract-rejecting-code-no-run-showed-2378-keeps-the-rule-for-a-symbol-a-landed-record-5dc814ee::tests::application.applicationfunction.staging-area-manager-list",
+    "testing.testcasesketch.codebase-extract-rejecting-code-no-run-showed-2378-records-nothing-for-code-an-element-of-the-model-ac3c427c::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-rejecting-code-no-run-showed-2378-warns-when-the-file-does-not-have-the-symbol-a63c0ab4::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-compares-groups-on-the-cards-as-read-whatever-a-e61278a9::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-keeps-every-rule-when-one-call-swaps-two-kept-6d6ca30c::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-keeps-no-rule-that-lacks-an-attribute-when-it-79250cf8::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-leaves-a-card-open-when-the-item-that-names-it-is-b68e80b3::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-leaves-every-card-a-refused-item-names-open-22a91cc2::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-lets-a-kept-item-replace-the-kept-rule-of-its-c0c97bb5::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-lists-a-card-decided-as-none-in-what-was-recorded::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-refuses-a-second-item-for-a-card-a-card-items-own-4a8a23e7::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-refuses-a-second-item-with-a-name-the-call-used-2fe997f4::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-refuses-an-element-for-a-card-another-element-3ea41d77::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-replaces-a-kept-rule-when-another-already-says-2d6675d7::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-says-a-cleared-rejection-was-applied-when-every-2ac2ed67::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-says-a-kept-rule-stood-aside-when-the-item-that-03be20d7::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-says-the-rules-file-changed-when-a-kept-reject-b40aaef8::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-says-which-kept-rules-leave-a-card-open::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-stages-a-route-as-the-element-its-item-names-not-7c0f0af1::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-stages-no-update-for-a-held-item::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-stages-the-element-a-card-item-names-not-one-of-a-613e0616::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-writes-a-kept-item-that-matched-nothing-while-ade9477c::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-what-the-committed-record-says-became-of-the-ranges-files-2695-forgets-it-too-when-9951be85::tests::application.applicationcomponent.staging-area-manager",
+    "testing.testcasesketch.codebase-extract-what-the-committed-record-says-became-of-the-ranges-files-2695-forgets-it-too-when-9951be85::tests::application.applicationfunction.clear-model-cache",
+    "testing.testcasesketch.codebase-extract-what-the-committed-record-says-became-of-the-ranges-files-2695-forgets-it-too-when-9951be85::tests::application.applicationfunction.staging-area-manager-list",
+    "testing.testcasesketch.codebase-extract-what-the-committed-record-says-became-of-the-ranges-files-2695-forgets-it-too-when-9951be85::tests::application.applicationfunction.write-index-meta",
+    "testing.testcasesketch.codebase-extract-what-the-committed-record-says-became-of-the-ranges-files-2695-is-unknown-after-a-0ea18a00::tests::application.applicationcomponent.staging-area-manager",
+    "testing.testcasesketch.codebase-extract-what-the-committed-record-says-became-of-the-ranges-files-2695-is-unknown-after-a-0ea18a00::tests::application.applicationfunction.clear-model-cache",
+    "testing.testcasesketch.codebase-extract-what-the-committed-record-says-became-of-the-ranges-files-2695-is-unknown-after-a-0ea18a00::tests::application.applicationfunction.staging-area-manager-list",
+    "testing.testcasesketch.codebase-extract-what-the-committed-record-says-became-of-the-ranges-files-2695-is-unknown-after-a-0ea18a00::tests::application.applicationfunction.write-index-meta",
+    "testing.testcasesketch.codebase-extract-what-the-committed-record-says-became-of-the-ranges-files-2695-names-a-file-of-a-0ad3e360::tests::application.applicationcomponent.staging-area-manager",
+    "testing.testcasesketch.codebase-extract-what-the-committed-record-says-became-of-the-ranges-files-2695-names-a-file-of-a-0ad3e360::tests::application.applicationfunction.clear-model-cache",
+    "testing.testcasesketch.codebase-extract-what-the-committed-record-says-became-of-the-ranges-files-2695-names-a-file-of-a-0ad3e360::tests::application.applicationfunction.staging-area-manager-list",
+    "testing.testcasesketch.codebase-extract-what-the-committed-record-says-became-of-the-ranges-files-2695-names-a-file-of-a-0ad3e360::tests::application.applicationfunction.write-index-meta",
+    "testing.testcasesketch.codebase-extract-what-the-committed-record-says-became-of-the-ranges-files-2695-names-the-symbols-ddcd07e6::tests::application.applicationcomponent.staging-area-manager",
+    "testing.testcasesketch.codebase-extract-what-the-committed-record-says-became-of-the-ranges-files-2695-names-the-symbols-ddcd07e6::tests::application.applicationfunction.clear-model-cache",
+    "testing.testcasesketch.codebase-extract-what-the-committed-record-says-became-of-the-ranges-files-2695-names-the-symbols-ddcd07e6::tests::application.applicationfunction.staging-area-manager-list",
+    "testing.testcasesketch.codebase-extract-what-the-committed-record-says-became-of-the-ranges-files-2695-says-nothing-for-a-912be6a6::tests::application.applicationcomponent.staging-area-manager",
+    "testing.testcasesketch.codebase-extract-what-the-committed-record-says-became-of-the-ranges-files-2695-says-nothing-for-a-912be6a6::tests::application.applicationfunction.clear-model-cache",
+    "testing.testcasesketch.codebase-extract-what-the-committed-record-says-became-of-the-ranges-files-2695-says-nothing-for-a-912be6a6::tests::application.applicationfunction.staging-area-manager-list",
+    "testing.testcasesketch.codebase-extract-what-the-committed-record-says-became-of-the-ranges-files-2695-says-nothing-once-a-a1161936::tests::application.applicationcomponent.staging-area-manager",
+    "testing.testcasesketch.codebase-extract-what-the-committed-record-says-became-of-the-ranges-files-2695-says-nothing-once-a-a1161936::tests::application.applicationfunction.clear-model-cache",
+    "testing.testcasesketch.codebase-extract-what-the-committed-record-says-became-of-the-ranges-files-2695-says-nothing-once-a-a1161936::tests::application.applicationfunction.staging-area-manager-list",
+    "testing.testcasesketch.codebase-extract-what-the-committed-record-says-became-of-the-ranges-files-2695-stays-unknown-after-7b08d592::tests::application.applicationcomponent.staging-area-manager",
+    "testing.testcasesketch.codebase-extract-what-the-committed-record-says-became-of-the-ranges-files-2695-stays-unknown-after-7b08d592::tests::application.applicationfunction.clear-model-cache",
+    "testing.testcasesketch.codebase-extract-what-the-committed-record-says-became-of-the-ranges-files-2695-stays-unknown-after-7b08d592::tests::application.applicationfunction.staging-area-manager-list",
+    "testing.testcasesketch.each-decision-says-matched-decided-and-skipped-with-the-reason::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-what-a-record-says-became-of-its-ranges-1ead6dd8::tests::application.applicationfunction.model-index",
+    "testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-what-a-record-says-became-of-its-ranges-69bfb66c::tests::application.applicationfunction.model-index",
+    "testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-what-a-record-says-became-of-its-ranges-7a44f0ee::tests::application.applicationfunction.model-index",
+    "testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-what-a-record-says-became-of-its-ranges-bd6ebe49::tests::application.applicationfunction.model-index",
+    "testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-what-a-record-says-became-of-its-ranges-c8ea8157::tests::application.applicationfunction.model-index",
+    "testing.testcasesketch.project-rules-the-rules-file-reads-one-decision-kept-on-two-branches-as-one-rule-and-refuses-a-name-e3983835::tests::application.applicationfunction.project-rules-path",
+    "testing.testcasesketch.project-status-in-a-git-repository-after-an-as-built-landing-a-verified-landed-plan-reconciles-the-277bef22::tests::application.applicationfunction.clear-model-cache",
+    "testing.testcasesketch.project-status-in-a-git-repository-after-an-as-built-landing-a-verified-landed-plan-reconciles-the-dba4e8dc::tests::application.applicationfunction.clear-model-cache"
+  ],
+  "suggestedDeletes": []
+}
