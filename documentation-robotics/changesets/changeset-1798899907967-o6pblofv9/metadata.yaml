@@ -2,7 +2,8 @@ id: changeset-1798899907967-o6pblofv9
 name: extract-6bcbfc1..b50abfe
 description: "Verification record of plan 2528-commit-preview-and-unstage: previewing several changesets, naming the active one, and the shared unstage"
 created: 2027-01-02T14:25:08.089Z
-status: staged
+modified: 2027-01-02T16:02:30.396Z
+status: recorded
 baseSnapshot: v2:sha256:b0c530e6ea3c860f96b4945a536a18d3fe7b14d2e7e7328cd49e83f8b24188b9
 origin:
   kind: extract

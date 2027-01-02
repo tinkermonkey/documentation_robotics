@@ -1853,7 +1853,7 @@ application.applicationfunction.as-built-first-warning:
   type: applicationfunction
   layer_id: application
   name: asBuiltFirstWarning
-  description: The warning shown when an extraction (as-built) changeset is about to land while a plan is staged. Not raised for a reconcile or bootstrap (no plan to land first), and it names only staged plans, never verification or upgrade records (#2452).
+  description: The warning shown when an extraction (as-built) changeset is about to land while a plan is staged. Not raised for a reconcile or bootstrap (no plan to land first), and it names only staged plans, never verification or upgrade records (#2452), nor the plans the same call lands before it.
   source_reference:
     provenance: extracted
     locations:
@@ -1861,8 +1861,8 @@ application.applicationfunction.as-built-first-warning:
         symbol: asBuiltFirstWarning
   metadata:
     created_at: 2026-11-20T15:06:30.044Z
-    updated_at: 2026-12-23T03:03:01.771Z
-    version: 2
+    updated_at: 2027-01-02T16:02:17.146Z
+    version: 3
 application.applicationfunction.as-built-share:
   id: 3b0e1daf-ee30-4bac-b6e2-b7ff75047fd4
   path: application.applicationfunction.as-built-share
@@ -2144,7 +2144,7 @@ application.applicationfunction.assert-dependencies-in-order:
   type: applicationfunction
   layer_id: application
   name: assertDependenciesInOrder
-  description: Refuses a changeset_commit call that lands a changeset before a dependency, before anything lands.
+  description: Refuses a changeset_commit call, and the preview of several, that lands a changeset before a dependency, before anything lands.
   source_reference:
     provenance: extracted
     locations:
@@ -2152,8 +2152,8 @@ application.applicationfunction.assert-dependencies-in-order:
         symbol: assertDependenciesInOrder
   metadata:
     created_at: 2026-11-28T13:33:42.094Z
-    updated_at: 2026-11-28T13:33:42.094Z
-    version: 1
+    updated_at: 2027-01-02T16:02:17.146Z
+    version: 2
 application.applicationfunction.assert-farm-file-writable:
   id: 913f4581-38a0-4cb5-871f-a479a78d0f46
   path: application.applicationfunction.assert-farm-file-writable
@@ -30325,7 +30325,7 @@ application.applicationfunction.overlaps-for-landing:
   type: applicationfunction
   layer_id: application
   name: overlapsForLanding
-  description: How the changesets one changeset_commit call lands overlap each other, from the same comparison as changeset_overlaps. It reads what the base holds, so an element already landed orders nothing (#2338).
+  description: How the changesets one changeset_commit call lands, or one preview of several asks about, overlap each other, from the same comparison as changeset_overlaps. It reads what the base holds, so an element already landed orders nothing (#2338).
   source_reference:
     provenance: extracted
     locations:
@@ -30333,8 +30333,8 @@ application.applicationfunction.overlaps-for-landing:
         symbol: overlapsForLanding
   metadata:
     created_at: 2026-11-28T13:33:42.094Z
-    updated_at: 2026-12-29T04:48:48.789Z
-    version: 2
+    updated_at: 2027-01-02T16:02:17.137Z
+    version: 3
 application.applicationfunction.overrode-none-note:
   id: 4d9cbf69-ac32-4ca9-9966-7bb5442b7b50
   path: application.applicationfunction.overrode-none-note
@@ -36037,6 +36037,23 @@ application.applicationfunction.registry-dir:
     created_at: 2026-12-13T14:02:34.388Z
     updated_at: 2026-12-13T14:02:34.388Z
     version: 1
+application.applicationfunction.rehearse-landings:
+  id: 0f6c8603-dc35-4b62-b76d-acf379cb7fae
+  path: application.applicationfunction.rehearse-landings
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: rehearse-landings
+  description: "The preview of several changesets (#2686): copies to a throwaway folder what a landing reads (the model and the changesets, without locks, half-written files or folders, or the base snapshots of finished changesets that aren't to land), and lands each there in the order given with the real landing, so the answer says what each would write, what the base and the earlier ones overlap, and why one would be refused. The copy is taken under the project's write lock and between the writes of this process: one that begins meanwhile (the viewer's Apply or Discard, which don't take the lock) has it taken again, and after three tries it is refused. Writes of another process are not waited for. Checks that read git are made on the project itself. Nothing in the project is written. The copy is removed when the preview answers, is refused or fails; a server stopped midway leaves it, and a later preview removes it once it is an hour old and its process has ended. A changeset-only session can't write the copy: it is refused, with the preview of each alone run to print its call, or why there is none."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/changeset-preview-several.ts
+        symbol: previewSeveral
+  metadata:
+    created_at: 2027-01-02T13:34:11.071Z
+    updated_at: 2027-01-02T13:34:11.071Z
+    version: 1
 application.applicationfunction.rehearse-model-upgrade:
   id: 16c83269-60c0-4e1d-b03c-a03a029e689b
   path: application.applicationfunction.rehearse-model-upgrade
@@ -37612,7 +37629,7 @@ application.applicationfunction.requested-names:
   type: applicationfunction
   layer_id: application
   name: requested-names
-  description: The changeset names a changeset_commit call asks to land (changeset and changesets), in order, each once.
+  description: The changeset names a changeset_commit or changeset_commit_preview call gives (changeset and changesets), in order, each once.
   source_reference:
     provenance: manual
     locations:
@@ -37620,8 +37637,8 @@ application.applicationfunction.requested-names:
         symbol: requestedNames
   metadata:
     created_at: 2026-11-27T17:11:09.892Z
-    updated_at: 2026-11-27T17:11:09.892Z
-    version: 1
+    updated_at: 2027-01-02T16:02:17.146Z
+    version: 2
 application.applicationfunction.require-fresh-index:
   id: 4e57f5ff-232a-499a-9116-b3270f987849
   path: application.applicationfunction.require-fresh-index
@@ -45516,7 +45533,7 @@ application.applicationfunction.still-left-behind:
   type: applicationfunction
   layer_id: application
   name: stillLeftBehind
-  description: "For a call that lands several changesets: of what was found before one landed, what still holds once every landing of the call is in the model, each element said once, by the later landing."
+  description: "For a call that lands several changesets, or the preview of one: of what was found before one landed, what still holds once every landing of the call is in the model, each element said once, by the later landing."
   source_reference:
     provenance: manual
     locations:
@@ -45524,8 +45541,8 @@ application.applicationfunction.still-left-behind:
         symbol: stillLeftBehind
   metadata:
     created_at: 2026-12-28T23:47:15.575Z
-    updated_at: 2026-12-28T23:47:15.575Z
-    version: 1
+    updated_at: 2027-01-02T16:02:17.146Z
+    version: 2
 application.applicationfunction.stop-child-process:
   id: 27886a00-a6cd-496c-b592-9a2468fc0e84
   path: application.applicationfunction.stop-child-process
@@ -48206,6 +48223,23 @@ application.applicationfunction.unsorted-layer-files:
   metadata:
     created_at: 2026-12-15T17:39:27.545Z
     updated_at: 2026-12-15T17:39:27.545Z
+    version: 1
+application.applicationfunction.unstage-changes:
+  id: 0afefcd5-8e19-48fe-a174-1bf53196c60c
+  path: application.applicationfunction.unstage-changes
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: unstage-changes
+  description: "The one selection of what an unstage takes out of a staged changeset and what it says about it (#2899): an element's changes with the links that go with them, or the link changes at two ends or one, made in one write. changeset_unstage, dr changeset unstage and dr changeset discard of one element use it."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/changeset-unstage.ts
+        symbol: unstageChanges
+  metadata:
+    created_at: 2027-01-02T13:34:11.071Z
+    updated_at: 2027-01-02T13:34:11.071Z
     version: 1
 application.applicationfunction.unstaged-element-add:
   id: 3aff539d-e258-4383-afec-9862b5f4961a

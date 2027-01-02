@@ -2,7 +2,8 @@ id: changeset-1798903809420-fndu9uca8
 name: extract-b7b6c03..9a53884
 description: As-built record of previewing several plans and the shared unstage, after the review's fixes (verifies 2528-commit-preview-and-unstage).
 created: 2027-01-02T15:30:09.577Z
-status: staged
+modified: 2027-01-02T16:02:30.410Z
+status: recorded
 baseSnapshot: v2:sha256:204463da92b2f9d7ecd98550045e0678d960af90f59b97096eecc17b90791188
 origin:
   kind: extract

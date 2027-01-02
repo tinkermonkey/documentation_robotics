@@ -25925,6 +25925,60 @@ testing.testcasesketch.changeset-commit-every-file-dr-writes-in-a-landing-ends-w
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
     version: 1
+testing.testcasesketch.changeset-commit-given-no-changeset-2528-for-an-active-record-which-never-lands-prints-the-call-94042798:
+  id: 57c91635-10ca-4700-96f9-e22109f5d71c
+  path: testing.testcasesketch.changeset-commit-given-no-changeset-2528-for-an-active-record-which-never-lands-prints-the-call-94042798
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_commit given no changeset (#2528) > for an active record, which never lands, prints the call that lands its plan
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-preview-several.test.ts
+        symbol: changeset_commit given no changeset (#2528) > for an active record, which never lands, prints the call that lands its plan
+  metadata:
+    created_at: 2027-01-02T14:28:34.894Z
+    updated_at: 2027-01-02T14:28:34.894Z
+    version: 1
+testing.testcasesketch.changeset-commit-given-no-changeset-2528-names-the-active-one-and-the-call-that-lands-it-with-the-5e8fca86:
+  id: 3ee07bfc-ab6f-468a-8ae4-dd13167bbaaf
+  path: testing.testcasesketch.changeset-commit-given-no-changeset-2528-names-the-active-one-and-the-call-that-lands-it-with-the-5e8fca86
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_commit given no changeset (#2528) > names the active one and the call that lands it, with the arguments given, and lands nothing
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-preview-several.test.ts
+        symbol: changeset_commit given no changeset (#2528) > names the active one and the call that lands it, with the arguments given, and lands nothing
+  metadata:
+    created_at: 2027-01-02T14:28:34.894Z
+    updated_at: 2027-01-02T14:28:34.894Z
+    version: 1
+testing.testcasesketch.changeset-commit-given-no-changeset-2528-says-when-none-is-active:
+  id: 1b3ce9ba-d6b8-47ff-8915-4e0c788e41fe
+  path: testing.testcasesketch.changeset-commit-given-no-changeset-2528-says-when-none-is-active
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_commit given no changeset (#2528) > says when none is active
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-preview-several.test.ts
+        symbol: changeset_commit given no changeset (#2528) > says when none is active
+  metadata:
+    created_at: 2027-01-02T14:28:34.894Z
+    updated_at: 2027-01-02T14:28:34.894Z
+    version: 1
 testing.testcasesketch.changeset-commit-names-the-landing-record-and-the-kept-as-built-changeset-so-committing-the-list-cf271319:
   id: b7639c77-11f6-4850-80f9-3bf5d5d00448
   path: testing.testcasesketch.changeset-commit-names-the-landing-record-and-the-kept-as-built-changeset-so-committing-the-list-cf271319
@@ -26284,6 +26338,150 @@ testing.testcasesketch.changeset-commit-preview-and-changeset-show-default-to-th
   metadata:
     created_at: 2026-12-23T11:28:25.480Z
     updated_at: 2026-12-23T11:28:25.480Z
+    version: 1
+testing.testcasesketch.changeset-commit-preview-of-several-changesets-2686-follows-a-linked-model-folder-and-leaves-the-13f95c32:
+  id: adc5c06b-cfcd-496c-be17-a72b048c6678
+  path: testing.testcasesketch.changeset-commit-preview-of-several-changesets-2686-follows-a-linked-model-folder-and-leaves-the-13f95c32
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_commit_preview of several changesets (#2686) > follows a linked model folder, and leaves the folder it points to alone
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-preview-several.test.ts
+        symbol: changeset_commit_preview of several changesets (#2686) > follows a linked model folder, and leaves the folder it points to alone
+  metadata:
+    created_at: 2027-01-02T14:28:34.894Z
+    updated_at: 2027-01-02T14:28:34.894Z
+    version: 1
+testing.testcasesketch.changeset-commit-preview-of-several-changesets-2686-lands-them-on-a-copy-with-on-conflict-keep-base-9d7ba107:
+  id: e722dd90-5501-4780-9e5a-23433fb2b5d2
+  path: testing.testcasesketch.changeset-commit-preview-of-several-changesets-2686-lands-them-on-a-copy-with-on-conflict-keep-base-9d7ba107
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_commit_preview of several changesets (#2686) > lands them on a copy with onConflict keep-base as the landing does
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-preview-several.test.ts
+        symbol: changeset_commit_preview of several changesets (#2686) > lands them on a copy with onConflict keep-base as the landing does
+  metadata:
+    created_at: 2027-01-02T14:28:34.894Z
+    updated_at: 2027-01-02T14:28:34.894Z
+    version: 1
+testing.testcasesketch.changeset-commit-preview-of-several-changesets-2686-names-a-sketch-no-target-composes-only-when-no-3dfb306d:
+  id: af54e8ce-e521-49bd-8773-26b55d76b04b
+  path: testing.testcasesketch.changeset-commit-preview-of-several-changesets-2686-names-a-sketch-no-target-composes-only-when-no-3dfb306d
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_commit_preview of several changesets (#2686) > names a sketch no target composes only when no later plan of the list composes it, as the landing does
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-preview-several.test.ts
+        symbol: changeset_commit_preview of several changesets (#2686) > names a sketch no target composes only when no later plan of the list composes it, as the landing does
+  metadata:
+    created_at: 2027-01-02T14:28:34.894Z
+    updated_at: 2027-01-02T14:28:34.894Z
+    version: 1
+testing.testcasesketch.changeset-commit-preview-of-several-changesets-2686-refuses-as-the-landing-does-when-the-first-of-b6a0f572:
+  id: 7d593633-db6d-4f04-9c56-ccd71af4974f
+  path: testing.testcasesketch.changeset-commit-preview-of-several-changesets-2686-refuses-as-the-landing-does-when-the-first-of-b6a0f572
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_commit_preview of several changesets (#2686) > refuses as the landing does when the first of the list can't land
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-preview-several.test.ts
+        symbol: changeset_commit_preview of several changesets (#2686) > refuses as the landing does when the first of the list can't land
+  metadata:
+    created_at: 2027-01-02T14:28:34.894Z
+    updated_at: 2027-01-02T14:28:34.894Z
+    version: 1
+testing.testcasesketch.changeset-commit-preview-of-several-changesets-2686-says-of-each-what-landing-the-same-list-then-878f1f13:
+  id: e28cd813-4c60-4d8b-b483-a0530fa762e4
+  path: testing.testcasesketch.changeset-commit-preview-of-several-changesets-2686-says-of-each-what-landing-the-same-list-then-878f1f13
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_commit_preview of several changesets (#2686) > says of each what landing the same list then does, and writes nothing
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-preview-several.test.ts
+        symbol: changeset_commit_preview of several changesets (#2686) > says of each what landing the same list then does, and writes nothing
+  metadata:
+    created_at: 2027-01-02T14:28:34.894Z
+    updated_at: 2027-01-02T14:28:34.894Z
+    version: 1
+testing.testcasesketch.changeset-commit-preview-of-several-changesets-2686-stops-where-the-landing-stops-with-its-words-ccc43d85:
+  id: e5df5fc0-1494-4749-adeb-fbb46bdfeebc
+  path: testing.testcasesketch.changeset-commit-preview-of-several-changesets-2686-stops-where-the-landing-stops-with-its-words-ccc43d85
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_commit_preview of several changesets (#2686) > stops where the landing stops, with its words, when a later plan can't land after an earlier one
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-preview-several.test.ts
+        symbol: changeset_commit_preview of several changesets (#2686) > stops where the landing stops, with its words, when a later plan can't land after an earlier one
+  metadata:
+    created_at: 2027-01-02T14:28:34.894Z
+    updated_at: 2027-01-02T14:28:34.894Z
+    version: 1
+testing.testcasesketch.changeset-commit-preview-of-several-changesets-2686-takes-one-name-in-changesets-as-changeset-does-095b0721:
+  id: 70399853-989f-4df4-92c7-634348b2a97f
+  path: testing.testcasesketch.changeset-commit-preview-of-several-changesets-2686-takes-one-name-in-changesets-as-changeset-does-095b0721
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_commit_preview of several changesets (#2686) > takes one name in changesets as changeset does, and no part of several
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-preview-several.test.ts
+        symbol: changeset_commit_preview of several changesets (#2686) > takes one name in changesets as changeset does, and no part of several
+  metadata:
+    created_at: 2027-01-02T14:28:34.894Z
+    updated_at: 2027-01-02T14:28:34.894Z
+    version: 1
+testing.testcasesketch.changeset-commit-preview-of-several-changesets-2686-validates-them-together-a-link-to-what-an-c5437420:
+  id: 998e6481-c8ad-4e7e-8289-320c793c1a8d
+  path: testing.testcasesketch.changeset-commit-preview-of-several-changesets-2686-validates-them-together-a-link-to-what-an-c5437420
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "changeset_commit_preview of several changesets (#2686) > validates them together: a link to what an earlier plan deletes"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-preview-several.test.ts
+        symbol: "changeset_commit_preview of several changesets (#2686) > validates them together: a link to what an earlier plan deletes"
+  metadata:
+    created_at: 2027-01-02T14:28:34.894Z
+    updated_at: 2027-01-02T14:28:34.894Z
     version: 1
 testing.testcasesketch.changeset-commit-preview-on-a-process-whose-installed-cli-changed-2181-answers-for-a-part-of-the-bfc13698:
   id: 6b4580fb-af7c-4135-8af8-0361dc58ceb9
@@ -51737,6 +51935,150 @@ testing.testcasesketch.dr-changeset-show-and-the-changeset-read-commands-counts-
   metadata:
     created_at: 2026-12-28T20:47:44.251Z
     updated_at: 2026-12-28T20:47:44.251Z
+    version: 1
+testing.testcasesketch.dr-changeset-unstage-and-discard-of-a-link-that-only-follows-from-a-delete-name-keeps-it-and-says-3f4fa61d:
+  id: 3fb16f19-34fd-4eb8-b694-feaaa587aa15
+  path: testing.testcasesketch.dr-changeset-unstage-and-discard-of-a-link-that-only-follows-from-a-delete-name-keeps-it-and-says-3f4fa61d
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr changeset unstage and discard of a link that only follows from a delete > ${name} keeps it, and says what to unstage
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/one-id-two-elements.test.ts
+        symbol: dr changeset unstage and discard of a link that only follows from a delete > ${name} keeps it, and says what to unstage
+  metadata:
+    created_at: 2027-01-02T14:28:34.895Z
+    updated_at: 2027-01-02T14:28:34.895Z
+    version: 1
+testing.testcasesketch.dr-changeset-unstage-takes-what-changeset-unstage-takes-2899-a-link-at-an-id-a-rename-has-given-to-c9d4cb3e:
+  id: 74744997-f6af-4e4e-83da-a58f534a753e
+  path: testing.testcasesketch.dr-changeset-unstage-takes-what-changeset-unstage-takes-2899-a-link-at-an-id-a-rename-has-given-to-c9d4cb3e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "dr changeset unstage takes what changeset_unstage takes (#2899) > a link at an id a rename has given to another element: only the change made to the link there now"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/unstage-command-and-tool.test.ts
+        symbol: "dr changeset unstage takes what changeset_unstage takes (#2899) > a link at an id a rename has given to another element: only the change made to the link there now"
+  metadata:
+    created_at: 2027-01-02T14:28:34.895Z
+    updated_at: 2027-01-02T14:28:34.895Z
+    version: 1
+testing.testcasesketch.dr-changeset-unstage-takes-what-changeset-unstage-takes-2899-an-added-element-with-the-links-that-a75d114e:
+  id: 45781f44-7d54-42e7-b263-56cb1d543e41
+  path: testing.testcasesketch.dr-changeset-unstage-takes-what-changeset-unstage-takes-2899-an-added-element-with-the-links-that-a75d114e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr changeset unstage takes what changeset_unstage takes (#2899) > an added element, with the links that would dangle
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/unstage-command-and-tool.test.ts
+        symbol: dr changeset unstage takes what changeset_unstage takes (#2899) > an added element, with the links that would dangle
+  metadata:
+    created_at: 2027-01-02T14:28:34.895Z
+    updated_at: 2027-01-02T14:28:34.895Z
+    version: 1
+testing.testcasesketch.dr-changeset-unstage-takes-what-changeset-unstage-takes-2899-both-halves-of-a-rename-named-in-one-5b3d69d4:
+  id: 2b3e24d3-ef5f-4df9-922b-7b66b56e6d7f
+  path: testing.testcasesketch.dr-changeset-unstage-takes-what-changeset-unstage-takes-2899-both-halves-of-a-rename-named-in-one-5b3d69d4
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "dr changeset unstage takes what changeset_unstage takes (#2899) > both halves of a rename named in one call, as changes: [...] does"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/unstage-command-and-tool.test.ts
+        symbol: "dr changeset unstage takes what changeset_unstage takes (#2899) > both halves of a rename named in one call, as changes: [...] does"
+  metadata:
+    created_at: 2027-01-02T14:28:34.895Z
+    updated_at: 2027-01-02T14:28:34.895Z
+    version: 1
+testing.testcasesketch.dr-changeset-unstage-takes-what-changeset-unstage-takes-2899-dr-changeset-discard-of-one-element-is-27302022:
+  id: aa4798e5-3bd2-4e85-8f73-e9c7c59b57f7
+  path: testing.testcasesketch.dr-changeset-unstage-takes-what-changeset-unstage-takes-2899-dr-changeset-discard-of-one-element-is-27302022
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr changeset unstage takes what changeset_unstage takes (#2899) > dr changeset discard of one element is the same unstage
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/unstage-command-and-tool.test.ts
+        symbol: dr changeset unstage takes what changeset_unstage takes (#2899) > dr changeset discard of one element is the same unstage
+  metadata:
+    created_at: 2027-01-02T14:28:34.895Z
+    updated_at: 2027-01-02T14:28:34.895Z
+    version: 1
+testing.testcasesketch.dr-changeset-unstage-takes-what-changeset-unstage-takes-2899-of-several-keys-says-it-unstaged-only-707c0db8:
+  id: 9ca23e86-0990-40df-bc6f-2a25c15b2a4f
+  path: testing.testcasesketch.dr-changeset-unstage-takes-what-changeset-unstage-takes-2899-of-several-keys-says-it-unstaged-only-707c0db8
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr changeset unstage takes what changeset_unstage takes (#2899) > of several keys, says it unstaged only those that had something staged
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/unstage-command-and-tool.test.ts
+        symbol: dr changeset unstage takes what changeset_unstage takes (#2899) > of several keys, says it unstaged only those that had something staged
+  metadata:
+    created_at: 2027-01-02T15:33:50.078Z
+    updated_at: 2027-01-02T15:33:50.078Z
+    version: 1
+testing.testcasesketch.dr-changeset-unstage-takes-what-changeset-unstage-takes-2899-one-half-of-a-rename-naming-the-0c25bfe8:
+  id: 210da92d-fedd-419d-829e-0a66d1e8252a
+  path: testing.testcasesketch.dr-changeset-unstage-takes-what-changeset-unstage-takes-2899-one-half-of-a-rename-naming-the-0c25bfe8
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr changeset unstage takes what changeset_unstage takes (#2899) > one half of a rename, naming the command that takes the whole rename back, which does
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/unstage-command-and-tool.test.ts
+        symbol: dr changeset unstage takes what changeset_unstage takes (#2899) > one half of a rename, naming the command that takes the whole rename back, which does
+  metadata:
+    created_at: 2027-01-02T14:28:34.895Z
+    updated_at: 2027-01-02T14:28:34.895Z
+    version: 1
+testing.testcasesketch.dr-changeset-unstage-takes-what-changeset-unstage-takes-2899-says-there-is-nothing-staged-as-the-7051e000:
+  id: cb4fec64-9bd7-4bb9-8583-c6443d9c89b7
+  path: testing.testcasesketch.dr-changeset-unstage-takes-what-changeset-unstage-takes-2899-says-there-is-nothing-staged-as-the-7051e000
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr changeset unstage takes what changeset_unstage takes (#2899) > says there is nothing staged as the tool does
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/unstage-command-and-tool.test.ts
+        symbol: dr changeset unstage takes what changeset_unstage takes (#2899) > says there is nothing staged as the tool does
+  metadata:
+    created_at: 2027-01-02T14:28:34.895Z
+    updated_at: 2027-01-02T14:28:34.895Z
     version: 1
 testing.testcasesketch.dr-changeset-verify-adopt-source-references-the-clis-changeset-adopt-source-references-copies-a-c071638e:
   id: 4c1ad502-5b91-41bf-9d3e-ca9c7c533eb7
@@ -104748,6 +105090,240 @@ testing.testcasesketch.the-conformance-check-fails-a-technology-line-taken-from-
   metadata:
     created_at: 2026-12-03T19:22:58.804Z
     updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.the-copy-the-preview-of-several-rehearses-on-2686-asks-of-the-model-the-earlier-ones-leave-whether-5fbce58f:
+  id: 81ea2cc0-51d2-42e7-a69b-9dd0e682b902
+  path: testing.testcasesketch.the-copy-the-preview-of-several-rehearses-on-2686-asks-of-the-model-the-earlier-ones-leave-whether-5fbce58f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the copy the preview of several rehearses on (#2686) > asks of the model the earlier ones leave whether a landed plan is in the base, as the landing does
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-preview-several.test.ts
+        symbol: the copy the preview of several rehearses on (#2686) > asks of the model the earlier ones leave whether a landed plan is in the base, as the landing does
+  metadata:
+    created_at: 2027-01-02T15:33:50.077Z
+    updated_at: 2027-01-02T15:33:50.077Z
+    version: 1
+testing.testcasesketch.the-copy-the-preview-of-several-rehearses-on-2686-follows-the-single-preview-in-a-changeset-only-afe4f46b:
+  id: 532f2ac6-1e12-48b3-999e-ed68ed875e57
+  path: testing.testcasesketch.the-copy-the-preview-of-several-rehearses-on-2686-follows-the-single-preview-in-a-changeset-only-afe4f46b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the copy the preview of several rehearses on (#2686) > follows the single preview, in a changeset-only session, for what was discarded and what has landed
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-preview-several.test.ts
+        symbol: the copy the preview of several rehearses on (#2686) > follows the single preview, in a changeset-only session, for what was discarded and what has landed
+  metadata:
+    created_at: 2027-01-02T15:33:50.077Z
+    updated_at: 2027-01-02T15:33:50.077Z
+    version: 1
+testing.testcasesketch.the-copy-the-preview-of-several-rehearses-on-2686-for-one-that-builds-on-a-plan-that-hasnt-landed-9b619b4b:
+  id: 01124a31-2c30-461f-8f1b-a730da1519de
+  path: testing.testcasesketch.the-copy-the-preview-of-several-rehearses-on-2686-for-one-that-builds-on-a-plan-that-hasnt-landed-9b619b4b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the copy the preview of several rehearses on (#2686) > for one that builds on a plan that hasn't landed, prints no preview call, which would be refused
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-preview-several.test.ts
+        symbol: the copy the preview of several rehearses on (#2686) > for one that builds on a plan that hasn't landed, prints no preview call, which would be refused
+  metadata:
+    created_at: 2027-01-02T15:33:50.078Z
+    updated_at: 2027-01-02T15:33:50.078Z
+    version: 1
+testing.testcasesketch.the-copy-the-preview-of-several-rehearses-on-2686-holds-a-dependency-that-has-landed-whole-and-says-9a9206b2:
+  id: dbedb201-b16a-454d-83f7-8d897acc3c80
+  path: testing.testcasesketch.the-copy-the-preview-of-several-rehearses-on-2686-holds-a-dependency-that-has-landed-whole-and-says-9a9206b2
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the copy the preview of several rehearses on (#2686) > holds a dependency that has landed, whole, and says nothing of other staged changesets
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-preview-several.test.ts
+        symbol: the copy the preview of several rehearses on (#2686) > holds a dependency that has landed, whole, and says nothing of other staged changesets
+  metadata:
+    created_at: 2027-01-02T15:33:50.078Z
+    updated_at: 2027-01-02T15:33:50.078Z
+    version: 1
+testing.testcasesketch.the-copy-the-preview-of-several-rehearses-on-2686-is-refused-in-a-changeset-only-session-which-cant-041c828e:
+  id: cdd24f80-23bf-4458-8842-d53a1eb6d91d
+  path: testing.testcasesketch.the-copy-the-preview-of-several-rehearses-on-2686-is-refused-in-a-changeset-only-session-which-cant-041c828e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the copy the preview of several rehearses on (#2686) > is refused in a changeset-only session, which can't write the copy, with the calls that preview each
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-preview-several.test.ts
+        symbol: the copy the preview of several rehearses on (#2686) > is refused in a changeset-only session, which can't write the copy, with the calls that preview each
+  metadata:
+    created_at: 2027-01-02T15:33:50.078Z
+    updated_at: 2027-01-02T15:33:50.078Z
+    version: 1
+testing.testcasesketch.the-copy-the-preview-of-several-rehearses-on-2686-leaves-out-a-lock-a-crash-left-which-the-landing-753799ae:
+  id: d75e6fb4-751f-458a-bd0d-a724465bb8d4
+  path: testing.testcasesketch.the-copy-the-preview-of-several-rehearses-on-2686-leaves-out-a-lock-a-crash-left-which-the-landing-753799ae
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the copy the preview of several rehearses on (#2686) > leaves out a lock a crash left, which the landing clears
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-preview-several.test.ts
+        symbol: the copy the preview of several rehearses on (#2686) > leaves out a lock a crash left, which the landing clears
+  metadata:
+    created_at: 2027-01-02T15:33:50.078Z
+    updated_at: 2027-01-02T15:33:50.078Z
+    version: 1
+testing.testcasesketch.the-copy-the-preview-of-several-rehearses-on-2686-names-by-its-pattern-a-record-of-that-name-that-27737876:
+  id: 14c98dcf-6b7f-4ba6-9486-89a3fa3ecbfa
+  path: testing.testcasesketch.the-copy-the-preview-of-several-rehearses-on-2686-names-by-its-pattern-a-record-of-that-name-that-27737876
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the copy the preview of several rehearses on (#2686) > names by its pattern a record of that name that only an earlier plan of the list makes
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-preview-several.test.ts
+        symbol: the copy the preview of several rehearses on (#2686) > names by its pattern a record of that name that only an earlier plan of the list makes
+  metadata:
+    created_at: 2027-01-02T15:33:50.078Z
+    updated_at: 2027-01-02T15:33:50.078Z
+    version: 1
+testing.testcasesketch.the-copy-the-preview-of-several-rehearses-on-2686-prints-no-preview-call-in-a-changeset-only-9c2a1a4a:
+  id: e0af3a98-cbbe-4109-afff-b91e7f458aee
+  path: testing.testcasesketch.the-copy-the-preview-of-several-rehearses-on-2686-prints-no-preview-call-in-a-changeset-only-9c2a1a4a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the copy the preview of several rehearses on (#2686) > prints no preview call, in a changeset-only session, for a name that none would answer
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-preview-several.test.ts
+        symbol: the copy the preview of several rehearses on (#2686) > prints no preview call, in a changeset-only session, for a name that none would answer
+  metadata:
+    created_at: 2027-01-02T15:33:50.078Z
+    updated_at: 2027-01-02T15:33:50.078Z
+    version: 1
+testing.testcasesketch.the-copy-the-preview-of-several-rehearses-on-2686-removes-the-copy-when-it-cant-be-taken:
+  id: c7913464-742d-452a-bc55-7f40893b1a86
+  path: testing.testcasesketch.the-copy-the-preview-of-several-rehearses-on-2686-removes-the-copy-when-it-cant-be-taken
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the copy the preview of several rehearses on (#2686) > removes the copy when it can't be taken
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-preview-several.test.ts
+        symbol: the copy the preview of several rehearses on (#2686) > removes the copy when it can't be taken
+  metadata:
+    created_at: 2027-01-02T15:33:50.078Z
+    updated_at: 2027-01-02T15:33:50.078Z
+    version: 1
+testing.testcasesketch.the-copy-the-preview-of-several-rehearses-on-2686-removes-the-old-copy-of-a-server-that-ended-5d40f95a:
+  id: 370e9d73-c661-415b-bb23-710cedc83eab
+  path: testing.testcasesketch.the-copy-the-preview-of-several-rehearses-on-2686-removes-the-old-copy-of-a-server-that-ended-5d40f95a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the copy the preview of several rehearses on (#2686) > removes the old copy of a server that ended during a preview, and nothing else
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-preview-several.test.ts
+        symbol: the copy the preview of several rehearses on (#2686) > removes the old copy of a server that ended during a preview, and nothing else
+  metadata:
+    created_at: 2027-01-02T15:59:55.516Z
+    updated_at: 2027-01-02T15:59:55.516Z
+    version: 1
+testing.testcasesketch.the-copy-the-preview-of-several-rehearses-on-2686-says-as-the-landing-does-that-no-earlier-record-97eca3ce:
+  id: ebd8fbe8-5ec9-4c22-9be5-891847012736
+  path: testing.testcasesketch.the-copy-the-preview-of-several-rehearses-on-2686-says-as-the-landing-does-that-no-earlier-record-97eca3ce
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the copy the preview of several rehearses on (#2686) > says, as the landing does, that no earlier record goes while two changesets share the name
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-preview-several.test.ts
+        symbol: the copy the preview of several rehearses on (#2686) > says, as the landing does, that no earlier record goes while two changesets share the name
+  metadata:
+    created_at: 2027-01-02T15:33:50.078Z
+    updated_at: 2027-01-02T15:33:50.078Z
+    version: 1
+testing.testcasesketch.the-copy-the-preview-of-several-rehearses-on-2686-takes-the-copy-again-when-a-write-takes-a-file-31f33c45:
+  id: 45e817f5-fdde-48e7-9f5f-97e7d9b9f7be
+  path: testing.testcasesketch.the-copy-the-preview-of-several-rehearses-on-2686-takes-the-copy-again-when-a-write-takes-a-file-31f33c45
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the copy the preview of several rehearses on (#2686) > takes the copy again when a write takes a file from under it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-preview-several.test.ts
+        symbol: the copy the preview of several rehearses on (#2686) > takes the copy again when a write takes a file from under it
+  metadata:
+    created_at: 2027-01-02T15:33:50.078Z
+    updated_at: 2027-01-02T15:33:50.078Z
+    version: 1
+testing.testcasesketch.the-copy-the-preview-of-several-rehearses-on-2686-takes-the-copy-only-once-a-write-under-way-has-a854ebce:
+  id: fe54193d-6f95-4084-948a-170683b190c9
+  path: testing.testcasesketch.the-copy-the-preview-of-several-rehearses-on-2686-takes-the-copy-only-once-a-write-under-way-has-a854ebce
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the copy the preview of several rehearses on (#2686) > takes the copy only once a write under way has ended, the viewer's Apply among them
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-preview-several.test.ts
+        symbol: the copy the preview of several rehearses on (#2686) > takes the copy only once a write under way has ended, the viewer's Apply among them
+  metadata:
+    created_at: 2027-01-02T15:33:50.078Z
+    updated_at: 2027-01-02T15:33:50.078Z
     version: 1
 testing.testcasesketch.the-detail-argument-2148-detail-field-lists-a-tools-extra-levels-and-its-aliases-in-the-refusal:
   id: 96b05c64-21b6-4d95-904a-7ef1b22ed723
