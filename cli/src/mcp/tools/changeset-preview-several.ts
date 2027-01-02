@@ -127,17 +127,22 @@ async function aloneIn(changeset: string, args: PreviewSeveralArgs): Promise<str
   const answered = await changesetCommitPreviewHandler(call);
   if (!answered.isError) return `Call changeset_commit_preview ${JSON.stringify(call)}`;
   const { error } = JSON.parse(String((answered.content[0] as { text: string }).text)) as { error: string };
-  return `"${changeset}" can't be previewed here (review_open shows it to the user): ${error}`;
+  return `"${changeset}" can't be previewed here: ${error}`;
 }
 
 /** A changeset-only session can't write the model, the copy included: refused before anything is copied. */
 async function assertCanRehearse(names: string[], args: PreviewSeveralArgs): Promise<void> {
   if (!isChangesetOnly()) return;
+  // A model that can't be read is its own error, not this refusal.
+  await loadModel(args.rootPath);
+  const each: string[] = [];
+  // One at a time: each loads and validates the model.
+  for (const changeset of names) each.push(await aloneIn(changeset, args));
   throw new CLIError(
     "This session is changeset-only, and previewing several changesets means landing them on a copy of the model, which such a session can't do. " +
       "Preview each alone: that answer doesn't count the ones before it.",
     ErrorCategory.USER,
-    await Promise.all(names.map((changeset) => aloneIn(changeset, args)))
+    each
   );
 }
 
