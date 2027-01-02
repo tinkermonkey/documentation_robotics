@@ -1,0 +1,14 @@
+id: changeset-1798902841344-mgi3zvh3d
+name: 2948-two-elements-one-stored-id
+description: |-
+  Two elements of the base can have one stored id, where an entry was copied by hand in a model file. A plan that changes only a third element lands, and the links of the two stay as they are (#2948). Before, a rename or a delete of the third moved or dropped a link of one of the two without a word, and a link removal was refused.
+
+  **In scope:** what an element is known by while a plan's links are worked out: its stored id, or the dotted id it has where two of the base share the stored one (`data-model.objectschema.base-lookup`), and the functions that read links through it.
+
+  **Done when:** a plan that changes a third element lands right, one that touches one of the two is refused naming both and writes nothing, and generated orders with two such elements show no silent loss.
+created: 2027-01-02T15:14:01.510Z
+status: staged
+baseSnapshot: v2:sha256:204463da92b2f9d7ecd98550045e0678d960af90f59b97096eecc17b90791188
+origin:
+  kind: plan
+purpose: plan

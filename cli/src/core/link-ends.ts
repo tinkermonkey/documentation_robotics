@@ -12,7 +12,10 @@ import { asItLands, createdAt, isMovedAlready, landedId, movedFrom, movesNamed, 
 
 /** The element at one end of a staged link, as the plan had it. */
 export interface LinkEnd {
-  /** Its stored id. One its model file leaves out is made from the path (`path`, else the link's own end). */
+  /**
+   * Its stored id. One its model file leaves out is made from the path (`path`, else the link's own end). Where another
+   * element of the base had that too, its dotted id: one of the two is given another stored id before the plan lands (#2948).
+   */
   id: string;
   name: string;
   /** The dotted id it had when it had that stored id, where that is another than the link's end: the plan moves it. */
@@ -60,14 +63,21 @@ export const isOtherModels = (end: string): boolean => end.startsWith("@");
 
 type ElementRecord = Record<string, unknown>;
 
-/** An element where it is, known by its own stored id, whatever id it lands with there. */
+/** An element where it is, known by its own stored id (`BaseLookup.idOf`), whatever id it lands with there. */
 interface Held extends LinkEnd {
   /** The base's record, for one the plan didn't put there. */
   record?: ElementRecord;
 }
 
 /** The base's element by its dotted or its stored id. */
-type BaseLookup = (id: string) => ElementRecord | undefined;
+export interface BaseLookup {
+  (id: string): ElementRecord | undefined;
+  /**
+   * What an element is known by: its stored id. Where a model file was copied by hand, two elements of the base have one,
+   * and each is known by the dotted id it has there (`path`, else `at`): found by the stored id, one would have the other's links (#2948).
+   */
+  idOf(element: { id?: unknown; path?: unknown }, at: string): string;
+}
 
 /** Which element is at each dotted id: in the base, and as staged changes applied to it leave it. */
 export class ElementsById {
@@ -99,8 +109,8 @@ export class ElementsById {
   at(end: string): Held | undefined {
     const path = this.pathOf(end);
     // Named by its stored id, a link's end is that element wherever the changes put it. The landing names one that
-    // is nowhere any more by the path it had (`Layer.settleStoredIds`).
-    if (path !== end) return this.wherever(end)?.held ?? this.held.get(path) ?? undefined;
+    // is nowhere any more by the path it had (`Layer.settleStoredIds`). One that two have is the first's, as the layer reads it.
+    if (path !== end && this.base.idOf({ id: end }, path) === end) return this.wherever(end)?.held ?? this.held.get(path) ?? undefined;
     const held = this.held.get(path);
     return held === undefined ? this.inBase(path) : (held ?? undefined);
   }
@@ -115,7 +125,7 @@ export class ElementsById {
     for (const path of this.places.get(id) ?? []) return { path, held: this.held.get(path)! };
     const record = this.base(id);
     const path = record?.path as string | undefined;
-    return record?.id === id && path && !this.held.has(path) ? { path, held: this.inBase(path)! } : undefined;
+    return path && this.base.idOf(record!, path) === id && !this.held.has(path) ? { path, held: this.inBase(path)! } : undefined;
   }
 
   private put(path: string, held: Held | null): void {
@@ -143,14 +153,14 @@ export class ElementsById {
         if (!from?.id && !nameFitsId(path, name, now.name)) return;
         if (!from?.id) this.aliases.set(String(change.after.id), now.id);
         else if (now.id === landedId(from, path) || (now.name === name && !this.base(String(from.id)) && createdAt(now.record) === createdAt(from))) this.aliases.set(String(from.id), now.id);
-        else this.refusedAt.set(path, heldAt(from, path, name));
+        else this.refusedAt.set(path, this.moved(from, path, name));
         return;
       }
-      this.put(path, from?.id ? heldAt(from, path, name) : { id: String(change.after.id ?? path), name });
+      this.put(path, from?.id ? this.moved(from, path, name) : { id: String(change.after.id ?? path), name });
       return;
     }
     const taker = isMovedAlready(change, now?.record) ? undefined : takerOf(now?.record ? asItLands(change, now.record) : change);
-    if (taker) this.put(path, heldAt(taker, path, name));
+    if (taker) this.put(path, this.moved(taker, path, name));
     else if (now) {
       const landed = takerOf(change);
       if (landed && !this.base(String(landed.id))) this.aliases.set(String(landed.id), now.id);
@@ -160,12 +170,13 @@ export class ElementsById {
 
   private inBase(path: string): Held | undefined {
     const record = this.base(path);
-    return record ? { id: String(record.id), name: String(record.name ?? ""), record } : undefined;
+    return record ? { id: this.base.idOf(record, path), name: String(record.name ?? ""), record } : undefined;
   }
-}
 
-function heldAt(from: ElementRecord, path: string, name: string): Held {
-  return { id: String(from.id), name, ...(from.path && from.path !== path ? { path: String(from.path) } : {}) };
+  /** An element the plan moves to `path`. */
+  private moved(from: ElementRecord, path: string, name: string): Held {
+    return { id: this.base.idOf(from, path), name, ...(from.path && from.path !== path ? { path: String(from.path) } : {}) };
+  }
 }
 
 /** A model's layers, as the base or as the changesets a plan depends on leave them. */
@@ -179,11 +190,18 @@ interface BaseLayer {
   listElements?(): Array<{ id: string; path: string; name: string; semanticId?: string; toJSON(): unknown }>;
 }
 
-/** A layer's elements by each of their ids. The layer itself looks through all of them for one named by stored id. */
-function elementsOf(layer: BaseLayer): BaseLayer["getElement"] {
+/**
+ * A layer's elements by each of their ids. The layer itself looks through all of them for one named by stored id. The stored
+ * ids go into `seen`, and those seen before into `shared`.
+ */
+function elementsOf(layer: BaseLayer, seen: Set<string>, shared: Set<string>): BaseLayer["getElement"] {
   if (!layer.listElements) return (id) => layer.getElement(id);
   const byId = new Map<string, { toJSON(): unknown }>();
-  for (const element of layer.listElements()) for (const id of [element.path, element.id, element.semanticId]) if (id && !byId.has(id)) byId.set(id, element);
+  for (const element of layer.listElements()) {
+    for (const id of [element.path, element.id, element.semanticId]) if (id && !byId.has(id)) byId.set(id, element);
+    if (seen.has(element.id)) shared.add(element.id);
+    seen.add(element.id);
+  }
   return (id) => byId.get(id);
 }
 
@@ -198,12 +216,13 @@ export async function lookupFor(model: LayerSource, rows: Iterable<Row>, changes
   }
   const known = model.getLayerNames ? new Set(model.getLayerNames()) : undefined;
   const layers = new Map<string, BaseLayer["getElement"]>();
+  const [seen, shared] = [new Set<string>(), new Set<string>()];
   for (const name of names) {
     const layer = !known || known.has(name) ? await model.getBaseLayer(name) : undefined;
-    if (layer) layers.set(name, elementsOf(layer));
+    if (layer) layers.set(name, elementsOf(layer, seen, shared));
   }
   const found = new Map<string, ElementRecord | undefined>();
-  return (id) => {
+  const find = (id: string) => {
     if (!found.has(id)) {
       const own = layers.get(id.slice(0, Math.max(0, id.indexOf("."))));
       const element = own ? own(id) : [...layers.values()].map((elementIn) => elementIn(id)).find(Boolean);
@@ -211,6 +230,7 @@ export async function lookupFor(model: LayerSource, rows: Iterable<Row>, changes
     }
     return found.get(id);
   };
+  return Object.assign(find, { idOf: ({ id, path }: { id?: unknown; path?: unknown }, at: string) => (shared.has(String(id)) ? String(path ?? at) : String(id)) });
 }
 
 export const asEnd = (held: Held | undefined): LinkEnd | undefined => (held ? { id: held.id, name: held.name, ...(held.path ? { path: held.path } : {}) } : undefined);

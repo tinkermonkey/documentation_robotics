@@ -438,6 +438,9 @@ supposed to confirm it, and git already shows everything that changed.
   the element had is in `before` (in `after` for an add). An element whose model file gives no stored id has one made from its dotted id. The change a rename stages has the whole
   element, as the plan found it at its old id. So the landing never has to work out from names which element a change is of. It is refused, naming both, where the base can't say it: two
   elements of the base have one stored id, or a 0.25.0 dr landed a swap in the base and left the stored ids at the old places, and the element there has another name than the plan found.
+  Of two elements of the base with one stored id (an entry copied by hand), each is known by its dotted id: a plan that only changes other elements lands, and the links of the two stay as they
+  are (#2948). The refusal is for a plan that changes one of the two or a link of it, and it gives the `id` to put in the model file. A plan that moves or deletes both recorded one stored id for the
+  two, so it is refused once more after that: unstage those changes and stage them again.
 - An element can take the id of one the plan deletes: the plan deletes A and renames B to A's id (`model_update` with `newId`). On an update whose `before` is another
   element (their stored ids differ), the element at that id is replaced, and the one that takes the id lands whole. An element that is renamed, onto a taken id or a free one, keeps its own
   stored id (UUID) when it lands, so a later landing, and a plan that depends on this one, can tell which element the base has (it gets another while the model still holds it

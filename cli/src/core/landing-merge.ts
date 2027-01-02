@@ -648,7 +648,8 @@ function misplacedEdits(folded: ReadonlyArray<Staged>, baseElement: BaseElement,
   }
 
   for (const change of folded) {
-    const row = isLinkChange(change) ? rowOf(change) : undefined;
+    // A link that only goes along with another element stays with the one of the two it names.
+    const row = isLinkChange(change) && !change.implied ? rowOf(change) : undefined;
     for (const path of row ? [row.source, row.target] : []) isShared(change, path.split(".")[0], path, at(path.split(".")[0], path), `changes a link of ${path}`);
   }
 
