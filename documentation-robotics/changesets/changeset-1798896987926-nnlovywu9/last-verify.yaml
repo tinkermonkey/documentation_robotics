@@ -1,0 +1,34 @@
+version: 1
+against:
+  kind: changeset
+  id: changeset-1798900858342-olpgoi6cr
+  name: extract-6bcbfc1..7b98085
+at: 2027-01-02T14:45:13.317Z
+commit: 7b9808527b13e4ef4f07dd062a1dedd2fe6bc783
+judged:
+  - 01db7de584
+  - 0ac186ca36
+  - 0af3589281
+  - 3cfe25cf95
+  - 40a3c81527
+  - 40d8340eab
+  - 41c45f4374
+  - 4aee786155
+  - 68cb28ae97
+  - 71051e6e9c
+  - 73b1c35733
+  - a1327f1e03
+  - b0f151f824
+  - b7bdcae213
+  - c113b9765b
+  - caa9aab329
+  - cbc53a6a03
+  - db5a772413
+  - dd7426de4b
+  - e026abd722
+  - e0d709d891
+  - e2ea40ef21
+  - ea42fb7d70
+built: 4
+missing: 0
+unverifiable: 19

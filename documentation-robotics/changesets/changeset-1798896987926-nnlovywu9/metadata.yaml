@@ -1,0 +1,18 @@
+id: changeset-1798896987926-nnlovywu9
+name: overlaps-say-what-landings-do
+description: |-
+  Make what `changeset_overlaps` says about two staged changesets, and the order it suggests, match what landing them does ([#2855](https://github.com/tinkermonkey/documentation_robotics/issues/2855), [#2783](https://github.com/tinkermonkey/documentation_robotics/issues/2783)).
+
+  **In scope:** `application.applicationfunction.compute-changeset-overlaps` only. Landing behaviour does not change.
+
+  - A plan that gives an element's id to another element (a rename onto it, a delete and add) is named when another plan deletes or edits that id: both elements are named, and the order that works is suggested.
+  - A link a replacement drops is never "nothing to do"; where the order decides whether another plan's link survives, the answer says so.
+  - The text for update, delete and add again matches what the second landing does.
+
+  **Done when:** tests land the changesets in the suggested order and in the other one, and what happens is what the answer said.
+created: 2027-01-02T13:36:28.033Z
+status: staged
+baseSnapshot: v2:sha256:b0c530e6ea3c860f96b4945a536a18d3fe7b14d2e7e7328cd49e83f8b24188b9
+origin:
+  kind: plan
+purpose: plan

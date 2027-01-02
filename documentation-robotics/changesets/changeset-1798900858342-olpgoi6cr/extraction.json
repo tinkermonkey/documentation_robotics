@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798900858342-olpgoi6cr",
+  "changesetName": "extract-6bcbfc1..7b98085",
+  "gitHead": "7b9808527b13e4ef4f07dd062a1dedd2fe6bc783",
+  "since": "origin/main",
+  "base": "6bcbfc125fb9966410ae158d1055570655e1607b",
+  "layers": null,
+  "writtenAt": "2027-01-02T14:41:11.350Z",
+  "staged": [
+    {
+      "id": "testing.testcasesketch.overlaps-a-delete-and-a-plan-that-adds-the-element-again",
+      "file": "cli/tests/unit/mcp/changeset-overlaps-landings.test.ts",
+      "symbol": "a delete and a plan that adds the element again (#2855)",
+      "name": "Overlaps a delete and a plan that adds the element again",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.overlaps-a-delete-of-an-element-whose-id-another-plan-gives-away",
+      "file": "cli/tests/unit/mcp/changeset-overlaps-landings.test.ts",
+      "symbol": "a delete of an element whose id another plan gives away (#2855)",
+      "name": "Overlaps a delete of an element whose id another plan gives away",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.overlaps-a-link-on-an-element-a-replacement-removes",
+      "file": "cli/tests/unit/mcp/changeset-overlaps-landings.test.ts",
+      "symbol": "a link on an element another plan takes away (#2783)",
+      "name": "Overlaps a link on an element a replacement removes",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.overlaps-update-delete-and-add-again-against-an-update",
+      "file": "cli/tests/unit/mcp/changeset-overlaps-landings.test.ts",
+      "symbol": "an update, then delete and add again, against an update (#2783)",
+      "name": "Overlaps update delete and add again against an update",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [],
+  "suggestedDeletes": []
+}
