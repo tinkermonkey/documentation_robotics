@@ -414,6 +414,31 @@ describe("the copy the preview of several rehearses on (#2686)", () => {
     }
   });
 
+  it("follows the single preview, in a changeset-only session, for what was discarded and what has landed", async () => {
+    await plan("gone", () => add("one"));
+    await plan("parent", () => add("two"));
+    await w.ok("changeset_create", { name: "child", description: "child", dependsOn: ["parent"] });
+    await add("three");
+    await w.ok("changeset_deactivate");
+    await land({ changesets: ["parent", "child"] });
+    const changesets = join(w.rootPath, "documentation-robotics", "changesets");
+    const discarded = join(changesets, await idOf("gone"), "metadata.yaml");
+    await writeFile(discarded, (await readFile(discarded, "utf-8")).replace("status: staged", "status: discarded"));
+    await rm(join(changesets, await idOf("parent")), { recursive: true });
+    clearModelCache();
+    const before = process.env.DR_CHANGESET_ONLY;
+    process.env.DR_CHANGESET_ONLY = "1";
+    try {
+      const { suggestions } = parse(await w.call("changeset_commit_preview", { changesets: ["gone", "child"] }));
+
+      expect(suggestions[0]).toContain("is discarded");
+      expect((await preview(JSON.parse(suggestions[1].slice(suggestions[1].indexOf("{"))))).status).toBe("already-landed");
+    } finally {
+      if (before === undefined) delete process.env.DR_CHANGESET_ONLY;
+      else process.env.DR_CHANGESET_ONLY = before;
+    }
+  });
+
   it("is refused in a changeset-only session, which can't write the copy, with the calls that preview each", async () => {
     await plan("first", () => add("one"));
     await plan("second", () => add("two"));

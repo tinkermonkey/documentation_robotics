@@ -94,6 +94,7 @@ async function copyToLandOn(rootPath: string, folder: string, landing: ReadonlyS
  */
 async function takeCopy(rootArg: string | undefined, rootPath: string, folder: string, landing: ReadonlySet<string>): Promise<void> {
   await withProjectWriteLock(rootArg, async () => {
+    let last: unknown;
     for (let attempt = 1; attempt <= 3; attempt++) {
       // A loop, and nothing awaited between its last look and `begun`: a write can begin in any await.
       while (modelWritesInFlight(rootPath) > 0) await whenModelWritesSettled(rootPath);
@@ -106,10 +107,12 @@ async function takeCopy(rootArg: string | undefined, rootPath: string, folder: s
         if (failed) throw failed.error;
         return;
       }
+      last = failed?.error;
       // Emptied, not removed: the folder keeps its owner-only mode.
       for (const entry of await readdir(folder)) await rm(path.join(folder, entry), { recursive: true, force: true });
     }
-    throw new CLIError("The model kept being written while the preview copied it", ErrorCategory.SYSTEM, [
+    const why = last ? `: ${getErrorMessage(last)}` : "";
+    throw new CLIError(`The model kept being written while the preview copied it${why}`, ErrorCategory.SYSTEM, [
       "Call changeset_commit_preview again once the landing under way has finished",
     ]);
   });
@@ -121,12 +124,16 @@ async function aloneIn(manager: StagingAreaManager, storage: StagedChangesetStor
   try {
     const found = await manager.resolve(changeset);
     if (!found) return `No changeset "${changeset}": call ${call("changeset_list", {})}`;
-    const record = await manager.landingRefusal(found);
-    if (record) return record.message;
-    const { staged, missing } = await unlandedDependencies(storage, found);
-    // One that builds on a plan that hasn't landed can't be previewed alone either.
-    if (staged.length + missing.length > 0) {
-      return `"${found.name}" builds on a changeset that hasn't landed, so it can't be previewed here: call ${call("review_open", { changeset })} to show it to the user`;
+    // In prepareLanding's order: one already landed is answered, whatever it was for or built on.
+    if (found.status !== "committed") {
+      if (found.status !== "staged" && found.status !== "recorded") return `"${found.name}" is ${found.status}: only a staged changeset can be previewed`;
+      const record = await manager.landingRefusal(found);
+      if (record) return record.message;
+      const { staged, missing } = await unlandedDependencies(storage, found);
+      // One that builds on a plan that hasn't landed can't be previewed alone either.
+      if (staged.length + missing.length > 0) {
+        return `"${found.name}" builds on a changeset that hasn't landed, so it can't be previewed here: call ${call("review_open", { changeset })} to show it to the user`;
+      }
     }
   } catch (error) {
     return getErrorMessage(error);
