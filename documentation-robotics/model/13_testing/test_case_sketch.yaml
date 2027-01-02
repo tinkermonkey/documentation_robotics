@@ -101247,6 +101247,24 @@ testing.testcasesketch.take-built-on-an-unplanned-element-1714-is-a-model-add-th
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
     version: 1
+testing.testcasesketch.test-blocks-mjs-counts-a-file-run-twice-by-npm-tests-blocks-too:
+  id: 573add7a-a3ee-4e2c-8292-c41a2b12c429
+  path: testing.testcasesketch.test-blocks-mjs-counts-a-file-run-twice-by-npm-tests-blocks-too
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: test-blocks.mjs > counts a file run twice by npm test's blocks too
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/test-blocks.test.ts
+        symbol: test-blocks.mjs > counts a file run twice by npm test's blocks too
+  metadata:
+    created_at: 2027-01-02T13:54:26.459Z
+    updated_at: 2027-01-02T13:54:26.459Z
+    version: 1
 testing.testcasesketch.test-blocks-mjs-fails-the-block-with-a-failing-test-and-passes-the-others:
   id: 1c5128d5-0846-4afd-8200-eeb250bf9159
   path: testing.testcasesketch.test-blocks-mjs-fails-the-block-with-a-failing-test-and-passes-the-others
@@ -101283,23 +101301,23 @@ testing.testcasesketch.test-blocks-mjs-leaves-the-unsafe-file-out-of-the-concurr
     created_at: 2026-12-28T19:51:45.494Z
     updated_at: 2026-12-28T19:51:45.494Z
     version: 1
-testing.testcasesketch.test-blocks-mjs-lists-the-block-names-as-json-for-the-ci-matrix:
-  id: e0cd978b-ce8f-47bb-99bb-8ce278f98dfa
-  path: testing.testcasesketch.test-blocks-mjs-lists-the-block-names-as-json-for-the-ci-matrix
+testing.testcasesketch.test-blocks-mjs-lists-the-ci-jobs-as-json-for-the-matrix:
+  id: deec87f5-19b2-4d52-9b61-ec2a56097fe1
+  path: testing.testcasesketch.test-blocks-mjs-lists-the-ci-jobs-as-json-for-the-matrix
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: test-blocks.mjs > lists the block names as JSON for the CI matrix
+  name: test-blocks.mjs > lists the CI jobs as JSON for the matrix
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
       - file: cli/tests/unit/scripts/test-blocks.test.ts
-        symbol: test-blocks.mjs > lists the block names as JSON for the CI matrix
+        symbol: test-blocks.mjs > lists the CI jobs as JSON for the matrix
   metadata:
     created_at: 2026-12-28T19:33:52.966Z
-    updated_at: 2026-12-28T19:33:52.966Z
+    updated_at: 2027-01-02T13:54:08.822Z
     version: 1
 testing.testcasesketch.test-blocks-mjs-names-a-block-entry-with-no-test-file-behind-it-the-folder-gone-or-emptied:
   id: 962ace47-9fc3-474c-8d12-516d7807ea6a
@@ -101337,6 +101355,42 @@ testing.testcasesketch.test-blocks-mjs-refuses-a-block-it-doesnt-have-an-empty-n
     created_at: 2026-12-28T19:51:45.495Z
     updated_at: 2026-12-28T19:51:45.495Z
     version: 1
+testing.testcasesketch.test-blocks-mjs-refuses-a-shard-it-cant-read-rather-than-run-the-whole-block:
+  id: 3c54b21b-442b-4dd0-9773-450436fb1712
+  path: testing.testcasesketch.test-blocks-mjs-refuses-a-shard-it-cant-read-rather-than-run-the-whole-block
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: test-blocks.mjs > refuses a shard it can't read, rather than run the whole block
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/test-blocks.test.ts
+        symbol: test-blocks.mjs > refuses a shard it can't read, rather than run the whole block
+  metadata:
+    created_at: 2027-01-02T13:54:26.459Z
+    updated_at: 2027-01-02T13:54:26.459Z
+    version: 1
+testing.testcasesketch.test-blocks-mjs-runs-every-file-of-a-sharded-block-in-exactly-one-shard:
+  id: 71137b29-8c9d-47d7-a288-6d2ae2b21abf
+  path: testing.testcasesketch.test-blocks-mjs-runs-every-file-of-a-sharded-block-in-exactly-one-shard
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: test-blocks.mjs > runs every file of a sharded block in exactly one shard
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/test-blocks.test.ts
+        symbol: test-blocks.mjs > runs every file of a sharded block in exactly one shard
+  metadata:
+    created_at: 2027-01-02T14:17:42.633Z
+    updated_at: 2027-01-02T14:17:42.633Z
+    version: 1
 testing.testcasesketch.test-blocks-mjs-stops-every-command-on-a-test-file-no-block-runs-and-names-it:
   id: a56749f9-55e4-414e-99a5-9441a76efe34
   path: testing.testcasesketch.test-blocks-mjs-stops-every-command-on-a-test-file-no-block-runs-and-names-it
@@ -101354,6 +101408,24 @@ testing.testcasesketch.test-blocks-mjs-stops-every-command-on-a-test-file-no-blo
   metadata:
     created_at: 2026-12-28T19:33:52.967Z
     updated_at: 2026-12-28T19:33:52.967Z
+    version: 1
+testing.testcasesketch.test-blocks-mjs-stops-on-a-test-file-that-two-blocks-run-and-names-it:
+  id: c9392a88-ebd4-4238-8b6a-7e05cd5b6017
+  path: testing.testcasesketch.test-blocks-mjs-stops-on-a-test-file-that-two-blocks-run-and-names-it
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: test-blocks.mjs > stops on a test file that two blocks run, and names it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/test-blocks.test.ts
+        symbol: test-blocks.mjs > stops on a test file that two blocks run, and names it
+  metadata:
+    created_at: 2027-01-02T13:54:26.459Z
+    updated_at: 2027-01-02T13:54:26.459Z
     version: 1
 testing.testcasesketch.test-blocks-mjs-stops-on-a-test-folder-outside-tests-unit-that-npm-test-doesnt-run:
   id: c42cbdae-f37f-4373-8cf6-85f5be97b219
@@ -107688,23 +107760,41 @@ testing.testcasesketch.the-unit-suites-blocks-give-bun-each-path-with-so-none-is
     created_at: 2026-12-28T19:33:52.967Z
     updated_at: 2026-12-28T19:33:52.967Z
     version: 1
-testing.testcasesketch.the-unit-suites-blocks-run-every-test-file-under-tests-and-name-none-that-is-gone:
-  id: a253a131-d018-4ed1-809b-6bb44a55b05c
-  path: testing.testcasesketch.the-unit-suites-blocks-run-every-test-file-under-tests-and-name-none-that-is-gone
+testing.testcasesketch.the-unit-suites-blocks-give-ci-one-job-for-each-block-and-one-for-each-shard-of-a-block:
+  id: 1b3653aa-bae3-4b5a-879b-66f1f2402892
+  path: testing.testcasesketch.the-unit-suites-blocks-give-ci-one-job-for-each-block-and-one-for-each-shard-of-a-block
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: the unit suite's blocks > run every test file under tests/, and name none that is gone
+  name: the unit suite's blocks > give CI one job for each block, and one for each shard of a block
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
       - file: cli/tests/unit/scripts/test-blocks.test.ts
-        symbol: the unit suite's blocks > run every test file under tests/, and name none that is gone
+        symbol: the unit suite's blocks > give CI one job for each block, and one for each shard of a block
+  metadata:
+    created_at: 2027-01-02T13:54:26.459Z
+    updated_at: 2027-01-02T13:54:26.459Z
+    version: 1
+testing.testcasesketch.the-unit-suites-blocks-run-every-test-file-under-tests-once-and-name-none-that-is-gone:
+  id: 89465012-a79b-4c78-bc48-a7b9765f9754
+  path: testing.testcasesketch.the-unit-suites-blocks-run-every-test-file-under-tests-once-and-name-none-that-is-gone
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the unit suite's blocks > run every test file under tests/ once, and name none that is gone
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/test-blocks.test.ts
+        symbol: the unit suite's blocks > run every test file under tests/ once, and name none that is gone
   metadata:
     created_at: 2026-12-28T19:51:45.495Z
-    updated_at: 2026-12-28T19:51:45.495Z
+    updated_at: 2027-01-02T13:54:09.383Z
     version: 1
 testing.testcasesketch.the-untruncated-id-of-a-long-name-2248-is-accepted-as-the-id-of-the-element-it-is-sent-with:
   id: 4fb994cb-96c8-462e-857c-7ee6ed92fb9b

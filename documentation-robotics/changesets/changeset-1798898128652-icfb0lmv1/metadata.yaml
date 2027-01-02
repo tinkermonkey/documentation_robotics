@@ -1,0 +1,14 @@
+id: changeset-1798898128652-icfb0lmv1
+name: extract-6bcbfc1..6e2df8e
+description: As-built extraction of the code at 6e2df8e, files changed since origin/main. Staged by codebase_extract.
+created: 2027-01-02T13:55:29.050Z
+modified: 2027-01-02T14:28:25.813Z
+status: recorded
+baseSnapshot: v2:sha256:b0c530e6ea3c860f96b4945a536a18d3fe7b14d2e7e7328cd49e83f8b24188b9
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798898025495-ftcal11wl
+scope:
+  since: origin/main
+  codeCommit: 6e2df8e9ab0aad21339eb617a13a1ad513f5560a
