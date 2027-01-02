@@ -21,11 +21,11 @@ import { CLIError, ErrorCategory, getErrorMessage } from "../../utils/errors.js"
 import { TEMP_FILE } from "../../utils/file-io.js";
 import { landingFileNamePattern, removeLandingsOf } from "../../core/landings.js";
 import { modelWriteGeneration, modelWritesInFlight, whenModelWritesSettled } from "../../core/model-write-tracker.js";
-import { unlandedDependencies } from "../../core/changeset-dependencies.js";
 import { changesetsNamed } from "../../core/changeset-lookup.js";
 import { StagedChangesetStorage } from "../../core/staged-changeset-storage.js";
 import { landsOnSentence } from "./central-viewer.js";
 import {
+  changesetCommitPreviewHandler,
   commitError,
   inOrder,
   keptLandingsWarning,
@@ -118,40 +118,26 @@ async function takeCopy(rootArg: string | undefined, rootPath: string, folder: s
   });
 }
 
-/** What to do about one changeset of a list a changeset-only session asked for: the call that previews it, where one would answer. */
-async function aloneIn(manager: StagingAreaManager, storage: StagedChangesetStorage, changeset: string, args: PreviewSeveralArgs): Promise<string> {
-  const call = (tool: string, call: Record<string, unknown>) => `${tool} ${JSON.stringify({ ...call, ...(args.rootPath ? { rootPath: args.rootPath } : {}) })}`;
-  try {
-    const found = await manager.resolve(changeset);
-    if (!found) return `No changeset "${changeset}": call ${call("changeset_list", {})}`;
-    // In prepareLanding's order: one already landed is answered, whatever it was for or built on.
-    if (found.status !== "committed") {
-      if (found.status !== "staged" && found.status !== "recorded") return `"${found.name}" is ${found.status}: only a staged changeset can be previewed`;
-      const record = await manager.landingRefusal(found);
-      if (record) return record.message;
-      const { staged, missing } = await unlandedDependencies(storage, found);
-      // One that builds on a plan that hasn't landed can't be previewed alone either.
-      if (staged.length + missing.length > 0) {
-        return `"${found.name}" builds on a changeset that hasn't landed, so it can't be previewed here: call ${call("review_open", { changeset })} to show it to the user`;
-      }
-    }
-  } catch (error) {
-    return getErrorMessage(error);
-  }
-  return `Call ${call("changeset_commit_preview", { changeset, ...(args.onConflict ? { onConflict: args.onConflict } : {}) })}`;
+/**
+ * What to do about one changeset of a list a changeset-only session asked for: the call that previews it, or why there
+ * is none. The preview of it alone is run to tell which, so a call is printed only where it answers.
+ */
+async function aloneIn(changeset: string, args: PreviewSeveralArgs): Promise<string> {
+  const call = { changeset, ...(args.onConflict ? { onConflict: args.onConflict } : {}), ...(args.rootPath ? { rootPath: args.rootPath } : {}) };
+  const answered = await changesetCommitPreviewHandler(call);
+  if (!answered.isError) return `Call changeset_commit_preview ${JSON.stringify(call)}`;
+  const { error } = JSON.parse(String((answered.content[0] as { text: string }).text)) as { error: string };
+  return `"${changeset}" can't be previewed here (review_open shows it to the user): ${error}`;
 }
 
 /** A changeset-only session can't write the model, the copy included: refused before anything is copied. */
 async function assertCanRehearse(names: string[], args: PreviewSeveralArgs): Promise<void> {
   if (!isChangesetOnly()) return;
-  const project = await loadModel(args.rootPath);
-  const manager = new StagingAreaManager(project.rootPath, project);
-  const storage = new StagedChangesetStorage(project.rootPath);
   throw new CLIError(
     "This session is changeset-only, and previewing several changesets means landing them on a copy of the model, which such a session can't do. " +
       "Preview each alone: that answer doesn't count the ones before it.",
     ErrorCategory.USER,
-    await Promise.all(names.map((changeset) => aloneIn(manager, storage, changeset, args)))
+    await Promise.all(names.map((changeset) => aloneIn(changeset, args)))
   );
 }
 

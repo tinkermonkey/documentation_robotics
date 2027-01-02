@@ -384,8 +384,8 @@ describe("the copy the preview of several rehearses on (#2686)", () => {
       const { suggestions } = parse(await w.call("changeset_commit_preview", { changesets: ["parent", "child"] }));
 
       expect(suggestions[0]).toStartWith("Call changeset_commit_preview ");
-      expect(suggestions[1]).toContain("can't be previewed here");
-      expect(suggestions[1]).toContain('review_open {"changeset":"child"');
+      expect(suggestions[1]).toStartWith('"child" can\'t be previewed here');
+      expect(suggestions[1]).toContain("have not landed");
     } finally {
       if (before === undefined) delete process.env.DR_CHANGESET_ONLY;
       else process.env.DR_CHANGESET_ONLY = before;
@@ -405,7 +405,7 @@ describe("the copy the preview of several rehearses on (#2686)", () => {
     try {
       const { suggestions } = parse(await w.call("changeset_commit_preview", { changesets: ["absent", "built", "first"] }));
 
-      expect(suggestions[0]).toStartWith('No changeset "absent"');
+      expect(suggestions[0]).toStartWith('"absent" can\'t be previewed here');
       expect(suggestions[1]).toContain("never landed");
       expect(suggestions[2]).toStartWith("Call changeset_commit_preview ");
     } finally {
@@ -432,6 +432,7 @@ describe("the copy the preview of several rehearses on (#2686)", () => {
       const { suggestions } = parse(await w.call("changeset_commit_preview", { changesets: ["gone", "child"] }));
 
       expect(suggestions[0]).toContain("is discarded");
+      expect(suggestions[0]).toStartWith('"gone" can\'t be previewed here');
       expect((await preview(JSON.parse(suggestions[1].slice(suggestions[1].indexOf("{"))))).status).toBe("already-landed");
     } finally {
       if (before === undefined) delete process.env.DR_CHANGESET_ONLY;
