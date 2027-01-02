@@ -133,8 +133,8 @@ jobs:
           echo "listing the blocks: $LISTING; the block jobs: $BLOCKS"
           test "$LISTING" = success && test "$BLOCKS" = success
 
-  # The times of a run whose shards all passed, for the next run to cut them by. Nothing depends on
-  # this job: without it the shards are only less even.
+  # The times of a run whose unit jobs all passed, for the next run to cut the shards by. Nothing
+  # depends on this job: without it the shards are only less even.
   unit-timings:
     name: Save Unit Test Times
     needs: unit-block

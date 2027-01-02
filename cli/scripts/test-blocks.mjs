@@ -23,7 +23,7 @@
  */
 
 import { spawnSync } from "child_process";
-import { existsSync, readdirSync, realpathSync } from "fs";
+import { existsSync, readdirSync, realpathSync, rmSync } from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 
@@ -193,7 +193,9 @@ export function ciJobs(blocks = UNIT_BLOCKS) {
 
 /**
  * bun's arguments for one shard of `block`: it writes its files' times first (bun writes to the first
- * `--timings` file), and cuts the shards by the times earlier runs left.
+ * `--timings` file), and cuts the shards by the times earlier runs left. bun reads that first file
+ * too, so one left by a run before this one is removed: it would cut this shard unlike the others,
+ * and some files would run in none.
  */
 export function shardArgs(cliDir, block, shard) {
   const read = path.join(cliDir, TIMINGS_READ);
@@ -203,6 +205,7 @@ export function shardArgs(cliDir, block, shard) {
         .sort()
     : [];
   const written = `${TIMINGS_WRITTEN}/${block}-${shard.split("/")[0]}.json`;
+  rmSync(path.join(cliDir, written), { force: true });
   return [
     `--shard=${shard}`,
     `--timings=${written}`,

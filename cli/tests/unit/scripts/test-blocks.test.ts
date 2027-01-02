@@ -202,6 +202,22 @@ describe("the unit suite's blocks", () => {
       "fail-on-cache-miss": true
     });
     expect(restore("unit-blocks")!.path).toBe("cli/.test-timings");
+    // What one run writes is what the next one restores.
+    const step = (job: string, action: string): Step["with"] =>
+      jobs[job].steps.find((s: Step) => s.uses?.startsWith(action)).with;
+    const upload = step("unit-block", "actions/upload-artifact@")!;
+    expect(upload.path).toBe("cli/.test-timings-new");
+    expect(upload["include-hidden-files"]).toBe(true);
+    const download = step("unit-timings", "actions/download-artifact@")!;
+    expect(download.path).toBe("cli/.test-timings");
+    expect(upload.name).toStartWith(
+      String(download.pattern).replace("*", "")
+    );
+    const save = step("unit-timings", "actions/cache/save@")!;
+    expect(save.path).toBe("cli/.test-timings");
+    expect(save.key).toStartWith(
+      String(restore("unit-blocks")!["restore-keys"])
+    );
     // The gate doesn't wait on the times being saved.
     expect(jobs["unit-tests"].needs).toEqual(["unit-blocks", "unit-block"]);
   });
@@ -339,6 +355,14 @@ describe("test-blocks.mjs", () => {
         ranIn.findIndex((shard) => shard.includes(slow))
       );
 
+    // Left by a run before this one, as a local run leaves it. Read by shard 1 alone, it would cut that
+    // shard unlike the others, and some files would run in none.
+    fs.mkdirSync(path.join(dir, ".test-timings-new"));
+    fs.writeFileSync(
+      path.join(dir, ".test-timings-new/mcp-1.json"),
+      JSON.stringify({ version: 1, files: { [files[0]!]: 1_000_000 } })
+    );
+
     const first = runShards();
     expect(first.flat().sort()).toEqual(files);
     expect(new Set(slowShards(first)).size).toBe(1);
@@ -348,13 +372,15 @@ describe("test-blocks.mjs", () => {
       path.join(dir, ".test-timings-new"),
       path.join(dir, ".test-timings")
     );
-    // A file with no time yet, and a time whose file is gone.
+    // A file with no time yet, and a time whose file is gone. Both sort after the slow files, so a
+    // split by count alone would still put those two in one shard.
+    const gone = file(`a${shards! + 1}`);
     add(file("new"));
-    fs.rmSync(path.join(dir, file("a1")));
+    fs.rmSync(path.join(dir, gone));
     const second = runShards();
 
     expect(second.flat().sort()).toEqual(
-      [...files.filter((f) => f !== file("a1")), file("new")].sort()
+      [...files.filter((f) => f !== gone), file("new")].sort()
     );
     expect(new Set(slowShards(second)).size).toBe(2);
   }, 60000);
