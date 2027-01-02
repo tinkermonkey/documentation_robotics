@@ -21,7 +21,6 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       jobs: ${{ steps.list.outputs.jobs }}
-      timings: ${{ steps.timings.outputs.cache-matched-key }}
 
     steps:
       - uses: actions/checkout@v4
@@ -37,18 +36,6 @@ jobs:
         run: |
           jobs="$(node scripts/test-blocks.mjs list)"
           echo "jobs=$jobs" >> "$GITHUB_OUTPUT"
-
-      # The shards of a block are cut by how long each test file took before. They add up to the whole
-      # block only if they all read the same times, so one saved set is picked here, for all of them
-      # and for any of them that is run again. None yet: bun still gives every file to one shard.
-      - name: Pick the test times to cut the shards by
-        id: timings
-        uses: actions/cache/restore@v4
-        with:
-          path: cli/.test-timings
-          key: unit-timings-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: unit-timings-
-          lookup-only: true
 
   unit-block:
     name: Unit Tests (${{ matrix.name }})
@@ -94,28 +81,9 @@ jobs:
         run: |
           node dist/cli.js analyzer discover --json | tee /dev/stderr | jq -e '.installed_count > 0'
 
-      # Only the set the listing picked: a shard reading other times would leave files out.
-      - name: Restore the test times
-        if: matrix.shard && needs.unit-blocks.outputs.timings != ''
-        uses: actions/cache/restore@v4
-        with:
-          path: cli/.test-timings
-          key: ${{ needs.unit-blocks.outputs.timings }}
-          fail-on-cache-miss: true
-
       - name: Run the unit tests
         working-directory: ./cli
         run: npm run test:unit -- ${{ matrix.block }} ${{ matrix.shard }}
-
-      - name: Keep this shard's test times
-        if: matrix.shard
-        uses: actions/upload-artifact@v4
-        with:
-          name: unit-timings-${{ strategy.job-index }}
-          path: cli/.test-timings-new
-          include-hidden-files: true
-          retention-days: 1
-          overwrite: true
 
   # One check that is green only when every block ran and passed, whatever the blocks are called.
   unit-tests:
@@ -132,26 +100,6 @@ jobs:
         run: |
           echo "listing the blocks: $LISTING; the block jobs: $BLOCKS"
           test "$LISTING" = success && test "$BLOCKS" = success
-
-  # The times of a run whose unit jobs all passed, for the next run to cut the shards by. Nothing
-  # depends on this job: without it the shards are only less even.
-  unit-timings:
-    name: Save Unit Test Times
-    needs: unit-block
-    if: needs.unit-block.result == 'success'
-    runs-on: ubuntu-latest
-
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: unit-timings-*
-          merge-multiple: true
-          path: cli/.test-timings
-
-      - uses: actions/cache/save@v4
-        with:
-          path: cli/.test-timings
-          key: unit-timings-${{ github.run_id }}-${{ github.run_attempt }}
 
   build-and-smoke:
     name: Build & Smoke Tests

@@ -8,9 +8,7 @@
  * command here and names it, so it is never left out or run twice in silence.
  *
  * A block with `shards` runs in CI as that many jobs side by side. bun cuts the block's files between
- * them (`--shard`), balanced by how long each file took in an earlier run (`--timings`, which the
- * workflow keeps in the Actions cache, so nothing here needs upkeep). The jobs of one run must read the
- * same times to add up to the whole block. Without any times bun still gives every file to one job.
+ * them (`--shard`): every file to one shard, by count, so nothing here needs upkeep.
  *
  * Usage (from cli/):
  *   node scripts/test-blocks.mjs unit           npm run test:unit
@@ -23,15 +21,11 @@
  */
 
 import { spawnSync } from "child_process";
-import { existsSync, readdirSync, realpathSync, rmSync } from "fs";
+import { existsSync, readdirSync, realpathSync } from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 
 const TEST_ROOT = "tests/";
-// The files' times, from cli/: what a shard reads, and what it writes for the next run. The workflow
-// names both folders too.
-const TIMINGS_READ = ".test-timings";
-const TIMINGS_WRITTEN = ".test-timings-new";
 const UNIT_ROOT = "tests/unit/";
 
 // What `npm test` leaves out on purpose: the benchmarks (`npm run test:perf`), and the sample files
@@ -191,29 +185,6 @@ export function ciJobs(blocks = UNIT_BLOCKS) {
   );
 }
 
-/**
- * bun's arguments for one shard of `block`: it writes its files' times first (bun writes to the first
- * `--timings` file), and cuts the shards by the times earlier runs left. bun reads that first file
- * too, so one left by a run before this one is removed: it would cut this shard unlike the others,
- * and some files would run in none.
- */
-export function shardArgs(cliDir, block, shard) {
-  const read = path.join(cliDir, TIMINGS_READ);
-  const earlier = existsSync(read)
-    ? readdirSync(read)
-        .filter((file) => file.endsWith(".json"))
-        .sort()
-    : [];
-  const written = `${TIMINGS_WRITTEN}/${block}-${shard.split("/")[0]}.json`;
-  rmSync(path.join(cliDir, written), { force: true });
-  return [
-    `--shard=${shard}`,
-    `--timings=${written}`,
-    "--update-timings",
-    ...earlier.map((file) => `--timings=${TIMINGS_READ}/${file}`)
-  ];
-}
-
 /** The arguments of scripts/run-test-blocks.sh, which runs every block and fails if any did. */
 export function blockArgs(cliDir, blocks, shard) {
   return blocks.flatMap((block, index) => [
@@ -222,7 +193,7 @@ export function blockArgs(cliDir, blocks, shard) {
     "test",
     "--timeout=30000",
     ...(block.flags ?? []),
-    ...(shard ? shardArgs(cliDir, block.name, shard) : []),
+    ...(shard ? [`--shard=${shard}`] : []),
     // `./` makes bun read a path as a path; without it, it is a substring filter on file names.
     ...blockPaths(cliDir, block).map((name) => `./${name}`),
     ...(block.namePattern ? ["--test-name-pattern", block.namePattern] : [])

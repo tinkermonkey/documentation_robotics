@@ -37,7 +37,3 @@ Thumbs.db
 *.tmp
 *.log
 tmp/
-
-# The test files' times, which CI cuts its shards by (scripts/test-blocks.mjs)
-.test-timings/
-.test-timings-new/

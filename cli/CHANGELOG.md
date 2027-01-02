@@ -55,7 +55,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`changeset_brief` counts the elements from the same source file as peers (#2814).** A test sketch left out of the coverage target its file's other sketches are in showed no gap. A connection at least half of them have (and two) is now a `peer-pattern` gap that says `from the same source file`.
 - **`project_status` on a branch says when there is no plan to land (#2828).** When nothing in the diff changes the model, no model change may be needed, and the files stay counted as drift until a reconcile on the base branch. Both branch sentences name that run with `purpose: "reconcile"` and an intent: without them it made no reconcile on a model with no reconciled commit.
 - **`changeset_verify`: a lifecycle move carries `takeBuilt`.** A match whose `status` the build moved forward (a test sketch `draft` in the plan, `automated` as built) offers the `model_update` for the built status, on `elements.matched` too, on any element type (for a test file's sketch built as one per case, when every case has that status; not for one paired on a shared file alone). It is offered, never applied; without it the plan lands with its own status (#2831).
-- **CI runs the `mcp` unit tests as four jobs side by side**, cut by how long each file took before, and a test file that two blocks run is refused like one that none does.
+- **CI runs the `mcp` unit tests as four jobs side by side**, and a test file that two blocks run is refused like one that none does.
 
 ### Fixed
 

@@ -268,7 +268,7 @@ Do NOT manually edit files in `spec/dist/` or `cli/src/schemas/bundled/` — the
 
 ### Testing
 
-**What CI runs** (`.github/workflows/cli-tests.yml`, on every pull request against `main` and every push to it): the whole unit suite, one job per block (`Unit Tests (<block>)`) and four for the slow `mcp` block (`Unit Tests (mcp 1/4)` to `(mcp 4/4)`, cut by how long each file took before), with `Unit Tests` green only when all of them are, and the smoke suite. Beyond the smoke suite's files, the integration tests don't run there, nor do the compatibility and performance tests: run them locally. The release gate (`release.yml`) runs `npm test`.
+**What CI runs** (`.github/workflows/cli-tests.yml`, on every pull request against `main` and every push to it): the whole unit suite, one job per block (`Unit Tests (<block>)`) and four for the slow `mcp` block (`Unit Tests (mcp 1/4)` to `(mcp 4/4)`, each running a quarter of its files), with `Unit Tests` green only when all of them are, and the smoke suite. Beyond the smoke suite's files, the integration tests don't run there, nor do the compatibility and performance tests: run them locally. The release gate (`release.yml`) runs `npm test`.
 
 **Test Commands:**
 
@@ -285,7 +285,7 @@ npm run test:perf                  # Performance benchmarks
 
 - `npm test` is authoritative for daily development — run before pushing
 - The blocks of `test:unit` and `test`, and CI's jobs, are defined once, in `cli/scripts/test-blocks.mjs`. A test file under `cli/tests` that no block runs (a new folder, say) or that two run stops all three and is named: add it to one block there (`tests/performance/` and `tests/fixtures/` are left out on purpose)
-- A block with `shards` there (`mcp`) runs in CI as that many jobs: bun's `--shard` cuts its files, balanced by the times in `cli/.test-timings/`, which the workflow keeps in the Actions cache from the last run whose unit jobs all passed. Nothing to maintain: a new file is counted at the median until it has a time. `npm run test:unit -- mcp 1/4` runs one shard, but without CI's times the files in it differ from CI's; a CI job's log names the ones it ran
+- A block with `shards` there (`mcp`) runs in CI as that many jobs: bun's `--shard` gives every file to one of them, by count (file `i` of the sorted paths to shard `i mod n`), so there is nothing to maintain and a new file moves which shard later ones run in. `npm run test:unit -- mcp 1/4` runs the same files as that CI job
 - `test`, `test:unit`, `test:all` and `test:coverage*` run several `bun test` blocks through `cli/scripts/run-test-blocks.sh`: every block runs even after one fails, and the script exits 1 if any block failed (so a failure in the first, `--concurrent` block fails `npm test`, the release gate). Scroll up for an earlier block's counts; the last lines list the failed blocks
 - `npm run test:smoke` is a quick local check of the built CLI
 - Smoke test manifest: `cli/tests/ci-smoke.manifest.ts`
