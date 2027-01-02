@@ -720,3 +720,150 @@ describe("a link removed and staged again by a plan that adds its end again (#27
     expect(answer.overlaps.filter((o: any) => o.id === AB).map((o: any) => o.severity)).toEqual(["conflict"]);
   });
 });
+
+/** A `dependsOn` declared on a changeset that is already staged. */
+const declareLate = async (changeset: string, on: string[]): Promise<void> => {
+  await ok(changesetActivateHandler({ changeset, rootPath }));
+  await dependsOn(on);
+  await ok(changesetDeactivateHandler({ rootPath }));
+};
+
+describe("a dependsOn declared late, on a link with other properties (#2783)", () => {
+  it("says one add's properties are skipped all the same", async () => {
+    await plan("one", () => link(B, A, { note: "one" }));
+    await plan("two", () => link(B, A, { note: "two" }));
+    await declareLate("two", ["one"]);
+
+    expect(of(await overlaps(), AB)).toMatchObject({ severity: "conflict", changesets: ["one", "two"] });
+    expect((await land(["one", "two"])).notes).toEqual(["one"]);
+  });
+
+  it("says a new link's properties are lost to the replacement it was then made to depend on", async () => {
+    await plan("linker", () => link(B, A, { note: "kept" }));
+    await plan("again", async () => {
+      await again();
+      await link(B, A);
+    });
+    await declareLate("linker", ["again"]);
+
+    expect(of(await overlaps(), AB)).toMatchObject({ severity: "conflict" });
+    expect((await land(["again", "linker"])).notes).toEqual([]);
+  });
+});
+
+describe("a rewrite of a link the replacement stages with yet other properties (#2783)", () => {
+  it("promises neither order, and puts the refusal before the silent loss", async () => {
+    await link(B, A, { note: "old" });
+    await plan("linker", async () => {
+      await unlink(B, A);
+      await link(B, A, { note: "mine" });
+    });
+    await plan("again", async () => {
+      await again();
+      await link(B, A, { note: "theirs" });
+    });
+
+    const answer = await overlaps();
+    expect(of(answer, AB)).toMatchObject({ severity: "conflict" });
+    expect(answer.suggestedOrder).toEqual(["again", "linker"]);
+    expect((await land(["again", "linker"])).refused[1]).toContain("was not committed");
+    expect((await land(["linker", "again"])).notes).toEqual(["theirs"]);
+  });
+});
+
+describe("three plans, each staged on the one before (#2783)", () => {
+  const edit = (description: string) => () => update(A, { description });
+
+  it("builds on a plan through the one between: a delete after two edits", async () => {
+    await plan("one", edit("ONE"));
+    await plan("two", edit("TWO"), ["one"]);
+    await plan("three", () => del(A), ["two"]);
+
+    const answer = await overlaps();
+    for (const overlap of answer.overlaps) expect(overlap.severity).toBe("ordered");
+    expect((await land(["one", "two", "three"])).refused).toEqual([undefined, undefined, undefined]);
+  });
+
+  it("builds on a plan through the one between: a rename after two edits", async () => {
+    await plan("one", edit("ONE"));
+    await plan("two", edit("TWO"), ["one"]);
+    await plan("three", () => update(A, { newId: fn("d") }), ["two"]);
+
+    for (const overlap of (await overlaps()).overlaps) expect(overlap.severity).not.toBe("conflict");
+    expect((await land(["one", "two", "three"])).refused).toEqual([undefined, undefined, undefined]);
+  });
+
+  it("builds on a plan through the one between: edits of an element added again", async () => {
+    await plan("one", again);
+    await plan("two", edit("TWO"), ["one"]);
+    await plan("three", edit("THREE"), ["two"]);
+
+    for (const overlap of (await overlaps()).overlaps) expect(overlap.severity).toBe("ordered");
+    expect((await land(["one", "two", "three"])).refused).toEqual([undefined, undefined, undefined]);
+  });
+});
+
+describe("a delete that a plan adding the element again follows (#2855)", () => {
+  it("stays after the link's plan where that breaks nothing, so all three land", async () => {
+    await plan("gone", () => del(A));
+    await plan("again", async () => {
+      await again();
+      await link(B, A);
+    });
+    await plan("linker", () => link(B, A));
+
+    const answer = await overlaps();
+    expect(answer.orderNotes.join(" ")).not.toContain("no order satisfies them");
+    const landed = await land(answer.suggestedOrder);
+    expect(landed.refused).toEqual([undefined, undefined, undefined]);
+    expect(landed.links).toEqual(["b > a"]);
+  });
+
+  it("goes first where the plan that edits and links the element needs the new one", async () => {
+    await plan("editor", async () => {
+      await ok(modelUpdateHandler({ id: A, sourceFile: "src/a.ts", rootPath }));
+      await link(B, A);
+    });
+    await plan("gone", () => del(A));
+    await plan("again", again);
+
+    const answer = await overlaps();
+    expect(answer.orderNotes.join(" ")).not.toContain("no order satisfies them");
+    expect(answer.suggestedOrder).toEqual(["gone", "again", "editor"]);
+    const landed = await land(answer.suggestedOrder);
+    expect(landed.refused).toEqual([undefined, undefined, undefined]);
+    expect(landed.links).toEqual(["b > a"]);
+  });
+});
+
+describe("calls for a link under a dependsOn (#2783)", () => {
+  const id = `${fn("d")} --depends-on--> ${A}`;
+
+  it("stages it again in the linking plan where that depends on the other", async () => {
+    await plan("again", again);
+    await plan("linker", async () => {
+      await add("d", "D");
+      await link(fn("d"), A);
+    });
+    await declareLate("linker", ["again"]);
+
+    const resolve: string = of(await overlaps(), id).resolve;
+    expect(await commit(rootPath, "again")).toBeUndefined();
+    await unstageAsPrinted(resolve);
+    await linkAsPrinted(resolve);
+    expect((await land(["linker"])).links).toEqual(["d > a"]);
+  });
+
+  it("stages it again in the linking plan where a third plan adds the other end", async () => {
+    await plan("again", again);
+    await plan("maker", () => add("d", "D"));
+    await plan("linker", () => link(fn("d"), A), ["maker"]);
+
+    const resolve: string = of(await overlaps(), id).resolve;
+    expect(await commit(rootPath, "again")).toBeUndefined();
+    expect(await commit(rootPath, "maker")).toBeUndefined();
+    await unstageAsPrinted(resolve);
+    await linkAsPrinted(resolve);
+    expect((await land(["linker"])).links).toEqual(["d > a"]);
+  });
+});
