@@ -1,0 +1,209 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798899937810-9p80shfip",
+  "changesetName": "as-built-2935",
+  "gitHead": "fc886820f5955ef47f6c33fb46be44b692416c3a",
+  "since": "origin/main",
+  "base": "6bcbfc125fb9966410ae158d1055570655e1607b",
+  "layers": null,
+  "writtenAt": "2027-01-02T14:26:09.621Z",
+  "staged": [
+    {
+      "id": "data-model.objectschema.matched-element",
+      "file": "cli/src/core/model-merge-match.ts",
+      "symbol": "MatchedElement",
+      "name": "MatchedElement",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.match-elements",
+      "file": "cli/src/core/model-merge-match.ts",
+      "symbol": "matchElements",
+      "name": "matchElements",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-merge-keeps-each-elements-values-and-links-its-own-in-any-order-of-moves-and-edits-2866-changeset-fee7e8e1",
+      "file": "cli/tests/unit/mcp/merge-keeps-each-branch.test.ts",
+      "symbol": "a merge keeps each element's values and links its own, in any order of moves and edits (#2866) > changeset_merge, order %i",
+      "name": "a merge keeps each element's values and links its own, in any order of moves and edits (#2866) > changeset_merge, order %i",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-merge-keeps-each-elements-values-and-links-its-own-in-any-order-of-moves-and-edits-2866-git-merge-ae6fb792",
+      "file": "cli/tests/unit/mcp/merge-keeps-each-branch.test.ts",
+      "symbol": "a merge keeps each element's values and links its own, in any order of moves and edits (#2866) > git merge through the driver, order %i",
+      "name": "a merge keeps each element's values and links its own, in any order of moves and edits (#2866) > git merge through the driver, order %i",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-moves-of-the-branch-that-changeset-merge-brings-in-an-element-that-stays-keeps-its-id-where-the-c4ac24f3",
+      "file": "cli/tests/unit/mcp/merge-of-moved-elements.test.ts",
+      "symbol": "the moves of the branch that changeset_merge brings in > an element that stays keeps its id where the other branch made a new one there",
+      "name": "the moves of the branch that changeset_merge brings in > an element that stays keeps its id where the other branch made a new one there",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-moves-of-the-branch-that-changeset-merge-brings-in-an-element-whose-stored-id-another-has-there-38c403a6",
+      "file": "cli/tests/unit/mcp/merge-of-moved-elements.test.ts",
+      "symbol": "the moves of the branch that changeset_merge brings in > an element whose stored id another has there too is the one the rest leaves, and isn't deleted",
+      "name": "the moves of the branch that changeset_merge brings in > an element whose stored id another has there too is the one the rest leaves, and isn't deleted",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-moves-of-the-branch-that-changeset-merge-brings-in-counts-the-links-that-go-with-an-element-f8afe3b4",
+      "file": "cli/tests/unit/mcp/merge-of-moved-elements.test.ts",
+      "symbol": "the moves of the branch that changeset_merge brings in > counts the links that go with an element whose id another takes",
+      "name": "the moves of the branch that changeset_merge brings in > counts the links that go with an element whose id another takes",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.what-both-branches-did-to-one-element-2935-a-link-removed-there-from-an-element-this-branch-renamed-435e0b6c",
+      "file": "cli/tests/unit/mcp/merge-of-moved-elements.test.ts",
+      "symbol": "what both branches did to one element (#2935) > a link removed there from an element this branch renamed goes",
+      "name": "what both branches did to one element (#2935) > a link removed there from an element this branch renamed goes",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.what-both-branches-did-to-one-element-2935-a-new-element-at-an-id-this-branch-gave-to-another-isnt-6631d8bc",
+      "file": "cli/tests/unit/mcp/merge-of-moved-elements.test.ts",
+      "symbol": "what both branches did to one element (#2935) > a new element at an id this branch gave to another isn't put on that one, nor its links, and comes once the id is free",
+      "name": "what both branches did to one element (#2935) > a new element at an id this branch gave to another isn't put on that one, nor its links, and comes once the id is free",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.what-both-branches-did-to-one-element-2935-a-pairing-accepted-onto-an-element-the-other-branch-bd0c689e",
+      "file": "cli/tests/unit/mcp/merge-of-moved-elements.test.ts",
+      "symbol": "what both branches did to one element (#2935) > a pairing accepted onto an element the other branch moved gives it both: the move and the pairing's accepted gaps",
+      "name": "what both branches did to one element (#2935) > a pairing accepted onto an element the other branch moved gives it both: the move and the pairing's accepted gaps",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.what-both-branches-did-to-one-element-2935-an-edit-there-reaches-the-element-where-this-branch-has-db307c13",
+      "file": "cli/tests/unit/mcp/merge-of-moved-elements.test.ts",
+      "symbol": "what both branches did to one element (#2935) > an edit there reaches the element where this branch has moved it",
+      "name": "what both branches did to one element (#2935) > an edit there reaches the element where this branch has moved it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.what-both-branches-did-to-one-element-2935-nothing-is-staged-on-two-elements-that-share-a-stored-id-047577fa",
+      "file": "cli/tests/unit/mcp/merge-of-moved-elements.test.ts",
+      "symbol": "what both branches did to one element (#2935) > nothing is staged on two elements that share a stored id here, and it is once one has the id the entry gives",
+      "name": "what both branches did to one element (#2935) > nothing is staged on two elements that share a stored id here, and it is once one has the id the entry gives",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.what-both-branches-did-to-one-element-2935-one-that-cant-be-told-is-added-as-another-by-take-theirs",
+      "file": "cli/tests/unit/mcp/merge-of-moved-elements.test.ts",
+      "symbol": "what both branches did to one element (#2935) > one that can't be told is added as another by takeTheirs",
+      "name": "what both branches did to one element (#2935) > one that can't be told is added as another by takeTheirs",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.what-both-branches-did-to-one-element-2935-one-that-the-other-branch-deleted-and-this-one-linked-d020d23d",
+      "file": "cli/tests/unit/mcp/merge-of-moved-elements.test.ts",
+      "symbol": "what both branches did to one element (#2935) > one that the other branch deleted and this one linked stays, and is listed",
+      "name": "what both branches did to one element (#2935) > one that the other branch deleted and this one linked stays, and is listed",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.what-both-branches-did-to-one-element-2935-one-that-the-other-branch-deleted-and-this-one-moved-baee380a",
+      "file": "cli/tests/unit/mcp/merge-of-moved-elements.test.ts",
+      "symbol": "what both branches did to one element (#2935) > one that the other branch deleted and this one moved stays with its links, and goes by the call the entry gives",
+      "name": "what both branches did to one element (#2935) > one that the other branch deleted and this one moved stays with its links, and goes by the call the entry gives",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.what-both-branches-did-to-one-element-2935-one-that-the-other-branch-moved-and-this-one-deleted-is-a798f067",
+      "file": "cli/tests/unit/mcp/merge-of-moved-elements.test.ts",
+      "symbol": "what both branches did to one element (#2935) > one that the other branch moved and this one deleted is listed, and takeTheirs adds it with its links",
+      "name": "what both branches did to one element (#2935) > one that the other branch moved and this one deleted is listed, and takeTheirs adds it with its links",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.what-both-branches-did-to-one-element-2935-one-without-a-stored-id-is-known-where-the-other-branch-516c815d",
+      "file": "cli/tests/unit/mcp/merge-of-moved-elements.test.ts",
+      "symbol": "what both branches did to one element (#2935) > one without a stored id is known where the other branch moved it",
+      "name": "what both branches did to one element (#2935) > one without a stored id is known where the other branch moved it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.what-both-branches-did-to-one-element-2935-one-without-a-stored-id-that-cant-be-told-stays-and-is-30ee4d9b",
+      "file": "cli/tests/unit/mcp/merge-of-moved-elements.test.ts",
+      "symbol": "what both branches did to one element (#2935) > one without a stored id that can't be told stays and is listed, and follows by the call given",
+      "name": "what both branches did to one element (#2935) > one without a stored id that can't be told stays and is listed, and follows by the call given",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.what-both-branches-did-to-one-element-2935-two-elements-that-changed-places-there-one-of-them-44214d43",
+      "file": "cli/tests/unit/mcp/merge-of-moved-elements.test.ts",
+      "symbol": "what both branches did to one element (#2935) > two elements that changed places there, one of them edited here, change places by the calls given",
+      "name": "what both branches did to one element (#2935) > two elements that changed places there, one of them edited here, change places by the calls given",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-merge-settles-or-lists-what-two-branches-did-2935-had-a-verdict-on-every-order-asked-for",
+      "file": "cli/tests/unit/mcp/merge-settles-or-lists.test.ts",
+      "symbol": "a merge settles or lists what two branches did (#2935) > had a verdict on every order asked for",
+      "name": "a merge settles or lists what two branches did (#2935) > had a verdict on every order asked for",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-merge-settles-or-lists-what-two-branches-did-2935-order-i",
+      "file": "cli/tests/unit/mcp/merge-settles-or-lists.test.ts",
+      "symbol": "a merge settles or lists what two branches did (#2935) > order %i",
+      "name": "a merge settles or lists what two branches did (#2935) > order %i",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationfunction.compute-model-merge::depends-on::application.applicationfunction.names-share-an-id",
+    "application.applicationfunction.match-elements::depends-on::application.applicationfunction.names-share-an-id",
+    "application.applicationfunction.match-elements::depends-on::application.applicationfunction.stand-in-id"
+  ],
+  "suggestedDeletes": []
+}
