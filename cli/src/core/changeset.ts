@@ -582,7 +582,7 @@ export class Changeset {
     after?: Record<string, unknown>
   ): void {
     // One past every number used, unstaged changes and unstage events included, as
-    // StagedChangesetStorage.addChange does
+    // StagedChangesetStorage.addChanges does
     const sequenceNumber = nextSequenceNumber(this);
     this.changes.push({
       type,

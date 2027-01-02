@@ -476,7 +476,8 @@ supposed to confirm it, and git already shows everything that changed.
   - the plan edits an element and renames it, and the base has given it the same new id (#2866). The edit, a new name included, would be lost: unstage both, and edit the element there.
   - the plan renames an element the base has deleted: landing would bring it back (#2866). The refusal gives the call that takes the rename back.
   - the plan adds an element, and the base has moved one it already had to that id, of the same name or not (#2866). Where the base has made a new one there of that name, the add is skipped and the base's stays. With the same name,
-    the plan's `base-index.json` tells the two apart; it is committed with the plan, so another clone tells them apart too. Where the file is missing, the add is skipped in both cases.
+    the plan's `base-index.json` tells the two apart; it is committed with the plan, so another clone tells them apart too. Where the file is missing, or the plan was re-baselined after the add was staged, the add is skipped in both cases.
+    An element another branch made before the plan, which a merge brought in since, reads the same as a moved one: that add is refused too, and the refusal names both possibilities.
     The same holds for an element the plan made at an id it had freed, once the change that freed it is unstaged.
   - the plan edits an element the base has deleted. The edit was counted as `failed`, and the rest landed without it. An edit the plan's own delete follows is no loss, and neither is
     deleting what the base has deleted: both land.

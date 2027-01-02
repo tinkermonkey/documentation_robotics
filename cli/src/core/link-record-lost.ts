@@ -7,7 +7,7 @@
  */
 
 import type { BaseIndex } from "./changeset-base-index.js";
-import { createdAt } from "./landing-merge.js";
+import { createdAt, isOfThePlan } from "./landing-merge.js";
 import type { LayerSource } from "./link-ends.js";
 import { namesShareAnId } from "../utils/id-generator.js";
 
@@ -32,8 +32,7 @@ export async function sinceMade(model: LayerSource, index: BaseIndex | undefined
     }
   }
   const then = index?.elements ?? {};
-  // Re-baselined after the link was staged, the index says what the ids have had only since.
-  const isOfThePlan = (stagedAt?: string) => !!index && !(index.rebaselined && Date.parse(index.rebaselined.at) > Date.parse(stagedAt ?? ""));
+  const isKnownFrom = (stagedAt?: string) => !!index && isOfThePlan(index, stagedAt);
   const isUnchanged = (id: string) => now.get(id)?.hash === then[id];
   const wasThere = (record: ElementRecord) => Date.parse(String(createdAt(record))) <= Date.parse(index?.captured ?? "");
   const typeOf = (id: string) => id.split(".", 2).join(".");
@@ -50,7 +49,7 @@ export async function sinceMade(model: LayerSource, index: BaseIndex | undefined
   };
   return {
     since(id, stagedAt) {
-      const [held, isKnown] = [now.get(id), isOfThePlan(stagedAt)];
+      const [held, isKnown] = [now.get(id), isKnownFrom(stagedAt)];
       if (isKnown && held && isUnchanged(id)) return undefined;
       // Edited since, it is the same element where no other could have come to the id: it was there by then, and each other
       // element of its type is where it was.
@@ -59,7 +58,7 @@ export async function sinceMade(model: LayerSource, index: BaseIndex | undefined
     },
     given(id, stagedAt) {
       const held = now.get(id);
-      if (!isOfThePlan(stagedAt) || !held || !then[id] || isUnchanged(id)) return undefined;
+      if (!isKnownFrom(stagedAt) || !held || !then[id] || isUnchanged(id)) return undefined;
       const isRenamed = !isNamed(id, id);
       const cameFrom = (other: string) => then[other] === held.hash || (isRenamed && isNamed(other, id) && !isNamed(other, other));
       const isAnother = withItsContent(id).length > 0 || others(id, Object.keys(then)).some(cameFrom) || (isRenamed && !wasThere(held.record));

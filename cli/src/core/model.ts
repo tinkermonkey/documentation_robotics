@@ -1,9 +1,9 @@
-import type { Changeset } from "./changeset.js";
+import type { Change, Changeset } from "./changeset.js";
 import { Layer } from "./layer.js";
 import { Manifest, mergeChangesetHistory, readChangesetHistoryEntry } from "./manifest.js";
 import { Element } from "./element.js";
 import { GraphModel, type GraphEdge } from "./graph-model.js";
-import { VirtualProjectionEngine } from "./virtual-projection.js";
+import { VirtualProjectionEngine, type EffectiveChanges } from "./virtual-projection.js";
 import { StagedChangesetStorage } from "./staged-changeset-storage.js";
 import { readActiveMarker } from "./active-changeset-marker.js";
 import { Relationships, type Relationship } from "./relationships.js";
@@ -363,7 +363,9 @@ export class Model {
     // What a changeset it depends on stages shows here too, as if landed (#1292).
     const { chain } = await loadDependencyChain(storage, changeset);
     const engine = this.getVirtualProjectionEngine();
-    const changes = (await Promise.all([...chain, changeset].map((plan) => engine.effectiveChanges(this, plan)))).flat();
+    const known: EffectiveChanges = new Map();
+    const changes: Change[] = [];
+    for (const plan of [...chain, changeset]) changes.push(...(await engine.effectiveChanges(this, plan, known)));
     for (const change of changes) {
       // Track layer names for getLayerNames()
       if (

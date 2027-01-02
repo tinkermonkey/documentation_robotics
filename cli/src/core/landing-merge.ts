@@ -35,6 +35,7 @@
  * so what it shows is what lands (#2732).
  */
 
+import type { BaseIndex } from "./changeset-base-index.js";
 import { deterministicUUID, namesShareAnId, sameStoredId, standInId } from "../utils/id-generator.js";
 import { readStagedSourceReference, setStagedSourceReference } from "./staged-source-reference.js";
 import { foldStackedUpdates } from "./staged-snapshot-fold.js";
@@ -532,9 +533,9 @@ function misplacedEdits(folded: ReadonlyArray<Staged>, baseElement: BaseElement,
   const takers = new Set(named.filter((change) => takerOf(change)).map((change) => change.elementId));
   // One the plan makes has no change that takes it away, and had none. One of the base's had, also once that is unstaged.
   const taken = new Set([...named, ...unstaged.map(({ change }) => change)].flatMap((change) => (change.type === "delete" || takerOf(change) ? [change.before?.id] : [])));
-  for (const unclear of unclearMoves(folded)) {
-    const { change, from } = unclear;
-    refuse(change, change.elementId, unclearMerge(unclearMove(unclear), [{ field: "name", base: excerpt(from.name), plan: excerpt(change.after!.name) }]));
+  for (const move of unclearMoves(folded)) {
+    const { change, from } = move;
+    refuse(change, change.elementId, unclearMerge(unclearMove(move), [{ field: "name", base: excerpt(from.name), plan: excerpt(change.after!.name) }]));
   }
   const isDeletedAt = (path: string, after: Staged) => named.some((other) => other.elementId === path && other.type === "delete" && (other.sequenceNumber ?? 0) > (after.sequenceNumber ?? 0));
   for (const change of folded) {
@@ -1538,11 +1539,17 @@ async function linkClashes(model: BaseModel, plan: LandingPlan): Promise<Landing
   return model.getBaseRelationships ? (await planLinks(await linkedBase(model, plan), stagedPlan(model.rootPath, plan))).clashes : [];
 }
 
+/** Whether the index says what the base had before a change was staged: re-baselined after that, it says only what it has had since. */
+export const isOfThePlan = (index: BaseIndex, stagedAt: string | undefined): boolean =>
+  !(index.rebaselined && Date.parse(index.rebaselined.at) > Date.parse(stagedAt ?? ""));
+
 /**
  * The adds that would be skipped for an element the base had already and has moved to the id, under the same name (#2866). One
  * the base made there since is a copy of the plan's. The plan's base index tells them apart: nothing was at the id when the
- * plan was made, the element is older than that, and an id of its type has lost its element. An element that was at the id
- * then is there again where the change that took it away was unstaged. The index is committed with the plan, so another
+ * plan was made, the element is older than that, and an id of its type has lost its element. One that another branch made
+ * before then and a merge has brought in since reads the same, so the refusal says both. An element that was at the id
+ * then is there again where the change that took it away was unstaged. Re-baselined since the add was staged, the index says
+ * nothing of the time before it (`isOfThePlan`): the add is skipped. The index is committed with the plan, so another
  * clone sees the same. Where it is missing, neither is seen.
  */
 async function addsWhereMoved(model: BaseModel, plan: LandingPlan, base: BaseElement | undefined): Promise<LandingMerge[]> {
@@ -1560,8 +1567,8 @@ async function addsWhereMoved(model: BaseModel, plan: LandingPlan, base: BaseEle
     const { elementId, layerName } = change;
     const left = Object.keys(index.elements).filter((id) => typeOf(id) === typeOf(elementId) && !base!(layerName, id));
     const isBack = !!index.elements[elementId] && !moved.has(elementId) && !plan.changes.some((other) => other.type === "delete" && other.elementId === elementId);
-    if (!isOlder(now) || !(isBack || (!index.elements[elementId] && left.length > 0))) return [];
-    const why = `the plan adds ${called({ ...change.after, path: elementId })}, and the base has an older ${called({ name: now.name })} there${isBack ? "" : ", which was at another id when the plan was made"}: the plan's would not be added. changeset_unstage {"changes":[{"elementId":"${elementId}"}]}, and add it under another name if it is still meant`;
+    if (!isOfThePlan(index, change.timestamp) || !isOlder(now) || !(isBack || (!index.elements[elementId] && left.length > 0))) return [];
+    const why = `the plan adds ${called({ ...change.after, path: elementId })}, and the base has an older ${called({ name: now.name })} there${isBack ? "" : ", which was not at that id when the plan was made: moved there since, or merged in from another branch"}: the plan's would not be added. changeset_unstage {"changes":[{"elementId":"${elementId}"}]}, and add it under another name if it is still meant`;
     return [{ layer: layerName, elementId, ...unclearMerge(why, [{ field: "id", base: excerpt(now.id), plan: excerpt(change.after!.id) }]) }];
   });
 }

@@ -11,7 +11,7 @@
 import path from "path";
 import { rm } from "fs/promises";
 import ansis from "ansis";
-import { StagedChangesetStorage, type ElementRebase, type LandingBase, type StagedKey, type StagedRewrite, stagedAfter } from "./staged-changeset-storage.js";
+import { StagedChangesetStorage, type ElementRebase, type LandingBase, type StagedKey, type StagedRewrite, type StagedWrite, stagedAfter } from "./staged-changeset-storage.js";
 import { resolveDependsOn, stagedDependentsOf, unlandedDependencies } from "./changeset-dependencies.js";
 import { landedPartName, partParentName } from "./landed-part-records.js";
 import { changesetsNamed, SharedChangesetNameError } from "./changeset-lookup.js";
@@ -769,7 +769,9 @@ export class StagingAreaManager {
     /** Staged changes, or element ids whose staged changes, are unstaged in the same write (see StagedChangesetStorage.addChanges). */
     removals: StagedKey[] = [],
     /** Stored ids of the elements the removals delete, rather than put back as the base has them (see {@link unstageMany}). */
-    deleted: ReadonlyArray<string> = []
+    deleted: ReadonlyArray<string> = [],
+    /** Filled with what the write changed, for StagedChangesetStorage.undoWrite. */
+    written?: Partial<StagedWrite>
   ): Promise<ElementRebase[]> {
     if (changes.length === 0 && rewrites.length === 0 && removals.length === 0) return [];
     await assertRunningCodeInstalled();
@@ -793,7 +795,7 @@ export class StagingAreaManager {
     const rewritten = rewrites.map(({ elementId, change }) => ({ elementId, change: timed(change) }));
     const base = await this.landingBase(changeset, changes);
     const write = await this.withLinks(changeset, changes.map((change, index) => withRecord(timed(change, index < links ? new Date(linksAt).toISOString() : now), changeset.changes)), rewritten, removals, deleted);
-    await this.storage.addChanges(changesetId, write.changes.map((change) => timed(change)), write.rewrites, write.removals, base);
+    await this.storage.addChanges(changesetId, write.changes.map((change) => timed(change)), write.rewrites, write.removals, base, written);
     const engine = await this.getProjectionEngine();
     if (write.removals.length > 0) await engine.invalidateOnUnstage(changesetId);
     for (const layerName of new Set([...changes, ...rewrites.map((r) => r.change)].map((c) => c.layerName))) {
@@ -875,9 +877,9 @@ export class StagingAreaManager {
    * changes to the same elements staged: e.g. the changes a reviewer dropped before a commit.
    * The changeset must be in 'staged' status.
    *
-   * @returns The revision the unstage took (its tombstones' `removedAt`), or undefined if nothing matched
+   * @returns What the write changed, for StagedChangesetStorage.undoWrite, or undefined if nothing matched
    */
-  async unstageSequences(changesetId: string, sequences: number[]): Promise<number | undefined> {
+  async unstageSequences(changesetId: string, sequences: number[]): Promise<StagedWrite | undefined> {
     if (sequences.length === 0) return undefined;
     this.validateChangesetId(changesetId);
     const changeset = await this.resolve(changesetId);
@@ -890,9 +892,9 @@ export class StagingAreaManager {
     const wanted = new Set(sequences);
     const keys = withSequenceNumbers(changeset.changes, nextSequenceNumber(changeset)).filter((change) => wanted.has(change.sequenceNumber));
     if (keys.length === 0) return undefined;
-    await this.unstageMany(changeset.id, keys);
-    // What the write took out is one revision, the last to take any out.
-    return Math.max(...((await this.resolve(changesetId))?.unstaged ?? []).filter((t) => !t.rewritten).map((t) => t.removedAt));
+    const written: Partial<StagedWrite> = {};
+    await this.stageMany(changeset.id, [], [], keys, [], written);
+    return written as StagedWrite;
   }
 
   /**

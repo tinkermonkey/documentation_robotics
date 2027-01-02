@@ -94,6 +94,9 @@ export interface ModelDiff {
  * Single cached layer projection.
  * Stores the computed projected layer and timestamp for cache expiration.
  */
+/** What changesets come to, by their ids. */
+export type EffectiveChanges = Map<string, StagedChange[]>;
+
 interface CacheEntry {
   layer: Layer;
   computedAt: string; // ISO timestamp for age calculation
@@ -246,18 +249,25 @@ export class VirtualProjectionEngine {
     return layer;
   }
 
-  /** What a changeset comes to over the base its landing will meet, links included (link-plan.ts). */
-  async effectiveChanges(baseModel: Model, changeset: Changeset): Promise<StagedChange[]> {
+  /**
+   * What a changeset comes to over the base its landing will meet, links included (link-plan.ts). `known` keeps what each
+   * comes to through one reading of a chain, where each depends on those before it.
+   */
+  async effectiveChanges(baseModel: Model, changeset: Changeset, known: EffectiveChanges = new Map()): Promise<StagedChange[]> {
     const changes = withSequenceNumbers(changeset.changes).sort((a: StagedChange, b: StagedChange) => a.sequenceNumber - b.sequenceNumber);
     if (changeset.status !== "staged" || typeof baseModel.getBaseRelationships !== "function") return changes;
-    return (await planLinks(await this.landingBase(baseModel, changeset), stagedPlan(baseModel.rootPath, { ...changeset, changes }))).effective as StagedChange[];
+    const before = changeset.id ? known.get(changeset.id) : undefined;
+    if (before) return before;
+    const effective = (await planLinks(await this.landingBase(baseModel, changeset, known), stagedPlan(baseModel.rootPath, { ...changeset, changes }))).effective as StagedChange[];
+    if (changeset.id) known.set(changeset.id, effective);
+    return effective;
   }
 
   /** The base `changeset`'s landing will meet, links included: the model with the changesets it depends on landed. */
-  async landingBase(baseModel: Model, changeset: Changeset): Promise<Omit<LinkedModel, "getBaseLayer"> & { plannedBefore: Changeset["changes"][]; getBaseLayer(name: string): Promise<Layer | undefined> }> {
+  async landingBase(baseModel: Model, changeset: Changeset, known: EffectiveChanges = new Map()): Promise<Omit<LinkedModel, "getBaseLayer"> & { plannedBefore: Changeset["changes"][]; getBaseLayer(name: string): Promise<Layer | undefined> }> {
     const { chain } = await loadDependencyChain(this.stagingAreaManager, changeset);
     const inOrder: Change[] = [];
-    for (const c of chain) inOrder.push(...(await this.effectiveChanges(baseModel, c)));
+    for (const c of chain) inOrder.push(...(await this.effectiveChanges(baseModel, c, known)));
     const base = typeof baseModel.getBaseRelationships === "function" ? baseModel.getBaseRelationships() : baseModel.relationships.getAll();
     const links = inOrder.length > 0 ? applyLinkChanges(base, inOrder, await endReader(baseModel, base)) : base;
     return {

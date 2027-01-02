@@ -654,7 +654,7 @@ export function computeModelMerge(base: ModelSide, theirs: ModelSide, ours: Mode
     notChecked: [
       "A rename is known by the element's stored id. An element made again under another id, or one that both branches moved under ids that others had, is read as a removal and an add or as a change at its id: the pairings suggest the same code element under two ids; confirm them.",
       "Link properties and categories are not compared, only which links exist.",
-      "An element's relationships are matched by dotted id; a link `theirs` added from or to an element `ours` renamed is listed as missing an endpoint.",
+      "An element's relationships are matched by dotted id; a link `theirs` added from or to an element `ours` renamed is listed as missing an endpoint, and one it removed there is not listed: it is still at the new id (#2935).",
       "The merge reads each model's elements and links, not its generated reports or README: regenerate those after landing.",
     ],
   };

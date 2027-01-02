@@ -24,6 +24,7 @@ import { Model } from "../core/model.js";
 import { buildLayerReport, LAYER_REPORT_DEFAULT_LIMIT, LAYER_REPORT_MAX_LIMIT } from "../reports/layer-report-api.js";
 import { Element } from "../core/element.js";
 import { Changeset as StagedChangeset } from "../core/changeset.js";
+import type { StagedWrite } from "../core/staged-changeset-storage.js";
 import { StagingAreaManager } from "../core/staging-area.js";
 import { countStagedChanges } from "../core/changeset-summary.js";
 import { landingVerifyWarnings } from "../core/verify-note.js";
@@ -3978,7 +3979,7 @@ export class VisualizationServer {
     // A commit with the reviewer's verdicts: leave the dropped changes (and what depends on them)
     // out, and refuse a delete that relationships still name unless the reviewer let them go too.
     let reviewResult: { dropped: number[]; linksDeleted: number } | undefined;
-    let restoreOnFailure: number | undefined;
+    let restoreOnFailure: StagedWrite | undefined;
     if (action === "commit" && review) {
       const prepared = await this.prepareReviewedCommit(model, changeset, review);
       if ("refusal" in prepared) {
@@ -4183,17 +4184,17 @@ export class VisualizationServer {
 
   /**
    * Puts back the changes a reviewed commit unstaged when the commit then failed (validation, a
-   * write), under the changeset's file lock: re-stages them from their tombstones and removes those
-   * tombstones, so anything staged meanwhile (DrBot) is kept. Left alone if it is no longer staged.
+   * write), under the changeset's file lock: undoes the whole write that took them out, the links it
+   * changed with them too, so anything staged meanwhile (DrBot) is kept. Left alone if it is no longer staged.
    */
   private async restoreDroppedChanges(
     changesetId: string,
-    removedAt: number
+    write: StagedWrite
   ): Promise<void> {
     try {
       const storage = this.context.changesetStorage;
       if ((await storage.load(changesetId))?.status !== "staged") return;
-      await storage.restoreUnstaged(changesetId, removedAt);
+      await storage.undoWrite(changesetId, write);
     } catch (error) {
       console.error(
         `[Changesets] Could not restore the changes dropped from '${changesetId}' after a failed commit: ` +

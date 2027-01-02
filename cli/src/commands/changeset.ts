@@ -11,7 +11,7 @@ import { landingLeftBehind } from "../core/landing-left-behind.js";
 import { landingTestsWithoutSketch } from "../core/landing-tests-without-sketch.js";
 import { landingVerifyWarnings } from "../core/verify-note.js";
 import { overlapKinds, type OverlapKind } from "../core/changeset-base-index.js";
-import type { Changeset } from "../core/changeset.js";
+import { type Changeset, isLinkChange } from "../core/changeset.js";
 import { VerificationRecordLandingError, allowedActions, type RecordLandingError } from "../core/changeset-purpose.js";
 import { changeLine, countStagedChanges, summarizeChangeset } from "../core/changeset-summary.js";
 import { changesetShowView } from "../core/changeset-show-view.js";
@@ -1295,6 +1295,15 @@ export async function changesetStagedCommand(
   }
 }
 
+/** Whether every staged change of this key is a link's that follows from a staged delete or rename: unstaged alone, it is staged again. */
+function followsAnother(changeset: Changeset, key: string): boolean {
+  const own = changeset.changes.filter((change) => change.elementId === key);
+  return own.length > 0 && own.every((change) => isLinkChange(change) && change.implied);
+}
+
+const followsNote = (key: string): string =>
+  `'${key}' follows from a staged delete or rename of one of its elements, so it was kept: unstage that element's change to take it back`;
+
 /**
  * Remove specific element from staging area
  */
@@ -1426,6 +1435,12 @@ export async function changesetUnstageCommand(elementId: string, options: { mode
       process.exit(1);
     }
 
+    if (followsAnother(changeset, elementId)) {
+      handleWarning(followsNote(elementId));
+      endSpan(span);
+      return;
+    }
+
     // Check if element exists in changes
     const initialCount = changeset.changes.length;
 
@@ -1529,6 +1544,11 @@ export async function changesetDiscardCommand(elementId?: string, options: { mod
 
     if (elementId) {
       // Discard single element
+      if (followsAnother(changeset, elementId)) {
+        handleWarning(followsNote(elementId));
+        endSpan(span);
+        return;
+      }
       const initialCount = changeset.changes.length;
 
       // Use the manager's unstage method for single element
@@ -2060,15 +2080,15 @@ export async function changesetCommitCommand(
             commitDetails.skippedDetails = (result.skippedDetails ?? []).slice(0, 10);
           }
 
-          // Safety net: warn if any staged changes were neither committed, skipped, nor failed
-          const accountedFor = result.committed + (result.skipped ?? 0) + result.failed;
+          // Safety net: warn if any staged changes were neither committed nor skipped
+          const accountedFor = result.committed + (result.skipped ?? 0);
           if (accountedFor < changeCount) {
             const unaccounted = changeCount - accountedFor;
             commitDetails.unaccountedChanges = unaccounted;
             if (!isJson()) {
               console.log(
                 ansis.yellow(
-                  `⚠ Warning: ${unaccounted} staged change(s) were not applied, skipped, or reported as failed.` +
+                  `⚠ Warning: ${unaccounted} staged change(s) were neither applied nor skipped.` +
                   ` This is unexpected — check the changeset log for details.`
                 )
               );

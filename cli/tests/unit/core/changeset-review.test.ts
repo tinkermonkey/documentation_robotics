@@ -10,7 +10,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import yaml from "yaml";
 import { Changeset, type Change } from "../../../src/core/changeset.js";
-import { StagedChangesetStorage } from "../../../src/core/staged-changeset-storage.js";
+import { StagedChangesetStorage, type StagedWrite } from "../../../src/core/staged-changeset-storage.js";
 import {
   CHANGESET_ORIGIN_ENV,
   cancelPairMembers,
@@ -266,12 +266,9 @@ describe("StagedChangesetStorage review and origin", () => {
       expect(reviewCounts(reviewed, reviewed.review)).toEqual({ decided: 3, total: 3, asked: 0 });
 
       // An update folded into add A rewrites it in place.
-      await storage.updateChange("cs-7", "motivation.goal.a", {
-        type: "add",
-        elementId: "motivation.goal.a",
-        layerName: "motivation",
-        after: { id: "a", description: "changed" },
-      });
+      await storage.addChanges("cs-7", [], [
+        { elementId: "motivation.goal.a", change: { type: "add", elementId: "motivation.goal.a", layerName: "motivation", after: { id: "a", description: "changed" } } },
+      ]);
       const rewritten = (await storage.load("cs-7"))!;
       expect(rewritten.unstaged).toEqual([
         expect.objectContaining({ sequence: 0, removedAt: 4, rewritten: true }),
@@ -281,17 +278,18 @@ describe("StagedChangesetStorage review and origin", () => {
       expect(reviewCounts(rewritten, rewritten.review)).toEqual({ decided: 2, total: 3, asked: 0 });
     }));
 
-  it("restores dropped changes from their tombstones, keeping what was staged meanwhile", () =>
+  it("undoes a write, keeping what was staged meanwhile", () =>
     withStorage(async (storage) => {
       await storage.create("cs-8", "eight", undefined, "base");
       for (const id of ["a", "b", "c"]) {
         await storage.addChanges("cs-8", [{ type: "add", elementId: `motivation.goal.${id}`, layerName: "motivation", after: { id } }]);
       }
-      await storage.addChanges("cs-8", [], [], ["motivation.goal.a", "motivation.goal.c"]);
+      const write: Partial<StagedWrite> = {};
+      await storage.addChanges("cs-8", [], [], ["motivation.goal.a", "motivation.goal.c"], undefined, write);
       // Staged by another process while the commit ran
       await storage.addChanges("cs-8", [{ type: "add", elementId: "motivation.goal.d", layerName: "motivation", after: { id: "d" } }]);
 
-      expect(await storage.restoreUnstaged("cs-8", 3)).toEqual([0, 2]);
+      expect(await storage.undoWrite("cs-8", write as StagedWrite)).toEqual([0, 2]);
 
       const loaded = (await storage.load("cs-8"))!;
       expect(loaded.changes.map((c) => [(c as any).sequenceNumber, c.elementId])).toEqual([

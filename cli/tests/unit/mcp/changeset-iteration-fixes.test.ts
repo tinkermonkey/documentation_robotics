@@ -279,10 +279,7 @@ describe("changeset_brief delta after an unstage", () => {
     const { changeset } = await activeChangeset();
     const storage = new StagedChangesetStorage(rootPath);
     const fnAdd = (changeset.changes as any[]).find((c) => c.elementId === FUNCTION && c.type === "add");
-    await storage.updateChange(changeset.id, FUNCTION, {
-      ...fnAdd,
-      after: { ...fnAdd.after, description: "rewritten" },
-    });
+    await storage.addChanges(changeset.id, [], [{ elementId: FUNCTION, change: { ...fnAdd, after: { ...fnAdd.after, description: "rewritten" } } }]);
     const after = await brief({ since: first.revisionToken });
     expect(after.delta.elements.updated).toEqual([{ element: FUNCTION, fields: ["description"] }]);
     expect(after.delta.unstaged ?? []).toEqual([]);

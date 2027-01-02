@@ -3,9 +3,10 @@
  * so (#2866). The model of `MovingElements`: thing and other serve the buyer, and the shop realizes other.
  */
 
-import { afterEach, beforeEach, describe, expect, it } from "bun:test";
+import { afterEach, beforeEach, describe, expect, it, spyOn } from "bun:test";
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { changesetDiscardCommand, changesetUnstageCommand } from "../../../src/commands/changeset.js";
 import { Model } from "../../../src/core/model.js";
 import { clearModelCache } from "../../../src/mcp/tools/shared.js";
 import { standInId } from "../../../src/utils/id-generator.js";
@@ -501,4 +502,24 @@ describe("an element renamed back to an id the base has given to another since",
     expect(await land()).toBe("landed");
     expect(await places()).toEqual({ other: "other", thing: "third", third: "thing" });
   });
+});
+
+describe("dr changeset unstage and discard of a link that only follows from a delete", () => {
+  for (const [name, command] of [["unstage", changesetUnstageCommand], ["discard", changesetDiscardCommand]] as const) {
+    it(`${name} keeps it, and says what to unstage`, async () => {
+      await remove(OTHER);
+      const before = await w.staged("plan");
+      const { elementId } = before.find((change) => change.type === "relationship-delete" && change.implied);
+      const said: string[] = [];
+      const spies = (["log", "warn", "error"] as const).map((way) => spyOn(console, way).mockImplementation((...args) => void said.push(args.join(" "))));
+      try {
+        await command(elementId, { model: w.rootPath });
+      } finally {
+        spies.forEach((spy) => spy.mockRestore());
+      }
+      expect(said.join("\n")).toContain("follows from a staged delete or rename");
+      expect(said.join("\n")).not.toContain("not found");
+      expect(await w.staged("plan")).toEqual(before);
+    });
+  }
 });

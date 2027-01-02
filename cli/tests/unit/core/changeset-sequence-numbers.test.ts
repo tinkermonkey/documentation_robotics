@@ -107,10 +107,10 @@ describe("unnumbered changes after an unstage", () => {
         )
       );
 
-      await storage.updateChange("cs", "motivation.goal.c", {
-        ...change("motivation.goal.c"),
-        after: { id: "c", name: "renamed" }
-      } as Omit<StagedChange, "sequenceNumber">);
+      await storage.addChanges("cs", [], [{
+        elementId: "motivation.goal.c",
+        change: { ...change("motivation.goal.c"), after: { id: "c", name: "renamed" } } as Omit<StagedChange, "sequenceNumber">
+      }]);
 
       const written = yaml.parse(
         await readFile(changesPath, "utf-8")

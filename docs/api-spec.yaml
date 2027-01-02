@@ -4692,18 +4692,18 @@ paths:
                               type: object
                               additionalProperties: {}
                               description:
-                                "The element the change was made on, as the plan found it, where
-                                before does not say it: on the add or update a
-                                rename stages, the element whose content it
-                                carries. On an update where it is another
-                                element than before (another stored id), that
-                                element takes the id and replaces the one there.
-                                On a relationship change, the elements at its
-                                ends (source, target): the stored id and name of
-                                each, its path at another id, and added where
-                                the base had none such and this changeset, or
-                                one it depends on, adds it. Absent in older
-                                changesets"
+                                "The element the change was made on. On an add, an edit or a
+                                delete, its stored id alone: the name it had is
+                                in before, or in after on an add. On the add or
+                                update a rename stages, the whole element as the
+                                plan found it, with the path it had; on an
+                                update that element takes the id and replaces
+                                the one in before. On a relationship change, the
+                                elements at its ends (source, target): the
+                                stored id and name of each, its path at another
+                                id, and added where the base had none such and
+                                this changeset, or one it depends on, adds it.
+                                Absent on changes an older version of dr staged"
                             implied:
                               type: boolean
                               enum:
@@ -4790,17 +4790,18 @@ paths:
                           type: object
                           additionalProperties: {}
                           description:
-                            "The element the change was made on, as the plan found it, where
-                            before does not say it: on the add or update a
-                            rename stages, the element whose content it carries.
-                            On an update where it is another element than before
-                            (another stored id), that element takes the id and
-                            replaces the one there. On a relationship change,
-                            the elements at its ends (source, target): the
-                            stored id and name of each, its path at another id,
-                            and added where the base had none such and this
-                            changeset, or one it depends on, adds it. Absent in
-                            older changesets"
+                            "The element the change was made on. On an add, an edit or a
+                            delete, its stored id alone: the name it had is in
+                            before, or in after on an add. On the add or update
+                            a rename stages, the whole element as the plan found
+                            it, with the path it had; on an update that element
+                            takes the id and replaces the one in before. On a
+                            relationship change, the elements at its ends
+                            (source, target): the stored id and name of each,
+                            its path at another id, and added where the base had
+                            none such and this changeset, or one it depends on,
+                            adds it. Absent on changes an older version of dr
+                            staged"
                         implied:
                           type: boolean
                           enum:

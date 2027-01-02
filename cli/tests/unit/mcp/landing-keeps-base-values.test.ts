@@ -8,11 +8,12 @@
  *
  * DR_LANDING_ORDERS=<n> tries more orders than the few a normal run does (about two seconds each), from
  * DR_LANDING_FROM=<n> on. DR_LANDING_LOG=<file> gets a line for each landing: the order so far and what it did.
+ * DR_LANDING_KEPT=<n> keeps only the newest n unstaged changes of a plan, as a long one keeps its newest 200.
  * DR_LANDING_OLD=1 drops the records of the elements changes were made on before each landing, as dr 0.25.0 does.
  */
 
 import { describe, it, expect, afterEach } from "bun:test";
-import { StagedChangesetStorage } from "../../../src/core/staged-changeset-storage.js";
+import { limitTombstonesForTests, StagedChangesetStorage } from "../../../src/core/staged-changeset-storage.js";
 import { clearModelCache } from "../../../src/mcp/tools/shared.js";
 import { ALIKE, EVERYONE, FIELDS, FURTHER, isAlike, isShared, madeAgainBy, MovingElements, NAMES, note, ordersToTry, PREFIX, SAME, SHARED, where, whoOf, WIDER, WIDEST, type Notes, type Places } from "../../helpers/moving-elements.js";
 
@@ -96,6 +97,8 @@ afterEach(async () => {
   await world?.remove();
   world = undefined;
 });
+
+if (process.env.DR_LANDING_KEPT) limitTombstonesForTests(Number(process.env.DR_LANDING_KEPT));
 
 import { Meant, stateOf } from "../../helpers/meant-state.js";
 

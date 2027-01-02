@@ -15,6 +15,7 @@ import { createHash } from "node:crypto";
 import type { Model } from "./model.js";
 import type { Changeset, StagedChange, UnstagedChange } from "./changeset.js";
 import { compactChange, nextSequenceNumber, sequenceOf } from "./changeset.js";
+import type { EffectiveChanges } from "./virtual-projection.js";
 import type { SourceReference } from "../types/source-reference.js";
 import { readStagedSourceReference, stagedSourceReference } from "./staged-source-reference.js";
 import { readAcceptedGaps, type AcceptedGap } from "./accepted-gaps.js";
@@ -270,8 +271,9 @@ export class ChangesetGraph {
     if (changeset.dependsOn?.length && changeset.status === "staged") {
       const { chain, missing } = await loadDependencyChain(new StagedChangesetStorage(model.rootPath), changeset);
       graph.missingDependencies = missing;
+      const known: EffectiveChanges = new Map();
       for (const dependency of chain) {
-        const plan = foldStackedUpdates(await model.getVirtualProjectionEngine().effectiveChanges(model, dependency));
+        const plan = foldStackedUpdates(await model.getVirtualProjectionEngine().effectiveChanges(model, dependency, known));
         for (const change of plan) graph.apply(change);
         // Each lands before the next, which then skips an add of an element that is there.
         graph.settleDependencies();
