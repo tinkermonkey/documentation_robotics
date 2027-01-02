@@ -6,7 +6,7 @@
  * of the project, which nothing here writes.
  */
 
-import { constants, copyFile, mkdir, mkdtemp, readdir, realpath, rm, stat } from "node:fs/promises";
+import { constants, copyFile, lstat, mkdir, mkdtemp, readdir, realpath, rm, stat } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
@@ -149,15 +149,20 @@ async function assertCanRehearse(names: string[], args: PreviewSeveralArgs): Pro
 
 // The copy's folder names the process that made it, so a later preview can tell one nobody will remove.
 const COPY_PREFIX = "dr-preview-";
+// The whole name mkdtemp makes of it: a folder that only starts like one is not ours.
+const COPY_NAME = new RegExp(`^${COPY_PREFIX}(\\d+)-[A-Za-z0-9]{6}$`);
+// A process id means nothing to a server with another process table that shares the temp folder: a young copy stays.
+const ABANDONED_AFTER_MS = 60 * 60_000;
 
 /** Removes the copies of processes that have ended: a server stopped during a preview leaves its copy behind. */
 async function removeAbandonedCopies(): Promise<void> {
-  const left = (await readdir(os.tmpdir()).catch(() => [] as string[])).filter((name) => {
-    const pid = Number(name.match(new RegExp(`^${COPY_PREFIX}(\\d+)-`))?.[1]);
-    return pid > 0 && !isProcessAlive(pid);
-  });
-  for (const name of left) {
-    await rm(path.join(os.tmpdir(), name), { recursive: true, force: true }).catch((error) => console.error(`[mcp] could not remove an abandoned preview copy ${name}: ${getErrorMessage(error)}`));
+  for (const name of await readdir(os.tmpdir()).catch(() => [] as string[])) {
+    const pid = Number(name.match(COPY_NAME)?.[1]);
+    if (!pid || isProcessAlive(pid)) continue;
+    const folder = path.join(os.tmpdir(), name);
+    const found = await lstat(folder).catch(() => undefined);
+    if (!found?.isDirectory() || Date.now() - found.mtimeMs < ABANDONED_AFTER_MS) continue;
+    await rm(folder, { recursive: true, force: true }).catch((error) => console.error(`[mcp] could not remove an abandoned preview copy ${folder}: ${getErrorMessage(error)}`));
   }
 }
 

@@ -353,23 +353,26 @@ describe("the copy the preview of several rehearses on (#2686)", () => {
     expect(shown.status).toBe("ready-to-commit");
   });
 
-  it("removes the copy of a server that ended during a preview, and no other", async () => {
+  it("removes the old copy of a server that ended during a preview, and nothing else", async () => {
     await plan("first", () => add("one"));
     await plan("second", () => add("two"));
     const ended = Bun.spawn(["true"]);
     await ended.exited;
-    const left = join(tmpdir(), `dr-preview-${ended.pid}-left`);
-    const running = join(tmpdir(), `dr-preview-${process.ppid}-running`);
-    await mkdir(join(left, "documentation-robotics"), { recursive: true });
-    await mkdir(running, { recursive: true });
+    const left = join(tmpdir(), `dr-preview-${ended.pid}-leftXX`);
+    // A live server's, one of another process table that shares the folder, and a folder that only starts like one.
+    const kept = [`dr-preview-${process.ppid}-runXXX`, `dr-preview-${ended.pid}-youngX`, `dr-preview-${ended.pid}-notes-of-mine`].map((name) => join(tmpdir(), name));
+    const old = new Date(Date.now() - 2 * 60 * 60_000);
     try {
+      await mkdir(join(left, "documentation-robotics"), { recursive: true });
+      for (const folder of kept) await mkdir(folder, { recursive: true });
+      for (const folder of [left, kept[0], kept[2]]) await utimes(folder, old, old);
+
       await preview({ changesets: ["first", "second"] });
 
       expect(existsSync(left)).toBe(false);
-      expect(existsSync(running)).toBe(true);
+      expect(kept.map((folder) => existsSync(folder))).toEqual([true, true, true]);
     } finally {
-      await rm(left, { recursive: true, force: true });
-      await rm(running, { recursive: true, force: true });
+      for (const folder of [left, ...kept]) await rm(folder, { recursive: true, force: true });
     }
   });
 
