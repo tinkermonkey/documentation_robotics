@@ -873,10 +873,7 @@ export async function landOne(
   if ("already" in locked) return locked.already as unknown as LandedChangeset;
   const { result, model, current, reloadError, replacedLandings, replaceError, keptLandings } = locked;
   if (keptLandings.length > 0) {
-    warnings.push(
-      `Another changeset is also named '${current.name}', so no landing record was removed: a record holds a name and no id. ` +
-        `If one of these is an earlier landing of this changeset, remove it by hand: ${keptLandings.join(", ")}.`
-    );
+    warnings.push(keptLandingsWarning(current.name, keptLandings));
   }
   if (replaceError) {
     warnings.push(`The changeset landed, but its earlier landing records could not be removed (${replaceError}): remove them from documentation-robotics/model/landings/ by hand.`);
@@ -966,6 +963,13 @@ export async function landOne(
 }
 
 /** One line of the summary of a call that landed several changesets, or of the preview of one. */
+export function keptLandingsWarning(name: string, kept: string[]): string {
+  return (
+    `Another changeset is also named '${name}', so no landing record was removed: a record holds a name and no id. ` +
+    `If one of these is an earlier landing of this changeset, remove it by hand: ${kept.join(", ")}.`
+  );
+}
+
 export function landedLine(landed: LandedChangeset): string {
   if (landed.status === "committed" || landed.status === "ready-to-commit") {
     const preview = landed.status === "ready-to-commit";

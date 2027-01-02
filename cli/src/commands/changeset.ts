@@ -1301,7 +1301,7 @@ const COMMAND_CALLS: UnstageCalls = {
   elements: (_changeset, ids) => `run: dr changeset unstage ${ids.join(" ")}`,
   element: "dr changeset unstage <element-id>",
   links: "unstage each by its key (dr changeset unstage <source::predicate::target>)",
-  removeLinks: "run dr relationship delete <source> <target> for those that should stay removed",
+  removeLinks: "run dr relationship delete <source> <target> --predicate <predicate> for those that should stay removed",
 };
 
 /** `source::predicate::target` is a link's key, as `dr changeset show` lists it; anything else names an element. */
@@ -1319,7 +1319,7 @@ async function unstageKeys(
   manager: StagingAreaManager,
   changeset: Changeset,
   keys: string[]
-): Promise<{ removed: number; remaining: number }> {
+): Promise<{ removed: number; remaining: number; took: string[] }> {
   const specs = keys.map(unstageSpecOf);
   const outcome = await unstageChanges(manager, model, changeset, specs, COMMAND_CALLS);
   outcome.items.forEach((item, index) => {
@@ -1327,7 +1327,11 @@ async function unstageKeys(
     if (item.takes.length === 0) handleWarning(notStagedMessage(specs[index], changeset.name));
     for (const note of item.notes) handleWarning(note);
   });
-  return { removed: outcome.removed.length, remaining: outcome.remaining };
+  const took = keys.filter((_key, index) => {
+    const item = outcome.items[index];
+    return !("error" in item) && item.takes.length > 0;
+  });
+  return { removed: outcome.removed.length, remaining: outcome.remaining, took };
 }
 
 /**
@@ -1463,7 +1467,7 @@ export async function changesetUnstageCommand(elementIds: string | string[], opt
       process.exit(1);
     }
 
-    const { removed, remaining } = await unstageKeys(model, manager, changeset, keys);
+    const { removed, remaining, took } = await unstageKeys(model, manager, changeset, keys);
 
     if (isTelemetryEnabled && span) {
       (span as any).setAttribute("unstage.found", removed > 0);
@@ -1471,9 +1475,10 @@ export async function changesetUnstageCommand(elementIds: string | string[], opt
     }
 
     if (removed > 0) {
-      handleSuccess(`Unstaged: ${elementId}`, {
+      // Only what had something staged: a key that had none is warned of above.
+      handleSuccess(`Unstaged: ${took.join(" ")}`, {
         changesetId: activeChangesetId,
-        elementId,
+        elementId: took.join(" "),
         removedChanges: removed,
         remainingChanges: remaining,
       }, { verbose: true });

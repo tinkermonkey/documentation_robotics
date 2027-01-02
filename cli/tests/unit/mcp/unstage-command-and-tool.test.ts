@@ -121,6 +121,16 @@ describe("dr changeset unstage takes what changeset_unstage takes (#2899)", () =
     expect(byTool).toEqual([]);
   });
 
+  it("of several keys, says it unstaged only those that had something staged", async () => {
+    await w.ok("model_update", { id: THING, description: "reworded" });
+
+    const said = await saying(() => changesetUnstageCommand([THING, SPARE], { model: w.rootPath }));
+
+    expect(said).toContain(`Unstaged: ${THING}\n`);
+    expect(said).toContain(`No staged change to ${SPARE}`);
+    expect(said).not.toContain(`Unstaged: ${THING} ${SPARE}`);
+  });
+
   it("dr changeset discard of one element is the same unstage", async () => {
     await unlinkRenameLink();
 

@@ -3,9 +3,9 @@
  * (#2686), so each case previews, lands and compares. changeset_commit given no changeset names the call (#2528).
  */
 
-import { afterEach, beforeEach, describe, expect, it } from "bun:test";
+import { afterEach, beforeEach, describe, expect, it, spyOn } from "bun:test";
 import { createHash } from "node:crypto";
-import { mkdir, readdir, readFile, rename, rm, symlink } from "node:fs/promises";
+import { chmod, mkdir, readdir, readFile, rename, rm, symlink, utimes, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { Model } from "../../../src/core/model.js";
@@ -44,6 +44,16 @@ async function files(): Promise<Record<string, string>> {
     }
   }
   return held;
+}
+
+/** The folder (and id) of the changeset with this name. */
+async function idOf(name: string): Promise<string> {
+  const changesets = join(w.rootPath, "documentation-robotics", "changesets");
+  for (const folder of await readdir(changesets)) {
+    const metadata = await readFile(join(changesets, folder, "metadata.yaml"), "utf-8").catch(() => "");
+    if (metadata.split("\n").includes(`name: ${name}`)) return folder;
+  }
+  throw new Error(`no changeset ${name}`);
 }
 
 const SAID = ["name", "status", "changes", "byOperation", "layers", "committed", "skipped", "skippedDetails", "failed", "preExistingErrors"] as const;
@@ -205,6 +215,121 @@ describe("changeset_commit_preview of several changesets (#2686)", () => {
     const part = await w.call("changeset_commit_preview", { changesets: ["first", "second"], ids: [`${PREFIX}one`] });
     expect(part.isError).toBe(true);
     expect(parse(part).error).toContain("A part of a plan lands from one changeset");
+  });
+});
+
+describe("the copy the preview of several rehearses on (#2686)", () => {
+  it("holds a dependency that has landed, whole, and says nothing of other staged changesets", async () => {
+    await plan("parent", () => add("base-of-it"));
+    await w.ok("changeset_create", { name: "child", description: "child", dependsOn: ["parent"] });
+    await add("built-on-it");
+    await w.ok("changeset_deactivate");
+    await plan("other", () => add("unrelated"));
+    await plan("extra", () => add("extra"));
+    await land({ changeset: "parent" });
+    const names = ["child", "extra"];
+    const errors = spyOn(console, "error").mockImplementation(() => {});
+
+    const shown = await preview({ changesets: names }).finally(() => errors.mockRestore());
+
+    expect(shown.status).toBe("ready-to-commit");
+    expect(errors.mock.calls.flat().join("\n")).not.toContain("could not be moved to recorded");
+    const landed = await land({ changesets: names });
+    expect(shown.changesets.map(saidOf)).toEqual(landed.landed.map(saidOf));
+  });
+
+  it("asks of the model the earlier ones leave whether a landed plan is in the base, as the landing does", async () => {
+    await plan("made", () => add("made"));
+    await land({ changeset: "made" });
+    await plan("removes", () => w.ok("model_delete", { id: `${PREFIX}made`, cascade: true }));
+    const names = ["removes", "made"];
+
+    const shown = await preview({ changesets: names });
+    const landed = await land({ changesets: names });
+
+    expect(shown.changesets[1].status).toBe("landed-not-in-base");
+    expect(shown.changesets.map((one: any) => one.status).slice(1)).toEqual(landed.landed.map((one: any) => one.status).slice(1));
+    expect(shown.changesets[1].missing).toEqual(landed.landed[1].missing);
+  });
+
+  it("says, as the landing does, that no earlier record goes while two changesets share the name", async () => {
+    await plan("same", () => add("one"));
+    await plan("again", () => add("two"));
+    await plan("extra", () => add("extra"));
+    // Landed after "again" was created, so its record is one that a landing of that name would replace.
+    await land({ changeset: "same" });
+    const id = await idOf("again");
+    const file = join(w.rootPath, "documentation-robotics", "changesets", id, "metadata.yaml");
+    await writeFile(file, (await readFile(file, "utf-8")).replace(/^name: again$/m, "name: same"));
+    clearModelCache();
+    const names = [id, "extra"];
+
+    const shown = await preview({ changesets: names });
+    const landed = await land({ changesets: names });
+
+    const said = (one: any) => (one.warnings ?? []).filter((warning: string) => warning.startsWith("Another changeset is also named 'same'"));
+    expect(said(shown.changesets[0])).toHaveLength(1);
+    expect(said(landed.landed[0])).toHaveLength(1);
+  });
+
+  it("leaves out a lock a crash left, which the landing clears", async () => {
+    await plan("first", () => add("one"));
+    await plan("second", () => add("two"));
+    const changesets = join(w.rootPath, "documentation-robotics", "changesets");
+    const first = await idOf("first");
+    const lock = join(changesets, `${first}.lock`);
+    await mkdir(lock, { recursive: true });
+    const old = new Date(Date.now() - 3_600_000);
+    await utimes(lock, old, old);
+    const started = Date.now();
+
+    const shown = await preview({ changesets: ["first", "second"] });
+
+    expect(shown.status).toBe("ready-to-commit");
+    expect(Date.now() - started).toBeLessThan(25_000);
+    expect(await readdir(changesets)).toContain(`${first}.lock`);
+  });
+
+  it("removes the copy when it can't be taken", async () => {
+    await plan("first", () => add("one"));
+    await plan("second", () => add("two"));
+    const temp = join(w.rootPath, "temp");
+    const unreadable = join(w.rootPath, "documentation-robotics", "unreadable.txt");
+    await mkdir(temp);
+    await writeFile(unreadable, "kept");
+    await chmod(unreadable, 0);
+    const before = process.env.TMPDIR;
+    process.env.TMPDIR = temp;
+    try {
+      const shown = await w.call("changeset_commit_preview", { changesets: ["first", "second"] });
+      expect(shown.isError).toBe(true);
+      expect(await readdir(temp)).toEqual([]);
+    } finally {
+      if (before === undefined) delete process.env.TMPDIR;
+      else process.env.TMPDIR = before;
+      await chmod(unreadable, 0o644);
+    }
+  });
+
+  it("is refused in a changeset-only session, which can't write the copy, with the calls that preview each", async () => {
+    await plan("first", () => add("one"));
+    await plan("second", () => add("two"));
+    const before = process.env.DR_CHANGESET_ONLY;
+    process.env.DR_CHANGESET_ONLY = "1";
+    try {
+      const refusal = await w.call("changeset_commit_preview", { changesets: ["first", "second"] });
+      expect(refusal.isError).toBe(true);
+      const { error, suggestions } = parse(refusal);
+      expect(error).toContain("changeset-only");
+      expect(suggestions).toHaveLength(2);
+      for (const suggestion of suggestions) {
+        const call = JSON.parse(suggestion.slice(suggestion.indexOf("{")));
+        expect((await preview(call)).status).toBe("ready-to-commit");
+      }
+    } finally {
+      if (before === undefined) delete process.env.DR_CHANGESET_ONLY;
+      else process.env.DR_CHANGESET_ONLY = before;
+    }
   });
 });
 

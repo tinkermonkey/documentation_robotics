@@ -15,13 +15,18 @@ import { StagingAreaManager } from "../../core/staging-area.js";
 import { isChangesetOnly } from "../../core/changeset-only-guard.js";
 import type { OnConflict } from "../../core/landing-merge.js";
 import { verifiedWith } from "../../core/verify-note.js";
-import { getErrorMessage } from "../../utils/errors.js";
 import { withRunningCodeGuardSuspended } from "../../utils/running-code.js";
 import { getCliVersion } from "../../utils/spec-version.js";
+import { CLIError, ErrorCategory, getErrorMessage } from "../../utils/errors.js";
+import { TEMP_FILE } from "../../utils/file-io.js";
+import { removeLandingsOf } from "../../core/landings.js";
+import { changesetsNamed } from "../../core/changeset-lookup.js";
+import { StagedChangesetStorage } from "../../core/staged-changeset-storage.js";
 import { landsOnSentence } from "./central-viewer.js";
 import {
   commitError,
   inOrder,
+  keptLandingsWarning,
   landedFields,
   landedLine,
   landingWarnings,
@@ -30,10 +35,10 @@ import {
   type AfterCall,
   type LandedChangeset,
 } from "./changeset-commit.js";
-import { previewFilesToCommit } from "./changeset-landed.js";
+import { alreadyLandedResult, changesMissingFromBase, notInBaseResult, previewFilesToCommit } from "./changeset-landed.js";
 import { assertDependenciesInOrder, overlapsForLanding } from "./changeset-landing-check.js";
 import { resolveChangeset } from "./changeset-shared.js";
-import { jsonResult, loadModel } from "./shared.js";
+import { jsonResult, loadModel, withProjectWriteLock } from "./shared.js";
 
 /** The entries of a plan's long lists the answer names; their counts are said whole. */
 const LISTED = 10;
@@ -59,34 +64,54 @@ async function copyFolder(from: string, to: string, wanted: (relative: string[])
 }
 
 /**
- * The project's documentation-robotics/ in a folder of its own: the model whole, the changesets to land
- * whole, and only the metadata of every other, which is all a landing reads of them. With them, the
- * local records a landing infers an older changeset's purpose from (.dr/analyzers/extract/).
+ * Copies into `folder` what a landing reads: documentation-robotics/ and the local records a landing infers an older
+ * changeset's purpose from (.dr/analyzers/extract/). Left out: locks and half-written files, and the base snapshot
+ * (base-index.json, most of a long history's size) of a finished changeset that isn't one to land, which only the
+ * drift of a changeset being landed reads.
  */
-async function copyToLandOn(rootPath: string, landing: ReadonlySet<string>): Promise<string> {
-  const folder = await mkdtemp(path.join(os.tmpdir(), "dr-preview-"));
-  await copyFolder(path.join(rootPath, "documentation-robotics"), path.join(folder, "documentation-robotics"), ([top, id, ...rest]) =>
-    top !== "changesets" || id === undefined || landing.has(id) || rest.length === 0 || (rest.length === 1 && rest[0] === "metadata.yaml")
+async function copyToLandOn(rootPath: string, folder: string, landing: ReadonlySet<string>): Promise<void> {
+  const finished = new Set(
+    (await new StagedChangesetStorage(rootPath).listStatuses()).filter(({ id, status }) => status !== "staged" && !landing.has(id)).map(({ id }) => id)
   );
+  const passing = (name: string) => name.endsWith(".lock") || TEMP_FILE.test(name);
+  await copyFolder(path.join(rootPath, "documentation-robotics"), path.join(folder, "documentation-robotics"), (at) => {
+    const name = at.at(-1)!;
+    return !passing(name) && !(at[0] === "changesets" && name === "base-index.json" && finished.has(at[1]));
+  });
   const records = [".dr", "analyzers", "extract"];
   const names = new Set(["pending.json", ...[...landing].map((id) => `${id.replace(/[^\w.-]/g, "_")}.json`)]);
   await copyFolder(path.join(rootPath, ...records), path.join(folder, ...records), ([name, ...rest]) => rest.length === 0 && names.has(name)).catch((error) => {
     if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
   });
-  return folder;
+}
+
+/** A changeset-only session can't write the model, the copy included: refused before anything is copied. */
+function assertCanRehearse(names: string[], args: PreviewSeveralArgs): void {
+  if (!isChangesetOnly()) return;
+  const alone = (changeset: string) =>
+    `changeset_commit_preview ${JSON.stringify({ changeset, ...(args.onConflict ? { onConflict: args.onConflict } : {}), ...(args.rootPath ? { rootPath: args.rootPath } : {}) })}`;
+  throw new CLIError(
+    "This session is changeset-only, and previewing several changesets means landing them on a copy of the model, which such a session can't do. " +
+      "Preview each alone: that answer doesn't count the ones before it.",
+    ErrorCategory.USER,
+    names.map((name) => `Call ${alone(name)}`)
+  );
 }
 
 export async function previewSeveral(names: string[], args: PreviewSeveralArgs): Promise<CallToolResult> {
+  assertCanRehearse(names, args);
   const project = await loadModel(args.rootPath);
   const manager = new StagingAreaManager(project.rootPath, project);
   await assertDependenciesInOrder(manager, names);
   const overlapsBefore = await overlapsForLanding(manager, names, project, { preview: true });
   const ids = await Promise.all(names.map((name) => manager.resolve(name).then((found) => found?.id).catch(() => undefined)));
-  const copy = await copyToLandOn(project.rootPath, new Set(ids.filter((id): id is string => !!id)));
+  const copy = await mkdtemp(path.join(os.tmpdir(), "dr-preview-"));
   try {
+    // No write of this server's is under way while it is taken, so no file of it is half of one.
+    await withProjectWriteLock(args.rootPath, () => copyToLandOn(project.rootPath, copy, new Set(ids.filter((id): id is string => !!id))));
     const found: AfterCall = { leftBehind: [], testRanges: [] };
     const readCopy = () => Model.load(copy, { lazyLoad: false, codebaseRoot: project.codebaseRoot });
-    const { landed, stopped } = await inOrder(names, (name, before) => previewNext(name, args, readCopy, found, before));
+    const { landed, stopped } = await inOrder(names, (name, before) => previewNext(name, args, { project, readCopy }, found, before));
     await sayAfterCall(await readCopy(), found, landed, "ready-to-commit", project);
     return jsonResult(await answer(names, args, project, landed, stopped, overlapsBefore));
   } finally {
@@ -94,23 +119,43 @@ export async function previewSeveral(names: string[], args: PreviewSeveralArgs):
   }
 }
 
+/**
+ * The answer for one landed before this call: whether its changes are in the base is asked of the model the ones
+ * before it leave, as the landing asks it, not of the project's.
+ */
+async function landedBefore(
+  answered: Record<string, unknown>,
+  on: { project: Model; readCopy: () => Promise<Model> }
+): Promise<LandedChangeset> {
+  const model = await on.readCopy();
+  const changeset = await resolveChangeset(new StagingAreaManager(model.rootPath, model), String(answered.id), "changeset");
+  const missing = changesMissingFromBase(model, changeset);
+  if (missing.length > 0) return notInBaseResult(changeset, missing);
+  return (answered.status === "already-landed" ? answered : await alreadyLandedResult(on.project, changeset)) as unknown as LandedChangeset;
+}
+
 /** Lands one changeset on the copy, after the ones before it, and says what that did. Throws the landing's refusal. */
 async function previewNext(
   name: string,
   args: PreviewSeveralArgs,
-  readCopy: () => Promise<Model>,
+  on: { project: Model; readCopy: () => Promise<Model> },
   found: AfterCall,
   before: readonly LandedChangeset[]
 ): Promise<LandedChangeset> {
   const prepared = await prepareLanding({ changeset: name, rootPath: args.rootPath, onConflict: args.onConflict });
-  if ("answer" in prepared) return prepared.answer as LandedChangeset;
+  if ("answer" in prepared) {
+    const { status } = prepared.answer;
+    return before.length > 0 && (status === "already-landed" || status === "landed-not-in-base")
+      ? landedBefore(prepared.answer, on)
+      : (prepared.answer as unknown as LandedChangeset);
+  }
   const target = prepared.landing;
   // Listed twice, by name and by id: the landing finds it landed by then.
   if (before.some((one) => one.id === target.changeset.id)) {
     return { id: target.changeset.id, name: target.changeset.name, status: "already-landed" };
   }
 
-  const model = await readCopy();
+  const model = await on.readCopy();
   const manager = new StagingAreaManager(model.rootPath, model);
   const changeset = await resolveChangeset(manager, target.changeset.id!, "changeset");
   const warnings = await landingWarnings(target, {
@@ -127,6 +172,16 @@ async function previewNext(
     throw commitError(error, changeset.name);
   });
   const fields = landedFields(result, staged, { preview: true });
+  // Where two changesets share the name, the landing removes no earlier record of it, and says which.
+  if (result.landingFile && changesetsNamed(await manager.listMetadata(), changeset.name).length > 1) {
+    const kept = await removeLandingsOf(model.rootPath, changeset.name, {
+      keep: result.landingFile,
+      restamped: Boolean(result.reconciled),
+      since: staged.created,
+      dryRun: true,
+    });
+    if (kept.length > 0) warnings.push(keptLandingsWarning(changeset.name, kept));
+  }
   const verified = await verifiedWith(target.rootPath, changeset.id!);
   return {
     id: changeset.id,
@@ -192,10 +247,7 @@ async function answer(
     // What landing would put in the commit, over all of them.
     filesToCommit: files,
     filesToCommitNote: "A landing record's name has the landing's time in it, so it is a pattern here (<landing time>): not a path to git add. changeset_commit names the real files.",
-    next: isChangesetOnly()
-      ? "This session can't commit (changeset-only mode). Tell the user what is ready; they land it in the viewer with Apply." +
-        (args.onConflict === "keep-base" ? " Apply has no keep-base, so it refuses a plan with a field both changed: that one lands from a session that can commit." : "")
-      : stopped
+    next: stopped
         ? `Landing this list as it is would land the ones before ${stopped.changeset} and stop there: settle it (stoppedAt) and preview again.`
         : ready
           ? `When the user asks to land them, call ${call}.`
