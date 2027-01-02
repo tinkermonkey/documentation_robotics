@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798901489933-nazu4ogiv",
+  "changesetName": "2939-as-built",
+  "gitHead": "9340f224a973b35669232c0037f131ea5a62c1a2",
+  "since": "origin/main",
+  "base": "b7b6c034f48f50ee19ed374286b8807d95b2029d",
+  "layers": null,
+  "writtenAt": "2027-01-02T14:51:55.923Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.changeset-graph-get-removed-link",
+      "file": "cli/src/core/changeset-graph.ts",
+      "symbol": "ChangesetGraph.getRemovedLink",
+      "name": "ChangesetGraph.getRemovedLink",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.is-since",
+      "file": "cli/src/core/landing-merge.ts",
+      "symbol": "isSince",
+      "name": "isSince",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.stranded-change",
+      "file": "cli/src/core/landing-merge.ts",
+      "symbol": "strandedChange",
+      "name": "strandedChange",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [
+    "application.applicationfunction.changeset-graph-is-moved-to",
+    "application.applicationfunction.dropped-delete"
+  ],
+  "suggestedLinks": [
+    "testing.testcasesketch.a-landing-keeps-each-elements-values-its-own-in-any-order-of-moves-and-edits-2775-order-i::tests::application.applicationcomponent.staged-changeset-storage",
+    "testing.testcasesketch.a-landing-keeps-each-elements-values-its-own-in-any-order-of-moves-and-edits-2775-order-i::tests::application.applicationfunction.clear-model-cache"
+  ],
+  "suggestedDeletes": [
+    "application.applicationfunction.changeset-graph-is-moved-to",
+    "application.applicationfunction.dropped-delete"
+  ]
+}
