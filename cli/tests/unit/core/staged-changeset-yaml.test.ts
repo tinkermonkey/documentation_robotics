@@ -75,6 +75,8 @@ describe("the entries of a changeset file", () => {
   it("are read as YAML where a person or an older version wrote them otherwise", () => {
     expect(parseChangesetFile("changes.yaml", yaml.stringify(entries))).toEqual(entries);
     expect(parseChangesetFile("changes.yaml", `${stringifyEntries(entries)}- {type: update, on: yes}\n`)).toEqual([...entries, { type: "update", on: "yes" }]);
-    expect(() => parseChangesetFile("changes.yaml", `${stringifyEntries(entries)}<<<<<<< ours\n`)).toThrow("not valid YAML");
+    expect(() => parseChangesetFile("changes.yaml", `${stringifyEntries(entries)}- {type: update\n`)).toThrow("not valid YAML");
+    // A merge that stopped leaves its markers: the refusal says what they are (#2851).
+    expect(() => parseChangesetFile("changes.yaml", `${stringifyEntries(entries)}<<<<<<< ours\n`)).toThrow("has git's conflict markers in it");
   });
 });

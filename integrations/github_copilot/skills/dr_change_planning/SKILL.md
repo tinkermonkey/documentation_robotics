@@ -443,6 +443,12 @@ A changeset is for a change to the model; a change to behavior only, which leave
    settled. Read each in the code: add an element in a new plan; for one that is not, call
    `codebase_extract` with only `reject: [{card: "<file>#<symbol>", keep: true, reason}]` and commit the rules file.
 
+   **When two branches stage into one plan.** Merge them locally with dr on the PATH, not with the
+   host's merge button or a squash: git then merges the plan by element. If it stops because the
+   two clash, its message names the elements and a `changeset_unstage` call for each branch: abort,
+   run one of them on its branch, commit, merge again, and stage again what is still to do. dr
+   refuses the plan while its file holds conflict markers.
+
    **When main moves after the landing.** Another PR's landing into the same model files is
    normal while several branches build at once. Merge main into the branch locally (GitHub's merge
    button runs no custom merge driver), and keep the landing commit: don't drop or skip it to get

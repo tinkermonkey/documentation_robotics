@@ -272,7 +272,7 @@ export function withSequenceNumbers(changes: Change[], floor = 0): StagedChange[
 
 /**
  * Takes out of `changes` the ones a tombstone says were unstaged (#1929): the same sequence number, element and type,
- * as it was then or is since. Git's union merge of `changes.yaml` cannot honour a removal beside another
+ * as it was then or is since. Where git merges `changes.yaml` by line (no merge driver: a host's merge button), it cannot honour a removal beside another
  * branch's edit of a neighbouring line: it keeps both sides' lines, so an entry one branch unstaged
  * comes back, while the tombstone that branch appended to `unstaged.yaml` is kept too. The
  * tombstone wins: the unstage was decided, and restoring a change removes its tombstone. A
@@ -300,14 +300,18 @@ export function dropUnstagedChanges<T extends Change>(changes: T[], unstaged: Un
   return kept.length === changes.length ? changes : kept;
 }
 
+/** What tells a tombstone from any other, in whatever version of the changeset it is. */
+export const tombstoneKey = (t: UnstagedChange): string =>
+  `${t.sequence}\u0000${t.removedAt}\u0000${t.rewritten ? 1 : 0}\u0000${t.change.timestamp}\u0000${t.change.type}\u0000${t.change.elementId}`;
+
 /**
  * The tombstones with a repeat taken out: two branches that unstage the same change each write its
- * tombstone (same sequence, element and revision), and git's union merge keeps both. The first stays.
+ * tombstone (same sequence, element and revision), and a merge by line keeps both. The first stays.
  */
 export function dedupeTombstones(unstaged: UnstagedChange[]): UnstagedChange[] {
   const seen = new Set<string>();
   return unstaged.filter((t) => {
-    const key = `${t.sequence}\u0000${t.removedAt}\u0000${t.rewritten ? 1 : 0}\u0000${t.change.timestamp}\u0000${t.change.type}\u0000${t.change.elementId}`;
+    const key = tombstoneKey(t);
     if (seen.has(key)) return false;
     seen.add(key);
     return true;
@@ -319,7 +323,7 @@ export const isLinkChange = (change: Pick<Change, "type">): boolean => change.ty
 /**
  * Gives a later change that repeats an earlier change's sequence number a new one, so every number
  * names one change (#1705). Two branches that each stage into one changeset number their changes
- * from the same point, and git's union merge of `changes.yaml` keeps both sides' entries: the
+ * from the same point, and a merge of `changes.yaml` by line keeps both sides' entries: the
  * duplicates are the second side's, which sit after the first side's in the file. Walking the file
  * in order, the first change with a number keeps it and a later one takes the next number not used
  * by any change (never below `floor`: pass `nextSequenceNumber(changeset)` so a number an unstaged

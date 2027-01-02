@@ -62,7 +62,7 @@ import {
   type DotDrTrackedChoice,
 } from "../core/dot-dr-ignore.js";
 import { PRETTIER_IGNORE_BY_HAND, ensurePrettierIgnoresDrFiles, prettierIgnoreNote } from "../core/prettier-ignore.js";
-import { ensureChangesetMergeRule, ensureModelMergeDriver } from "../core/git-attributes.js";
+import { ensureChangesetMergeRule, ensureMergeDrivers } from "../core/git-attributes.js";
 import {
   summarizeRetiredAttributeChanges,
   type RetiredAttributeChange,
@@ -761,7 +761,7 @@ async function keepDotDrOutOfGit(
 /**
  * dr writes the files in documentation-robotics/ in its own layout: when the project uses
  * prettier, list the folder in .prettierignore so prettier doesn't reformat them (#1155, #1246). Also writes the
- * git merge rules (the changesets union rule, the model merge driver and its registration in this clone).
+ * git merge rules (the changesets union rule, and the merge drivers for the model and for a changeset, registered in this clone).
  */
 async function keepPrettierOffDrFiles(projectRoot: string): Promise<void> {
   try {
@@ -770,12 +770,9 @@ async function keepPrettierOffDrFiles(projectRoot: string): Promise<void> {
   } catch (error) {
     console.warn(ansis.yellow(`⚠ Warning: could not write the changesets .gitattributes: ${getErrorMessage(error)}`));
   }
-  try {
-    const result = await ensureModelMergeDriver(projectRoot);
-    if (result && result.wrote.length > 0) console.log(ansis.dim(`Registered the model merge driver in this clone (${result.wrote.join(" and ")})`));
-  } catch (error) {
-    console.warn(ansis.yellow(`⚠ Warning: could not register the model merge driver: ${getErrorMessage(error)}`));
-  }
+  const drivers = await ensureMergeDrivers(projectRoot);
+  if (drivers.wrote.length > 0) console.log(ansis.dim(`Set up git's merge drivers in this clone (wrote: ${drivers.wrote.join(", ")})`));
+  for (const message of drivers.failed) console.warn(ansis.yellow(`⚠ Warning: ${message}`));
   try {
     const note = prettierIgnoreNote(await ensurePrettierIgnoresDrFiles(projectRoot), projectRoot);
     if (note) console.log(ansis.dim(note));

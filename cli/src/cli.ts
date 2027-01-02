@@ -45,6 +45,7 @@ import { auditCommand } from "./commands/audit.js";
 import { auditDiffCommand } from "./commands/audit-diff.js";
 import { auditSnapshotsCommand } from "./commands/audit-snapshots.js";
 import { repairAttributeCollisionCommand } from "./commands/repair.js";
+import { mergeChangesetCommand } from "./commands/merge-changeset.js";
 import { mergeModelCommand } from "./commands/merge-model.js";
 import { initTelemetry, startActiveSpan, shutdownTelemetry } from "./telemetry/index.js";
 import { installConsoleInterceptor } from "./telemetry/console-interceptor.js";
@@ -1132,6 +1133,29 @@ Git configuration (a clone's .git/config, and a .gitattributes line marking the 
 
 // Changeset subcommands
 changesetCommands(program);
+
+// git's merge driver for a staged changeset's files (#2851)
+program
+  .command("merge-changeset <base> <ours> <theirs> [path] [oursLabel] [theirsLabel]")
+  .description("Merge a staged changeset's file three ways, as git's merge driver (%O %A %B %P %X %Y)")
+  .addHelpText(
+    "after",
+    `
+Merges a staged changeset's changes.yaml by the element and the link each row is about, and its
+unstaged.yaml by entry, and writes the result into <ours>. Git runs it; you don't need to. (To carry
+another branch's model changes over, use the changeset_merge tool of dr mcp instead.)
+
+Exits 0 when the two sides are settled. Exits 3 when it stopped because they clash, such as one
+deleting an element the other changed: both sides are left between conflict markers, dr does not read
+the changeset until that is settled, and the message names the elements and the calls that settle it.
+Any other code is a failure, and the file is as it was.
+
+dr registers it in a clone by itself: merge.dr-changeset in .git/config, and two lines in
+.git/info/attributes. To keep it out: git config dr.changesetMerge false, and delete the two lines.`
+  )
+  .action(async (base: string, ours: string, theirs: string, filePath?: string, oursLabel?: string, theirsLabel?: string) => {
+    process.exitCode = await mergeChangesetCommand(base, ours, theirs, filePath, oursLabel, theirsLabel);
+  });
 
 // Project subcommands
 registerProjectCommands(program);

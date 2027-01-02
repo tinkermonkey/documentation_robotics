@@ -305,7 +305,7 @@ describe("project_upgrade review fixes", () => {
     expect(preview.next).toContain("merge driver");
 
     const applied = parse(await projectUpgradeHandler({ rootPath: dir, apply: true }));
-    expect(applied.mergeDriver).toEqual({ wrote: ["driver"], driver: "registered" });
+    expect(applied.mergeDriver).toEqual({ wrote: ["driver", "changeset driver"], driver: "registered" });
     expect(parse(await projectUpgradeHandler({ rootPath: dir })).mergeDriver).toBeUndefined();
   });
 

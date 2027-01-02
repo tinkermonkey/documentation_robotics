@@ -4,7 +4,7 @@
  * Manages the new storage structure:
  * documentation-robotics/changesets/{changeset-id}/
  * ├── metadata.yaml       # Name, description, dates, status, base snapshot, origin, purpose
- * ├── changes.yaml        # Delta-only change records, one entry per line (merged by git's union rule)
+ * ├── changes.yaml        # Delta-only change records, one entry per line (so that git can merge them by line, where dr's merge driver doesn't run)
  * ├── unstaged.yaml       # Optional: tombstones of unstaged changes (also union-merged)
  * └── review.yaml         # Optional: the reviewer's per-change verdicts (see changeset-review.ts)
  *
@@ -129,6 +129,13 @@ export function parseChangesetFile(file: string, text: string): unknown {
   try {
     return readEntries(text) ?? yaml.parse(text);
   } catch (error) {
+    // Left by a merge that stopped where two branches of the plan clash (changeset-file-merge.ts, #2851).
+    if (/^<{7} /m.test(text)) {
+      throw new Error(
+        `${path.basename(file)} has git's conflict markers in it (${file}): two branches of this plan clash, and a merge left both sides. ` +
+          `Its lines that start with # say what clashed and how to settle it.`
+      );
+    }
     const message = getErrorMessage(error);
     const merged = /unique/i.test(message)
       ? ` Duplicate keys are what a git merge leaves when two branches edit the same entry of a changeset; ` +
@@ -614,11 +621,11 @@ export class StagedChangesetStorage {
 
     await this.writeFolder(changesetPath, async (dir) => {
       await atomicWrite(path.join(dir, "metadata.yaml"), stringifyStaged(metadata));
-      // An empty file, not `[]`, so entries that two branches append (merged by git's union
+      // An empty file, not `[]`, so entries that two branches append (merged by line, by git's union
       // rule, see git-attributes.ts) join into one list
       await atomicWrite(path.join(dir, "changes.yaml"), "");
     });
-    // The first write in a clone also registers the model merge driver there (#2287)
+    // The first write in a clone also registers dr's merge drivers there (#2287, #2851)
     await ensureMergeRulesForWrite(this.rootPath);
 
     // Return constructed changeset object
@@ -745,7 +752,7 @@ export class StagedChangesetStorage {
       );
       if (unstaged) unstaged.splice(0, unstaged.length, ...dedupeTombstones(unstaged));
 
-      // A change git's union merge brought back (one branch unstaged it, the other left its line) is
+      // A change a merge by line brought back (one branch unstaged it, the other left its line) is
       // unstaged still: its tombstone says so (#1929). One that landed as a part is in the base: its
       // part's record says so (#2167).
       const records = await readLandedRecords(changesetPath);
@@ -886,7 +893,7 @@ export class StagedChangesetStorage {
     await this.writeFolder(changesetPath, async (dir) => {
       await atomicWrite(path.join(dir, "metadata.yaml"), stringifyStaged(metadata));
 
-      // The tombstones carry staged values too; their own file, which git merges by union. Once a
+      // The tombstones carry staged values too; their own file, which git merges by line where dr's merge driver doesn't run. Once a
       // changeset has had the file it keeps it, empty when nothing is unstaged.
       const unstagedPath = path.join(dir, UNSTAGED_FILE);
       if (changeset.unstaged.length > 0) {
@@ -898,7 +905,7 @@ export class StagedChangesetStorage {
       // changes.yaml: an empty plan is an empty file, so appended entries from two branches join
       await atomicWrite(path.join(dir, "changes.yaml"), stringifyEntries(numbered.map(asStored)));
     });
-    // The first write in a clone also registers the model merge driver there (#2287)
+    // The first write in a clone also registers dr's merge drivers there (#2287, #2851)
     await ensureMergeRulesForWrite(this.rootPath);
   }
 

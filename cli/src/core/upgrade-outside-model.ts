@@ -21,7 +21,7 @@ import type { UpgradeScan } from "./upgrade-plan.js";
 import type { IntegrationUpgradePlan } from "../integrations/base-manager.js";
 import { getErrorMessage } from "../utils/errors.js";
 import { specReferenceWrites, type SpecReferenceWrites } from "../utils/spec-installer.js";
-import { modelMergeStatus, MODEL_MERGE_DRIVER } from "./git-attributes.js";
+import { CHANGESET_DRIVER_RULES, CHANGESET_DRIVER_SETTING, changesetDriverStatus, modelMergeStatus, MODEL_MERGE_DRIVER } from "./git-attributes.js";
 import { hasLegacyActiveMarker, LEGACY_ACTIVE_MARKER_PATH } from "./active-changeset-marker.js";
 
 /** What an upgrade says about the active-changeset marker left in its old place (#1273). */
@@ -64,7 +64,7 @@ export interface OutsideModel {
    * element and row in this clone. `flagged` is a clone that has the attribute and no (or another)
    * driver registered: its merges fall back to git's line merge until it is. A project with neither is listed to add but not flagged.
    */
-  mergeDriver?: { attribute?: string; driver?: string; flagged: boolean };
+  mergeDriver?: { attribute?: string; driver?: string; changesets?: string; flagged: boolean };
   /** Checks that failed; the upgrade goes on without them */
   errors: string[];
 }
@@ -169,10 +169,12 @@ export async function scanOutsideModel(
       ? await modelMergeStatus(projectRoot)
       : { attribute: true, driver: "no-repo" as const };
     const missingDriver = merge.driver === "missing" || merge.driver === "stale";
-    if (!merge.attribute || missingDriver) {
+    const hasChangesetDriver = merge.driver === "no-repo" || (await changesetDriverStatus(projectRoot)) !== "missing";
+    if (!merge.attribute || missingDriver || !hasChangesetDriver) {
       outside.mergeDriver = {
         ...(merge.attribute ? {} : { attribute: "documentation-robotics/.gitattributes" }),
         ...(missingDriver ? { driver: `merge.dr-model.driver = ${MODEL_MERGE_DRIVER}` } : {}),
+        ...(hasChangesetDriver ? {} : { changesets: `merge.dr-changeset in .git/config, and in .git/info/attributes: ${CHANGESET_DRIVER_RULES.join(", ")} (to keep it out: git config ${CHANGESET_DRIVER_SETTING} false)` }),
         flagged: merge.attribute && missingDriver,
       };
     }
@@ -339,7 +341,10 @@ export function outsideModelLines(
     if (outside.mergeDriver.flagged) {
       entries.push("(this clone has the attribute and no driver: its merges are git's line merge until it is registered)");
     }
-    group("Model merge driver", entries);
+    if (outside.mergeDriver.changesets) {
+      entries.push(`${"register".padEnd(9)} the dr-changeset merge driver, which merges a staged changeset's files by element: ${outside.mergeDriver.changesets}`);
+    }
+    group("Merge drivers", entries);
   }
 
   if (outside.legacyMarker) {

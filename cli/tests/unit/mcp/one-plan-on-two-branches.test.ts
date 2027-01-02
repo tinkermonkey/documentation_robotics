@@ -1,6 +1,6 @@
 /**
  * One plan changed on two branches that git merges: its files are joined line by line (`merge=union`), and what each
- * branch staged or took back is read from the lines of both (#2866). What a merge still gets wrong is #2851's.
+ * branch staged or took back is read from the lines of both (#2866), as a host's merge button leaves them. What the lines can't say is refused (#2851).
  */
 
 import { afterEach, beforeEach, describe, expect, it } from "bun:test";
@@ -38,8 +38,8 @@ function git(...args: string[]): void {
 const commit = (message: string) => { git("add", "-A"); git("commit", "-q", "--allow-empty", "-m", message); };
 const open = async () => { clearModelCache(); await w.ok("changeset_activate", { changeset: "plan" }); };
 
-/** The plan as `ours` and `theirs` leave it on a branch each, merged into the one or the other. */
-async function merged(into: "ours" | "theirs", ours: Act, theirs: Act): Promise<void> {
+/** The plan as `ours` and `theirs` leave it on a branch each, merged into the one or the other; `meanwhile` is done before the merge is committed. */
+async function merged(into: "ours" | "theirs", ours: Act, theirs: Act, meanwhile?: Act): Promise<void> {
   commit("the plan");
   for (const [branch, act] of [["ours", ours], ["theirs", theirs]] as const) {
     git("checkout", "-q", "-b", branch, "main");
@@ -48,8 +48,11 @@ async function merged(into: "ours" | "theirs", ours: Act, theirs: Act): Promise<
     commit(branch);
   }
   git("checkout", "-q", into);
-  git("merge", "-q", "--no-edit", into === "ours" ? "theirs" : "ours");
+  git("merge", "-q", "--no-edit", ...(meanwhile ? ["--no-commit"] : []), into === "ours" ? "theirs" : "ours");
   await open();
+  if (!meanwhile) return;
+  await meanwhile();
+  commit("merged");
 }
 
 /** Each element by the name it was made with: where it is, what it says, and the note of its link to the seller. */
@@ -68,25 +71,13 @@ beforeEach(async () => {
   await w.ok("changeset_create", { name: "plan", description: "The plan" });
   await writeFile(join(w.rootPath, ".gitignore"), ".dr/\n");
   git("init", "-q", "-b", "main");
+  // By line, whatever dr this machine has: plan-merge-driver.test.ts has the merge driver's.
+  git("config", "dr.changesetMerge", "false");
 });
 afterEach(() => w.remove());
 
 for (const into of ["ours", "theirs"] as const) {
   describe(`merged into ${into}`, () => {
-    it("keeps the element that took an id where the other branch renames the one that had it away", async () => {
-      await merged(into, () => rename(THING, SPARE), async () => { await remove(THING); await rename(THIRD, THING); });
-      expect(await land()).toBe("landed");
-      expect(await base()).toMatchObject({ third: "thing: start-third, t", other: start.other });
-    });
-
-    it("keeps a chain one branch moves on where the other deletes the element at its end", async () => {
-      await rename(OTHER, SPARE);
-      await merged(into, async () => { await rename(THIRD, OTHER); await rename(SPARE, THIRD); }, () => remove(THIRD));
-      expect(await land()).toBe("landed");
-      // The one that the one branch deletes and the other renames stays (#2851 has what a merge does with the two).
-      expect(await base()).toEqual({ other: "third: start-other, o", third: "other: start-third, t", thing: start.thing });
-    });
-
     it("asks what a link's removal was, and lands once the link is unstaged by the ids it names", async () => {
       await w.ok("changeset_create", { name: "more", description: "A link between two" });
       await w.ok("relationship_add", { source: OTHER, predicate: "depends-on", target: THIRD });
@@ -153,6 +144,14 @@ for (const into of ["ours", "theirs"] as const) {
         { shared: () => change(THIRD, "x"), ours: async () => { await change(THIRD, "y"); await older(); }, theirs: async () => { await rename(THIRD, SPARE); await older(); }, says: "another branch of the plan gives it other properties", again: () => change(SPARE, "y"), ends: { ...start, third: "spare: start-third, y" } },
       ],
     ];
+    // One deletes the element the other renames: nothing says which is meant (#2851).
+    refused.push(
+      ["an element one branch renames and the other replaces", { ours: () => rename(THING, SPARE), theirs: async () => { await remove(THING); await rename(THIRD, THING); }, says: `\\"thing\\" (${THING}): one branch `, again: async () => { await rename(THING, SPARE); await rename(THIRD, THING); }, ends: { other: start.other, thing: "spare: start-thing, no link", third: "thing: start-third, t" } }],
+      [
+        "a chain one branch moves on where the other deletes the element at its end",
+        { shared: () => rename(OTHER, SPARE), ours: async () => { await rename(THIRD, OTHER); await rename(SPARE, THIRD); }, theirs: () => remove(THIRD), says: `\\"third\\" (${THIRD}): one branch `, again: () => swap(THIRD, OTHER), ends: { other: "third: start-other, o", third: "other: start-third, t", thing: start.thing } },
+      ]
+    );
     // The other way round the delete is the later of the two, and takes the link along.
     if (into === "ours") refused.push(["a link one branch makes on an element the other deletes", { ours: () => remove(THING), theirs: async () => { await edit(OTHER, "x"); await link(THING, "n"); }, says: `nothing is left at ${THING}`, again: async () => 0, ends: { other: "other: x, o", third: start.third } }]);
     for (const [what, { ours, theirs, shared, says, again, ends }] of refused) {
@@ -183,5 +182,83 @@ for (const into of ["ours", "theirs"] as const) {
         expect((await base()).other).toMatch(/start-other, o$/);
       });
     }
+
+    // What only git's history shows: the rows alone read as one person's.
+    const note = (id: string, documentation: string) => w.ok("model_update", { id, attributePatch: { documentation } });
+
+    it("refuses two edits of one field, though one branch made its in two goes", async () => {
+      await merged(into, () => edit(THIRD, "o"), async () => { await edit(THIRD, "t0"); await edit(THIRD, "t1"); });
+      const said = await land();
+      expect(said).toContain(`\\"third\\" (${THIRD}): one branch sets description to`);
+      await w.unstageNamed(said);
+      await edit(THIRD, "both");
+      expect(await land()).toBe("landed");
+      expect((await base()).third).toBe("third: both, t");
+    });
+
+    it("still refuses them where the plan was written to before the merge was committed", async () => {
+      await merged(into, () => edit(THIRD, "a"), () => edit(THIRD, "b"), () => edit(OTHER, "later"));
+      expect(await land()).toContain(`\\"third\\" (${THIRD}): one branch sets description to`);
+    });
+
+    it("takes them as settled where one was unstaged before the merge was committed", async () => {
+      await merged(into, () => edit(THIRD, "a"), () => edit(THIRD, "b"), async () => { await unstage(THIRD); await edit(THIRD, "c"); });
+      expect(await land()).toBe("landed");
+      expect((await base()).third).toBe("third: c, t");
+    });
+
+    it("lands what was staged before the merge was committed, where the two don't clash", async () => {
+      await edit(THIRD, "x");
+      await merged(into, () => edit(THIRD, "x2"), () => edit(OTHER, "y"), () => edit(THING, "later"));
+      expect(await land()).toBe("landed");
+      expect(await base()).toEqual({ other: "other: y, o", thing: "thing: later, no link", third: "third: x2, t" });
+    });
+
+    for (const [what, settle, third] of [
+      ["staged again", () => edit(THIRD, "xx"), "third: xx, t"],
+      ["staged again and taken back", async () => { await edit(THIRD, "xx"); await unstage(THIRD); await edit(THING, "y"); }, start.third],
+    ] as Array<[string, Act, string]>) {
+      it(`refuses an edit the merge dropped for what the other branch took back, until it is ${what}`, async () => {
+        await edit(THIRD, "x");
+        await edit(OTHER, "y");
+        await merged(into, () => unstage(THIRD), () => edit(THIRD, "xx"));
+        const said = await land();
+        expect(said).toContain(`\\"third\\" (${THIRD}): one branch`);
+        expect(said).toContain("Nothing of it is staged now: stage it again as it should be");
+        await settle();
+        expect(await land()).toBe("landed");
+        expect((await base()).third).toBe(third);
+      });
+    }
+
+    it("refuses what the lines lose of an edit, though the two don't clash, and what it advises lands", async () => {
+      await edit(THIRD, "x");
+      await merged(into, async () => { await unstage(THIRD); await edit(THIRD, "x2"); }, () => note(THIRD, "d"));
+      const said = await land();
+      expect(said).toContain("came to something else than the two did");
+      await w.unstageNamed(said);
+      await edit(THIRD, "x2");
+      await note(THIRD, "d");
+      expect(await land()).toBe("landed");
+      expect((await base()).third).toBe("third: x2, t");
+    });
+
+    it("refuses a rename both branches made where a later delete took only one of the two, and what it advises lands", async () => {
+      await merged(into, () => rename(THIRD, SPARE), () => rename(THIRD, SPARE));
+      await remove(SPARE);
+      const said = await land();
+      expect(said).toContain("each made the same change, which is there twice");
+      await w.unstageNamed(said);
+      await remove(THIRD);
+      expect(await land()).toBe("landed");
+      expect(await base()).toEqual({ other: start.other, thing: start.thing });
+    });
+
+    it("lands a link's removal beside the element's delete, once the delete is taken back", async () => {
+      await merged(into, () => remove(THIRD), () => unlink(THIRD));
+      await unstage(THIRD);
+      expect(await land()).toBe("landed");
+      expect((await base()).third).toBe("third: start-third, no link");
+    });
   });
 }
