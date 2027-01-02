@@ -2,12 +2,13 @@
  * Which element of a merge's base, of the other branch and of this one is which (#2935). A dotted id changes with a
  * rename, and another element can take it, so the three are matched by what stays with an element:
  *
- * 1. Its stored id, where no other element of that side has the same.
+ * 1. Its stored id, where no other element of that side has the same. Its type can have changed.
  * 2. Without one of its own, the id that landing its move gave it (`standInId`).
  * 3. Its dotted id, where the stored ids say nothing: one of them is missing, or two elements share it.
  * 4. Its dotted id and its name, where the stored id is new: it was deleted and made again.
  *
- * What none of these tells is not guessed: the element has the ones it `maybe` is, for the merge to list.
+ * What none of these tells is not guessed. Its name or creation time at another id only suggests a match: the element has
+ * the ones it `maybe` is, for the merge to list.
  */
 
 import { deterministicUUID, namesShareAnId, standInId } from "../utils/id-generator.js";
@@ -68,17 +69,17 @@ function matchSide(base: ModelSide, side: ModelSide, places: ReadonlySet<string>
     const there = byStoredId(left);
     for (const [id, was] of byStoredId(gone)) {
       const is = there.get(id);
-      if (is && isOneType(was, is)) pair(was, is);
+      if (is && was.layer === is.layer) pair(was, is);
     }
   };
   pairByStoredId();
 
   const moved = byStoredId(new Set([...left].filter((el) => !hasNoId(el))));
   for (const was of moved.size > 0 ? [...gone].filter(hasNoId) : []) {
-    const prefix = `${was.path.split(".").slice(0, 2).join(".")}.`;
+    const prefix = `${was.layer}.`;
     for (const place of places) {
       const is = place.startsWith(prefix) ? moved.get(standInId(String(was.record.id), place)) : undefined;
-      if (!is || !left.has(is) || !isOneType(was, is)) continue;
+      if (!is || !left.has(is)) continue;
       pair(was, is);
       break;
     }
@@ -97,15 +98,18 @@ function matchSide(base: ModelSide, side: ModelSide, places: ReadonlySet<string>
 
   const isUntold = (was: MergeElement) => hasNoId(was) || sharedInBase.has(was.record.id);
   const isMadeWith = (was: MergeElement, is: MergeElement) => !!madeAt(was) && madeAt(was) === madeAt(is);
-  for (const was of [...gone]) {
-    const is = at(was);
-    if (!is || !isOneName(was, is)) continue;
-    // Another was made when it was, and the one at its id was not: that one can be it, moved.
-    if (isUntold(was) && !isMadeWith(was, is) && [...left].some((el) => isOneType(was, el) && isMadeWith(was, el))) continue;
-    pair(was, is);
-    remade.add(was);
+  // Twice: what is found in between can be what a stored id was copied onto.
+  for (const _ of [1, 2]) {
+    for (const was of [...gone]) {
+      const is = at(was);
+      if (!is || !isOneName(was, is)) continue;
+      // Another has its stored id, or was made when it was, and the one at its id does not: that one can be it, moved.
+      if ([...left].some((el) => el !== is && isOneType(was, el) && (isUntold(was) ? isMadeWith(was, el) && !isMadeWith(was, is) : el.record.id === was.record.id))) continue;
+      pair(was, is);
+      remade.add(was);
+    }
+    pairByStoredId();
   }
-  pairByStoredId();
 
   const maybe: SideMatch["maybe"] = new Map();
   const idsLeft = new Set([...left].map((el) => el.record.id));
@@ -131,7 +135,7 @@ export function matchElements(base: ModelSide, theirs: ModelSide, ours: ModelSid
   const oursById = byStoredId(here.left);
   for (const [id, el] of byStoredId(there.left)) {
     const mine = oursById.get(id);
-    if (mine && isOneType(el, mine)) added.set(el, mine);
+    if (mine && el.layer === mine.layer) added.set(el, mine);
   }
   const taken = new Set(added.values());
   for (const el of there.left) {

@@ -393,4 +393,118 @@ describe("what both branches did to one element (#2935)", () => {
     expect(await links()).toEqual(["other buyer", "other seller", "shop other", "thing buyer"]);
     expect(await listed()).toEqual([]);
   });
+
+  const [NEEDS_NONE, SERVES_NONE] = [{ direction: "outgoing", predicate: "depends-on", otherType: "product.feature" }, { direction: "outgoing", predicate: "serves", otherType: "product.persona" }];
+  const gap = (element: string, which: typeof NEEDS_NONE) => w.ok("gap_accept", { element, ...which, reason: "no" });
+  const gapsOf = async (id: string) => ((await (await Model.load(w.rootPath)).getBaseLayer("product"))!.getElement(id)!.accepted_gaps ?? []).map((one) => one.predicate).sort();
+  for (const [who, reopens, accepts] of [["there", 0, 1], ["here", 1, 0]] as const) {
+    it(`an accepted gap reopened ${who} stays reopened where the other branch accepted another`, async () => {
+      await landed(() => gap(THIRD, NEEDS_NONE));
+      const acts: Act[][] = [[], []];
+      acts[reopens]!.push(() => w.ok("gap_reopen", { element: THIRD, ...NEEDS_NONE }));
+      acts[accepts]!.push(() => gap(THIRD, SERVES_NONE));
+      await merge(acts[0]!, acts[1]!);
+      await land();
+      expect(await gapsOf(THIRD)).toEqual(["serves"]);
+      expect(await listed()).toEqual([]);
+    });
+  }
+
+  it("one that the other branch deleted and this one gave another type stays, and is listed", async () => {
+    await merge([() => remove(THIRD), () => edit(THING, "edited there too")], [() => w.ok("model_update", { id: THIRD, type: "softwarecapability", attributes: { status: "planned" } })]);
+    await land();
+    expect(await listed()).toEqual(["removed-there-changed-here product.softwarecapability.third"]);
+  });
+
+  it("one given another type there has it here", async () => {
+    await merge([() => w.ok("model_update", { id: THIRD, type: "softwarecapability", attributes: { status: "planned" } })]);
+    await land();
+    expect(Object.keys(await places())).not.toContain("third");
+    expect(await says("product.softwarecapability.third")).toBe("start-third");
+    expect(await listed()).toEqual([]);
+  });
+
+  it("an edit there on one this branch gave another type is listed, and not staged", async () => {
+    await merge([() => edit(THIRD, "edited there"), () => edit(THING, "edited there too")], [() => w.ok("model_update", { id: THIRD, type: "softwarecapability", attributes: { status: "planned" } })]);
+    await land();
+    expect(await listed()).toEqual(["changed-on-both-sides product.softwarecapability.third"]);
+  });
+
+  it("one without a stored id that both branches moved is listed as that, and follows by the call given", async () => {
+    await dropId(OTHER);
+    const HERE = "product.feature.here";
+    await merge([() => rename(OTHER, EXTRA), () => edit(THIRD, "edited there")], [() => rename(OTHER, "product.feature.by-way")], async () => { await landed(() => rename("product.feature.by-way", HERE)); commit(); }, async () => landed(() => rename(EXTRA, SPARE)));
+    await land();
+    const [entry] = await overlaps();
+    expect(entry).toMatchObject({ kind: "unclear-which-element", id: SPARE });
+    expect(entry!.detail).not.toContain("removed");
+    await doAsSaid(SPARE);
+    expect(await places()).toEqual({ spare: "other", thing: "thing", third: "third" });
+  });
+
+  it("the copy is the one to get another stored id, also where only the element it was copied from changed there", async () => {
+    const id = (await storedId(OTHER))!;
+    await merge([() => edit(THING, "edited there"), () => edit(THIRD, "edited there")], [], async () => { await giveId(OTHER, id, (await storedId(THING))!); commit(); });
+    await land();
+    const [entry] = await overlaps();
+    expect(entry).toMatchObject({ kind: "unclear-which-element", id: THING });
+    expect(entry!.detail).toContain(`${OTHER} has the stored id of another element here (${THING}). Give it \`id: ${id}\``);
+  });
+
+  it("what both branches added is listed where it shares a stored id here", async () => {
+    await merge([() => add("spare", "new there"), () => edit(THIRD, "edited there")], [() => add("spare", "new here")], async () => { await giveId(SPARE, (await storedId(SPARE))!, (await storedId(THING))!); commit(); });
+    await land();
+    expect(await says(SPARE)).toBe("new here");
+    expect(await listed()).toEqual(["unclear-which-element spare"]);
+  });
+
+  it("one id names one element in takeTheirs, also where another took the id of the one removed here", async () => {
+    await merge([() => edit(THING, "thing there"), () => edit(OTHER, "other there"), () => edit(THIRD, "edited there")], [() => remove(THING), () => rename(OTHER, THING), () => edit(THING, "other here")]);
+    await land();
+    expect(await listed()).toEqual(["changed-there-removed-here thing", "changed-on-both-sides thing"]);
+    expect(await listed({ takeTheirs: [THING] })).toEqual(["changed-there-removed-here thing"]);
+    await doAsSaid(THING);
+    await again({ takeTheirs: [THING] });
+    expect([await says(THING), await says("product.feature.thing-2")]).toEqual(["thing there", "other here"]);
+  });
+
+  it("a link is not put on a copy where another element with a link to the same target moves", async () => {
+    const id = (await storedId(OTHER))!;
+    await landed(() => link(THIRD, "product.persona.buyer"));
+    await merge([() => rename(THIRD, SPARE)], [() => w.ok("relationship_delete", { source: OTHER, predicate: "serves", target: "product.persona.buyer" })], async () => { await giveId(OTHER, id, (await storedId(THING))!); commit(); });
+    expect(await links()).toEqual(["shop other", "thing buyer", "third buyer"]);
+    expect(await listed()).toEqual(["unclear-which-element third"]);
+    await giveId(OTHER, (await storedId(THING))!, id);
+    commit();
+    await again();
+    expect(await links()).toEqual(["shop other", "spare buyer", "thing buyer"]);
+  });
+
+  it("of several with one source, none goes before it is decided which the other branch's is, and takeTheirs adds it", async () => {
+    const source = { sourceFile: "src/o.ts", sourceSymbol: "one", sourceProvenance: "manual" };
+    await landed(() => w.ok("model_update", { id: OTHER, ...source }), () => w.ok("model_update", { id: THIRD, ...source }));
+    await merge([() => remove(OTHER), () => w.ok("model_add", { layer: "product", type: "feature", name: "extra", description: "new", attributes: { priority: "low", status: "planned" }, ...source }), () => link(EXTRA, SELLER), () => edit(THING, "edited there")]);
+    await land();
+    expect(await listed()).toEqual(["waits-on-pairing other", "waits-on-pairing extra --serves--> product.persona.seller"]);
+    await again({ takeTheirs: [EXTRA] });
+    expect(Object.keys(await places())).toEqual(["extra", "thing", "third"]);
+    expect(await links()).toEqual(["extra seller", "thing buyer"]);
+  });
+
+  it("references written in the model file are merged as the other fields are", async () => {
+    const refer = async (to: string) => {
+      const dir = join(w.rootPath, "documentation-robotics", "model");
+      for (const file of await readdir(dir, { recursive: true })) {
+        if (!file.endsWith(".yaml")) continue;
+        const text = await readFile(join(dir, file), "utf-8");
+        const entry = /(product\.feature\.other:\n)(\s+)/;
+        if (/^product\.feature\.other:/m.test(text)) await writeFile(join(dir, file), text.replace(entry, (_all, start, indent) => `${start}${indent}references:\n${indent}  - source: product.feature.other\n${indent}    target: "${to}"\n${indent}    type: uses\n${indent}`));
+      }
+      clearModelCache();
+    };
+    await merge([() => edit(THIRD, "edited there")], [], undefined, () => refer(THING));
+    await land();
+    expect((await (await Model.load(w.rootPath)).getBaseLayer("product"))!.getElement(OTHER)!.references).toHaveLength(1);
+    expect(await listed()).toEqual([]);
+  });
 });

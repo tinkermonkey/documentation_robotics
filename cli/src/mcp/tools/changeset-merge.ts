@@ -41,7 +41,7 @@ const inputSchema = {
   takeTheirs: z
     .array(z.string().min(1))
     .optional()
-    .describe("Element ids where the other branch's content wins a conflict (both changed the same field, both added it, or it has what this branch removed, which comes back with its links), by the id the overlap has."),
+    .describe("Elements where the other branch wins, by the id the overlap has or its detail gives: its content where both changed a field or both added it; the element itself, with its links, where this branch removed it or nothing tells it from one here (it is then added as another)."),
   limit: limitArgument("How many pairings and overlaps to list (default 100 of each). A page size: counts are whole."),
   offset: z.number().int().min(0).optional().describe("Where in the lists to start; the call in `more` has it."),
   rootPath: rootPathSchema,
@@ -116,7 +116,7 @@ export async function changesetMergeHandler(args: ChangesetMergeArgs): Promise<C
         interpret:
           "Nothing here is a rule. A pairing is a suggestion that two elements are the same thing: read their source and accept it (acceptPairings) only if it is. An overlap is where both branches changed the same thing: decide it (the call its detail gives, takeTheirs, or an edit of this branch's element) and run the merge again. What notChecked lists is yours to check.",
         next: staged
-          ? `Review '${staged.name}' (changeset_show, changeset_brief), then land it with changeset_commit once the overlaps are decided.`
+          ? `Review '${staged.name}' (changeset_show, changeset_brief), then land it with changeset_commit. Make the calls that an overlap's detail says to make after landing then.`
           : "Decide the pairings and overlaps, then call again with stage: true (acceptPairings, takeTheirs) to stage the rest as a changeset.",
       },
       { compact: true }
@@ -132,8 +132,8 @@ export const changesetMergeTool: McpToolDefinition<typeof inputSchema> = {
     "(one type and source reference under two ids) that you accept or not. Git can't merge a model's YAML; this works on elements. " +
     "Without stage it reports what applies cleanly and what overlaps. With stage it stages what needs no decision as an ordinary changeset, carrying " +
     "accepted gaps with the elements, to review and land like any other. An overlap stays as it is here; its detail gives the call that settles it. " +
-    "Kinds: changed-on-both-sides and added-on-both-sides; removed-there-changed-here, moved-there-changed-here and changed-there-removed-here " +
-    "(changed: edited, moved or linked); id-taken-here (another element has its id here); unclear-which-element (no stored id, or two share one); " +
+    "Kinds: changed-on-both-sides and added-on-both-sides; removed-there-changed-here " +
+    "(edited, moved or linked here), moved-there-changed-here and changed-there-removed-here (edited or moved); id-taken-here (another element has its id here); unclear-which-element (no stored id, or two share one); " +
     "endpoint-missing-here (a link) and waits-on-pairing. notChecked says what it did not look at. Counts are whole; limit and offset page the lists.",
   inputSchema,
   writes: (args) => args.stage === true,
