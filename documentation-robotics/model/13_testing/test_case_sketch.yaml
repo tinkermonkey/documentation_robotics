@@ -1961,6 +1961,42 @@ testing.testcasesketch.a-call-from-another-file-onto-a-function-declared-inside-
     created_at: 2026-12-23T15:31:10.363Z
     updated_at: 2026-12-23T15:31:10.363Z
     version: 1
+testing.testcasesketch.a-call-made-in-a-private-method-2774-counts-as-the-modelled-methods-that-calls-it-though-its-class-28d3fce0:
+  id: f3ca5064-0171-4d6a-a5d5-b341ccdd5ce7
+  path: testing.testcasesketch.a-call-made-in-a-private-method-2774-counts-as-the-modelled-methods-that-calls-it-though-its-class-28d3fce0
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a call made in a private method (#2774) > counts as the modelled method's that calls it, though its class is modelled
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/link-ends.test.ts
+        symbol: a call made in a private method (#2774) > counts as the modelled method's that calls it, though its class is modelled
+  metadata:
+    created_at: 2026-12-30T15:22:47.686Z
+    updated_at: 2026-12-30T15:22:47.686Z
+    version: 1
+testing.testcasesketch.a-call-made-in-a-private-method-2774-rolls-up-through-a-private-function-nobody-has-decided-on-and-225a3877:
+  id: aa46d88a-9de0-4c37-adc7-3f5eb4aac159
+  path: testing.testcasesketch.a-call-made-in-a-private-method-2774-rolls-up-through-a-private-function-nobody-has-decided-on-and-225a3877
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a call made in a private method (#2774) > rolls up through a private function nobody has decided on, and not through one that is to be an element
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/link-ends.test.ts
+        symbol: a call made in a private method (#2774) > rolls up through a private function nobody has decided on, and not through one that is to be an element
+  metadata:
+    created_at: 2026-12-30T15:22:47.686Z
+    updated_at: 2026-12-30T15:22:47.686Z
+    version: 1
 testing.testcasesketch.a-call-made-through-a-private-helper-that-is-no-element-2387-adds-nothing-to-a-pair-a-direct-call-68b7ebd5:
   id: 3e0e0042-d0fb-4c64-9e3b-d03268d467f0
   path: testing.testcasesketch.a-call-made-through-a-private-helper-that-is-no-element-2387-adds-nothing-to-a-pair-a-direct-call-68b7ebd5
@@ -2015,23 +2051,23 @@ testing.testcasesketch.a-call-made-through-a-private-helper-that-is-no-element-2
     created_at: 2026-12-29T05:18:24.524Z
     updated_at: 2026-12-29T05:18:24.524Z
     version: 1
-testing.testcasesketch.a-call-made-through-a-private-helper-that-is-no-element-2387-is-not-suggested-while-the-helper-is-43dec82f:
-  id: 08cad533-a951-4398-85e7-3bdcfe5b33f1
-  path: testing.testcasesketch.a-call-made-through-a-private-helper-that-is-no-element-2387-is-not-suggested-while-the-helper-is-43dec82f
+testing.testcasesketch.a-call-made-through-a-private-helper-that-is-no-element-2387-is-not-suggested-for-an-exported-one:
+  id: 8d72851d-092d-43f6-ab55-f5c35becfc9d
+  path: testing.testcasesketch.a-call-made-through-a-private-helper-that-is-no-element-2387-is-not-suggested-for-an-exported-one
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: a call made through a private helper that is no element (#2387) > is not suggested while the helper is undecided, nor for an exported one
+  name: a call made through a private helper that is no element (#2387) > is not suggested for an exported one
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
       - file: cli/tests/unit/analyzers/link-ends.test.ts
-        symbol: a call made through a private helper that is no element (#2387) > is not suggested while the helper is undecided, nor for an exported one
+        symbol: a call made through a private helper that is no element (#2387) > is not suggested for an exported one
   metadata:
     created_at: 2026-12-29T05:18:24.524Z
-    updated_at: 2026-12-29T05:18:24.524Z
+    updated_at: 2026-12-30T15:58:41.575Z
     version: 1
 testing.testcasesketch.a-call-rolls-up-only-to-an-element-with-code-in-the-callees-file-2367-does-not-take-the-element-of-32ee8e5a:
   id: d7ba7ddf-2c7f-4fa3-97ed-0767b6ca549d
@@ -3781,6 +3817,66 @@ testing.testcasesketch.a-data-shape-that-names-another-as-a-member-type-2734-rea
     created_at: 2026-12-28T23:45:51.130Z
     updated_at: 2026-12-29T13:17:08.477Z
     version: 1
+testing.testcasesketch.a-decision-a-later-edit-or-run-goes-past-2800-asks-again-about-an-export-made-after-the-decision-009abaed:
+  id: c05bfaa6-e1e9-4739-9860-36140cd6f509
+  path: testing.testcasesketch.a-decision-a-later-edit-or-run-goes-past-2800-asks-again-about-an-export-made-after-the-decision-009abaed
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a decision a later edit or run goes past (#2800) > asks again about an export made after the decision, committed or not
+  description: An export written after a symbol was decided, not yet committed, is named as newly exported.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-left-out.test.ts
+        symbol: a decision a later edit or run goes past (#2800) > asks again about an export made after the decision, committed or not
+  metadata:
+    created_at: 2026-12-30T21:32:05.970Z
+    updated_at: 2026-12-30T21:32:05.970Z
+    version: 1
+testing.testcasesketch.a-decision-a-later-edit-or-run-goes-past-2800-is-compared-with-the-base-when-the-run-is-planned-1c6fa65a:
+  id: 1410f1a5-7b98-47df-becb-ca28d1bc72e3
+  path: testing.testcasesketch.a-decision-a-later-edit-or-run-goes-past-2800-is-compared-with-the-base-when-the-run-is-planned-1c6fa65a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a decision a later edit or run goes past (#2800) > is compared with the base when the run is planned again from what it saved
+  description: A symbol decided after a run is compared with the base when the run is planned again from its saved record.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-left-out.test.ts
+        symbol: a decision a later edit or run goes past (#2800) > is compared with the base when the run is planned again from what it saved
+  metadata:
+    created_at: 2026-12-30T21:32:05.971Z
+    updated_at: 2026-12-30T21:32:05.971Z
+    version: 1
+testing.testcasesketch.a-decision-made-with-the-ranges-code-to-read-2800-is-not-asked-about-again-as-newly-exported:
+  id: ec46722f-fc67-4041-8377-d4c9f44113b3
+  path: testing.testcasesketch.a-decision-made-with-the-ranges-code-to-read-2800-is-not-asked-about-again-as-newly-exported
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a decision made with the range's code to read (#2800) > is not asked about again as newly exported
+  description: A symbol decided again after its file was last written is not named as newly exported, and stays in the list.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-left-out.test.ts
+        symbol: a decision made with the range's code to read (#2800) > is not asked about again as newly exported
+  metadata:
+    created_at: 2026-12-30T20:59:34.922Z
+    updated_at: 2026-12-30T21:31:50.571Z
+    version: 1
 testing.testcasesketch.a-decision-on-a-changed-file-waits-and-the-others-apply:
   id: d029b083-cf4d-4075-9d12-b453f616cd9b
   path: testing.testcasesketch.a-decision-on-a-changed-file-waits-and-the-others-apply
@@ -5395,6 +5491,96 @@ testing.testcasesketch.a-landings-warning-names-new-files-whose-cases-are-all-ti
     created_at: 2026-12-29T04:15:14.813Z
     updated_at: 2026-12-29T04:15:14.813Z
     version: 1
+testing.testcasesketch.a-large-run-fits-15-kb-2911-counts-what-earlier-decisions-did-and-the-helpers-left-out-each-with-a98f419c:
+  id: 0fae1af3-360b-43ad-ba63-66dcc8f9ebda
+  path: testing.testcasesketch.a-large-run-fits-15-kb-2911-counts-what-earlier-decisions-did-and-the-helpers-left-out-each-with-a98f419c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a large run fits 15 KB (#2911) > counts what earlier decisions did and the helpers left out, each with the call that lists it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-answer-budget.test.ts
+        symbol: a large run fits 15 KB (#2911) > counts what earlier decisions did and the helpers left out, each with the call that lists it
+  metadata:
+    created_at: 2026-12-30T17:26:58.817Z
+    updated_at: 2026-12-30T17:26:58.817Z
+    version: 1
+testing.testcasesketch.a-large-run-fits-15-kb-2911-folds-what-no-list-length-shortens-earlier-decisions-helpers-files-and-a5407dbc:
+  id: 1c1a810e-0277-4f1c-a251-7b0e5f38a0a6
+  path: testing.testcasesketch.a-large-run-fits-15-kb-2911-folds-what-no-list-length-shortens-earlier-decisions-helpers-files-and-a5407dbc
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "a large run fits 15 KB (#2911) > folds what no list length shortens: earlier decisions, helpers, files and skipped symbols"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-answer-budget.test.ts
+        symbol: "a large run fits 15 KB (#2911) > folds what no list length shortens: earlier decisions, helpers, files and skipped symbols"
+  metadata:
+    created_at: 2026-12-30T19:05:33.383Z
+    updated_at: 2026-12-30T19:05:33.383Z
+    version: 1
+testing.testcasesketch.a-large-run-fits-15-kb-2911-says-once-what-an-answer-says-twice-before-it-is-over:
+  id: d6074f54-d950-4ef5-be57-a2fb35085af9
+  path: testing.testcasesketch.a-large-run-fits-15-kb-2911-says-once-what-an-answer-says-twice-before-it-is-over
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a large run fits 15 KB (#2911) > says once what an answer says twice before it is over
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-answer-budget.test.ts
+        symbol: a large run fits 15 KB (#2911) > says once what an answer says twice before it is over
+  metadata:
+    created_at: 2026-12-30T19:05:33.383Z
+    updated_at: 2026-12-30T19:05:33.383Z
+    version: 1
+testing.testcasesketch.a-large-run-fits-15-kb-2911-says-the-stale-index-once-and-counts-the-ranges-files-when-an-answer-is-48ee71a9:
+  id: 8d0f88d5-e0f5-4120-8e1c-ddde44bec742
+  path: testing.testcasesketch.a-large-run-fits-15-kb-2911-says-the-stale-index-once-and-counts-the-ranges-files-when-an-answer-is-48ee71a9
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a large run fits 15 KB (#2911) > says the stale index once and counts the range's files when an answer is still over
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-answer-budget.test.ts
+        symbol: a large run fits 15 KB (#2911) > says the stale index once and counts the range's files when an answer is still over
+  metadata:
+    created_at: 2026-12-30T19:05:33.383Z
+    updated_at: 2026-12-30T19:05:33.383Z
+    version: 1
+testing.testcasesketch.a-large-run-fits-15-kb-2911-shares-one-page-of-symbols-among-many-held-items-and-the-call-it-names-a87d4578:
+  id: 7e6c668b-71b1-402c-9f73-ddfe9616f9c2
+  path: testing.testcasesketch.a-large-run-fits-15-kb-2911-shares-one-page-of-symbols-among-many-held-items-and-the-call-it-names-a87d4578
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a large run fits 15 KB (#2911) > shares one page of symbols among many held items, and the call it names reads on
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-answer-budget.test.ts
+        symbol: a large run fits 15 KB (#2911) > shares one page of symbols among many held items, and the call it names reads on
+  metadata:
+    created_at: 2026-12-30T19:05:33.383Z
+    updated_at: 2026-12-30T19:05:33.383Z
+    version: 1
 testing.testcasesketch.a-later-run-keeps-decisions-and-asks-again-about-changed-cards:
   id: 998d21b5-bcf1-4fcc-b02f-2d822e1acf32
   path: testing.testcasesketch.a-later-run-keeps-decisions-and-asks-again-about-changed-cards
@@ -5991,6 +6177,24 @@ testing.testcasesketch.a-link-whose-call-the-range-removed-2712-is-not-listed-wh
     created_at: 2026-12-29T01:36:52.004Z
     updated_at: 2026-12-29T01:36:52.004Z
     version: 1
+testing.testcasesketch.a-link-whose-call-the-range-removed-2712-is-not-listed-while-the-other-end-in-a-file-the-range-left-8095f6de:
+  id: 637fe68f-9c9f-4bb1-806d-608e75e6e8cd
+  path: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-is-not-listed-while-the-other-end-in-a-file-the-range-left-8095f6de
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a link whose call the range removed (#2712) > is not listed while the other end, in a file the range left alone, calls back
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/removed-calls.test.ts
+        symbol: a link whose call the range removed (#2712) > is not listed while the other end, in a file the range left alone, calls back
+  metadata:
+    created_at: 2026-12-31T05:02:48.424Z
+    updated_at: 2026-12-31T05:02:48.424Z
+    version: 1
 testing.testcasesketch.a-link-whose-call-the-range-removed-2712-lists-a-link-of-a-language-it-cant-parse-only-when-the-994d59c9:
   id: 3a7564d2-9ddc-4313-bbb4-325597c94d80
   path: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-lists-a-link-of-a-language-it-cant-parse-only-when-the-994d59c9
@@ -6099,6 +6303,24 @@ testing.testcasesketch.a-link-whose-call-the-range-removed-2712-reads-a-test-cas
     created_at: 2026-12-29T01:36:52.004Z
     updated_at: 2026-12-29T01:36:52.004Z
     version: 1
+testing.testcasesketch.a-link-whose-call-the-range-removed-2712-reads-each-symbols-own-code-where-a-file-holds-several-2894:
+  id: 3dfa5500-fb49-4954-8d24-c2ac67927231
+  path: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-reads-each-symbols-own-code-where-a-file-holds-several-2894
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a link whose call the range removed (#2712) > reads each symbol's own code where a file holds several (#2894)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/removed-calls.test.ts
+        symbol: a link whose call the range removed (#2712) > reads each symbol's own code where a file holds several (#2894)
+  metadata:
+    created_at: 2026-12-31T05:02:48.424Z
+    updated_at: 2026-12-31T05:02:48.424Z
+    version: 1
 testing.testcasesketch.a-link-whose-call-the-range-removed-2712-reads-the-call-whichever-way-the-link-points:
   id: 84864a70-0c6b-48ab-8d6d-298edf22096c
   path: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-reads-the-call-whichever-way-the-link-points
@@ -6116,6 +6338,24 @@ testing.testcasesketch.a-link-whose-call-the-range-removed-2712-reads-the-call-w
   metadata:
     created_at: 2026-12-29T01:36:52.012Z
     updated_at: 2026-12-29T01:36:52.012Z
+    version: 1
+testing.testcasesketch.a-link-whose-call-the-range-removed-2712-reads-the-other-ends-current-code-though-no-call-at-the-34914e4f:
+  id: 7c069177-39a5-4c54-8a67-382be53e3729
+  path: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-reads-the-other-ends-current-code-though-no-call-at-the-34914e4f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "a link whose call the range removed (#2712) > reads the other end's current code though no call at the base needs it: a saved run holds what was read"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/removed-calls.test.ts
+        symbol: "a link whose call the range removed (#2712) > reads the other end's current code though no call at the base needs it: a saved run holds what was read"
+  metadata:
+    created_at: 2026-12-31T06:15:59.000Z
+    updated_at: 2026-12-31T06:15:59.000Z
     version: 1
 testing.testcasesketch.a-link-whose-call-the-range-removed-2712-says-nothing-of-a-type-or-of-a-name-that-is-no-declaration-290a0f73:
   id: 5fd4d7ba-c19c-4673-ab08-95e593c2aae3
@@ -9942,6 +10182,132 @@ testing.testcasesketch.a-re-run-keeps-the-record-of-the-cards-the-caller-was-sho
     created_at: 2026-12-26T17:56:35.408Z
     updated_at: 2026-12-26T17:56:35.408Z
     version: 1
+testing.testcasesketch.a-read-or-reject-is-of-the-since-it-names-2927-previews-the-range-named-for-a-preview-read-that-00c000e2:
+  id: 85857708-865c-4f27-8c78-7956041401cb
+  path: testing.testcasesketch.a-read-or-reject-is-of-the-since-it-names-2927-previews-the-range-named-for-a-preview-read-that-00c000e2
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a read or reject is of the since it names (#2927) > previews the range named for a preview read that also rejects
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-next-call.test.ts
+        symbol: a read or reject is of the since it names (#2927) > previews the range named for a preview read that also rejects
+  metadata:
+    created_at: 2026-12-30T22:03:15.290Z
+    updated_at: 2026-12-30T22:03:15.290Z
+    version: 1
+testing.testcasesketch.a-read-or-reject-is-of-the-since-it-names-2927-reads-the-cards-waiting-for-that-range-beside-a-6ec4ea92:
+  id: 831fae23-43ed-410b-86c2-121ca9aa66d6
+  path: testing.testcasesketch.a-read-or-reject-is-of-the-since-it-names-2927-reads-the-cards-waiting-for-that-range-beside-a-6ec4ea92
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a read or reject is of the since it names (#2927) > reads the cards waiting for that range beside a later run of another that staged
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-next-call.test.ts
+        symbol: a read or reject is of the since it names (#2927) > reads the cards waiting for that range beside a later run of another that staged
+  metadata:
+    created_at: 2026-12-30T22:10:42.994Z
+    updated_at: 2026-12-30T22:10:42.994Z
+    version: 1
+testing.testcasesketch.a-read-or-reject-is-of-the-since-it-names-2927-refuses-a-read-naming-another-range-than-a-landed-or-6d808673:
+  id: a5f3a4b2-1d01-4c69-96a2-2e8381f8ed09
+  path: testing.testcasesketch.a-read-or-reject-is-of-the-since-it-names-2927-refuses-a-read-naming-another-range-than-a-landed-or-6d808673
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a read or reject is of the since it names (#2927) > refuses a read naming another range than a landed or an empty run's
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-next-call.test.ts
+        symbol: a read or reject is of the since it names (#2927) > refuses a read naming another range than a landed or an empty run's
+  metadata:
+    created_at: 2026-12-30T22:03:15.290Z
+    updated_at: 2026-12-30T22:03:15.290Z
+    version: 1
+testing.testcasesketch.a-read-or-reject-is-of-the-since-it-names-2927-refuses-a-reject-naming-another-range-than-the-runs-ebff917e:
+  id: 31bbe19e-4d4e-4273-b1ba-1378ac969be0
+  path: testing.testcasesketch.a-read-or-reject-is-of-the-since-it-names-2927-refuses-a-reject-naming-another-range-than-the-runs-ebff917e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a read or reject is of the since it names (#2927) > refuses a reject naming another range than the run's, and records nothing
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-next-call.test.ts
+        symbol: a read or reject is of the since it names (#2927) > refuses a reject naming another range than the run's, and records nothing
+  metadata:
+    created_at: 2026-12-30T22:03:15.290Z
+    updated_at: 2026-12-30T22:03:15.290Z
+    version: 1
+testing.testcasesketch.a-read-or-reject-is-of-the-since-it-names-2927-refuses-a-since-that-names-another-range-once-the-522d40db:
+  id: 0476f5a3-6ac6-41c5-9af2-690adc6c3323
+  path: testing.testcasesketch.a-read-or-reject-is-of-the-since-it-names-2927-refuses-a-since-that-names-another-range-once-the-522d40db
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a read or reject is of the since it names (#2927) > refuses a since that names another range once the commit moved
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-next-call.test.ts
+        symbol: a read or reject is of the since it names (#2927) > refuses a since that names another range once the commit moved
+  metadata:
+    created_at: 2026-12-30T22:10:42.994Z
+    updated_at: 2026-12-30T22:10:42.994Z
+    version: 1
+testing.testcasesketch.a-read-or-reject-is-of-the-since-it-names-2927-refuses-naming-since-when-no-run-is-of-that-range:
+  id: 2fd39d91-ca59-4b19-a0a3-7ddc99cafcef
+  path: testing.testcasesketch.a-read-or-reject-is-of-the-since-it-names-2927-refuses-naming-since-when-no-run-is-of-that-range
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a read or reject is of the since it names (#2927) > refuses, naming since, when no run is of that range
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-next-call.test.ts
+        symbol: a read or reject is of the since it names (#2927) > refuses, naming since, when no run is of that range
+  metadata:
+    created_at: 2026-12-30T22:31:43.485Z
+    updated_at: 2026-12-30T22:31:43.485Z
+    version: 1
+testing.testcasesketch.a-read-or-reject-is-of-the-since-it-names-2927-takes-the-run-of-that-range-when-the-checkout-has-0df920d4:
+  id: d1993782-6b33-4642-815b-9b2358e0102e
+  path: testing.testcasesketch.a-read-or-reject-is-of-the-since-it-names-2927-takes-the-run-of-that-range-when-the-checkout-has-0df920d4
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a read or reject is of the since it names (#2927) > takes the run of that range when the checkout has runs of several
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-next-call.test.ts
+        symbol: a read or reject is of the since it names (#2927) > takes the run of that range when the checkout has runs of several
+  metadata:
+    created_at: 2026-12-30T22:03:15.290Z
+    updated_at: 2026-12-30T22:03:15.290Z
+    version: 1
 testing.testcasesketch.a-record-with-cards-wrong-heading-or-a-since-that-misses-the-base-does-not-count:
   id: 15918c74-d46e-40c0-8c63-c7738f8bfb7d
   path: testing.testcasesketch.a-record-with-cards-wrong-heading-or-a-since-that-misses-the-base-does-not-count
@@ -10211,6 +10577,96 @@ testing.testcasesketch.a-refused-call-is-the-shared-error-shape-2590-registered-
   metadata:
     created_at: 2026-12-26T23:20:01.661Z
     updated_at: 2026-12-26T23:20:01.661Z
+    version: 1
+testing.testcasesketch.a-reject-is-of-the-since-it-names-over-a-repository-2927-keeps-to-the-plan-named-when-a-later-run-3a0c048b:
+  id: 4b0726e8-cf44-49a8-8927-2647782139ad
+  path: testing.testcasesketch.a-reject-is-of-the-since-it-names-over-a-repository-2927-keeps-to-the-plan-named-when-a-later-run-3a0c048b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a reject is of the since it names, over a repository (#2927) > keeps to the plan named when a later run of the range is another plan's
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-limit.test.ts
+        symbol: a reject is of the since it names, over a repository (#2927) > keeps to the plan named when a later run of the range is another plan's
+  metadata:
+    created_at: 2026-12-30T22:51:47.404Z
+    updated_at: 2026-12-30T22:51:47.404Z
+    version: 1
+testing.testcasesketch.a-reject-is-of-the-since-it-names-over-a-repository-2927-previews-a-reject-on-the-last-previews-82c49504:
+  id: 5ed4e997-09c3-4fec-ab75-a5259449c974
+  path: testing.testcasesketch.a-reject-is-of-the-since-it-names-over-a-repository-2927-previews-a-reject-on-the-last-previews-82c49504
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a reject is of the since it names, over a repository (#2927) > previews a reject on the last preview's cards, and indexes for a view of a landed range whose code moved
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-limit.test.ts
+        symbol: a reject is of the since it names, over a repository (#2927) > previews a reject on the last preview's cards, and indexes for a view of a landed range whose code moved
+  metadata:
+    created_at: 2026-12-30T22:46:06.587Z
+    updated_at: 2026-12-30T22:46:06.587Z
+    version: 1
+testing.testcasesketch.a-reject-is-of-the-since-it-names-over-a-repository-2927-refuses-a-since-that-names-another-range-17e55a51:
+  id: 69d79f80-d716-4fe2-8895-43c364b385b2
+  path: testing.testcasesketch.a-reject-is-of-the-since-it-names-over-a-repository-2927-refuses-a-since-that-names-another-range-17e55a51
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a reject is of the since it names, over a repository (#2927) > refuses a since that names another range once the commit moved, and records nothing
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-limit.test.ts
+        symbol: a reject is of the since it names, over a repository (#2927) > refuses a since that names another range once the commit moved, and records nothing
+  metadata:
+    created_at: 2026-12-30T22:31:43.485Z
+    updated_at: 2026-12-30T22:31:43.485Z
+    version: 1
+testing.testcasesketch.a-reject-is-of-the-since-it-names-over-a-repository-2927-takes-the-later-of-two-runs-of-one-range-d89e81d1:
+  id: db561adb-d5fe-4299-8f90-be802c5cc390
+  path: testing.testcasesketch.a-reject-is-of-the-since-it-names-over-a-repository-2927-takes-the-later-of-two-runs-of-one-range-d89e81d1
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a reject is of the since it names, over a repository (#2927) > takes the later of two runs of one range under other names
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-limit.test.ts
+        symbol: a reject is of the since it names, over a repository (#2927) > takes the later of two runs of one range under other names
+  metadata:
+    created_at: 2026-12-30T22:46:06.587Z
+    updated_at: 2026-12-30T22:46:06.587Z
+    version: 1
+testing.testcasesketch.a-reject-is-of-the-since-it-names-over-a-repository-2927-takes-the-latest-run-of-the-range-limited-dcc03be1:
+  id: cc1664b7-3aa7-4479-9cfb-7d7c4938dd51
+  path: testing.testcasesketch.a-reject-is-of-the-since-it-names-over-a-repository-2927-takes-the-latest-run-of-the-range-limited-dcc03be1
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a reject is of the since it names, over a repository (#2927) > takes the latest run of the range, limited or not, and unstages from it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-limit.test.ts
+        symbol: a reject is of the since it names, over a repository (#2927) > takes the latest run of the range, limited or not, and unstages from it
+  metadata:
+    created_at: 2026-12-30T22:31:43.485Z
+    updated_at: 2026-12-30T22:31:43.485Z
     version: 1
 testing.testcasesketch.a-release-or-viewer-version-that-cant-be-read-is-an-error:
   id: c8f21402-6702-46b7-9c78-7b3b817392d2
@@ -10806,6 +11262,60 @@ testing.testcasesketch.a-route-as-reject-names-it-is-written-filemethod-path-and
     created_at: 2026-12-23T15:53:50.580Z
     updated_at: 2026-12-23T15:53:50.580Z
     version: 1
+testing.testcasesketch.a-route-named-with-its-routers-prefix-as-a-landed-record-spells-it-2930-carries-the-records-other-34562b45:
+  id: 005a6bb5-1c4c-4164-b5d2-e56489eae7e0
+  path: testing.testcasesketch.a-route-named-with-its-routers-prefix-as-a-landed-record-spells-it-2930-carries-the-records-other-34562b45
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a route named with its router's prefix, as a landed record spells it (#2930) > carries the record's other path when a record also has the code's spelling
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-totals-test-files-reject.test.ts
+        symbol: a route named with its router's prefix, as a landed record spells it (#2930) > carries the record's other path when a record also has the code's spelling
+  metadata:
+    created_at: 2026-12-31T03:41:51.985Z
+    updated_at: 2026-12-31T03:41:51.985Z
+    version: 1
+testing.testcasesketch.a-route-named-with-its-routers-prefix-as-a-landed-record-spells-it-2930-is-one-entry-under-the-de0d2c11:
+  id: fcf4d1a8-7bc8-4b58-b571-76663ca2b397
+  path: testing.testcasesketch.a-route-named-with-its-routers-prefix-as-a-landed-record-spells-it-2930-is-one-entry-under-the-de0d2c11
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a route named with its router's prefix, as a landed record spells it (#2930) > is one entry under the code's spelling, which stops its cards, carrying the record's, which settles drift
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-totals-test-files-reject.test.ts
+        symbol: a route named with its router's prefix, as a landed record spells it (#2930) > is one entry under the code's spelling, which stops its cards, carrying the record's, which settles drift
+  metadata:
+    created_at: 2026-12-31T03:41:51.986Z
+    updated_at: 2026-12-31T03:41:51.986Z
+    version: 1
+testing.testcasesketch.a-route-named-with-its-routers-prefix-as-a-landed-record-spells-it-2930-is-the-card-a-run-showed-76afea43:
+  id: 9426361f-116f-42d5-b9c2-1165821815e1
+  path: testing.testcasesketch.a-route-named-with-its-routers-prefix-as-a-landed-record-spells-it-2930-is-the-card-a-run-showed-76afea43
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a route named with its router's prefix, as a landed record spells it (#2930) > is the card a run showed under the code's spelling, with what its code hashed to
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-totals-test-files-reject.test.ts
+        symbol: a route named with its router's prefix, as a landed record spells it (#2930) > is the card a run showed under the code's spelling, with what its code hashed to
+  metadata:
+    created_at: 2026-12-31T03:41:51.986Z
+    updated_at: 2026-12-31T03:41:51.986Z
+    version: 1
 testing.testcasesketch.a-route-read-without-its-routers-prefix-2159-pairs-with-the-operation-the-model-names-by-its-full-548be8fb:
   id: 555abd04-c354-4833-8d19-61d027e0229f
   path: testing.testcasesketch.a-route-read-without-its-routers-prefix-2159-pairs-with-the-operation-the-model-names-by-its-full-548be8fb
@@ -11185,6 +11695,96 @@ testing.testcasesketch.a-session-that-cant-be-ended-on-the-process-it-left-2234-
   metadata:
     created_at: 2026-12-22T21:07:45.183Z
     updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
+testing.testcasesketch.a-shared-handler-a-test-case-names-2774-confirms-a-link-the-model-holds-whatever-the-title-says-and-46e00dd3:
+  id: c241aad9-5abb-4a9c-b819-54dcf92f5954
+  path: testing.testcasesketch.a-shared-handler-a-test-case-names-2774-confirms-a-link-the-model-holds-whatever-the-title-says-and-46e00dd3
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a shared handler a test case names (#2774) > confirms a link the model holds, whatever the title says and however many files call it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/analyzers/link-ends.test.ts
+        symbol: a shared handler a test case names (#2774) > confirms a link the model holds, whatever the title says and however many files call it
+  metadata:
+    created_at: 2026-12-30T15:52:45.168Z
+    updated_at: 2026-12-30T15:52:45.168Z
+    version: 1
+testing.testcasesketch.a-shared-handler-a-test-case-names-2774-counts-the-projects-test-files-for-a-method-called-on-an-f7977343:
+  id: c7644519-5171-4aec-8507-2195b85ba61d
+  path: testing.testcasesketch.a-shared-handler-a-test-case-names-2774-counts-the-projects-test-files-for-a-method-called-on-an-f7977343
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a shared handler a test case names (#2774) > counts the project's test files for a method called on an instance, not only the run's
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/link-ends.test.ts
+        symbol: a shared handler a test case names (#2774) > counts the project's test files for a method called on an instance, not only the run's
+  metadata:
+    created_at: 2026-12-30T16:27:00.995Z
+    updated_at: 2026-12-30T16:27:00.995Z
+    version: 1
+testing.testcasesketch.a-shared-handler-a-test-case-names-2774-is-named-by-its-words-in-a-row-never-by-one-word-alone:
+  id: 32e3c2df-7f98-4a73-95ae-79cbacf04f21
+  path: testing.testcasesketch.a-shared-handler-a-test-case-names-2774-is-named-by-its-words-in-a-row-never-by-one-word-alone
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a shared handler a test case names (#2774) > is named by its words in a row, never by one word alone
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/analyzers/link-ends.test.ts
+        symbol: a shared handler a test case names (#2774) > is named by its words in a row, never by one word alone
+  metadata:
+    created_at: 2026-12-30T15:52:45.168Z
+    updated_at: 2026-12-30T15:52:45.168Z
+    version: 1
+testing.testcasesketch.a-shared-handler-a-test-case-names-2774-leaves-a-cases-calls-into-another-package-as-they-were:
+  id: 46fb5513-a4c8-4bc5-b047-d043e8c9f713
+  path: testing.testcasesketch.a-shared-handler-a-test-case-names-2774-leaves-a-cases-calls-into-another-package-as-they-were
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a shared handler a test case names (#2774) > leaves a case's calls into another package as they were
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/link-ends.test.ts
+        symbol: a shared handler a test case names (#2774) > leaves a case's calls into another package as they were
+  metadata:
+    created_at: 2026-12-30T16:27:00.995Z
+    updated_at: 2026-12-30T16:27:00.995Z
+    version: 1
+testing.testcasesketch.a-shared-handler-a-test-case-names-2774-stays-the-subject-of-the-cases-whose-title-names-it:
+  id: 9f652d0c-466e-447d-93a9-fbf5942285c8
+  path: testing.testcasesketch.a-shared-handler-a-test-case-names-2774-stays-the-subject-of-the-cases-whose-title-names-it
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a shared handler a test case names (#2774) > stays the subject of the cases whose title names it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/link-ends.test.ts
+        symbol: a shared handler a test case names (#2774) > stays the subject of the cases whose title names it
+  metadata:
+    created_at: 2026-12-30T15:22:47.686Z
+    updated_at: 2026-12-30T15:22:47.686Z
     version: 1
 testing.testcasesketch.a-since-run-over-a-large-range-stays-within-15-kb-folding-what-is-over-to-counts-and-the-exact-call-30f4138a:
   id: 6c9b5336-f5b8-4111-9d99-2230ff769c36
@@ -15042,6 +15642,60 @@ testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-thro
     created_at: 2026-12-28T21:43:03.442Z
     updated_at: 2026-12-28T21:43:03.442Z
     version: 1
+testing.testcasesketch.an-as-built-record-read-again-is-named-for-what-it-holds-2774-keeps-a-name-the-agent-gave-it:
+  id: 1b3734f5-a225-404c-8121-03d7e8445c98
+  path: testing.testcasesketch.an-as-built-record-read-again-is-named-for-what-it-holds-2774-keeps-a-name-the-agent-gave-it
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an as-built record read again is named for what it holds (#2774) > keeps a name the agent gave it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-carry.test.ts
+        symbol: an as-built record read again is named for what it holds (#2774) > keeps a name the agent gave it
+  metadata:
+    created_at: 2026-12-30T17:26:58.818Z
+    updated_at: 2026-12-30T17:26:58.818Z
+    version: 1
+testing.testcasesketch.an-as-built-record-read-again-is-named-for-what-it-holds-2774-leaves-the-name-and-answers-the-run-8a673724:
+  id: 655971b8-021f-4e55-8704-2c2436ff3bc7
+  path: testing.testcasesketch.an-as-built-record-read-again-is-named-for-what-it-holds-2774-leaves-the-name-and-answers-the-run-8a673724
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an as-built record read again is named for what it holds (#2774) > leaves the name, and answers the run, when the rename fails
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-carry.test.ts
+        symbol: an as-built record read again is named for what it holds (#2774) > leaves the name, and answers the run, when the rename fails
+  metadata:
+    created_at: 2026-12-30T19:05:33.383Z
+    updated_at: 2026-12-30T19:05:33.383Z
+    version: 1
+testing.testcasesketch.an-as-built-record-read-again-is-named-for-what-it-holds-2774-takes-the-new-ranges-name-and-is-83236d24:
+  id: 424fd9bb-62e5-4790-8329-7244d991e7bd
+  path: testing.testcasesketch.an-as-built-record-read-again-is-named-for-what-it-holds-2774-takes-the-new-ranges-name-and-is-83236d24
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an as-built record read again is named for what it holds (#2774) > takes the new range's name, and is still found by the one it had
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-carry.test.ts
+        symbol: an as-built record read again is named for what it holds (#2774) > takes the new range's name, and is still found by the one it had
+  metadata:
+    created_at: 2026-12-30T17:26:58.818Z
+    updated_at: 2026-12-30T17:26:58.818Z
+    version: 1
 testing.testcasesketch.an-as-built-record-that-names-no-plan-2625-is-kept-by-a-verify-made-after-the-plan-landed:
   id: 7dd46d2d-1962-4384-ad64-290e2cfde01a
   path: testing.testcasesketch.an-as-built-record-that-names-no-plan-2625-is-kept-by-a-verify-made-after-the-plan-landed
@@ -15223,6 +15877,96 @@ testing.testcasesketch.an-assignment-to-a-bare-name-2823-tells-a-member-from-a-t
   metadata:
     created_at: 2026-12-30T13:58:10.456Z
     updated_at: 2026-12-30T13:58:10.456Z
+    version: 1
+testing.testcasesketch.an-earlier-record-a-run-leaves-as-it-was-is-named-2914-leaves-a-files-limited-run-beside-the-whole-8b2f00fb:
+  id: fc94c7aa-e2f9-444c-9158-7d2d7dd85daa
+  path: testing.testcasesketch.an-earlier-record-a-run-leaves-as-it-was-is-named-2914-leaves-a-files-limited-run-beside-the-whole-8b2f00fb
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an earlier record a run leaves as it was is named (#2914) > leaves a files-limited run beside the whole range's record to its own message
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-carry.test.ts
+        symbol: an earlier record a run leaves as it was is named (#2914) > leaves a files-limited run beside the whole range's record to its own message
+  metadata:
+    created_at: 2026-12-30T19:05:33.383Z
+    updated_at: 2026-12-30T19:05:33.383Z
+    version: 1
+testing.testcasesketch.an-earlier-record-a-run-leaves-as-it-was-is-named-2914-says-it-of-a-record-read-at-a-commit-the-eae4e2ad:
+  id: b01491b7-ebc0-4316-be96-599070ad716b
+  path: testing.testcasesketch.an-earlier-record-a-run-leaves-as-it-was-is-named-2914-says-it-of-a-record-read-at-a-commit-the-eae4e2ad
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an earlier record a run leaves as it was is named (#2914) > says it of a record read at a commit the branch was rebuilt over
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-carry.test.ts
+        symbol: an earlier record a run leaves as it was is named (#2914) > says it of a record read at a commit the branch was rebuilt over
+  metadata:
+    created_at: 2026-12-30T17:26:58.818Z
+    updated_at: 2026-12-30T17:26:58.818Z
+    version: 1
+testing.testcasesketch.an-earlier-record-a-run-leaves-as-it-was-is-named-2914-says-it-to-a-files-limited-run-whose-message-0ac11a2b:
+  id: 6aa91af7-c67d-4450-ae98-80084099e63d
+  path: testing.testcasesketch.an-earlier-record-a-run-leaves-as-it-was-is-named-2914-says-it-to-a-files-limited-run-whose-message-0ac11a2b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an earlier record a run leaves as it was is named (#2914) > says it to a files-limited run whose message can't name the record
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-carry.test.ts
+        symbol: an earlier record a run leaves as it was is named (#2914) > says it to a files-limited run whose message can't name the record
+  metadata:
+    created_at: 2026-12-30T19:05:33.383Z
+    updated_at: 2026-12-30T19:05:33.383Z
+    version: 1
+testing.testcasesketch.an-earlier-record-a-run-leaves-as-it-was-is-named-2914-says-nothing-of-a-record-of-another-range:
+  id: d0679fbb-15c2-44ed-93b9-f98a0ab5d0d8
+  path: testing.testcasesketch.an-earlier-record-a-run-leaves-as-it-was-is-named-2914-says-nothing-of-a-record-of-another-range
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an earlier record a run leaves as it was is named (#2914) > says nothing of a record of another range
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-carry.test.ts
+        symbol: an earlier record a run leaves as it was is named (#2914) > says nothing of a record of another range
+  metadata:
+    created_at: 2026-12-30T17:26:58.818Z
+    updated_at: 2026-12-30T17:26:58.818Z
+    version: 1
+testing.testcasesketch.an-earlier-record-a-run-leaves-as-it-was-is-named-2914-says-why-a-run-of-more-layers-did-not-update-e295784e:
+  id: 29bb88e0-7828-415d-9c46-c791e860adf1
+  path: testing.testcasesketch.an-earlier-record-a-run-leaves-as-it-was-is-named-2914-says-why-a-run-of-more-layers-did-not-update-e295784e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an earlier record a run leaves as it was is named (#2914) > says why a run of more layers did not update it, and the call that does
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-carry.test.ts
+        symbol: an earlier record a run leaves as it was is named (#2914) > says why a run of more layers did not update it, and the call that does
+  metadata:
+    created_at: 2026-12-30T17:26:58.818Z
+    updated_at: 2026-12-30T17:26:58.818Z
     version: 1
 testing.testcasesketch.an-element-claims-every-symbol-its-locations-name-2156-leaves-no-card-ambiguous-for-the-second-9600fbf2:
   id: 35fc170b-e374-459a-a532-221a52de7de3
@@ -16053,6 +16797,132 @@ testing.testcasesketch.an-instance-relationships-rule-without-connected-by-only-
   metadata:
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
+    version: 1
+testing.testcasesketch.an-instances-method-called-in-a-test-2774-counts-the-files-that-call-a-factory-by-its-own-name-when-0608b3ed:
+  id: faaa7996-c387-4732-8b85-717303f61320
+  path: testing.testcasesketch.an-instances-method-called-in-a-test-2774-counts-the-files-that-call-a-factory-by-its-own-name-when-0608b3ed
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an instance's method called in a test (#2774) > counts the files that call a factory by its own name, when the run's test renames it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/js-test-cases.test.ts
+        symbol: an instance's method called in a test (#2774) > counts the files that call a factory by its own name, when the run's test renames it
+  metadata:
+    created_at: 2026-12-30T16:27:00.995Z
+    updated_at: 2026-12-30T16:27:00.995Z
+    version: 1
+testing.testcasesketch.an-instances-method-called-in-a-test-2774-counts-the-projects-test-files-that-call-the-method-and-3d90cee4:
+  id: 6df0e04e-a6ea-4cfe-ac88-605f33af2393
+  path: testing.testcasesketch.an-instances-method-called-in-a-test-2774-counts-the-projects-test-files-that-call-the-method-and-3d90cee4
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an instance's method called in a test (#2774) > counts the project's test files that call the method, and asks nothing of the graph for a file that calls none
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/analyzers/js-test-cases.test.ts
+        symbol: an instance's method called in a test (#2774) > counts the project's test files that call the method, and asks nothing of the graph for a file that calls none
+  metadata:
+    created_at: 2026-12-30T15:52:45.168Z
+    updated_at: 2026-12-30T15:52:45.168Z
+    version: 1
+testing.testcasesketch.an-instances-method-called-in-a-test-2774-links-nothing-for-a-class-of-a-module-the-file-mocks:
+  id: d69d3e5b-1b42-406d-a2a2-4ad4b6c9c280
+  path: testing.testcasesketch.an-instances-method-called-in-a-test-2774-links-nothing-for-a-class-of-a-module-the-file-mocks
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an instance's method called in a test (#2774) > links nothing for a class of a module the file mocks
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/js-test-cases.test.ts
+        symbol: an instance's method called in a test (#2774) > links nothing for a class of a module the file mocks
+  metadata:
+    created_at: 2026-12-30T16:27:00.995Z
+    updated_at: 2026-12-30T16:27:00.995Z
+    version: 1
+testing.testcasesketch.an-instances-method-called-in-a-test-2774-links-nothing-for-a-stand-in-a-parameter-or-a-class-of-96eba4e1:
+  id: e9ba1d2f-c65a-4486-a2a3-bae720229b18
+  path: testing.testcasesketch.an-instances-method-called-in-a-test-2774-links-nothing-for-a-stand-in-a-parameter-or-a-class-of-96eba4e1
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an instance's method called in a test (#2774) > links nothing for a stand-in, a parameter or a class of another module
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/js-test-cases.test.ts
+        symbol: an instance's method called in a test (#2774) > links nothing for a stand-in, a parameter or a class of another module
+  metadata:
+    created_at: 2026-12-30T15:22:47.686Z
+    updated_at: 2026-12-30T15:22:47.686Z
+    version: 1
+testing.testcasesketch.an-instances-method-called-in-a-test-2774-links-the-method-of-a-class-the-test-constructs-also-fca16a3a:
+  id: bf219720-698d-48d1-a784-5ce2d9693cfd
+  path: testing.testcasesketch.an-instances-method-called-in-a-test-2774-links-the-method-of-a-class-the-test-constructs-also-fca16a3a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an instance's method called in a test (#2774) > links the method of a class the test constructs, also through a hook or a helper of the file
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/js-test-cases.test.ts
+        symbol: an instance's method called in a test (#2774) > links the method of a class the test constructs, also through a hook or a helper of the file
+  metadata:
+    created_at: 2026-12-30T15:22:47.682Z
+    updated_at: 2026-12-30T15:22:47.682Z
+    version: 1
+testing.testcasesketch.an-instances-method-called-in-a-test-2774-links-the-method-of-what-a-production-factory-is-declared-41808048:
+  id: 31623c1f-78f3-428f-afd0-0cd91d2b14e1
+  path: testing.testcasesketch.an-instances-method-called-in-a-test-2774-links-the-method-of-what-a-production-factory-is-declared-41808048
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an instance's method called in a test (#2774) > links the method of what a production factory is declared to return
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/js-test-cases.test.ts
+        symbol: an instance's method called in a test (#2774) > links the method of what a production factory is declared to return
+  metadata:
+    created_at: 2026-12-30T15:22:47.686Z
+    updated_at: 2026-12-30T15:22:47.686Z
+    version: 1
+testing.testcasesketch.an-instances-method-called-in-a-test-2774-reads-the-class-from-the-module-its-name-is-imported-by-c21fd610:
+  id: 68650591-3936-4be6-8398-82553b341f63
+  path: testing.testcasesketch.an-instances-method-called-in-a-test-2774-reads-the-class-from-the-module-its-name-is-imported-by-c21fd610
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an instance's method called in a test (#2774) > reads the class from the module its name is imported by, not from another the file imports
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/js-test-cases.test.ts
+        symbol: an instance's method called in a test (#2774) > reads the class from the module its name is imported by, not from another the file imports
+  metadata:
+    created_at: 2026-12-30T16:27:00.994Z
+    updated_at: 2026-12-30T16:27:00.994Z
     version: 1
 testing.testcasesketch.an-isolated-process-for-a-test-suite-1376-1369-hands-the-pid-of-the-process-it-takes-the-record-da9243ab:
   id: 8569986a-5725-415c-8aee-428888356a05
@@ -20611,6 +21481,42 @@ testing.testcasesketch.cbm-analyzer-with-cbm-0-12-1-responses-query-surfaces-a-c
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.cbm-analyzer-with-cbm-0-12-1-responses-routes-that-arent-served-here-code-routes-names-a-routes-3ab6b5f9:
+  id: ed0dddf7-ae63-4088-8c08-7850955b89ad
+  path: testing.testcasesketch.cbm-analyzer-with-cbm-0-12-1-responses-routes-that-arent-served-here-code-routes-names-a-routes-3ab6b5f9
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "CbmAnalyzer with CBM 0.12.1 responses > routes that aren't served here > codeRoutes(): names a route's parameters as CBM stores them, which search_graph leaves out (#2930)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/cbm-analyzer-cbm012.test.ts
+        symbol: "CbmAnalyzer with CBM 0.12.1 responses > routes that aren't served here > codeRoutes(): names a route's parameters as CBM stores them, which search_graph leaves out (#2930)"
+  metadata:
+    created_at: 2026-12-31T03:41:51.985Z
+    updated_at: 2026-12-31T03:41:51.985Z
+    version: 1
+testing.testcasesketch.cbm-analyzer-with-cbm-0-12-1-responses-routes-that-arent-served-here-code-routes-the-served-routes-0aa31e4c:
+  id: f58a7a97-9299-4a67-98c2-79678e618637
+  path: testing.testcasesketch.cbm-analyzer-with-cbm-0-12-1-responses-routes-that-arent-served-here-code-routes-the-served-routes-0aa31e4c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "CbmAnalyzer with CBM 0.12.1 responses > routes that aren't served here > codeRoutes(): the served routes and the ones an OpenAPI file declares, as verify() reads them (#2930)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/cbm-analyzer-cbm012.test.ts
+        symbol: "CbmAnalyzer with CBM 0.12.1 responses > routes that aren't served here > codeRoutes(): the served routes and the ones an OpenAPI file declares, as verify() reads them (#2930)"
+  metadata:
+    created_at: 2026-12-31T02:18:07.625Z
+    updated_at: 2026-12-31T02:18:07.625Z
     version: 1
 testing.testcasesketch.cbm-analyzer-with-cbm-0-12-1-responses-routes-that-arent-served-here-endpoints-keeps-a-route-only-822dee44:
   id: 250e3fe3-60e9-4322-b2a7-5c48f7eb7bb6
@@ -27681,6 +28587,25 @@ testing.testcasesketch.changeset-verify-against-the-code-when-most-elements-cant
     created_at: 2026-12-23T15:31:10.363Z
     updated_at: 2026-12-23T15:31:10.363Z
     version: 1
+testing.testcasesketch.changeset-verify-against-the-code-when-most-elements-cant-be-checked-2458-pages-detail-full-alone-248259ae:
+  id: 3901f388-f70a-455c-bc3b-65829741f5e4
+  path: testing.testcasesketch.changeset-verify-against-the-code-when-most-elements-cant-be-checked-2458-pages-detail-full-alone-248259ae
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "changeset_verify against the code, when most elements can't be checked (#2458) > pages detail: full alone past one tool result, every entry reached, and takes a limit as given (#2885)"
+  description: 'detail: "full" against the code pages its lists past one tool result, every entry reached, and takes a limit as given.'
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/code-evidence-compact.test.ts
+        symbol: "changeset_verify against the code, when most elements can't be checked (#2458) > pages detail: full alone past one tool result, every entry reached, and takes a limit as given (#2885)"
+  metadata:
+    created_at: 2026-12-30T21:10:01.370Z
+    updated_at: 2026-12-30T21:10:01.370Z
+    version: 1
 testing.testcasesketch.changeset-verify-against-the-code-when-most-elements-cant-be-checked-2458-takes-every-section-it-be621c0c:
   id: 5d69d3cc-5a5f-4095-ab95-8a313455bbb1
   path: testing.testcasesketch.changeset-verify-against-the-code-when-most-elements-cant-be-checked-2458-takes-every-section-it-be621c0c
@@ -28149,6 +29074,63 @@ testing.testcasesketch.changeset-verify-and-the-source-references-extraction-fou
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.changeset-verify-answers-on-a-plan-of-ordinary-size-2923-2885-gives-fixed-text-up-before-list-4e6f6304:
+  id: 549ce748-8260-4553-9727-3de3ef676957
+  path: testing.testcasesketch.changeset-verify-answers-on-a-plan-of-ordinary-size-2923-2885-gives-fixed-text-up-before-list-4e6f6304
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "changeset_verify answers on a plan of ordinary size (#2923, #2885) > gives fixed text up before list entries: a useful page of every list within 15 KB"
+  description: On a report of ordinary size the default answer keeps a useful page of every list within 15 KB, saying how to read what gave way; a small report keeps every word.
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-tool.test.ts
+        symbol: "changeset_verify answers on a plan of ordinary size (#2923, #2885) > gives fixed text up before list entries: a useful page of every list within 15 KB"
+  metadata:
+    created_at: 2026-12-30T21:10:01.370Z
+    updated_at: 2026-12-30T21:10:01.370Z
+    version: 1
+testing.testcasesketch.changeset-verify-answers-on-a-plan-of-ordinary-size-2923-2885-pages-detail-full-to-one-tool-result-681bc1aa:
+  id: e5577bc2-12cd-4e8b-88e7-1b70d6bb5c00
+  path: testing.testcasesketch.changeset-verify-answers-on-a-plan-of-ordinary-size-2923-2885-pages-detail-full-to-one-tool-result-681bc1aa
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "changeset_verify answers on a plan of ordinary size (#2923, #2885) > pages detail: full to one tool result, every field kept and every entry reached"
+  description: 'detail: "full" pages to one tool result with every field kept and every entry reached; a limit takes the lists whole.'
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-tool.test.ts
+        symbol: "changeset_verify answers on a plan of ordinary size (#2923, #2885) > pages detail: full to one tool result, every field kept and every entry reached"
+  metadata:
+    created_at: 2026-12-30T21:10:01.370Z
+    updated_at: 2026-12-30T21:10:01.370Z
+    version: 1
+testing.testcasesketch.changeset-verify-answers-on-a-plan-of-ordinary-size-2923-2885-pages-the-lists-the-header-and-the-37c2e1df:
+  id: 0215f4e5-54b8-4967-ae9a-a8d811cdb069
+  path: testing.testcasesketch.changeset-verify-answers-on-a-plan-of-ordinary-size-2923-2885-pages-the-lists-the-header-and-the-37c2e1df
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "changeset_verify answers on a plan of ordinary size (#2923, #2885) > pages the lists the header and the extraction carry too, and says when an answer can't fit"
+  description: The lists the header and the extraction carry are pages in the compact, sections and full answers, and a full answer that one entry makes too large says so.
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-tool.test.ts
+        symbol: "changeset_verify answers on a plan of ordinary size (#2923, #2885) > pages the lists the header and the extraction carry too, and says when an answer can't fit"
+  metadata:
+    created_at: 2026-12-30T21:25:57.679Z
+    updated_at: 2026-12-30T21:25:57.679Z
+    version: 1
 testing.testcasesketch.changeset-verify-carries-interpret-in-every-form-compact-sections-full-and-a-filtered-report:
   id: e86615de-340e-4cb0-920a-ea0c08df2902
   path: testing.testcasesketch.changeset-verify-carries-interpret-in-every-form-compact-sections-full-and-a-filtered-report
@@ -28228,7 +29210,7 @@ testing.testcasesketch.changeset-verify-compact-pages-to-15-kb:
   type: testcasesketch
   layer_id: testing
   name: changeset_verify compact pages to 15 KB
-  description: A compact changeset_verify of a large plan comes in pages of at most 15 KB, each naming the exact next call with the call's own arguments; detail full keeps the whole report.
+  description: A compact changeset_verify of a large plan comes in pages of at most 15 KB, each naming the exact next call with the call's own arguments; detail full pages its lists past one tool result, and a limit takes them whole.
   attributes:
     status: automated
     implementationFormat: automated
@@ -28236,11 +29218,11 @@ testing.testcasesketch.changeset-verify-compact-pages-to-15-kb:
     provenance: manual
     locations:
       - file: cli/tests/unit/mcp/changeset-verify-tool.test.ts
-        symbol: changeset_verify sized pages (#1350) > changeset_verify compact pages to the 15 KB compact budget (#2541), each page naming the exact call for the next, and detail full keeps the whole report
+        symbol: changeset_verify sized pages (#1350) > changeset_verify compact pages to the 15 KB compact budget (#2541), each page naming the exact call for the next, and detail full pages past one tool result
   metadata:
     created_at: 2026-12-23T18:10:18.555Z
-    updated_at: 2026-12-23T18:10:18.555Z
-    version: 1
+    updated_at: 2026-12-30T22:26:06.036Z
+    version: 2
 testing.testcasesketch.changeset-verify-compact-result-1152-lists-a-probable-match-to-confirm:
   id: 6d643c11-b9d2-44a0-8abd-4b53c7cce26f
   path: testing.testcasesketch.changeset-verify-compact-result-1152-lists-a-probable-match-to-confirm
@@ -32108,6 +33090,60 @@ testing.testcasesketch.clone-root-takes-the-flag-then-dr-eval-corpus-dir-then-wo
     created_at: 2026-12-13T13:57:52.073Z
     updated_at: 2026-12-13T13:57:52.073Z
     version: 1
+testing.testcasesketch.closest-by-words-guesses-nothing-from-one-or-two-words-or-when-no-title-holds-most-of-them:
+  id: 32a648fa-8d7a-474d-81f2-4b03f8572d37
+  path: testing.testcasesketch.closest-by-words-guesses-nothing-from-one-or-two-words-or-when-no-title-holds-most-of-them
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: closestByWords > guesses nothing from one or two words, or when no title holds most of them
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/closest-by-words.test.ts
+        symbol: closestByWords > guesses nothing from one or two words, or when no title holds most of them
+  metadata:
+    created_at: 2026-12-30T17:26:58.817Z
+    updated_at: 2026-12-30T17:26:58.817Z
+    version: 1
+testing.testcasesketch.closest-by-words-names-the-sketch-whose-title-holds-the-words-written-though-its-id-is-cut-and-b346ca8a:
+  id: ffaeec4b-2869-4827-a8d6-2a8d2aaeee24
+  path: testing.testcasesketch.closest-by-words-names-the-sketch-whose-title-holds-the-words-written-though-its-id-is-cut-and-b346ca8a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: closestByWords > names the sketch whose title holds the words written, though its id is cut and starts with its suite
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/closest-by-words.test.ts
+        symbol: closestByWords > names the sketch whose title holds the words written, though its id is cut and starts with its suite
+  metadata:
+    created_at: 2026-12-30T17:26:58.817Z
+    updated_at: 2026-12-30T17:26:58.817Z
+    version: 1
+testing.testcasesketch.closest-by-words-prefers-the-title-with-the-fewest-other-words:
+  id: eba3dea9-463d-4021-bae0-db8b9a942dbb
+  path: testing.testcasesketch.closest-by-words-prefers-the-title-with-the-fewest-other-words
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: closestByWords > prefers the title with the fewest other words
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/closest-by-words.test.ts
+        symbol: closestByWords > prefers the title with the fewest other words
+  metadata:
+    created_at: 2026-12-30T17:26:58.817Z
+    updated_at: 2026-12-30T17:26:58.817Z
+    version: 1
 testing.testcasesketch.code-drift-is-reconciled-only-by-an-as-built-landing-1094-a-plans-verification-record-is-refused-at-7880d0d8:
   id: 1069b770-de1f-4c7a-bdd6-090ee266a77d
   path: testing.testcasesketch.code-drift-is-reconciled-only-by-an-as-built-landing-1094-a-plans-verification-record-is-refused-at-7880d0d8
@@ -33975,6 +35011,24 @@ testing.testcasesketch.codebase-extract-decide-the-status-of-test-sketch-cards-2
     created_at: 2026-12-14T22:51:27.047Z
     updated_at: 2026-12-14T22:51:27.047Z
     version: 1
+testing.testcasesketch.codebase-extract-decide-the-status-of-test-sketch-cards-2108-says-no-test-sketch-is-one-more-4c1c07dc:
+  id: f51445f8-8024-4505-b33a-43cf540590cb
+  path: testing.testcasesketch.codebase-extract-decide-the-status-of-test-sketch-cards-2108-says-no-test-sketch-is-one-more-4c1c07dc
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract decide: the status of test-sketch cards (#2108) > says no test sketch is one more location of another test's (#2774)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-triage.test.ts
+        symbol: "codebase_extract decide: the status of test-sketch cards (#2108) > says no test sketch is one more location of another test's (#2774)"
+  metadata:
+    created_at: 2026-12-30T17:26:58.818Z
+    updated_at: 2026-12-30T17:26:58.818Z
+    version: 1
 testing.testcasesketch.codebase-extract-decide-the-status-of-test-sketch-cards-2108-says-what-it-staged-beside-an-element-d9b937e1:
   id: 4774fd9d-c6fc-4421-8e11-bd3cde5bf07a
   path: testing.testcasesketch.codebase-extract-decide-the-status-of-test-sketch-cards-2108-says-what-it-staged-beside-an-element-d9b937e1
@@ -33992,6 +35046,24 @@ testing.testcasesketch.codebase-extract-decide-the-status-of-test-sketch-cards-2
   metadata:
     created_at: 2026-12-30T00:40:11.230Z
     updated_at: 2026-12-30T00:40:11.230Z
+    version: 1
+testing.testcasesketch.codebase-extract-decide-the-status-of-test-sketch-cards-2108-still-says-it-of-a-sketch-whose-test-5a1349b2:
+  id: cd91c758-099c-42fb-94e8-240aed615aa9
+  path: testing.testcasesketch.codebase-extract-decide-the-status-of-test-sketch-cards-2108-still-says-it-of-a-sketch-whose-test-5a1349b2
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract decide: the status of test-sketch cards (#2108) > still says it of a sketch whose test is no longer in the file (#2774)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-triage.test.ts
+        symbol: "codebase_extract decide: the status of test-sketch cards (#2108) > still says it of a sketch whose test is no longer in the file (#2774)"
+  metadata:
+    created_at: 2026-12-30T17:26:58.819Z
+    updated_at: 2026-12-30T17:26:58.819Z
     version: 1
 testing.testcasesketch.codebase-extract-decisions-after-landing-orphans-and-waiting-cards-an-element-it-staged-unstaged-549c5120:
   id: fe3de01d-55d8-4e59-b57e-2298da8aae94
@@ -36003,6 +37075,24 @@ testing.testcasesketch.codebase-extract-reject-keep-and-the-files-path-pr-1453-r
   metadata:
     created_at: 2026-12-14T15:34:27.070Z
     updated_at: 2026-12-14T15:34:27.070Z
+    version: 1
+testing.testcasesketch.codebase-extract-rejecting-code-no-run-showed-2378-keeps-the-rule-for-a-symbol-a-landed-record-5dc814ee:
+  id: 92243199-9707-4572-a3b7-b6abf5dd7de7
+  path: testing.testcasesketch.codebase-extract-rejecting-code-no-run-showed-2378-keeps-the-rule-for-a-symbol-a-landed-record-5dc814ee
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract: rejecting code no run showed (#2378) > keeps the rule for a symbol a landed record names, though its code or its file is gone (#2695)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts
+        symbol: "codebase_extract: rejecting code no run showed (#2378) > keeps the rule for a symbol a landed record names, though its code or its file is gone (#2695)"
+  metadata:
+    created_at: 2026-12-31T00:09:17.406Z
+    updated_at: 2026-12-31T00:09:17.406Z
     version: 1
 testing.testcasesketch.codebase-extract-rejecting-code-no-run-showed-2378-records-nothing-for-code-an-element-of-the-model-ac3c427c:
   id: b2a61d14-19a9-44ea-8c0e-cd852d5dcf19
@@ -39560,6 +40650,168 @@ testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2281-a-rejec
     created_at: 2026-12-28T20:09:17.043Z
     updated_at: 2026-12-28T20:09:17.043Z
     version: 1
+testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-01929ced:
+  id: d0a14b47-abfa-44ce-b7e8-850eaa5e0274
+  path: testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-01929ced
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract validation fixes (2026-11-10) > #2930: a route named another way than the code spells it > clears a route's decision under any spelling of its parameters"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract.test.ts
+        symbol: "codebase_extract validation fixes (2026-11-10) > #2930: a route named another way than the code spells it > clears a route's decision under any spelling of its parameters"
+  metadata:
+    created_at: 2026-12-31T02:18:07.625Z
+    updated_at: 2026-12-31T02:18:07.625Z
+    version: 1
+testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-533909c3:
+  id: 1c21f10d-2c0e-46c9-8ef9-ea3a0192f4ee
+  path: testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-533909c3
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract validation fixes (2026-11-10) > #2930: a route named another way than the code spells it > settles a landed record's prefixed spelling with the code's, and neither where decide takes the card"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract.test.ts
+        symbol: "codebase_extract validation fixes (2026-11-10) > #2930: a route named another way than the code spells it > settles a landed record's prefixed spelling with the code's, and neither where decide takes the card"
+  metadata:
+    created_at: 2026-12-31T03:41:51.985Z
+    updated_at: 2026-12-31T03:41:51.985Z
+    version: 1
+testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-538de306:
+  id: d45a803d-fefb-46a7-9696-0bea31bfdadd
+  path: testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-538de306
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract validation fixes (2026-11-10) > #2930: a route named another way than the code spells it > keeps the spelling named where the code has two, with and without the last slash"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract.test.ts
+        symbol: "codebase_extract validation fixes (2026-11-10) > #2930: a route named another way than the code spells it > keeps the spelling named where the code has two, with and without the last slash"
+  metadata:
+    created_at: 2026-12-31T03:41:51.985Z
+    updated_at: 2026-12-31T03:41:51.985Z
+    version: 1
+testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-60157c36:
+  id: c813656f-5f36-4048-b2fa-3f7d5cef911d
+  path: testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-60157c36
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract validation fixes (2026-11-10) > #2930: a route named another way than the code spells it > stores one decision where a record's spelling differs by a last slash alone"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract.test.ts
+        symbol: "codebase_extract validation fixes (2026-11-10) > #2930: a route named another way than the code spells it > stores one decision where a record's spelling differs by a last slash alone"
+  metadata:
+    created_at: 2026-12-31T03:41:51.985Z
+    updated_at: 2026-12-31T03:41:51.985Z
+    version: 1
+testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-61615cba:
+  id: 82bf4f68-d2b4-4049-9f45-cea401b03eae
+  path: testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-61615cba
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract validation fixes (2026-11-10) > #2930: a route named another way than the code spells it > keeps a rule in the code's spelling, also for a path named with the file's router prefix"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract.test.ts
+        symbol: "codebase_extract validation fixes (2026-11-10) > #2930: a route named another way than the code spells it > keeps a rule in the code's spelling, also for a path named with the file's router prefix"
+  metadata:
+    created_at: 2026-12-31T02:18:07.625Z
+    updated_at: 2026-12-31T02:18:07.625Z
+    version: 1
+testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-963464ad:
+  id: 6880e235-0a55-40ee-8ec0-937d736e3ec4
+  path: testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-963464ad
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract validation fixes (2026-11-10) > #2930: a route named another way than the code spells it > keeps a run's card under its own spelling, and honours a rule already written another way"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract.test.ts
+        symbol: "codebase_extract validation fixes (2026-11-10) > #2930: a route named another way than the code spells it > keeps a run's card under its own spelling, and honours a rule already written another way"
+  metadata:
+    created_at: 2026-12-31T02:18:07.626Z
+    updated_at: 2026-12-31T02:18:07.626Z
+    version: 1
+testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-b16179cb:
+  id: ab4cca61-46ab-44eb-9f7a-1fa4569e2fb2
+  path: testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-b16179cb
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract validation fixes (2026-11-10) > #2930: a route named another way than the code spells it > holds the spelling sent where the analyzer names no parameter"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract.test.ts
+        symbol: "codebase_extract validation fixes (2026-11-10) > #2930: a route named another way than the code spells it > holds the spelling sent where the analyzer names no parameter"
+  metadata:
+    created_at: 2026-12-31T03:41:51.985Z
+    updated_at: 2026-12-31T03:41:51.985Z
+    version: 1
+testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-c0533578:
+  id: 53cd9325-dc49-4e37-a3d8-86c263e6aaf5
+  path: testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-c0533578
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract validation fixes (2026-11-10) > #2930: a route named another way than the code spells it > says so, and keeps no rule, for a route the code has no such spelling of"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract.test.ts
+        symbol: "codebase_extract validation fixes (2026-11-10) > #2930: a route named another way than the code spells it > says so, and keeps no rule, for a route the code has no such spelling of"
+  metadata:
+    created_at: 2026-12-31T02:18:07.626Z
+    updated_at: 2026-12-31T02:18:07.626Z
+    version: 1
+testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-fe271665:
+  id: 6d045ba4-65e5-461a-8929-1dfedc7e4cdf
+  path: testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-fe271665
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract validation fixes (2026-11-10) > #2930: a route named another way than the code spells it > names the card spelled as given before one that differs in its parameters"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract.test.ts
+        symbol: "codebase_extract validation fixes (2026-11-10) > #2930: a route named another way than the code spells it > names the card spelled as given before one that differs in its parameters"
+  metadata:
+    created_at: 2026-12-31T03:41:51.985Z
+    updated_at: 2026-12-31T03:41:51.985Z
+    version: 1
 testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-bug-10-a-page-call-without-since-pages-the-runs-cards-8448ae82:
   id: b6a7ecfd-76e3-47fd-822b-171f5bf30df3
   path: testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-bug-10-a-page-call-without-since-pages-the-runs-cards-8448ae82
@@ -39757,6 +41009,186 @@ testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-with-since-m
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.codebase-extract-what-the-committed-record-says-became-of-the-ranges-files-2695-forgets-it-too-when-9951be85:
+  id: 3c7073b0-93d4-40a3-bf2f-e3375b942e76
+  path: testing.testcasesketch.codebase-extract-what-the-committed-record-says-became-of-the-ranges-files-2695-forgets-it-too-when-9951be85
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract: what the committed record says became of the range's files (#2695) > forgets it too when the cleared decision is not this call's changeset's"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts
+        symbol: "codebase_extract: what the committed record says became of the range's files (#2695) > forgets it too when the cleared decision is not this call's changeset's"
+  metadata:
+    created_at: 2026-12-31T00:09:17.406Z
+    updated_at: 2026-12-31T00:09:17.406Z
+    version: 1
+testing.testcasesketch.codebase-extract-what-the-committed-record-says-became-of-the-ranges-files-2695-is-unknown-after-a-0ea18a00:
+  id: 4951b698-715f-46fa-beee-973f54ad9a62
+  path: testing.testcasesketch.codebase-extract-what-the-committed-record-says-became-of-the-ranges-files-2695-is-unknown-after-a-0ea18a00
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract: what the committed record says became of the range's files (#2695) > is unknown after a pass over fewer layers, and after a kept rule is replaced"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts
+        symbol: "codebase_extract: what the committed record says became of the range's files (#2695) > is unknown after a pass over fewer layers, and after a kept rule is replaced"
+  metadata:
+    created_at: 2026-12-31T00:09:17.406Z
+    updated_at: 2026-12-31T00:09:17.406Z
+    version: 1
+testing.testcasesketch.codebase-extract-what-the-committed-record-says-became-of-the-ranges-files-2695-is-unknown-after-a-2e7504cc:
+  id: 91429bd4-6f18-4209-8578-c60113cd7d7b
+  path: testing.testcasesketch.codebase-extract-what-the-committed-record-says-became-of-the-ranges-files-2695-is-unknown-after-a-2e7504cc
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract: what the committed record says became of the range's files (#2695) > is unknown after a pass over some files once the range starts elsewhere"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts
+        symbol: "codebase_extract: what the committed record says became of the range's files (#2695) > is unknown after a pass over some files once the range starts elsewhere"
+  metadata:
+    created_at: 2026-12-31T00:54:28.034Z
+    updated_at: 2026-12-31T00:54:28.034Z
+    version: 1
+testing.testcasesketch.codebase-extract-what-the-committed-record-says-became-of-the-ranges-files-2695-keeps-a-symbol-8056ff11:
+  id: e40e3084-90b2-4449-ae4c-72a823ad707f
+  path: testing.testcasesketch.codebase-extract-what-the-committed-record-says-became-of-the-ranges-files-2695-keeps-a-symbol-8056ff11
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract: what the committed record says became of the range's files (#2695) > keeps a symbol undecided when its decided type is one the model's spec version lacks"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts
+        symbol: "codebase_extract: what the committed record says became of the range's files (#2695) > keeps a symbol undecided when its decided type is one the model's spec version lacks"
+  metadata:
+    created_at: 2026-12-31T00:54:28.034Z
+    updated_at: 2026-12-31T00:54:28.034Z
+    version: 1
+testing.testcasesketch.codebase-extract-what-the-committed-record-says-became-of-the-ranges-files-2695-names-a-file-of-a-0ad3e360:
+  id: 30902fd6-080b-4169-97fb-ba5312a67bda
+  path: testing.testcasesketch.codebase-extract-what-the-committed-record-says-became-of-the-ranges-files-2695-names-a-file-of-a-0ad3e360
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract: what the committed record says became of the range's files (#2695) > names a file of a limited record that a later, narrower run did not read"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts
+        symbol: "codebase_extract: what the committed record says became of the range's files (#2695) > names a file of a limited record that a later, narrower run did not read"
+  metadata:
+    created_at: 2026-12-31T00:09:17.406Z
+    updated_at: 2026-12-31T00:09:17.406Z
+    version: 1
+testing.testcasesketch.codebase-extract-what-the-committed-record-says-became-of-the-ranges-files-2695-names-the-symbol-of-e9801f8e:
+  id: 04c554a6-fc22-48a1-a643-d4c8979ea1a3
+  path: testing.testcasesketch.codebase-extract-what-the-committed-record-says-became-of-the-ranges-files-2695-names-the-symbol-of-e9801f8e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract: what the committed record says became of the range's files (#2695) > names the symbol of an element made by hand, and still knows the files after a reject of a staged one"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts
+        symbol: "codebase_extract: what the committed record says became of the range's files (#2695) > names the symbol of an element made by hand, and still knows the files after a reject of a staged one"
+  metadata:
+    created_at: 2026-12-31T00:54:28.034Z
+    updated_at: 2026-12-31T00:54:28.034Z
+    version: 1
+testing.testcasesketch.codebase-extract-what-the-committed-record-says-became-of-the-ranges-files-2695-names-the-symbols-ddcd07e6:
+  id: 83298c39-5727-465b-9b0a-09868c501ae9
+  path: testing.testcasesketch.codebase-extract-what-the-committed-record-says-became-of-the-ranges-files-2695-names-the-symbols-ddcd07e6
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract: what the committed record says became of the range's files (#2695) > names the symbols left open and the files not read, and follows a decision made without a run"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts
+        symbol: "codebase_extract: what the committed record says became of the range's files (#2695) > names the symbols left open and the files not read, and follows a decision made without a run"
+  metadata:
+    created_at: 2026-12-31T00:09:17.406Z
+    updated_at: 2026-12-31T00:09:17.406Z
+    version: 1
+testing.testcasesketch.codebase-extract-what-the-committed-record-says-became-of-the-ranges-files-2695-says-nothing-for-a-912be6a6:
+  id: 1db6c10e-bf6b-4a9b-9562-b43ddc895472
+  path: testing.testcasesketch.codebase-extract-what-the-committed-record-says-became-of-the-ranges-files-2695-says-nothing-for-a-912be6a6
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract: what the committed record says became of the range's files (#2695) > says nothing for a run of some layers, or without since"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts
+        symbol: "codebase_extract: what the committed record says became of the range's files (#2695) > says nothing for a run of some layers, or without since"
+  metadata:
+    created_at: 2026-12-31T00:09:17.406Z
+    updated_at: 2026-12-31T00:09:17.406Z
+    version: 1
+testing.testcasesketch.codebase-extract-what-the-committed-record-says-became-of-the-ranges-files-2695-says-nothing-once-a-a1161936:
+  id: dce2acef-4b90-4ce4-af4f-70c0cbcfa2b5
+  path: testing.testcasesketch.codebase-extract-what-the-committed-record-says-became-of-the-ranges-files-2695-says-nothing-once-a-a1161936
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract: what the committed record says became of the range's files (#2695) > says nothing once a decision is cleared, until the next run"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts
+        symbol: "codebase_extract: what the committed record says became of the range's files (#2695) > says nothing once a decision is cleared, until the next run"
+  metadata:
+    created_at: 2026-12-31T00:09:17.406Z
+    updated_at: 2026-12-31T00:09:17.406Z
+    version: 1
+testing.testcasesketch.codebase-extract-what-the-committed-record-says-became-of-the-ranges-files-2695-stays-unknown-after-7b08d592:
+  id: a6a37e14-7acf-46f1-89fd-f9072c0af365
+  path: testing.testcasesketch.codebase-extract-what-the-committed-record-says-became-of-the-ranges-files-2695-stays-unknown-after-7b08d592
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract: what the committed record says became of the range's files (#2695) > stays unknown after a clear until a run reads the whole range again"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts
+        symbol: "codebase_extract: what the committed record says became of the range's files (#2695) > stays unknown after a clear until a run reads the whole range again"
+  metadata:
+    created_at: 2026-12-31T00:09:17.407Z
+    updated_at: 2026-12-31T00:09:17.407Z
     version: 1
 testing.testcasesketch.codebase-extract-with-auto-index-false-points-at-codebase-index-when-the-index-is-missing-stale-or-e6f405e0:
   id: d3340402-5c24-4927-9814-5749956f7896
@@ -40927,6 +42359,24 @@ testing.testcasesketch.codebase-tests-is-registered:
   metadata:
     created_at: 2026-12-03T19:47:16.558Z
     updated_at: 2026-12-03T19:47:16.558Z
+    version: 1
+testing.testcasesketch.codebase-tests-keeps-a-shared-function-for-the-case-whose-title-names-it-2774:
+  id: 592376fb-c4c7-4cbe-a4df-6ee3d6e4d39b
+  path: testing.testcasesketch.codebase-tests-keeps-a-shared-function-for-the-case-whose-title-names-it-2774
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_tests > keeps a shared function for the case whose title names it (#2774)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-tests.test.ts
+        symbol: codebase_tests > keeps a shared function for the case whose title names it (#2774)
+  metadata:
+    created_at: 2026-12-30T16:27:00.995Z
+    updated_at: 2026-12-30T16:27:00.995Z
     version: 1
 testing.testcasesketch.codebase-tests-leaves-out-an-element-called-from-many-test-files-a-shared-helper-is-no-cases-subject:
   id: 344ff815-41d4-4821-b55b-c2cca13b729e
@@ -60947,6 +62397,66 @@ testing.testcasesketch.file-reach-ties-files-of-one-package-or-namespace-folder-
     created_at: 2026-12-28T18:55:36.587Z
     updated_at: 2026-12-28T18:55:36.587Z
     version: 1
+testing.testcasesketch.files-beside-a-list-it-does-not-filter-2922-filters-a-previews-list-without-limiting-the-preview:
+  id: f6a4b238-2ead-4d54-9ebf-be9e094ddd5a
+  path: testing.testcasesketch.files-beside-a-list-it-does-not-filter-2922-filters-a-previews-list-without-limiting-the-preview
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: files beside a list it does not filter (#2922) > filters a preview's list without limiting the preview
+  description: Beside a preview's list, files filters the rows and limits no run.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-left-out.test.ts
+        symbol: files beside a list it does not filter (#2922) > filters a preview's list without limiting the preview
+  metadata:
+    created_at: 2026-12-30T20:59:34.922Z
+    updated_at: 2026-12-30T20:59:34.922Z
+    version: 1
+testing.testcasesketch.files-beside-a-list-it-does-not-filter-2922-filters-the-lists-it-names:
+  id: 5973828b-793c-4f5c-9d89-14fbcce17a7d
+  path: testing.testcasesketch.files-beside-a-list-it-does-not-filter-2922-filters-the-lists-it-names
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: files beside a list it does not filter (#2922) > filters the lists it names
+  description: 'files narrows list: "notElements" and "notElementsInRange" to one symbol, or to nothing for a folder with none.'
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-left-out.test.ts
+        symbol: files beside a list it does not filter (#2922) > filters the lists it names
+  metadata:
+    created_at: 2026-12-30T20:59:34.922Z
+    updated_at: 2026-12-30T20:59:34.922Z
+    version: 1
+testing.testcasesketch.files-beside-a-list-it-does-not-filter-2922-is-refused-naming-what-filters-the-list:
+  id: 9ed7b14f-801d-49a1-8c6c-47f827b39e3f
+  path: testing.testcasesketch.files-beside-a-list-it-does-not-filter-2922-is-refused-naming-what-filters-the-list
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: files beside a list it does not filter (#2922) > is refused, naming what filters the list
+  description: files or view beside a list they do not filter is refused, naming what does.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-left-out.test.ts
+        symbol: files beside a list it does not filter (#2922) > is refused, naming what filters the list
+  metadata:
+    created_at: 2026-12-30T20:59:34.922Z
+    updated_at: 2026-12-30T20:59:34.922Z
+    version: 1
 testing.testcasesketch.files-changed-between-1697-names-the-files-two-commits-differ-in-and-says-nothing-when-git-cant-49e14a61:
   id: b6dd8b1f-fcad-4b50-85a5-cfee14ec1a1e
   path: testing.testcasesketch.files-changed-between-1697-names-the-files-two-commits-differ-in-and-says-nothing-when-git-cant-49e14a61
@@ -63844,6 +65354,26 @@ testing.testcasesketch.helpers-compares-an-operations-method-and-path-the-way-th
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.helpers-deeper-than-a-case-is-followed-2789-says-so-on-the-case-rather-than-leave-the-calls-out-in-e87f9866:
+  id: 9893d4ac-7872-490b-b07c-f10a9981553b
+  path: testing.testcasesketch.helpers-deeper-than-a-case-is-followed-2789-says-so-on-the-case-rather-than-leave-the-calls-out-in-e87f9866
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: helpers deeper than a case is followed (#2789) > says so on the case, rather than leave the calls out in silence
+  description: A case whose helpers nest six deep names the fifth in notFollowed, with the reason that it is more than four helpers deep.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/js-test-cases.test.ts
+        symbol: helpers deeper than a case is followed (#2789) > says so on the case, rather than leave the calls out in silence
+  metadata:
+    created_at: 2026-12-30T20:59:34.922Z
+    updated_at: 2026-12-30T20:59:34.922Z
     version: 1
 testing.testcasesketch.helpers-describes-a-docstring-by-its-first-paragraph-without-comment-markers:
   id: f9305330-3969-47d5-9e93-da3d19c1bb8c
@@ -78638,6 +80168,150 @@ testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-u
     created_at: 2026-12-22T21:07:45.183Z
     updated_at: 2026-12-22T21:07:45.183Z
     version: 1
+testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-what-a-record-says-became-of-its-ranges-1ead6dd8:
+  id: 08148b70-2036-4a03-842d-05d4e5ac5b34
+  path: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-what-a-record-says-became-of-its-ranges-1ead6dd8
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: one drift rule for project_status and the CI check (#2352) > what a record says became of its range's files (#2695) > reads the files of a project in a folder of its repository
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/drift-rule.test.ts
+        symbol: one drift rule for project_status and the CI check (#2352) > what a record says became of its range's files (#2695) > reads the files of a project in a folder of its repository
+  metadata:
+    created_at: 2026-12-31T00:09:17.405Z
+    updated_at: 2026-12-31T00:09:17.405Z
+    version: 1
+testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-what-a-record-says-became-of-its-ranges-352f6d3e:
+  id: 4dde1f57-6d30-4e75-b9b8-202070d6500b
+  path: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-what-a-record-says-became-of-its-ranges-352f6d3e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: one drift rule for project_status and the CI check (#2352) > what a record says became of its range's files (#2695) > knows a route the element spells another way than the card
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/drift-rule.test.ts
+        symbol: one drift rule for project_status and the CI check (#2352) > what a record says became of its range's files (#2695) > knows a route the element spells another way than the card
+  metadata:
+    created_at: 2026-12-31T00:54:28.034Z
+    updated_at: 2026-12-31T00:54:28.034Z
+    version: 1
+testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-what-a-record-says-became-of-its-ranges-69bfb66c:
+  id: 8811b81c-5015-47e0-98dd-6a77e4f88886
+  path: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-what-a-record-says-became-of-its-ranges-69bfb66c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: one drift rule for project_status and the CI check (#2352) > what a record says became of its range's files (#2695) > reads a record that doesn't say as before, and one that says every file was decided
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/drift-rule.test.ts
+        symbol: one drift rule for project_status and the CI check (#2352) > what a record says became of its range's files (#2695) > reads a record that doesn't say as before, and one that says every file was decided
+  metadata:
+    created_at: 2026-12-31T00:09:17.405Z
+    updated_at: 2026-12-31T00:09:17.405Z
+    version: 1
+testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-what-a-record-says-became-of-its-ranges-7a44f0ee:
+  id: 868eafd3-0b08-45ea-b0d3-36d7ea0158dc
+  path: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-what-a-record-says-became-of-its-ranges-7a44f0ee
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: one drift rule for project_status and the CI check (#2352) > what a record says became of its range's files (#2695) > counts a file whose cards were left undecided, and tells a file read that adds nothing from one nobody read
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/drift-rule.test.ts
+        symbol: one drift rule for project_status and the CI check (#2352) > what a record says became of its range's files (#2695) > counts a file whose cards were left undecided, and tells a file read that adds nothing from one nobody read
+  metadata:
+    created_at: 2026-12-31T00:09:17.405Z
+    updated_at: 2026-12-31T00:09:17.405Z
+    version: 1
+testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-what-a-record-says-became-of-its-ranges-901076f9:
+  id: e43160ac-6b7c-42fc-9b94-f7f832e9418a
+  path: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-what-a-record-says-became-of-its-ranges-901076f9
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: one drift rule for project_status and the CI check (#2352) > what a record says became of its range's files (#2695) > reads from the rules file only a dated rule on exactly one symbol of one file
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/drift-rule.test.ts
+        symbol: one drift rule for project_status and the CI check (#2352) > what a record says became of its range's files (#2695) > reads from the rules file only a dated rule on exactly one symbol of one file
+  metadata:
+    created_at: 2026-12-31T00:09:17.405Z
+    updated_at: 2026-12-31T00:09:17.405Z
+    version: 1
+testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-what-a-record-says-became-of-its-ranges-bc9364c4:
+  id: 8f0199a0-7306-453d-af07-3215826a7bed
+  path: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-what-a-record-says-became-of-its-ranges-bc9364c4
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: one drift rule for project_status and the CI check (#2352) > what a record says became of its range's files (#2695) > stops listing a route a kept rule names with another spelling of its parameters (#2930)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/drift-rule.test.ts
+        symbol: one drift rule for project_status and the CI check (#2352) > what a record says became of its range's files (#2695) > stops listing a route a kept rule names with another spelling of its parameters (#2930)
+  metadata:
+    created_at: 2026-12-31T02:18:07.625Z
+    updated_at: 2026-12-31T02:18:07.625Z
+    version: 1
+testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-what-a-record-says-became-of-its-ranges-bd6ebe49:
+  id: 6806f8eb-2a4d-4235-8bf8-33ae640d7b71
+  path: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-what-a-record-says-became-of-its-ranges-bd6ebe49
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: one drift rule for project_status and the CI check (#2352) > what a record says became of its range's files (#2695) > takes a symbol whose code a later change removed as settled, but not a title or a route it can't find
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/drift-rule.test.ts
+        symbol: one drift rule for project_status and the CI check (#2352) > what a record says became of its range's files (#2695) > takes a symbol whose code a later change removed as settled, but not a title or a route it can't find
+  metadata:
+    created_at: 2026-12-31T00:09:17.406Z
+    updated_at: 2026-12-31T00:09:17.406Z
+    version: 1
+testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-what-a-record-says-became-of-its-ranges-c8ea8157:
+  id: 909c3e35-8007-4a30-b110-3a302780bd97
+  path: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-what-a-record-says-became-of-its-ranges-c8ea8157
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: one drift rule for project_status and the CI check (#2352) > what a record says became of its range's files (#2695) > stops listing what a kept rule judged since, and lists it again when a later record names it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/drift-rule.test.ts
+        symbol: one drift rule for project_status and the CI check (#2352) > what a record says became of its range's files (#2695) > stops listing what a kept rule judged since, and lists it again when a later record names it
+  metadata:
+    created_at: 2026-12-31T00:09:17.406Z
+    updated_at: 2026-12-31T00:09:17.406Z
+    version: 1
 testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-which-recorded-elements-reached-the-model-3ab51b8a:
   id: 63b447fa-14de-48d9-b7fd-6aaa4d577cc6
   path: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-which-recorded-elements-reached-the-model-3ab51b8a
@@ -79268,6 +80942,24 @@ testing.testcasesketch.outside-model-lines-1165-shortens-a-long-integration-list
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.own-doc-comment-2774-is-the-nearest-of-two-doc-comments-stacked-above-a-declaration:
+  id: 07fbbbc9-7c82-4bc1-acf9-3e63e4664de5
+  path: testing.testcasesketch.own-doc-comment-2774-is-the-nearest-of-two-doc-comments-stacked-above-a-declaration
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: ownDocComment (#2774) > is the nearest of two doc comments stacked above a declaration
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/analyzers/cards.test.ts
+        symbol: ownDocComment (#2774) > is the nearest of two doc comments stacked above a declaration
+  metadata:
+    created_at: 2026-12-30T15:52:45.167Z
+    updated_at: 2026-12-30T15:52:45.167Z
     version: 1
 testing.testcasesketch.package-of-is-the-package-or-app-folder-or-the-folder-above-a-test-folder:
   id: d992be5c-dbbf-4429-9772-e0c882e9b4c8
@@ -82344,6 +84036,24 @@ testing.testcasesketch.project-rules-gives-a-card-to-the-narrower-of-two-rules-n
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-12-28T19:43:38.305Z
     version: 1
+testing.testcasesketch.project-rules-gives-a-rule-on-one-symbol-of-one-file-a-name-of-its-own-so-two-branches-can-both-d93d4bbc:
+  id: 163a9fae-5446-40b9-a2fc-f37648ebf967
+  path: testing.testcasesketch.project-rules-gives-a-rule-on-one-symbol-of-one-file-a-name-of-its-own-so-two-branches-can-both-d93d4bbc
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: project rules > gives a rule on one symbol of one file a name of its own, so two branches can both keep one (#2695)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/triage-rules.test.ts
+        symbol: project rules > gives a rule on one symbol of one file a name of its own, so two branches can both keep one (#2695)
+  metadata:
+    created_at: 2026-12-31T00:09:17.405Z
+    updated_at: 2026-12-31T00:09:17.405Z
+    version: 1
 testing.testcasesketch.project-rules-in-a-since-run-a-none-item-of-the-call-decides-the-cards-the-range-changed-and-leaves-d26f16f4:
   id: 5ed3a39b-16f1-4452-af8a-8abd775581cf
   path: testing.testcasesketch.project-rules-in-a-since-run-a-none-item-of-the-call-decides-the-cards-the-range-changed-and-leaves-d26f16f4
@@ -82436,6 +84146,24 @@ testing.testcasesketch.project-rules-matches-a-path-a-folder-and-a-glob:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.project-rules-matches-a-rule-on-one-route-however-its-parameters-are-spelled-2930:
+  id: 2bc4088a-3ce6-4bef-ba61-515449a087cf
+  path: testing.testcasesketch.project-rules-matches-a-rule-on-one-route-however-its-parameters-are-spelled-2930
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: project rules > matches a rule on one route however its parameters are spelled (#2930)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/triage-rules.test.ts
+        symbol: project rules > matches a rule on one route however its parameters are spelled (#2930)
+  metadata:
+    created_at: 2026-12-31T02:18:07.625Z
+    updated_at: 2026-12-31T02:18:07.625Z
+    version: 1
 testing.testcasesketch.project-rules-matches-on-nesting-name-declaration-and-the-owners-type:
   id: 07460adf-4fa9-429f-b1af-71092d48ba6e
   path: testing.testcasesketch.project-rules-matches-on-nesting-name-declaration-and-the-owners-type
@@ -82526,6 +84254,24 @@ testing.testcasesketch.project-rules-the-rules-file-has-no-rules-when-there-is-n
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.project-rules-the-rules-file-reads-one-decision-kept-on-two-branches-as-one-rule-and-refuses-a-name-e3983835:
+  id: 82ee0d31-ad9b-41e7-a11e-a25f150b432a
+  path: testing.testcasesketch.project-rules-the-rules-file-reads-one-decision-kept-on-two-branches-as-one-rule-and-refuses-a-name-e3983835
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: project rules > the rules file > reads one decision kept on two branches as one rule, and refuses a name that decides two things (#2695)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/triage-rules.test.ts
+        symbol: project rules > the rules file > reads one decision kept on two branches as one rule, and refuses a name that decides two things (#2695)
+  metadata:
+    created_at: 2026-12-31T00:09:17.405Z
+    updated_at: 2026-12-31T00:09:17.405Z
+    version: 1
 testing.testcasesketch.project-rules-the-rules-file-refuses-a-file-it-cannot-read-as-rules-saying-which-rule-and-why:
   id: 71aaf310-1e45-45ae-96a2-722d146a351c
   path: testing.testcasesketch.project-rules-the-rules-file-refuses-a-file-it-cannot-read-as-rules-saying-which-rule-and-why
@@ -82543,6 +84289,24 @@ testing.testcasesketch.project-rules-the-rules-file-refuses-a-file-it-cannot-rea
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.project-rules-the-rules-file-takes-the-new-reason-and-date-of-a-symbol-judged-again-whatever-name-2c115523:
+  id: 801755f0-2d22-4b81-8d68-7408630bb455
+  path: testing.testcasesketch.project-rules-the-rules-file-takes-the-new-reason-and-date-of-a-symbol-judged-again-whatever-name-2c115523
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: project rules > the rules file > takes the new reason and date of a symbol judged again, whatever name the file has it under (#2695)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/triage-rules.test.ts
+        symbol: project rules > the rules file > takes the new reason and date of a symbol judged again, whatever name the file has it under (#2695)
+  metadata:
+    created_at: 2026-12-31T00:09:17.405Z
+    updated_at: 2026-12-31T00:09:17.405Z
     version: 1
 testing.testcasesketch.project-status-a-dr-server-older-than-the-checkouts-own-cli-code-1588-keeps-the-older-version-note-2ace0c83:
   id: c4430edb-1473-4337-99bf-4835fd3521a8
@@ -83208,6 +84972,24 @@ testing.testcasesketch.project-status-in-a-git-repository-after-an-as-built-land
   metadata:
     created_at: 2026-12-22T21:07:45.183Z
     updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
+testing.testcasesketch.project-status-in-a-git-repository-after-an-as-built-landing-a-verified-landed-plan-reconciles-the-277bef22:
+  id: 5ebcb9ab-49c6-4f48-8c08-1186de151da0
+  path: testing.testcasesketch.project-status-in-a-git-repository-after-an-as-built-landing-a-verified-landed-plan-reconciles-the-277bef22
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: project_status > in a git repository > after an as-built landing > a verified, landed plan reconciles the files its as-built record covers (#2025) > lists the symbols a landed record left undecided, says how to settle them, and counts files nobody read (#2695)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/project-status-tool.test.ts
+        symbol: project_status > in a git repository > after an as-built landing > a verified, landed plan reconciles the files its as-built record covers (#2025) > lists the symbols a landed record left undecided, says how to settle them, and counts files nobody read (#2695)
+  metadata:
+    created_at: 2026-12-31T00:09:17.407Z
+    updated_at: 2026-12-31T00:09:17.407Z
     version: 1
 testing.testcasesketch.project-status-in-a-git-repository-after-an-as-built-landing-a-verified-landed-plan-reconciles-the-32f38fd2:
   id: 8b449237-e29e-46ff-9f9d-0628926c18aa
@@ -86143,6 +87925,66 @@ testing.testcasesketch.proposal-to-spec-changes-uses-the-reviewers-edits-in-plac
     created_at: 2026-12-12T17:09:03.928Z
     updated_at: 2026-12-12T17:09:03.928Z
     version: 1
+testing.testcasesketch.pytest-calls-through-an-import-adds-a-calls-edge-for-each-call-an-import-binds-to-one-top-level-306c9220:
+  id: da13935e-e0a2-42a7-878a-d12637a1e076
+  path: testing.testcasesketch.pytest-calls-through-an-import-adds-a-calls-edge-for-each-call-an-import-binds-to-one-top-level-306c9220
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: pytest calls through an import > adds a CALLS edge for each call an import binds to one top-level function or class of the project
+  description: Module aliases, a submodule import and a relative import give a CALLS edge each; a fixture of the same name, a standard library name and a method of an imported class give none.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/py-test-calls.test.ts
+        symbol: pytest calls through an import > adds a CALLS edge for each call an import binds to one top-level function or class of the project
+  metadata:
+    created_at: 2026-12-30T20:59:34.922Z
+    updated_at: 2026-12-30T20:59:34.922Z
+    version: 1
+testing.testcasesketch.pytest-calls-through-an-import-gives-the-calls-line-and-no-second-edge-for-one-the-graph-already-has:
+  id: 1d4fc8f5-0ed9-40a9-b422-705c812436c4
+  path: testing.testcasesketch.pytest-calls-through-an-import-gives-the-calls-line-and-no-second-edge-for-one-the-graph-already-has
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: pytest calls through an import > gives the call's line, and no second edge for one the graph already has
+  description: The edge read from an import carries the call's line and is marked imported; a call the graph already holds is not added again.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/py-test-calls.test.ts
+        symbol: pytest calls through an import > gives the call's line, and no second edge for one the graph already has
+  metadata:
+    created_at: 2026-12-30T20:59:34.922Z
+    updated_at: 2026-12-30T20:59:34.922Z
+    version: 1
+testing.testcasesketch.pytest-calls-through-an-import-reads-no-call-from-a-comment-or-a-string:
+  id: eef653b7-5c34-4268-94e0-40ef7bb3ac02
+  path: testing.testcasesketch.pytest-calls-through-an-import-reads-no-call-from-a-comment-or-a-string
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: pytest calls through an import > reads no call from a comment or a string
+  description: Comments and string contents are blanked, so nothing in them reads as a call.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/py-test-calls.test.ts
+        symbol: pytest calls through an import > reads no call from a comment or a string
+  metadata:
+    created_at: 2026-12-30T20:59:34.922Z
+    updated_at: 2026-12-30T20:59:34.922Z
+    version: 1
 testing.testcasesketch.quoted-name-keeps-the-double-quotes-a-suggestion-shows-unless-a-shell-would-read-the-name-as-more-70131787:
   id: 78a1c9fd-d0a1-4109-8052-78a3f1f24095
   path: testing.testcasesketch.quoted-name-keeps-the-double-quotes-a-suggestion-shows-unless-a-shell-would-read-the-name-as-more-70131787
@@ -88232,6 +90074,26 @@ testing.testcasesketch.recorded-changesets-project-status-doesnt-count-a-recorde
   metadata:
     created_at: 2026-12-23T14:32:26.818Z
     updated_at: 2026-12-23T14:32:26.818Z
+    version: 1
+testing.testcasesketch.recorded-not-an-element-decisions-a-range-changed-2800-names-each-with-its-reason-and-what-changed-56e842ff:
+  id: 23086e53-e9a7-4fcc-89e8-51730c35dc5e
+  path: testing.testcasesketch.recorded-not-an-element-decisions-a-range-changed-2800-names-each-with-its-reason-and-what-changed-56e842ff
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: recorded not-an-element decisions a range changed (#2800) > names each with its reason and what changed, the newly exported first
+  description: 'Of symbols decided not to be elements that a range changed, the newly exported are named first and list: "notElementsInRange" gives each with its reason and what changed.'
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-left-out.test.ts
+        symbol: recorded not-an-element decisions a range changed (#2800) > names each with its reason and what changed, the newly exported first
+  metadata:
+    created_at: 2026-12-30T20:59:34.922Z
+    updated_at: 2026-12-30T20:59:34.922Z
     version: 1
 testing.testcasesketch.registered-by-name-1226-finds-a-tool-the-code-registers-by-a-name-string-with-no-declaration-of-d5dbdc47:
   id: efdb1e21-6a74-45ce-920f-19434fa3e28a
@@ -92335,6 +94197,24 @@ testing.testcasesketch.routes-2159-2274-reads-fast-api-and-flask-router-prefixes
     created_at: 2026-12-21T16:03:09.705Z
     updated_at: 2026-12-21T16:03:09.705Z
     version: 1
+testing.testcasesketch.routes-2159-2274-tells-one-routes-spellings-from-two-routes-2930:
+  id: 7a45afdd-a918-434a-904b-beacb82a8929
+  path: testing.testcasesketch.routes-2159-2274-tells-one-routes-spellings-from-two-routes-2930
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "routes (#2159, #2274) > tells one route's spellings from two routes (#2930)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/code-matcher.test.ts
+        symbol: "routes (#2159, #2274) > tells one route's spellings from two routes (#2930)"
+  metadata:
+    created_at: 2026-12-31T02:18:07.625Z
+    updated_at: 2026-12-31T02:18:07.625Z
+    version: 1
 testing.testcasesketch.routes-recorded-as-not-elements-and-hints-gives-a-hint-that-names-no-deprecated-command:
   id: 33a4951a-0229-4445-9546-484d951ef5c2
   path: testing.testcasesketch.routes-recorded-as-not-elements-and-hints-gives-a-hint-that-names-no-deprecated-command
@@ -93706,6 +95586,60 @@ testing.testcasesketch.schema-validator-missing-required-attributes-lists-the-al
   metadata:
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
+    version: 1
+testing.testcasesketch.scoped-body-instances-2774-says-nothing-when-when:
+  id: 5fbf5473-678d-40e1-92f5-3a8c2299f902
+  path: testing.testcasesketch.scoped-body-instances-2774-says-nothing-when-when
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: ScopedBody.instances (#2774) > says nothing when ${when}
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/test-scope.test.ts
+        symbol: ScopedBody.instances (#2774) > says nothing when ${when}
+  metadata:
+    created_at: 2026-12-30T16:27:00.995Z
+    updated_at: 2026-12-30T16:27:00.995Z
+    version: 1
+testing.testcasesketch.scoped-body-instances-2774-says-what-a-value-was-constructed-from-or-returned-by-and-the-module-d6a09b71:
+  id: a2778276-548f-4cd2-b59e-aff32cfff6c0
+  path: testing.testcasesketch.scoped-body-instances-2774-says-what-a-value-was-constructed-from-or-returned-by-and-the-module-d6a09b71
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: ScopedBody.instances (#2774) > says what a value was constructed from or returned by, and the module that name comes from
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/test-scope.test.ts
+        symbol: ScopedBody.instances (#2774) > says what a value was constructed from or returned by, and the module that name comes from
+  metadata:
+    created_at: 2026-12-30T16:27:00.995Z
+    updated_at: 2026-12-30T16:27:00.995Z
+    version: 1
+testing.testcasesketch.scoped-body-instances-2774-still-says-it-when-when:
+  id: a698e79a-c094-4e59-8536-3c9e9998beb4
+  path: testing.testcasesketch.scoped-body-instances-2774-still-says-it-when-when
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: ScopedBody.instances (#2774) > still says it when ${when}
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/test-scope.test.ts
+        symbol: ScopedBody.instances (#2774) > still says it when ${when}
+  metadata:
+    created_at: 2026-12-30T16:27:00.995Z
+    updated_at: 2026-12-30T16:27:00.995Z
     version: 1
 testing.testcasesketch.scoped-routes-sketch:
   id: adf4cf1c-a0ee-402d-a4cf-b676d47d6165
@@ -99617,6 +101551,66 @@ testing.testcasesketch.test-file-readers-reads-imports-leaving-type-only-ones-ou
     created_at: 2026-12-03T19:47:16.559Z
     updated_at: 2026-12-03T19:47:16.559Z
     version: 1
+testing.testcasesketch.test-files-the-graph-holds-no-node-for-2789-2790-a-full-run-reads-them-and-their-cases-unfollowed-5c2e1449:
+  id: 43e56f69-0261-4d01-920e-60a7a20579f3
+  path: testing.testcasesketch.test-files-the-graph-holds-no-node-for-2789-2790-a-full-run-reads-them-and-their-cases-unfollowed-5c2e1449
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "test files the graph holds no node for (#2789, #2790) > a full run reads them, and their cases' unfollowed calls stay readable once the case is decided"
+  description: 'A full run reads test files the graph has no node for, leaves out the .cbmignore''d one, and list: "notFollowed" still names a case''s calls after it is decided, with its element.'
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-left-out.test.ts
+        symbol: "test files the graph holds no node for (#2789, #2790) > a full run reads them, and their cases' unfollowed calls stay readable once the case is decided"
+  metadata:
+    created_at: 2026-12-30T20:59:34.922Z
+    updated_at: 2026-12-30T20:59:34.922Z
+    version: 1
+testing.testcasesketch.test-files-the-graph-holds-no-node-for-2789-2790-a-test-file-that-cant-be-read-is-said:
+  id: 9f4d3bb1-15a9-43a7-841f-cadb94fa986e
+  path: testing.testcasesketch.test-files-the-graph-holds-no-node-for-2789-2790-a-test-file-that-cant-be-read-is-said
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "test files the graph holds no node for (#2789, #2790) > a test file that can't be read is said"
+  description: A test file that links out of the project is named in testFilesNotRead.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-left-out.test.ts
+        symbol: "test files the graph holds no node for (#2789, #2790) > a test file that can't be read is said"
+  metadata:
+    created_at: 2026-12-30T20:59:34.922Z
+    updated_at: 2026-12-30T20:59:34.922Z
+    version: 1
+testing.testcasesketch.test-files-the-graph-holds-no-node-for-2789-2790-says-when-git-couldnt-list-the-projects-files:
+  id: 15aad71f-f942-498f-aba7-f07a523a142d
+  path: testing.testcasesketch.test-files-the-graph-holds-no-node-for-2789-2790-says-when-git-couldnt-list-the-projects-files
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "test files the graph holds no node for (#2789, #2790) > says when git couldn't list the project's files"
+  description: A full run whose project files git can't list says so in testFilesNotRead.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-left-out.test.ts
+        symbol: "test files the graph holds no node for (#2789, #2790) > says when git couldn't list the project's files"
+  metadata:
+    created_at: 2026-12-30T21:32:05.971Z
+    updated_at: 2026-12-30T21:32:05.971Z
+    version: 1
 testing.testcasesketch.test-suites-2391-a-suite-card-in-a-renamed-file-still-says-the-sketches-that-name-it-at-the-old-path:
   id: 55b47910-67b1-459d-838a-aebe1c9a39a3
   path: testing.testcasesketch.test-suites-2391-a-suite-card-in-a-renamed-file-still-says-the-sketches-that-name-it-at-the-old-path
@@ -102607,6 +104601,24 @@ testing.testcasesketch.the-drift-text-names-the-elements-to-read-and-stays-short
     created_at: 2026-12-28T18:38:23.954Z
     updated_at: 2026-12-28T18:38:23.954Z
     version: 1
+testing.testcasesketch.the-drift-text-names-the-symbols-left-undecided-by-file-and-the-call-that-settles-them-2695:
+  id: 20e523fd-ff92-4f4f-ab23-191873839f23
+  path: testing.testcasesketch.the-drift-text-names-the-symbols-left-undecided-by-file-and-the-call-that-settles-them-2695
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the drift text names the symbols left undecided by file, and the call that settles them (#2695)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: scripts/dr-model-check.test.mjs
+        symbol: the drift text names the symbols left undecided by file, and the call that settles them (#2695)
+  metadata:
+    created_at: 2026-12-31T00:09:17.407Z
+    updated_at: 2026-12-31T00:09:17.407Z
+    version: 1
 testing.testcasesketch.the-element-suggested-for-a-symbol-beside-others-in-its-file-2763-is-none-when-several-share-the-602e46cd:
   id: 61f697f3-0841-48b0-9f9c-ddcead4e0a42
   path: testing.testcasesketch.the-element-suggested-for-a-symbol-beside-others-in-its-file-2763-is-none-when-several-share-the-602e46cd
@@ -104785,6 +106797,24 @@ testing.testcasesketch.the-specs-words-for-a-broken-rule-2363-with-no-spec-text-
   metadata:
     created_at: 2026-12-22T21:07:45.183Z
     updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
+testing.testcasesketch.the-spelling-a-landed-record-gives-a-symbol-2930-is-the-same-text-else-the-same-route-never-another-3816bfaa:
+  id: 9b68907b-96f2-45cb-8454-178be7e32ef4
+  path: testing.testcasesketch.the-spelling-a-landed-record-gives-a-symbol-2930-is-the-same-text-else-the-same-route-never-another-3816bfaa
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the spelling a landed record gives a symbol (#2930) > is the same text, else the same route, never another route of one decision key
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-totals-test-files-reject.test.ts
+        symbol: the spelling a landed record gives a symbol (#2930) > is the same text, else the same route, never another route of one decision key
+  metadata:
+    created_at: 2026-12-31T02:18:07.626Z
+    updated_at: 2026-12-31T02:18:07.626Z
     version: 1
 testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-does-not-put-the-plan-first-for-an-element-the-3efd710e:
   id: e11420bc-5a3e-4c27-8820-ac2b3e501ad3
@@ -112281,6 +114311,26 @@ testing.testcasesketch.visibility-read-from-the-declaration-marks-a-function-dec
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.visibility-read-from-the-declaration-reads-a-const-enums-own-name-not-a-name-that-begins-with-enum:
+  id: bf684c53-503e-420f-a72a-ee9b33761e67
+  path: testing.testcasesketch.visibility-read-from-the-declaration-reads-a-const-enums-own-name-not-a-name-that-begins-with-enum
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: visibility read from the declaration > reads a const enum's own name, not a name that begins with enum
+  description: export const enum X is read as X, and const enumValue is not read as Value.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/triage-rules.test.ts
+        symbol: visibility read from the declaration > reads a const enum's own name, not a name that begins with enum
+  metadata:
+    created_at: 2026-12-30T21:36:57.542Z
+    updated_at: 2026-12-30T21:37:03.846Z
     version: 1
 testing.testcasesketch.visibility-read-from-the-declaration-reads-a-members-modifier:
   id: eaf95881-9188-49b7-b35c-59eff581d7b5

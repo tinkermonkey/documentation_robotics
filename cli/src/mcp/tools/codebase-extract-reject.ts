@@ -3,8 +3,10 @@
  * what it records, and how the recorded decisions read back in an answer.
  */
 
+import { readFileSync } from "node:fs";
 import { z } from "zod";
 import { type CodeHashes } from "../../analyzers/cards/code-hash.js";
+import type { NotFollowed } from "../../analyzers/cards/types.js";
 import { strictItem } from "../strict-schema.js";
 import { decisionKey, parseRouteReference, type UndecidedCard } from "../../analyzers/extraction-plan.js";
 import { Changeset, type StagedChange } from "../../core/changeset.js";
@@ -13,7 +15,11 @@ import { stagedRelationshipTriple } from "../../core/relationship-staging.js";
 import { stagedSourceReference } from "../../core/staged-source-reference.js";
 import { filesMatcher } from "../../analyzers/project-rules.js";
 import { normFile } from "../../analyzers/triage.js";
-import { cardsNamed, namesCode } from "./codebase-extract-decide.js";
+import { joinRoutePrefix, sameRouteSymbol } from "../../core/code-matcher.js";
+import { unnamedRoute } from "../../core/drift-rule.js";
+import { DECLARED_LABELS, hasWord, isExportedIn } from "../../analyzers/cards/visibility.js";
+import type { CodeChangesResult } from "../../analyzers/code-changes.js";
+import { cardsNamed } from "./codebase-extract-decide.js";
 import {
   MAX_LISTED,
   type StoredCards,
@@ -94,7 +100,7 @@ export const rejectItemSchema = strictItem("A reject[] item", {
           .optional()
           .describe(
             "true: write it as a rule to documentation-robotics/extraction-rules.yaml (commit that file) instead of recording it for this worktree, " +
-              "so other checkouts leave it out too. A card becomes a rule on its file and symbol; files a rule on the pattern (not with except); a relationship a relationship rule."
+              "so other checkouts leave it out too. A card becomes a rule on its file and symbol, which also stops drift listing what a landed as-built record says of it; files a rule on the pattern (not with except); a relationship a relationship rule."
           ),
         reason: z.string().min(1).describe("Why it is not a model element (or relationship), in a few words."),
       });
@@ -141,24 +147,115 @@ export function notElementsResult(
   };
 }
 
-/** The symbols a range changed that decisions recorded before this call left out of its cards (#2378). */
+/** What a range changed of a symbol decided not to be an element (#2800): read in this order. */
+export type RangeChange = "now exported" | "added" | "edited";
+const RANGE_CHANGES: readonly RangeChange[] = ["now exported", "added", "edited"];
+
+export interface LeftOutSymbol {
+  symbol: string;
+  file: string;
+  how: NotElementDecision["how"];
+  reason: string;
+  changed: RangeChange;
+}
+
+/**
+ * The symbols decided not to be elements whose code a range changed (#2800), the newly exported first. A JS/TS symbol is "now
+ * exported" when the base declared it without exporting it, whether or not its own lines changed (`export { name }` changes none);
+ * other languages' exports are not read. "added" when the base file didn't have it. The records stand: each row is for the agent
+ * to read and decide.
+ */
+export function notElementsInRange(
+  symbols: ReadonlyArray<{ key: string; file: string | null; name: string; label: string; changed: boolean }>,
+  notElements: DecisionsFile["notElements"],
+  range: Pick<CodeChangesResult, "changed" | "deleted" | "fileAtBase" | "readAtBase">,
+  textNow: (file: string) => string | null | undefined,
+  /** When a file was last written (epoch ms): a decision recorded after that was made with this code to read. */
+  writtenAt: (file: string) => number | undefined = () => undefined
+): { rows: LeftOutSymbol[]; answered: Set<LeftOutSymbol> } {
+  const renamedFrom = new Map([...range.deleted].flatMap(([from, to]) => (to ? [[to, from] as const] : [])));
+  const atBase = (file: string) => renamedFrom.get(file) ?? file;
+  const recorded = new Map<string, { file: string; name: string; label: string; changed: boolean }>();
+  for (const s of symbols) {
+    if (!notElements[s.key] || !s.file || !(s.changed || range.changed.has(s.file))) continue;
+    recorded.set(s.key, { file: s.file, name: s.name, label: s.label, changed: s.changed || !!recorded.get(s.key)?.changed });
+  }
+  range.readAtBase?.(new Set([...recorded.values()].filter((r) => range.changed.has(r.file)).map((r) => atBase(r.file))));
+  const rows: LeftOutSymbol[] = [];
+  const answered = new Set<LeftOutSymbol>();
+  for (const [key, r] of recorded) {
+    let changed: RangeChange | undefined = r.changed ? "edited" : undefined;
+    const base = range.changed.has(r.file) ? range.fileAtBase?.(atBase(r.file)) : undefined;
+    const name = r.name.slice(r.name.lastIndexOf(".") + 1);
+    if (base === null) {
+      if (r.changed) changed = "added";
+    } else if (base !== undefined && DECLARED_LABELS.has(r.label)) {
+      const member = r.label === "Method";
+      const jsts = /\.[cm]?[jt]sx?$/i.test(r.file);
+      // What the base text declares is read for JS/TS; elsewhere, only whether it had the name at all.
+      const then = jsts ? isExportedIn(base, name, member) : hasWord(base, name) || undefined;
+      if (then === undefined) {
+        if (r.changed) changed = "added";
+      } else if (jsts && !then && isExportedIn(textNow(r.file) ?? "", name, member)) changed = "now exported";
+    }
+    if (!changed) continue;
+    const { symbol, how, reason, at } = notElements[key];
+    const row = { symbol, file: r.file, how, reason, changed };
+    rows.push(row);
+    const written = writtenAt(r.file);
+    if (written !== undefined && Date.parse(at) >= written) answered.add(row);
+  }
+  const order = (row: LeftOutSymbol) => RANGE_CHANGES.indexOf(row.changed);
+  return { rows: rows.sort((a, b) => order(a) - order(b) || a.file.localeCompare(b.file) || a.symbol.localeCompare(b.symbol)), answered };
+}
+
+/** How many of the newly exported symbols an answer names, and how much of each recorded reason. */
+const NOW_EXPORTED_SHOWN = 5;
+const REASON_SHOWN = 100;
+
+/** The symbols a range changed that decisions recorded before this call left out of its cards (#2378, #2800). */
 export interface LeftOutOfRange {
   total: number;
   rejected: number;
   unstaged: number;
+  /** Of them, the ones the range made reachable from other files, read these first: how many, and some by name. */
+  nowExported?: { total: number; first?: Array<{ symbol: string; file: string; reason: string }> };
+  more?: string;
 }
 
-export function leftOutOfRange(symbols: ReadonlyArray<{ key: string; changed: boolean }>, notElements: DecisionsFile["notElements"]): LeftOutOfRange {
-  const hows = [...new Set(symbols.filter((s) => s.changed && notElements[s.key]).map((s) => s.key))].map((key) => notElements[key].how);
-  const unstaged = hows.filter((how) => how === "unstaged").length;
-  return { total: hows.length, rejected: hows.length - unstaged, unstaged };
+/** The counts of {@link notElementsInRange}'s rows; `nowExported` leaves out the ones decided since the code was committed. */
+export function leftOutOfRange({ rows, answered }: ReturnType<typeof notElementsInRange>): LeftOutOfRange {
+  const unstaged = rows.filter((r) => r.how === "unstaged").length;
+  const exported = rows.filter((r) => r.changed === "now exported" && !answered.has(r));
+  return {
+    total: rows.length,
+    rejected: rows.length - unstaged,
+    unstaged,
+    ...(exported.length
+      ? {
+          nowExported: {
+            total: exported.length,
+            first: exported.slice(0, NOW_EXPORTED_SHOWN).map(({ symbol, file, reason }) => ({ symbol, file, reason: reason.length > REASON_SHOWN ? `${reason.slice(0, REASON_SHOWN)}…` : reason })),
+          },
+        }
+      : {}),
+    ...(rows.length ? { more: 'list: "notElementsInRange" lists each with its recorded reason and what changed.' } : {}),
+  };
+}
+
+/**
+ * One row per test case a run read whose card names calls it could not follow (#2789): `list: "notFollowed"` reads them after the
+ * card is decided or modelled. Something to check in the test, never drift: nothing is staged from them.
+ */
+export function notFollowedCases(symbols: ReadonlyArray<{ file: string | null; symbol: string; calls: NotFollowed[] | undefined }>) {
+  return symbols.flatMap(({ file, symbol, calls }) => (file && calls?.length ? [{ file, symbol, calls }] : []));
 }
 
 /** Said when a range's cards are all decided already, or none is left: why, and how to see them again. */
 export function leftOutNote(left: LeftOutOfRange | null): string {
   if (!left?.total) return "";
   const how = [...(left.rejected ? [`${left.rejected} rejected`] : []), ...(left.unstaged ? [`${left.unstaged} unstaged`] : [])].join(", ");
-  return ` ${left.total} symbol(s) the range changed are left out by decisions recorded earlier in this worktree (${how}): list: "notElements" lists them, and clearRejected with a file#symbol makes one a card again.`;
+  return ` ${left.total} symbol(s) the range changed are left out by decisions recorded earlier in this worktree (${how}): list: "notElementsInRange" lists them with what changed, and clearRejected with a file#symbol makes one a card again.`;
 }
 
 /**
@@ -246,13 +343,60 @@ export interface FoundReject {
   elementId?: string;
   /** No run showed it as a card: whether its file's text has the symbol (#2378). */
   outsideCards?: "in-file" | "not-found";
+  /** A landed as-built record adds it or left it undecided (#2695): a kept rule on it says so for drift, though its code may be gone. */
+  recorded?: true;
+  /** A route a landed record spells with another path (the router's prefix, a last slash): recorded and kept under that too (#2930). */
+  alsoAs?: string;
 }
 
 /** What tells whether code no run showed is there, and whose it is (#2378). */
 export interface RejectEvidence {
   /** The live elements (the model's, the extraction changeset's, the plan's) that name a `file#symbol`. */
   owners: (key: string) => string[];
+  /** For a route, `in-file` is a route the code has there, `not-found` one it hasn't (#2930). */
   read: (file: string, symbol: string) => "no-file" | "in-file" | "not-found";
+  /** The spelling a landed as-built record gives that symbol of that file, where one adds it or left it undecided. */
+  recorded?: (file: string, symbol: string) => string | undefined;
+  /** The code's own spelling of a route of that file. */
+  spelled?: (file: string, symbol: string) => string | undefined;
+}
+
+/**
+ * The spelling the code gives a route of a file (#2930), also for one named with the router prefix the file
+ * declares, which the code graph reads the route without.
+ */
+export function routeInCode(routes: ReadonlyArray<{ file: string; symbol: string }>, prefixes: readonly string[], file: string, symbol: string): string | undefined {
+  const inFile = routes.filter((r) => normFile(r.file) === file);
+  const unslashed = (route: string) => route.replace(/(?<=\S)\/+$/, "");
+  const same = (route: string) => sameRouteSymbol(unslashed(route), unslashed(symbol));
+  const underPrefix = (route: string): boolean => {
+    const space = route.indexOf(" ");
+    const [method, path] = [route.slice(0, space), route.slice(space + 1)];
+    // A path that already starts with the prefix keeps its own.
+    return prefixes.some((prefix) => path !== prefix && !path.startsWith(`${prefix}/`) && same(`${method} ${joinRoutePrefix(prefix, path)}`));
+  };
+  // The closest spelling first: as named, then under other parameter names, then with or without the last slash.
+  return (
+    inFile.find((r) => r.symbol === symbol) ??
+    inFile.find((r) => sameRouteSymbol(r.symbol, symbol)) ??
+    inFile.find((r) => same(r.symbol)) ??
+    inFile.find((r) => underPrefix(r.symbol))
+  )?.symbol;
+}
+
+/** Which of the spellings the records give one decision key is this symbol's: the same text, else the same route. */
+export function recordedSpelling(spellings: readonly string[] | undefined, symbol: string): string | undefined {
+  return spellings?.find((s) => s === symbol) ?? spellings?.find((s) => sameRouteSymbol(s, symbol));
+}
+
+/** Whether a file has this text as a whole string literal. */
+export function quotesText(file: string, text: string): boolean {
+  try {
+    const source = readFileSync(file, "utf-8");
+    return [`"`, `'`, "`"].some((quote) => source.includes(`${quote}${text}${quote}`));
+  } catch {
+    return false;
+  }
 }
 
 /** `file#symbol`, split at the first `#` (a private method's own `#` stays in the symbol; a test's title may have spaces), or null. */
@@ -282,7 +426,8 @@ export function ownersOfSymbols(graphs: readonly ChangesetGraph[]): (key: string
  * An entry may be a cardId (of the last run, or an earlier run's card the agent has modelled
  * since), an element id the extraction staged, or a symbol (bare, file#symbol or qualified name)
  * that only one of those has. A `file#symbol` none of those has (codebase_verify lists code outside a run's
- * range) is recorded as named when its file is there and no element names it (#2378).
+ * range) is recorded when its file is there and no element names it (#2378): a route in the spelling a landed
+ * record or the code gives it (#2930), anything else as named.
  */
 export function cardsToReject(
   stored: StoredCards | null,
@@ -319,10 +464,7 @@ export function cardsToReject(
       for (const d of distinctSymbols(ofElement)) found.push({ file: d.file, symbol: d.symbol, label: d.label, ...(codeNow(d) ? { code: codeNow(d) } : {}), reason: ref.reason, index: ref.index, elementId: ref.card });
       continue;
     }
-    const byCard = known.filter((k) => k.cardId === ref.card);
-    const matches = byCard.length
-      ? byCard
-      : known.filter((k) => namesCode(k, ref.card));
+    const matches = cardsNamed(known, ref.card);
     const distinct = distinctSymbols(matches);
     if (distinct.length === 1) found.push({ file: distinct[0].file, symbol: distinct[0].symbol, label: distinct[0].label, ...(distinct[0].code ? { code: distinct[0].code } : {}), reason: ref.reason, index: ref.index });
     else if (distinct.length > 1) {
@@ -349,17 +491,41 @@ export function cardsToReject(
         });
         continue;
       }
-      const owners = evidence.owners(decisionKey(named.file, named.symbol));
+      // The code's own spelling of a route, which may leave off the router prefix the agent wrote (#2930).
+      const spelled = route ? evidence.spelled?.(named.file, named.symbol) : undefined;
+      const spellings = spelled && spelled !== named.symbol ? [spelled, named.symbol] : [named.symbol];
+      const records = () => spellings.flatMap((s) => evidence.recorded?.(named.file, s) ?? []);
+      const recordFor = () => records()[0];
+      // A record that spells the route with another path is settled under its own spelling too, by the same entry.
+      const alsoAs = (symbol: string): { alsoAs?: string } => {
+        const record = route ? records().find((r) => unnamedRoute(r) !== unnamedRoute(symbol)) : undefined;
+        return record !== undefined ? { alsoAs: record } : {};
+      };
+      // A card a run showed under the code's spelling is that card, however the route was named.
+      const shown = spelled ? distinctSymbols(cardsNamed(known, `${named.file}#${spelled}`)) : [];
+      if (shown.length === 1) {
+        const [card] = shown;
+        found.push({ file: card.file, symbol: card.symbol, label: card.label, ...(card.code ? { code: card.code } : {}), reason: ref.reason, index: ref.index, ...alsoAs(card.symbol) });
+        continue;
+      }
+      const owners = [...new Set(spellings.flatMap((s) => evidence.owners(decisionKey(named.file, s))))];
       if (owners.length) {
         problems.push({ index: ref.index, item, status: "modelled", message: `${owners.join(", ")} name${owners.length === 1 ? "s" : ""} it: nothing recorded. If it is not an element, model_delete that one (or unstage it) instead` });
         continue;
       }
-      const seen = route ? undefined : evidence.read(named.file, named.symbol);
+      const read = evidence.read(named.file, named.symbol);
+      const record = route || read !== "in-file" ? recordFor() : undefined;
+      const recorded = read !== "in-file" && record !== undefined;
+      const seen = recorded ? "not-found" : read;
       if (seen === "no-file") {
         problems.push({ index: ref.index, item, status: "unknown", message: `not among the cards or staged symbols of '${changesetName}', and there is no file ${named.file} under the codebase root` });
         continue;
       }
-      found.push({ ...named, ...(route ? { label: "Route" } : {}), reason: ref.reason, index: ref.index, ...(seen ? { outsideCards: seen } : {}) });
+      // A route is held in the first spelling that names its parameters (the code's, a record's, the one sent), which a kept
+      // rule then reads as written. A spelling of another path, a router's prefix left on, is not the code's route.
+      const held = [spelled, record, named.symbol].find((s) => s !== undefined && !s.includes("{}") && (spelled === undefined || sameRouteSymbol(s, spelled)));
+      const asRoute = route ? { symbol: held ?? spelled ?? named.symbol, label: "Route" } : {};
+      found.push({ ...named, ...asRoute, reason: ref.reason, index: ref.index, outsideCards: seen, ...(recorded ? { recorded } : {}), ...alsoAs(held ?? spelled ?? named.symbol) });
     }
   }
   return { found, problems };
@@ -685,14 +851,18 @@ export function relationshipsInFiles(graph: ChangesetGraph, files: string, predi
  */
 export function notElementItems(decisions: Pick<Decisions, "notElements">, files?: readonly string[]) {
   const items = Object.entries(decisions.notElements).map(([key, d]) => ({ key, symbol: d.symbol, file: d.file, how: d.how, reason: d.reason }));
-  if (!files) return items;
+  return files ? items.filter(namedBy(files)) : items;
+}
+
+/** Whether a list row is one `files` names: a file, folder or glob of its code, or one symbol of it as file#symbol. */
+export function namedBy(files: readonly string[]): (row: { key?: string; symbol: string; file: string | null }) => boolean {
   // A file#symbol entry names its record by the record's own key (a route's is normalized).
   const keys = files.map((entry) => {
     const hash = entry.indexOf("#");
     return hash < 0 ? entry : decisionKey(entry.slice(0, hash), entry.slice(hash + 1));
   });
   const inFiles = files.map((entry) => filesMatcher(entry));
-  return items.filter((item) => keys.includes(item.key) || (!!item.file && inFiles.some((matches) => matches(item.file!))));
+  return (row) => keys.includes(row.key ?? decisionKey(row.file, row.symbol)) || (!!row.file && inFiles.some((matches) => matches(row.file!)));
 }
 
 /** What a `notElements` list narrowed by `files` says it left out. */

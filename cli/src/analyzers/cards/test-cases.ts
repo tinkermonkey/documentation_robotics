@@ -16,7 +16,9 @@
  *   the other cases making the same call. A call to a helper defined in the test file counts as
  *   the calls of the helper the case's own scope names (cards/test-scope.ts): CBM holds same-named
  *   helpers as one (#2755). A call of what a factory returned counts as the factory's call, wherever
- *   the value was made (#2729). A call with a line that no case makes (a hook, a suite body, the
+ *   the value was made (#2729). A method called on an instance (`storage.load()`), which CBM records no call
+ *   for, counts as a call of its class's method when the text says which class the value is of
+ *   (cards/instance-calls.ts, #2774). A call with a line that no case makes (a hook, a suite body, the
  *   module's top level) is left out; a plain call with no line that no case names is attributed
  *   to every case in the file (file level), an HTTP call only when the file has one case. Each way
  *   is counted in the stats;
@@ -35,6 +37,7 @@
  *
  * Card labels `TestCase` and `TestSuite` are DR's, not CBM's: CBM has no node for either.
  */
+import { existsSync } from "node:fs";
 import { readFile, realpath } from "node:fs/promises";
 import path from "node:path";
 import type { SymbolLines } from "../call-path.js";
@@ -43,8 +46,9 @@ import { SOURCE_EXT, VENDOR_EXCLUDE } from "./build.js";
 import { codeHashes } from "./code-hash.js";
 import type { ExtractedEdge, ExtractedSymbol } from "./extract.js";
 import { JS_SOURCE, loadTypeScript, parseJsImports, parseJsTestCalls, parseSource, requireTypeScript, type JsTestCall } from "./js-tests.js";
+import { instanceMethods, testFilesCalling, type InstanceCaller } from "./instance-calls.js";
 import { TEST_PATH, normRoutePath, urlMatchesRoute } from "./routes.js";
-import { readTestScopes, type MadeCall, type Maker, type Meaning, type ScopedBody, type TestScopes } from "./test-scope.js";
+import { PROJECT_SPECIFIER, readTestScopes, type MadeCall, type Maker, type Meaning, type ScopedBody, type TestScopes } from "./test-scope.js";
 import type { CardFacts, CardGraph, NotFollowed, SymbolCard } from "./types.js";
 
 /** Card labels for test calls read from a file's text. */
@@ -127,6 +131,8 @@ export interface TestCaseExtraction {
   edges: ExtractedEdge[];
   /** The test files read: every suite and case in them is in {@link fileSymbols}. */
   filesRead: string[];
+  /** Test files that are there and could not be read: none of their cases is here. */
+  unread: string[];
   /** For each file with tests: the source symbols of its suites and cases. */
   fileSymbols: Record<string, string[]>;
   /** For each file with tests: the titles of its cases alone (an `it` / `test`), not its suites (#1589). */
@@ -135,6 +141,8 @@ export interface TestCaseExtraction {
   fileSuites: Record<string, string[]>;
   /** What each case calls in production code, with the line of the call where the graph has one (#2398): the case's title as in {@link fileCases}. */
   calls: Array<{ file: string; title: string; callee: string; calleeQn: string; calleeFile: string | null; line: number | null; /** How the call was given to this case: by its name or its line, never by the file alone (which says nothing of this case). */ by: "byName" | "byLine" | "byFile" }>;
+  /** For each method a case calls on an instance: how many test files, of the whole project, call it so. */
+  methodTestFiles: Map<string, number>;
   stats: TestCaseStats;
 }
 
@@ -143,6 +151,8 @@ export interface TestCaseOptions {
   sourceRoot: string;
   /** Only test files in this set (paths relative to the root). */
   files?: ReadonlySet<string>;
+  /** Without `files`: the codebase's JS/TS test files, so one the graph holds no node for is read too (#2790). */
+  alsoRead?: readonly string[];
   /** Edge types to produce (those the edge mapping maps). */
   edgeTypes: ReadonlySet<string>;
 }
@@ -279,7 +289,7 @@ export function quotesUrl(source: string, routePath: string, method: string | nu
   return false;
 }
 
-const NOT_INDEXED: NotFollowed = { reason: "the code graph holds no node for this file, so the calls its cases make are not read: index the code again (codebase_index), or read them and add the links" };
+const NOT_INDEXED: NotFollowed = { reason: "the code graph holds no node for this file, so the calls its cases make are not read: read them and add the links (indexing again helps only if the file is newer than the index)" };
 
 function note(card: SymbolCard, call: string, reason: string): void {
   if (!card.notFollowed?.some((n) => n.call === call && n.reason === reason)) (card.notFollowed ??= []).push({ call, reason });
@@ -334,6 +344,14 @@ function callKey(callee: string): string {
   return parts.length >= 2 ? parts.slice(-2).join(".") : callee;
 }
 
+/** Whether a module specifier written in `from` names `file`: by its path, or by the end of it for an alias (`@/core/storage`). */
+function specifies(specifier: string, from: string, file: string): boolean {
+  const bare = (f: string) => f.replace(/\/$/, "").replace(/\.[cm]?[jt]sx?$/, "").replace(/(^|\/)index$/, "");
+  if (specifier.startsWith(".")) return bare(path.posix.join(path.posix.dirname(from), specifier)) === (bare(file) || ".");
+  const end = bare(specifier.replace(/^(@\/|~\/|#\/?)/, ""));
+  return !!end && `/${bare(file)}`.endsWith(`/${end}`);
+}
+
 /**
  * Test support outside test files: `testing/` and `test-utils/` folders, `testing.ts` and
  * `foo.testing.ts`, mocks and fixtures. Calls into them are not tests of production code.
@@ -382,7 +400,7 @@ export async function collectJsTestCases(
     misbound: 0,
     edges: 0,
   };
-  const result: TestCaseExtraction = { symbols: [], edges: [], filesRead: [], fileSymbols: {}, fileCases: {}, fileSuites: {}, calls: [], stats };
+  const result: TestCaseExtraction = { symbols: [], edges: [], filesRead: [], fileSymbols: {}, fileCases: {}, fileSuites: {}, calls: [], methodTestFiles: new Map(), unread: [], stats };
   const root = path.resolve(options.sourceRoot);
 
   // Test modules, and every test file (a call into one is never production code).
@@ -398,7 +416,7 @@ export async function collectJsTestCases(
   }
   // A test file in scope that the graph holds no node for is read from its text all the same (#2137).
   const unindexed = new Set<string>();
-  for (const file of wanted ?? []) {
+  for (const file of wanted ?? options.alsoRead ?? []) {
     if (moduleOf.has(file) || !isJsTestFile(file, false)) continue;
     // The extension stays: `a.test.ts` and `a.test.tsx` are two files.
     moduleOf.set(file, `${graph.project}.${file.split("/").join(".")}`);
@@ -408,16 +426,21 @@ export async function collectJsTestCases(
 
   const ts = await loadTypeScript();
   const realRoot = await realpath(root).catch(() => root);
-  const parsed = new Map<string, { scopes: TestScopes; lines: string[]; aliases: Map<string, string> }>();
-  for (const file of [...moduleOf.keys()].sort()) {
+  const textOf = async (file: string): Promise<string | undefined> => {
     const abs = path.resolve(root, file);
-    if (!abs.startsWith(root + path.sep)) continue;
-    let text: string;
+    if (!abs.startsWith(root + path.sep)) return undefined;
     try {
       // A link that leads out of the project is not read.
-      if (!(await realpath(abs)).startsWith(realRoot + path.sep)) continue;
-      text = await readFile(abs, "utf-8");
+      return (await realpath(abs)).startsWith(realRoot + path.sep) ? await readFile(abs, "utf-8") : undefined;
     } catch {
+      return undefined;
+    }
+  };
+  const parsed = new Map<string, { scopes: TestScopes; lines: string[]; aliases: Map<string, string> }>();
+  for (const file of [...moduleOf.keys()].sort()) {
+    const text = await textOf(file);
+    if (text === undefined) {
+      if (existsSync(path.join(root, file))) result.unread.push(file);
       continue;
     }
     stats.files++;
@@ -476,17 +499,50 @@ export async function collectJsTestCases(
         !testFiles.has(r.calleeFile) &&
         !TEST_PATH.test(r.calleeFile) &&
         !TEST_SUPPORT.test(r.calleeFile);
-  for (const [file, { scopes, lines, aliases }] of parsed) {
-    const { calls } = scopes;
-    // CBM bound the call to a symbol of another name (`path.join` to a function `path`).
-    const misbound = (r: CallRow) =>
-      r.type === "CALLS" && !!r.callee && calledName(r.callee) !== r.calleeName && aliases.get(r.callee) !== r.calleeName && r.calleeName !== "constructor";
-    const moduleQn = moduleOf.get(file)!;
+  const rowsIn = new Map<string, CallRow[]>();
+  for (const r of rows) (rowsIn.get(r.callerFile) ?? rowsIn.set(r.callerFile, []).get(r.callerFile)!).push(r);
+  /** What can't be a call the file makes, by its imports and names. */
+  const doubtsIn = (file: string, aliases: ReadonlyMap<string, string>) => {
     const imported = imports.get(file) ?? new Set<string>();
     const resolvedByImport = (r: CallRow) => !!r.strategy && r.strategy.startsWith("import_map");
-    // A call CBM bound by a bare name into a file this test file doesn't import is not one it makes.
-    const unimported = (r: CallRow) => r.type === "CALLS" && !imported.has(r.calleeFile) && !resolvedByImport(r);
-    const fileRows = rows.filter((r) => r.callerFile === file);
+    return {
+      // CBM bound the call to a symbol of another name (`path.join` to a function `path`).
+      misbound: (r: CallRow) =>
+        r.type === "CALLS" && !!r.callee && calledName(r.callee) !== r.calleeName && aliases.get(r.callee) !== r.calleeName && r.calleeName !== "constructor",
+      // A call CBM bound by a bare name into a file this test file doesn't import is not one it makes.
+      unimported: (r: CallRow) => r.type === "CALLS" && !imported.has(r.calleeFile) && !resolvedByImport(r),
+    };
+  };
+
+  const callers = new Map<string, InstanceCaller>();
+  for (const [file, { scopes, aliases }] of options.edgeTypes.has("CALLS") ? parsed : []) {
+    const { misbound, unimported } = doubtsIn(file, aliases);
+    callers.set(file, {
+      calls: scopes.calls.flatMap((call) => (call.kind === "case" ? (scopes.bodyOf(call)?.instances() ?? []) : [])),
+      exported: (local) => {
+        const name = aliases.get(local);
+        return name === "default" ? undefined : name && name !== "*" ? name : local;
+      },
+      at: (specifier) => [...(imports.get(file) ?? [])].filter((f) => specifies(specifier, file, f)),
+      reaches: (callee) =>
+        (rowsIn.get(file) ?? [])
+          .filter((r) => r.type === "CALLS" && !!r.callee && callKey(r.callee) === callKey(callee) && production(r) && !unimported(r) && !misbound(r))
+          .map((r) => ({ qualifiedName: r.calleeQn, file: r.calleeFile })),
+    });
+  }
+  const methodCalled = await instanceMethods(graph, callers);
+  if (methodCalled.size) {
+    result.methodTestFiles = await testFilesCalling(graph, methodCalled.values(), {
+      isTest: (file) => testFiles.has(file) && JS_SOURCE.test(file),
+      text: async (file) => parsed.get(file)?.lines.join("\n") ?? (await textOf(file)),
+    });
+  }
+
+  for (const [file, { scopes, lines, aliases }] of parsed) {
+    const { calls } = scopes;
+    const { misbound, unimported } = doubtsIn(file, aliases);
+    const moduleQn = moduleOf.get(file)!;
+    const fileRows = rowsIn.get(file) ?? [];
     const moduleRows = fileRows.filter((r) => r.callerQn === moduleQn || r.callerLabel === "Module");
 
     // A call of a value a factory made is the factory's call, wherever in the file the value was made (#2729).
@@ -513,11 +569,12 @@ export async function collectJsTestCases(
      * this file, never the production function of the same name; a value or an import, never the helper;
      * a parameter or a factory's value, never the production function that happens to share the name.
      */
-    const expand = (r: CallRow, body: ScopedBody | undefined, depth: number, seen: Set<unknown>, out: CallRow[], unsure?: (name: string, reason: string) => void): void => {
+    const expand = (r: CallRow, body: ScopedBody | undefined, depth: number, seen: Set<unknown>, out: CallRow[], unsure?: (name: string, reason: string) => void, helperAt?: (calleeQn: string, name: string, followed: boolean) => void): void => {
       const name = r.type === "CALLS" && r.callee && !r.callee.includes(".") ? r.callee : null;
       const meaning = name ? body?.means(name) : undefined;
       if (r.type === "CALLS" && r.calleeFile === file) {
-        if (depth >= HELPER_DEPTH) return;
+        if (depth >= HELPER_DEPTH) return helperAt?.(r.calleeQn, name ?? r.calleeName, false);
+        helperAt?.(r.calleeQn, name ?? r.calleeName, true);
         const spelled = r.callee ? calledName(r.callee) : "";
         // Called on an object: the graph drops a receiver it can't name, and then writes the bare name.
         const onObject = !name || (!!body && !meaning);
@@ -541,7 +598,7 @@ export async function collectJsTestCases(
           for (const h of rowsByCaller.get(r.calleeQn) ?? []) {
             // The graph's node holds the calls of every function of this name: only those this one makes.
             if (helper && defined > 1 && !makes(helper, h)) continue;
-            expand(h, helper, depth + 1, seen, out, unsure);
+            expand(h, helper, depth + 1, seen, out, unsure, helperAt);
           }
         }
         return;
@@ -622,6 +679,9 @@ export async function collectJsTestCases(
       targetsOf.get(symbol)!.set(key, p);
       wayOf.get(symbol)!.set(key, by);
     };
+    // The helpers each case's calls go into, and the ones only reached past the depth: a case that also calls one nearer follows it.
+    const followed = new Set<string>();
+    const tooDeep = new Map<string, { symbol: ExtractedSymbol; name: string }>();
     for (const r of moduleRows) {
       let way: "byName" | "byLine" | "byFile" = "byName";
       const route = r.type === "HTTP_CALLS" ? routeOf(r) : null;
@@ -640,10 +700,21 @@ export async function collectJsTestCases(
       }
       for (const hit of hits) {
         const out: CallRow[] = [];
-        expand(r, scopes.bodyOf(hit.call), 0, new Set(), out, (name, reason) => note(hit.symbol.card, name, reason));
+        const helperAt = (calleeQn: string, name: string, near: boolean) => {
+          const key = `${hit.symbol.qualifiedName}\u0000${calleeQn}`;
+          if (near) followed.add(key);
+          else tooDeep.set(key, { symbol: hit.symbol, name });
+        };
+        expand(r, scopes.bodyOf(hit.call), 0, new Set(), out, (name, reason) => note(hit.symbol.card, name, reason), helperAt);
         for (const p of out) link(p, hit.symbol, way, byName.includes(hit) ? "byName" : byLine.includes(hit) ? "byLine" : "byFile");
       }
     }
+    for (const [key, { symbol, name }] of tooDeep) {
+      if (!followed.has(key)) note(symbol.card, name, `it is a helper more than ${HELPER_DEPTH} helpers deep from the case, so what it calls is not followed`);
+    }
+    /** Whether the file mocks the module a class is imported from, or the one it is in. */
+    const mocked = (from: string, classFile: string): boolean =>
+      scopes.mocks().some((m) => m === from || (PROJECT_SPECIFIER.test(m) && [classFile, ...callers.get(file)!.at(from)].some((f) => specifies(m, file, f))));
     const unread = ({ by }: MadeCall): string | undefined => {
       const ours = by.find((m) => m.ofProject);
       if (!ours) return undefined;
@@ -657,6 +728,13 @@ export async function collectJsTestCases(
         for (const p of found) link(p, symbol, "byName", "byName");
         const why = found.length ? undefined : unread(made);
         if (why) note(symbol.card, made.name, why);
+      }
+      for (const called of scopes.bodyOf(call)?.instances() ?? []) {
+        const method = methodCalled.get(called);
+        if (!method || mocked(called.of.from, method.file)) continue;
+        // The class is one the file imports, or that a factory it calls is declared to return: no name was guessed.
+        const p: CallRow = { type: "CALLS", callerQn: symbol.qualifiedName, callerLabel: TEST_CASE_LABEL, callerFile: file, calleeQn: method.qualifiedName, calleeLabel: "Method", calleeName: method.name, calleeFile: method.file, callee: called.callee, line: null, strategy: "import_map" };
+        if (production(p)) link(p, symbol, "byName", "byName");
       }
     }
     const short = (qn: string) => (qn.startsWith(graph.project + ".") ? qn.slice(graph.project.length + 1) : qn);

@@ -5,14 +5,18 @@
  */
 
 import { readDecisionsText, writeDecisionsText } from "../../core/extraction-decisions.js";
-import { writeExtractionSummary } from "../../core/extraction-summary.js";
+import { readExtractionSummary, writeExtractionSummary } from "../../core/extraction-summary.js";
 import { projectRulesPath } from "../../analyzers/project-rules.js";
 import { readFile, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { type IncrementalBasis } from "./codebase-extract-incremental.js";
 import { type CodeHashes } from "../../analyzers/cards/code-hash.js";
 import { decisionKey, type UndecidedCard } from "../../analyzers/extraction-plan.js";
+import { namesCode } from "./codebase-extract-decide.js";
 import { Changeset, type ChangeOrigin, type StagedChange } from "../../core/changeset.js";
+import { StagedChangesetStorage } from "../../core/staged-changeset-storage.js";
+import type { SourceReference } from "../../types/source-reference.js";
+import { normFile } from "../../analyzers/triage.js";
 import { ChangesetGraph } from "../../core/changeset-graph.js";
 import { stagedRelationshipTriple } from "../../core/relationship-staging.js";
 import type { Model } from "../../core/model.js";
@@ -43,6 +47,8 @@ export interface StoredCards {
   run?: string;
   changesetId: string;
   changesetName: string;
+  /** The default names this record had before it was renamed for what it was read at (#2774): a call naming one reaches it. */
+  formerNames?: string[];
   gitHead: string;
   since: string | null;
   /** With `since`: the merge base of `since` and HEAD the run read from, so a later verify can say the record's base moved (#2090). */
@@ -231,11 +237,37 @@ export function extractDir(projectRoot: string): string {
 
 /**
  * Writes a changeset's extraction record (`.dr/`, ignored by git) and, beside the changeset itself,
- * the small summary of it that travels with the changeset (core/extraction-summary.ts, #1431).
+ * the small summary of it that travels with the changeset (core/extraction-summary.ts, #1431). `ran`: the record is a
+ * run's own, whose cards and lists say what became of the range's files (#2695).
  */
-export async function writeCardsRecord(projectRoot: string, changesetId: string, record: StoredCards): Promise<void> {
+export async function writeCardsRecord(projectRoot: string, changesetId: string, record: StoredCards, options: Parameters<typeof writeExtractionSummary>[2] = {}): Promise<void> {
   await atomicWrite(cardsPath(projectRoot, changesetId), JSON.stringify(record));
-  await writeExtractionSummary(projectRoot, record);
+  await writeExtractionSummary(projectRoot, record, options);
+}
+
+/**
+ * The symbols the landed as-built records add or left undecided (#2695), each {@link decisionKey} with the spellings the
+ * records give it: what drift can list, so what a kept `reject` may write a rule for when the code is gone.
+ */
+export async function symbolsOfLandedRecords(projectRoot: string): Promise<Map<string, string[]>> {
+  const out = new Map<string, string[]>();
+  const add = (file: string, symbol: string): void => {
+    const key = decisionKey(file, symbol);
+    (out.get(key) ?? out.set(key, []).get(key)!).push(symbol);
+  };
+  const { changesets } = await new StagedChangesetStorage(projectRoot).listWithProblems();
+  for (const record of changesets) {
+    if (record.status !== "recorded" || !record.id) continue;
+    for (const change of record.changes) {
+      if (change.type !== "add") continue;
+      const source = (change.after as { source_reference?: SourceReference } | undefined)?.source_reference;
+      for (const { file, symbol } of source?.locations ?? []) if (symbol) add(normFile(file), symbol);
+    }
+    for (const { file, symbols } of (await readExtractionSummary(projectRoot, record.id))?.files?.undecided ?? []) {
+      for (const symbol of symbols) add(file, symbol);
+    }
+  }
+  return out;
 }
 
 export function cardsPath(projectRoot: string, changesetId: string): string {
@@ -445,13 +477,14 @@ export async function recordLandedUnstages(
 }
 
 /**
- * Drop decisions: all, or the element decisions whose key, symbol or file#symbol is listed and the
+ * Drop decisions: all, or the element decisions whose key, symbol or file#symbol is listed (a route under any spelling of
+ * its parameters, #2930) and the
  * relationship decisions whose source::predicate::target is. Returns how many of each.
  */
 export function clearDecisions(decisions: Decisions, which: true | string[]): { elements: number; relationships: number } {
   let elements = 0;
   for (const [key, d] of Object.entries(decisions.notElements)) {
-    if (which === true || which.some((w) => w === key || w === d.symbol || w === `${d.file ?? ""}#${d.symbol}`)) {
+    if (which === true || which.some((w) => w === key || namesCode({ file: d.file, symbol: d.symbol }, w))) {
       delete decisions.notElements[key];
       elements++;
     }

@@ -82,21 +82,25 @@ import {
   indexModel,
   isVersionedManifest,
   landingLogArgs,
+  notElementRules,
   onlyVersionDiffers,
   parseDriftLog,
+  recordedFiles,
   versionOnlyFiles,
   withoutVersionBumps,
   type DriftCommit,
   type DriftGit,
+  type LeftUndecided,
   type ModelIndex,
   type PlanCoverage,
   type PlanRecord,
   type RecordedNotInModel,
   type RecordsCoverage,
 } from "../../core/drift-rule.js";
-import { wholeFileNoneRules } from "../../analyzers/project-rules.js";
+import { projectRulesPath, wholeFileNoneRules } from "../../analyzers/project-rules.js";
 import { allowedActions, purposeOf, isRecordPurpose, type ChangesetAction, type ChangesetPurpose } from "../../core/changeset-purpose.js";
 import { BASE_INDEX_FILE } from "../../core/changeset-base-index.js";
+import { EXTRACTION_SUMMARY_FILE } from "../../core/extraction-summary.js";
 import type { ReconciledStamp } from "../../types/index.js";
 import { tier1Brief, type Tier1Brief, type Tier1StatusOptions } from "../../analyzers/classifier/status.js";
 
@@ -1447,6 +1451,8 @@ export const LIST_DEFAULTS = {
   siblingPlansNotRead: Infinity,
   /** Elements landed plans' as-built records add that are not in the model (#2623). */
   recordedNotInModel: 10,
+  /** Symbols landed plans' as-built records left undecided (#2695). */
+  leftUndecided: 10,
 } as const;
 
 /** The lists `project_status` pages with `list`, `limit` and `offset`. */
@@ -1462,6 +1468,7 @@ export const STATUS_LISTS = [
   "siblingPlans",
   "siblingPlansNotRead",
   "recordedNotInModel",
+  "leftUndecided",
 ] as const;
 export type StatusList = (typeof STATUS_LISTS)[number];
 
@@ -1710,6 +1717,11 @@ export type CodeDriftSection =
        * read. A file with one whose code it still holds is not covered by any plan. Absent when there are none.
        */
       recordedNotInModel?: RecordedNotInModelSection;
+      /**
+       * Symbols that landed plans' as-built records left undecided (#2695), for the agent to read and decide. No plan covers
+       * a file with one. Absent when there are none, and for records that don't say.
+       */
+      leftUndecided?: LeftUndecidedSection;
       /** Manifests (package.json, plugin.json) whose change only moves their version (#2624): not drift. Absent when none. */
       versionOnly?: { files: number; first?: string[] };
       /**
@@ -1854,7 +1866,7 @@ export async function collectCodeDrift(ctx: StatusContext): Promise<CodeDriftSec
     const moves =
       "Only landing a bootstrap or reconcile changeset (one codebase_extract makes) moves it; a landed plan does not, verified or not. " +
       "The files a verified, landed plan's kept as-built record names or its landing brought in, unchanged since the plan landed (or since the code the record read), are not counted, " +
-      "unless an element the record adds on the file never reached the model while its symbol is in the file (recordedNotInModel lists those, #2623), " +
+      "unless an element the record adds on the file never reached the model while its symbol is in the file (recordedNotInModel lists those, #2623) or the record left symbols on it undecided (leftUndecided lists those, #2695), " +
       "and neither is a commit that changed only such files or files drift doesn't read (docs, config, generated files): coveredByVerifiedPlans lists them for you to check (#2447). " +
       "A package.json or plugin.json change that only moves its version is not counted (versionOnly).";
     // The one drift rule (core/drift-rule.ts, shared with the CI check): count from the commit the extraction
@@ -1950,6 +1962,7 @@ export async function collectCodeDrift(ctx: StatusContext): Promise<CodeDriftSec
     covered: verified,
     reached,
     recordedNotInModel,
+    leftUndecided,
   } = await verifiedPlanCoverage(ctx.git, repo.top, projectRoot, prefix, from, changedEntries.map((entry) => entry.file), modelIndex(model, prefix));
   const matched = matchedAll.filter((entry) => !verified.has(entry.file));
   const matchedUncommitted = matchReferenced(uncommitted, referenced);
@@ -2057,6 +2070,9 @@ export async function collectCodeDrift(ctx: StatusContext): Promise<CodeDriftSec
             all: recordedNotInModel,
           },
         }
+      : {}),
+    ...(leftUndecided.length > 0
+      ? { leftUndecided: { symbols: leftUndecided.length, files: new Set(leftUndecided.map((entry) => entry.file)).size, all: leftUndecided } }
       : {}),
     ...(versionOnly.size > 0 ? { versionOnly: { files: versionOnly.size, first: [...versionOnly].slice(0, 5) } } : {}),
     ...(branch ? { branch } : {}),
@@ -2250,8 +2266,20 @@ export interface CoveredByVerifiedPlans {
   changedAfterRead?: number;
   /** Of the files, those the plan's range changed but its record names no element on: the elements sourced there are leads to check. Absent when none. */
   rangeOnly?: number;
-  /** The first covered files, the ones to check first, with the plan and what to check. */
-  first?: Array<{ file: string; plan: string; changedAfterRead?: true; rangeOnly?: true }>;
+  /** Of the files, those the record says its run read nothing from (#2695): read their diffs. Absent when none. */
+  notRead?: number;
+  /** The first covered files, the ones to check first, with the plan and what to check. `read` is absent when the record doesn't say; a rangeOnly file with `read: true` was read and adds nothing. */
+  first?: Array<{ file: string; plan: string; changedAfterRead?: true; rangeOnly?: true; read?: boolean }>;
+}
+
+/** The symbols landed plans' as-built records left undecided (#2695). */
+export interface LeftUndecidedSection {
+  symbols: number;
+  /** The files they are on, each of which counts as drift for it. */
+  files: number;
+  /** Every one, before the answer is shortened. */
+  all?: LeftUndecided[];
+  first?: LeftUndecided[];
 }
 
 /** The elements landed plans' as-built records add and the model doesn't have (#2623). */
@@ -2268,16 +2296,18 @@ export interface RecordedNotInModelSection {
 /** coveredByVerifiedPlans from the covered files and the commits not counted. */
 function coveredByPlans(covered: Map<string, PlanCoverage>, commits: number): CoveredByVerifiedPlans {
   const entries = [...covered];
-  // The files to check come first: changed after the read, then reached by the range alone.
-  const weight = (c: PlanCoverage) => Number(c.changedAfterRead) * 2 + Number(c.rangeOnly);
+  // The files to check come first: changed after the read, then not read, then reached by the range alone.
+  const weight = (c: PlanCoverage) => Number(c.changedAfterRead) * 4 + Number(c.read === false) * 2 + Number(c.rangeOnly);
   entries.sort(([, a], [, b]) => weight(b) - weight(a));
   const after = entries.filter(([, c]) => c.changedAfterRead).length;
   const rangeOnly = entries.filter(([, c]) => c.rangeOnly).length;
+  const notRead = entries.filter(([, c]) => c.read === false).length;
   return {
     files: covered.size,
     ...(commits > 0 ? { commits } : {}),
     ...(after > 0 ? { changedAfterRead: after } : {}),
     ...(rangeOnly > 0 ? { rangeOnly } : {}),
+    ...(notRead > 0 ? { notRead } : {}),
     ...(entries.length > 0
       ? {
           first: entries.slice(0, 10).map(([file, c]) => ({
@@ -2285,6 +2315,7 @@ function coveredByPlans(covered: Map<string, PlanCoverage>, commits: number): Co
             plan: c.plan,
             ...(c.changedAfterRead ? { changedAfterRead: true as const } : {}),
             ...(c.rangeOnly ? { rangeOnly: true as const } : {}),
+            ...(c.read === undefined ? {} : { read: c.read }),
           })),
         }
       : {}),
@@ -2342,7 +2373,7 @@ export async function verifiedPlanCoverage(
   try {
     changesets = (await new StagedChangesetStorage(projectRoot).listWithProblems()).changesets;
   } catch {
-    return { covered: new Map(), reached: new Map(), recordedNotInModel: [] };
+    return { covered: new Map(), reached: new Map(), recordedNotInModel: [], leftUndecided: [] };
   }
   const kept = changesets.filter((c) => c.status === "recorded" && c.purpose === "verification" && c.scope?.codeCommit && COMMIT_ID.test(c.scope.codeCommit));
   const driftGit = driftGitAt(git, top);
@@ -2350,7 +2381,9 @@ export async function verifiedPlanCoverage(
   // Each record's landing since the count's start: where its metadata first reached HEAD's first-parent line (#2566).
   const landings = kept.length > 0 ? await driftGit(landingLogArgs(from, "HEAD", [`${drDir}/changesets/*/metadata.yaml`])) : undefined;
   const landingOf = firstLanded(parseDriftLog(landings ?? ""));
-  const records = kept.map((record): PlanRecord => {
+  const inRepository = (file: string) => (prefix ? path.posix.join(prefix, file) : file);
+  const text = (file: string) => readFile(file).catch(() => undefined);
+  const recordOf = async (record: Changeset): Promise<PlanRecord> => {
     const named = new Set<string>();
     const adds: PlanRecord["adds"] = [];
     const deletes: string[] = [];
@@ -2362,18 +2395,26 @@ export async function verifiedPlanCoverage(
       if (change.type === "add") adds.push({ id: change.elementId, locations: after });
       if (change.type === "delete") deletes.push(change.elementId);
     }
+    const landing = landingOf.get(`${drDir}/changesets/${record.id}/metadata.yaml`);
+    const files = landing ? recordedFiles(await text(path.join(top, drDir, "changesets", record.id!, EXTRACTION_SUMMARY_FILE))) : undefined;
     return {
       name: record.name,
       plan: changesets.find((c) => c.id === record.verifies)?.name ?? record.verifies ?? record.name,
       codeCommit: record.scope!.codeCommit!,
-      landing: landingOf.get(`${drDir}/changesets/${record.id}/metadata.yaml`),
+      landing,
+      modified: record.modified,
       named,
-      ...(record.scope!.limitedTo ? { limitedTo: new Set(record.scope!.limitedTo.map((file) => (prefix ? path.posix.join(prefix, file) : file))) } : {}),
+      ...(record.scope!.limitedTo ? { limitedTo: new Set(record.scope!.limitedTo.map(inRepository)) } : {}),
+      ...(files
+        ? { files: { ...files, undecided: files.undecided.map((entry) => ({ ...entry, file: inRepository(entry.file) })), notRead: files.notRead.map(inRepository) } }
+        : {}),
       adds,
       deletes,
     };
-  });
-  return coveredByRecords(driftGit, records, files, model, { modelDir: `${drDir}/model`, from, head: "HEAD" });
+  };
+  const records = await Promise.all(kept.map(recordOf));
+  const notElements = notElementRules(records.length > 0 ? await text(projectRulesPath(projectRoot)) : undefined).map((rule) => ({ ...rule, file: inRepository(rule.file) }));
+  return coveredByRecords(driftGit, records, files, model, { modelDir: `${drDir}/model`, from, head: "HEAD", notElements });
 }
 
 /**
@@ -2702,6 +2743,7 @@ export function statusListItems(list: StatusList, s: Partial<ListSections>): { i
   if (list === "uncommittedSourceFiles") return { items: drift.uncommittedSourceFiles };
   if (list === "unreferencedFiles") return { items: drift.unreferenced?.all ?? [] };
   if (list === "recordedNotInModel") return { items: drift.recordedNotInModel?.all ?? [] };
+  if (list === "leftUndecided") return { items: drift.leftUndecided?.all ?? [] };
   return { items: drift.landedSince?.changesets ?? [] };
 }
 
@@ -2862,6 +2904,12 @@ export function shortenSections<S extends Partial<ListSections>>(sections: S, ro
       const first = cut("recordedNotInModel", all, pages, more, unlisted);
       recordedNotInModel = { ...counts, ...(first.length > 0 ? { first } : {}) };
     }
+    let leftUndecided = drift.leftUndecided;
+    if (leftUndecided) {
+      const { all = [], ...counts } = leftUndecided;
+      const first = cut("leftUndecided", all, pages, more, unlisted);
+      leftUndecided = { ...counts, ...(first.length > 0 ? { first } : {}) };
+    }
 
     // The compact answer keeps the counts of what a verified plan covers and drops its first names and the rule's prose: full has them.
     // codeDrift.rule is 700 bytes the agent reads once: sections: ["codeDrift"] and detail: "full" have it (#2620).
@@ -2881,6 +2929,7 @@ export function shortenSections<S extends Partial<ListSections>>(sections: S, ro
               ...(covered.commits ? { commits: covered.commits } : {}),
               ...(covered.changedAfterRead ? { changedAfterRead: covered.changedAfterRead } : {}),
               ...(covered.rangeOnly ? { rangeOnly: covered.rangeOnly } : {}),
+              ...(covered.notRead ? { notRead: covered.notRead } : {}),
             },
           }
         : {}),
@@ -2890,6 +2939,7 @@ export function shortenSections<S extends Partial<ListSections>>(sections: S, ro
       ...(unreferenced ? { unreferenced } : {}),
       ...(landedSince ? { landedSince } : {}),
       ...(recordedNotInModel ? { recordedNotInModel } : {}),
+      ...(leftUndecided ? { leftUndecided } : {}),
       ...(compact && drift.versionOnly ? { versionOnly: { files: drift.versionOnly.files } } : {}),
       ...(more.length > 0 || unlisted.length > 0 ? { truncated: true, ...said(pages, more, unlisted) } : {}),
     };

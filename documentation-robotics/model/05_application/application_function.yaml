@@ -3457,7 +3457,7 @@ application.applicationfunction.briefened:
   type: applicationfunction
   layer_id: application
   name: briefened
-  description: "A compact report short of room, or a later page (#2673): no evidence row that counts nothing, the lifecycle note cut to a few moves, and `more` says only what was counted here and how to read it."
+  description: "A compact report short of room, or a later page (#2673): no evidence row that counts nothing, the lifecycle note cut to a few moves, and `more` says only what was counted here and how to read it. Shortest of room, the report's long notes are cut short too, every one still there, with how to read each whole (#2923)."
   source_reference:
     provenance: extracted
     locations:
@@ -3465,8 +3465,8 @@ application.applicationfunction.briefened:
         symbol: briefened
   metadata:
     created_at: 2026-12-30T02:42:26.276Z
-    updated_at: 2026-12-30T02:42:26.276Z
-    version: 1
+    updated_at: 2026-12-30T22:26:06.036Z
+    version: 2
 application.applicationfunction.broadcast-commit-progress:
   id: 6cdfaee9-b3d2-4530-8f22-1bcb7a0730aa
   path: application.applicationfunction.broadcast-commit-progress
@@ -4099,7 +4099,7 @@ application.applicationfunction.calls-through-helpers:
   type: applicationfunction
   layer_id: application
   name: callsThroughHelpers
-  description: The calls a modelled function makes through private helpers of its own file that were rejected as not elements, up to three helpers in a row, for links marked CALL_VIA_HELPER. A helper more than three modelled functions reach is not followed; it and callers more than three helpers away are returned as left out, for the agent to read.
+  description: The calls a modelled function makes through private helpers of its own file that are no elements, up to three helpers in a row, for links marked CALL_VIA_HELPER. A helper more than three modelled functions reach is not followed; it and callers more than three helpers away are returned as left out, for the agent to read.
   source_reference:
     provenance: extracted
     locations:
@@ -4107,8 +4107,8 @@ application.applicationfunction.calls-through-helpers:
         symbol: callsThroughHelpers
   metadata:
     created_at: 2026-12-29T03:49:43.280Z
-    updated_at: 2026-12-29T03:49:43.280Z
-    version: 1
+    updated_at: 2026-12-30T16:29:35.008Z
+    version: 2
 application.applicationfunction.calls-under:
   id: f3d5ed5f-1d4f-4b98-af6f-1c7bacd9d286
   path: application.applicationfunction.calls-under
@@ -4590,7 +4590,7 @@ application.applicationfunction.cards-to-reject:
   type: applicationfunction
   layer_id: application
   name: cardsToReject
-  description: "Resolves the reject items of a call to what they name: the run's cards, the symbols extraction staged and the changeset's own elements first, then, for file#symbol, a symbol no run showed (#2378). That one is not recorded when an element names it (the answer gives the ids) or its file is missing. For the rest it says whether the file has the symbol, so the handler records it, with a warning and no kept rule when the file does not have the text. A bare symbol no card has is refused, and the refusal says to name it as file#symbol."
+  description: "Resolves the reject items of a call to what they name: the run's cards, the symbols extraction staged and the changeset's own elements first, then, for file#symbol or file#METHOD /path, a symbol no run showed (#2378). Cards match exactly first, else a route under another spelling of its parameters, and take the card's spelling; a card a run showed under the code's spelling of the route is that card. A route with no card is held in the first of the code's spelling, a landed record's and the one sent that names its parameters; a record spelling it with another path (a router's prefix, a last slash) travels as alsoAs on the same entry, so it is recorded and kept too (#2930). Code no run showed is not recorded when an element names it (the answer gives the ids), or when its file is missing and no landed as-built record names it. For the rest it says whether the file has the symbol, or the code has the route, so the handler records it, with a warning and no kept rule when it does not, unless a landed record adds it or left it undecided (#2695): then the rule is kept, though the code or its file is gone. A bare symbol no card has is refused, and the refusal says to name it as file#symbol."
   source_reference:
     provenance: manual
     locations:
@@ -4598,8 +4598,8 @@ application.applicationfunction.cards-to-reject:
         symbol: cardsToReject
   metadata:
     created_at: 2026-12-28T14:52:58.077Z
-    updated_at: 2026-12-28T14:52:58.077Z
-    version: 1
+    updated_at: 2026-12-31T03:56:01.877Z
+    version: 3
 application.applicationfunction.carried-answer:
   id: abb63c13-fd0d-4953-b614-2a570131a897
   path: application.applicationfunction.carried-answer
@@ -4607,7 +4607,7 @@ application.applicationfunction.carried-answer:
   type: applicationfunction
   layer_id: application
   name: carriedAnswer
-  description: "The carried block of a run's answer (#2653): the cards to check again, and what was renamed, dropped or replaced, what is to check and what can't be told, the first 20 of each with the call that lists the rest. Absent when there is nothing to say."
+  description: "The carried block of a run's answer (#2653): the cards to check again, and what was renamed, dropped or replaced, what is to check and what can't be told, each list as long as the run's other lists (20 at most by default) with the call that lists the rest. Absent when there is nothing to say."
   source_reference:
     provenance: extracted
     locations:
@@ -4615,8 +4615,8 @@ application.applicationfunction.carried-answer:
         symbol: carriedAnswer
   metadata:
     created_at: 2026-12-28T23:24:49.657Z
-    updated_at: 2026-12-28T23:24:49.657Z
-    version: 1
+    updated_at: 2026-12-30T19:32:27.330Z
+    version: 2
 application.applicationfunction.carried-items:
   id: 088601ee-a0e0-4e61-8452-ee86118ce9c7
   path: application.applicationfunction.carried-items
@@ -4887,6 +4887,23 @@ application.applicationfunction.cbm-analyzer-classify:
   metadata:
     created_at: 2026-11-20T15:07:11.555Z
     updated_at: 2026-11-20T15:07:11.555Z
+    version: 1
+application.applicationfunction.cbm-analyzer-code-routes:
+  id: a76a7b4e-602c-4a03-9be1-6a1830b7662c
+  path: application.applicationfunction.cbm-analyzer-code-routes
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: CbmAnalyzer codeRoutes
+  description: "The routes the code serves or a description declares, each as a file and METHOD /path, read as codebase_verify reads them, with their parameters named from the route names the code graph stores (#2930): what a reject of a route no run showed is checked against. It is not an extraction run, which leaves out the routes of test files."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/cbm-analyzer.ts
+        symbol: CbmAnalyzer.codeRoutes
+  metadata:
+    created_at: 2026-12-31T01:54:36.466Z
+    updated_at: 2026-12-31T01:54:36.466Z
     version: 1
 application.applicationfunction.cbm-analyzer-datastores:
   id: 963a9511-88fe-4232-b9a8-a6a1d456f488
@@ -6575,7 +6592,7 @@ application.applicationfunction.changeset-verify-interpret:
   type: applicationfunction
   layer_id: application
   name: changesetVerifyInterpret
-  description: Builds changeset_verify's interpret block; a description-only plan is named first, links not found in the build are named apart from what extraction can't see, as possible gaps to read first (#2803), and what is unverifiable points to the one table of what extraction can see. It says that a planned link can match because the source's own code calls the target (#2709). A sections answer gets a short form covering the sections asked for, and a later page of the compact report a short form of every evidence row (#2739).
+  description: Builds changeset_verify's interpret block; a description-only plan is named first, links not found in the build are named apart from what extraction can't see, as possible gaps to read first (#2803), and what is unverifiable points to the one table of what extraction can see. It says that a planned link can match because the source's own code calls the target (#2709). A sections answer gets a short form covering the sections asked for, a later page of the compact report a short form of every evidence row (#2739), and a first answer short of room gives each evidence row's source in a clause, with the rule and the how-to-start steps whole (#2923).
   source_reference:
     provenance: extracted
     locations:
@@ -6583,8 +6600,8 @@ application.applicationfunction.changeset-verify-interpret:
         symbol: changesetVerifyInterpret
   metadata:
     created_at: 2026-12-01T21:03:01.111Z
-    updated_at: 2026-12-30T03:39:07.682Z
-    version: 5
+    updated_at: 2026-12-30T22:26:06.029Z
+    version: 6
 application.applicationfunction.changesets-named:
   id: 26b54d52-c004-4acb-be11-b91b40513ca6
   path: application.applicationfunction.changesets-named
@@ -8196,7 +8213,7 @@ application.applicationfunction.clear-decisions:
   type: applicationfunction
   layer_id: application
   name: clearDecisions
-  description: "Drop decisions: all, or the element decisions whose key, symbol or file#symbol is listed and the relationship decisions whose source::predicate::target is. Returns how many of each."
+  description: "Drop decisions: all, or the element decisions whose key, symbol or file#symbol is listed (a route under any spelling of its parameters, #2930) and the relationship decisions whose source::predicate::target is. Returns how many of each."
   source_reference:
     provenance: extracted
     locations:
@@ -8204,8 +8221,8 @@ application.applicationfunction.clear-decisions:
         symbol: clearDecisions
   metadata:
     created_at: 2026-12-29T10:38:56.543Z
-    updated_at: 2026-12-29T10:38:56.543Z
-    version: 1
+    updated_at: 2026-12-31T03:56:01.877Z
+    version: 2
 application.applicationfunction.clear-model-cache:
   id: ffcc2806-788a-428e-9714-7896a6b818cc
   path: application.applicationfunction.clear-model-cache
@@ -8323,6 +8340,23 @@ application.applicationfunction.closed-plan-note:
   metadata:
     created_at: 2026-12-28T23:28:25.242Z
     updated_at: 2026-12-28T23:28:25.242Z
+    version: 1
+application.applicationfunction.closest-by-words:
+  id: 6d6586cc-e8b7-430f-aac2-7bf3583a0cfa
+  path: application.applicationfunction.closest-by-words
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: closestByWords
+  description: The element id of the same type whose name or source symbol holds the words of a reference that matched nothing, such as a test case id written from its title (#2774).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/relationship-staging.ts
+        symbol: closestByWords
+  metadata:
+    created_at: 2026-12-30T15:35:50.967Z
+    updated_at: 2026-12-30T15:35:50.967Z
     version: 1
 application.applicationfunction.cloudflare-workers-ai-model-ask:
   id: 7ed57549-a159-48b7-a739-e0b8d7069e8b
@@ -8700,7 +8734,7 @@ application.applicationfunction.collect-extraction:
   type: applicationfunction
   layer_id: application
   name: collectExtraction
-  description: "Read a project for extraction: every candidate symbol's card with its Tier-0 outcome, each Route card with its reach (#2062), and every graph route's served evidence. With a small file scope (a narrowed or incremental re-run), the symbols of labels that need a file are searched file by file instead of across the project (#2565). An incremental re-run also gives it the unchanged files' symbols from the saved run (carried): the edges are read for all of them, so the graph it returns is the whole range's (#2670). A run over some of the files also reads the files outside it that call into it (callerFiles), and keeps the calls the index leaves on a file or a variable in scope, each with its line, so planRelationships can tell whose a call is (#2387). Given the files a range changed, it also reads their symbols' lines and how many symbols outside test files call what they call, for the leads a since run names (#2835, #2721). Each edge says whether the graph's imports tie its two ends, by the imported name in JS and TS (the tie buildFactsIndex keeps), and a call's evidence counts a name imported through a file that passes it on as coming from the callee's file (#2714). A write the index matched to a member, or to another file's symbol, is marked when the caller's own lines never name it on an owner (#2823); with no source to read, nothing is marked."
+  description: "Read a project for extraction: every candidate symbol's card with its Tier-0 outcome, each Route card with its reach (#2062), and every graph route's served evidence. With a small file scope (a narrowed or incremental re-run), the symbols of labels that need a file are searched file by file instead of across the project (#2565). An incremental re-run also gives it the unchanged files' symbols from the saved run (carried): the edges are read for all of them, so the graph it returns is the whole range's (#2670). A run over some of the files also reads the files outside it that call into it (callerFiles), and keeps the calls the index leaves on a file or a variable in scope, each with its line, so planRelationships can tell whose a call is (#2387). Given the files a range changed, it also reads their symbols' lines and how many symbols outside test files call what they call, for the leads a since run names (#2835, #2721). Each edge says whether the graph's imports tie its two ends, by the imported name in JS and TS (the tie buildFactsIndex keeps), and a call's evidence counts a name imported through a file that passes it on as coming from the callee's file (#2714). A write the index matched to a member, or to another file's symbol, is marked when the caller's own lines never name it on an owner (#2823); with no source to read, nothing is marked. It passes on, for each method a test case calls on an instance, how many of the project's test files call it so (#2774). A full run also reads the JS/TS test files the code graph holds no node for, and says which it could not read (#2790). Without labels, it adds the calls a pytest test makes through an import of its own (#2790)."
   source_reference:
     provenance: extracted
     locations:
@@ -8708,8 +8742,8 @@ application.applicationfunction.collect-extraction:
         symbol: collectExtraction
   metadata:
     created_at: 2026-11-20T15:06:35.166Z
-    updated_at: 2026-12-30T14:54:04.659Z
-    version: 6
+    updated_at: 2026-12-30T21:37:21.736Z
+    version: 8
 application.applicationfunction.collect-hand-routes:
   id: 648374cf-a186-402a-a086-8df00cd5dde5
   path: application.applicationfunction.collect-hand-routes
@@ -8751,7 +8785,7 @@ application.applicationfunction.collect-js-test-cases:
   type: applicationfunction
   layer_id: application
   name: collectJsTestCases
-  description: "Read every JS/TS test file in scope, one the code graph holds no node for included: a card per suite and case, and the calls each case's own code makes into production code, following the helpers visible to it and what factories return."
+  description: "Read every JS/TS test file in scope, one the code graph holds no node for included (a full run reads every one git lists that .cbmignore does not leave out, #2790): a card per suite and case, and the calls each case's own code makes into production code, following the helpers visible to it (four deep; a deeper one is named in the card's notFollowed, #2789), what factories return, and the methods it calls on an instance, unless the file mocks the module the instance's class comes from (#2774). A file that is there and cannot be read is listed as unread."
   source_reference:
     provenance: extracted
     locations:
@@ -8759,8 +8793,8 @@ application.applicationfunction.collect-js-test-cases:
         symbol: collectJsTestCases
   metadata:
     created_at: 2026-11-20T15:06:35.166Z
-    updated_at: 2026-12-29T08:02:08.650Z
-    version: 2
+    updated_at: 2026-12-30T21:37:21.736Z
+    version: 4
 application.applicationfunction.collect-known-identifiers:
   id: bad72546-7f94-4ba8-bd7c-d269f879549d
   path: application.applicationfunction.collect-known-identifiers
@@ -9055,7 +9089,7 @@ application.applicationfunction.compact-code-evidence:
   type: applicationfunction
   layer_id: application
   name: compactCodeEvidence
-  description: "The compact and sections forms of changeset_verify's code evidence: counts, the checked elements and links, the plan's source locations the code does not confirm (#2744), and what can't be checked grouped by reason with the files to read once per group; sections and detail: full give those lists whole. The sections form carries a short interpret block for the sections asked for, not the whole one again (#2739)."
+  description: 'The compact and sections forms of changeset_verify''s code evidence: counts, the checked elements and links, the plan''s source locations the code does not confirm (#2744), and what can''t be checked grouped by reason with the files to read once per group; sections and detail: full give those lists whole, except that detail: "full" alone with a limit or offset pages every list of the report (#2885). The sections form carries a short interpret block for the sections asked for, not the whole one again (#2739).'
   source_reference:
     provenance: manual
     locations:
@@ -9063,8 +9097,8 @@ application.applicationfunction.compact-code-evidence:
         symbol: compactCodeEvidence
   metadata:
     created_at: 2026-12-23T02:23:15.890Z
-    updated_at: 2026-12-30T07:52:08.633Z
-    version: 3
+    updated_at: 2026-12-30T22:26:06.032Z
+    version: 4
 application.applicationfunction.compact-coverage:
   id: ca868b0d-0a76-4e03-9d83-9d78349f8869
   path: application.applicationfunction.compact-coverage
@@ -9242,7 +9276,7 @@ application.applicationfunction.compact-verify-report:
   type: applicationfunction
   layer_id: application
   name: compactVerifyReport
-  description: "The compact form of a verify report: confidence, the header, and a page of each list of what differs, and of the plan's source locations the code does not confirm (#2744), with `more` naming the calls for the rest. A later page (offset) or an answer short of room is cut down by briefened, and a later page's header carries counts instead of the leads and the whole explanation (#2673, #2739)."
+  description: 'The compact form of a verify report: confidence, the header, and a page of each list of what differs, and of the plan''s source locations the code does not confirm (#2744), with `more` naming the calls for the rest. The unindexed files, the contradicted accepted gaps and a description-only plan''s attention are pages too. A later page (offset) or an answer short of room is cut down by briefened, further the shorter of room it is (#2923), and a later page''s header carries counts instead of the leads and the whole explanation (#2673, #2739). detail: "full" with a limit or offset pages every list of the report (#2885).'
   source_reference:
     provenance: extracted
     locations:
@@ -9250,8 +9284,8 @@ application.applicationfunction.compact-verify-report:
         symbol: compactVerifyReport
   metadata:
     created_at: 2026-11-20T15:07:43.622Z
-    updated_at: 2026-12-30T07:52:08.635Z
-    version: 3
+    updated_at: 2026-12-30T22:26:06.029Z
+    version: 4
 application.applicationfunction.comparable-to:
   id: 685262d4-226b-4fb8-bb00-39aa22e92a54
   path: application.applicationfunction.comparable-to
@@ -9411,7 +9445,7 @@ application.applicationfunction.compile-decide:
   type: applicationfunction
   layer_id: application
   name: compileDecide
-  description: "Checks the decide items and turns them into rules: a where or relationship item becomes a compiled rule, and a card item is resolved to the one card it names (by cardId, symbol or file#symbol, among the last run's cards and then this run's symbols) with its decision. A card item can carry a description, and name the element the card is: one the plan or the model has (its type is then the element's), refused for a sketch that already stands for a separate test and for a card another element names (#2660). Instead of naming one it can say separate: true, its own element though an element lost the same symbol; never with element (#2381). An item that can't apply as sent (none or several of where, card and relationship; a card no card or several match, or an earlier item decides; keep on a card item; a type that is not one, or not the named element's; an element nothing has; a name another item has, a kept rule has without keep, or one that starts with decide-card-, which card items are planned under) comes back as a problem with its reason, and the other items still apply. A card ref that names no card because an element already names the symbol is answered with that element and the call that changes it (#2756). The names sent are taken before any is derived, so an unnamed item never holds the name a later one gives. The cards a refused item names are given back, so no group decides them. What each rule covers, with a count and a sample, is reported after planning (ruleReport)."
+  description: "Checks the decide items and turns them into rules: a where or relationship item becomes a compiled rule, and a card item is resolved to the one card it names (by cardId, symbol or file#symbol, exact matches first, else a route under another spelling of its parameters (#2930), among the last run's cards and then this run's symbols) with its decision. A card item can carry a description, and name the element the card is: one the plan or the model has (its type is then the element's), refused for a sketch that already stands for a separate test and for a card another element names (#2660). Instead of naming one it can say separate: true, its own element though an element lost the same symbol; never with element (#2381). An item that can't apply as sent (none or several of where, card and relationship; a card no card or several match, or an earlier item decides; keep on a card item; a type that is not one, or not the named element's; an element nothing has; a name another item has, a kept rule has without keep, or one that starts with decide-card-, which card items are planned under) comes back as a problem with its reason, and the other items still apply. A card ref that names no card because an element already names the symbol is answered with that element and the call that changes it (#2756). The names sent are taken before any is derived, so an unnamed item never holds the name a later one gives. The cards a refused item names are given back, so no group decides them. What each rule covers, with a count and a sample, is reported after planning (ruleReport)."
   source_reference:
     provenance: manual
     locations:
@@ -9419,8 +9453,8 @@ application.applicationfunction.compile-decide:
         symbol: compileDecide
   metadata:
     created_at: 2026-11-20T16:56:25.765Z
-    updated_at: 2026-12-30T04:24:03.656Z
-    version: 4
+    updated_at: 2026-12-31T03:56:01.933Z
+    version: 5
 application.applicationfunction.compile-rule:
   id: 4b963857-1eb7-42e5-912b-b360c3338a0b
   path: application.applicationfunction.compile-rule
@@ -9428,7 +9462,7 @@ application.applicationfunction.compile-rule:
   type: applicationfunction
   layer_id: application
   name: compileRule
-  description: Check a rule and build its matchers. Throws an Error naming the rule and what is wrong.
+  description: Check a rule and build its matchers. A where.symbol that is one exact route also matches a Route symbol under any spelling of its parameters (#2930). Throws an Error naming the rule and what is wrong.
   source_reference:
     provenance: extracted
     locations:
@@ -9436,8 +9470,8 @@ application.applicationfunction.compile-rule:
         symbol: compileRule
   metadata:
     created_at: 2026-11-24T21:42:21.516Z
-    updated_at: 2026-11-24T21:42:21.516Z
-    version: 1
+    updated_at: 2026-12-31T03:56:01.877Z
+    version: 2
 application.applicationfunction.compile-rules:
   id: 6b16216f-75dc-4cf1-8322-e59a916cee0a
   path: application.applicationfunction.compile-rules
@@ -9445,7 +9479,7 @@ application.applicationfunction.compile-rules:
   type: applicationfunction
   layer_id: application
   name: compileRules
-  description: Compile a list of rules; a duplicate name or a malformed rule throws, naming it.
+  description: Compile a list of rules. A malformed rule throws, naming it, and so does a name used twice for different decisions. The same decision twice under one name, as two branches that both kept it leave after a merge, is one rule, as decided last (#2695).
   source_reference:
     provenance: extracted
     locations:
@@ -9453,8 +9487,8 @@ application.applicationfunction.compile-rules:
         symbol: compileRules
   metadata:
     created_at: 2026-11-24T21:42:21.516Z
-    updated_at: 2026-11-24T21:42:21.516Z
-    version: 1
+    updated_at: 2026-12-31T01:05:54.756Z
+    version: 2
 application.applicationfunction.component-proposals:
   id: b5320b5a-6227-4659-83a2-4f4fef651ff2
   path: application.applicationfunction.component-proposals
@@ -10648,7 +10682,7 @@ application.applicationfunction.covered-by-records:
   type: applicationfunction
   layer_id: application
   name: coveredByRecords
-  description: "What verified, landed plans' kept as-built records cover of the changed files (#2447, #2623), for project_status and the CI check alike: the covered files, the files a plan reached but does not cover with its landing points, and the recorded elements that never reached the model. A record limited by files covers none outside them (#2444). A file such an element holds back (filesNotCredited) is reached, never covered, whichever plan reached it. The records are read in one order, so both callers name the same plan, and when several cover a file the one that names it and read it as it is now is preferred."
+  description: "What verified, landed plans' kept as-built records cover of the changed files (#2447, #2623), for project_status and the CI check alike: the covered files, the files a plan reached but does not cover with its landing points, the recorded elements that never reached the model, and the symbols a record left undecided (#2695). A record limited by files covers none outside them (#2444). A file such an element holds back (filesNotCredited), or with such a symbol, is reached, never covered, whichever plan reached it. Where the record says, a covered file says whether the run read it as it is now. The records are read in one order, so both callers name the same plan, and when several cover a file the one that names it and read it as it is now is preferred."
   source_reference:
     provenance: extracted
     locations:
@@ -10656,8 +10690,8 @@ application.applicationfunction.covered-by-records:
         symbol: coveredByRecords
   metadata:
     created_at: 2026-12-28T17:32:40.598Z
-    updated_at: 2026-12-29T09:56:10.520Z
-    version: 2
+    updated_at: 2026-12-31T01:05:54.756Z
+    version: 3
 application.applicationfunction.covers-corpora:
   id: 2e13e1ad-da41-49fe-bf6a-2cd68aed0224
   path: application.applicationfunction.covers-corpora
@@ -14179,6 +14213,23 @@ application.applicationfunction.earlier-element-ids:
     created_at: 2026-11-20T17:38:25.473Z
     updated_at: 2026-11-20T17:38:25.473Z
     version: 1
+application.applicationfunction.earlier-record-not-updated:
+  id: ef8f43d9-15e0-478a-aaca-57d92a4467b9
+  path: application.applicationfunction.earlier-record-not-updated
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: earlierRecordNotUpdated
+  description: The staged as-built record of the range a since run with no changeset did not go on with, and why (its layers, purpose or plan, its since words, or a commit not in the branch's history), for the answer to say it was not updated (#2914).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-changeset.ts
+        symbol: earlierRecordNotUpdated
+  metadata:
+    created_at: 2026-12-30T15:35:50.967Z
+    updated_at: 2026-12-30T15:35:50.967Z
+    version: 1
 application.applicationfunction.edge-allowed:
   id: dfff3e34-0be4-417e-b7e1-120628ec390f
   path: application.applicationfunction.edge-allowed
@@ -14457,7 +14508,7 @@ application.applicationfunction.elements-not-in-model:
   type: applicationfunction
   layer_id: application
   name: elementsNotInModel
-  description: "The elements landed plans' as-built records add that never reached the model (#2623), one entry per file each names. It leaves out an element that is in the model or that a landed record deletes, one another element at the same file and symbol stands for (a rename or a merge: not when the record adds both, nor when the model already had that element there at the baseline, read with locationsAt), and one a commit took out of the model since (takenOut). symbolNotFound marks one whose symbol the file's text no longer has, historyNotRead one git could not say about. Evidence for the agent to read, never a ruling."
+  description: "The elements landed plans' as-built records add that never reached the model (#2623), one entry per file each names, with its symbols there. It leaves out an element that is in the model or that a landed record deletes, one another element at the same file and symbol stands for (a rename or a merge: not when the record adds both, nor when the model already had that element there at the baseline, read with locationsAt), one a commit took out of the model since (takenOut), and one whose every symbol a kept rule decided since the record was written is not an element (#2695). symbolNotFound marks one whose symbol the file's text no longer has, historyNotRead one git could not say about. Evidence for the agent to read, never a ruling."
   source_reference:
     provenance: extracted
     locations:
@@ -14465,8 +14516,8 @@ application.applicationfunction.elements-not-in-model:
         symbol: elementsNotInModel
   metadata:
     created_at: 2026-12-28T17:32:40.598Z
-    updated_at: 2026-12-28T17:32:40.598Z
-    version: 1
+    updated_at: 2026-12-31T01:05:54.756Z
+    version: 2
 application.applicationfunction.elements-without-recorded-base:
   id: db3132fe-f28f-4c7c-b2b2-734a2ff25437
   path: application.applicationfunction.elements-without-recorded-base
@@ -15076,6 +15127,23 @@ application.applicationfunction.evict-checkout-contexts:
   metadata:
     created_at: 2026-11-21T17:14:10.904Z
     updated_at: 2026-11-21T17:14:10.904Z
+    version: 1
+application.applicationfunction.exact-symbol:
+  id: 82bd8283-9da6-499e-8f5e-badd373fc1d9
+  path: application.applicationfunction.exact-symbol
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: exactSymbol
+  description: The one symbol a kept rule's anchored pattern matches, undefined for any other pattern; an unescaped {name} is read as the text it is.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/drift-rule.ts
+        symbol: exactSymbol
+  metadata:
+    created_at: 2026-12-31T02:18:07.625Z
+    updated_at: 2026-12-31T02:18:07.625Z
     version: 1
 application.applicationfunction.excerpt:
   id: ecb45e66-809c-4070-907f-096cd281635e
@@ -17441,7 +17509,7 @@ application.applicationfunction.fit-code-evidence:
   type: applicationfunction
   layer_id: application
   name: fitCodeEvidence
-  description: changeset_verify's code answer at the most entries per list that keep it near 15 KB (the compact budget) when no limit is given, with page.totals and the exact call for the next page.
+  description: 'changeset_verify''s code answer at the most entries per list that keep it near 15 KB (the compact budget) when no limit is given, with page.totals and the exact call for the next page. detail: "full" without sections is sized by fitFullAnswer, to one tool result (#2885).'
   source_reference:
     provenance: extracted
     locations:
@@ -17449,8 +17517,8 @@ application.applicationfunction.fit-code-evidence:
         symbol: fitCodeEvidence
   metadata:
     created_at: 2026-12-23T03:08:26.483Z
-    updated_at: 2026-12-23T18:39:22.238Z
-    version: 2
+    updated_at: 2026-12-30T22:26:06.032Z
+    version: 3
 application.applicationfunction.fit-compact-brief:
   id: fd5f97dd-9844-4b05-944e-0cdbd571523c
   path: application.applicationfunction.fit-compact-brief
@@ -17468,6 +17536,23 @@ application.applicationfunction.fit-compact-brief:
     created_at: 2026-12-30T05:50:59.425Z
     updated_at: 2026-12-30T05:50:59.425Z
     version: 1
+application.applicationfunction.fit-full-answer:
+  id: 56ce5b09-a0b5-4af2-982d-e61a27696d2a
+  path: application.applicationfunction.fit-full-answer
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: fitFullAnswer
+  description: 'changeset_verify''s detail: "full" answer without sections, against anything (an as-built changeset, the base or the code): the report as it is when it fits one tool result, else every list a page at the most entries that fit, with page.totals and the call for the next page, and a plain statement when even that is larger (one huge entry, or the fixed parts). A limit of the caller''s own is taken as given (#2885).'
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/changeset-verify.ts
+        symbol: fitFullAnswer
+  metadata:
+    created_at: 2026-12-30T20:20:25.867Z
+    updated_at: 2026-12-30T21:06:56.386Z
+    version: 1
 application.applicationfunction.fit-verify-report:
   id: 52abaa68-055a-426b-9013-c0f1d7759374
   path: application.applicationfunction.fit-verify-report
@@ -17475,7 +17560,7 @@ application.applicationfunction.fit-verify-report:
   type: applicationfunction
   layer_id: application
   name: fitVerifyReport
-  description: "changeset_verify's compact or sections answer at the most entries per list that keep it near 15 KB (the compact budget) when no limit is given, with page.totals and the exact call for the next page (the call's own arguments and the next offset). A default answer (no sections) that would give a list fewer than a useful page (USEFUL_PAGE) is fitted again in its brief form, which counts the leads instead of listing them (#2673, #2739)."
+  description: 'changeset_verify''s compact or sections answer at the most entries per list that keep it near 15 KB (the compact budget) when no limit is given, with page.totals and the exact call for the next page (the call''s own arguments and the next offset). When the default page does not fit, the lists'' reading notes and a warning confidence already says give way first; while a list would still get fewer than a useful page (USEFUL_PAGE), the leads are counted and interpret is given in short, then the report''s long notes are cut short, each with what reads it whole (#2673, #2739, #2923). detail: "full" without sections is sized by fitFullAnswer.'
   source_reference:
     provenance: extracted
     locations:
@@ -17483,8 +17568,8 @@ application.applicationfunction.fit-verify-report:
         symbol: fitVerifyReport
   metadata:
     created_at: 2026-11-25T16:10:29.154Z
-    updated_at: 2026-12-30T03:39:07.711Z
-    version: 3
+    updated_at: 2026-12-30T22:26:06.029Z
+    version: 4
 application.applicationfunction.fitted-file-entry:
   id: 12eabedc-3a12-4bf8-92c2-8bf990f5f102
   path: application.applicationfunction.fitted-file-entry
@@ -17576,7 +17661,7 @@ application.applicationfunction.fold-for-size:
   type: applicationfunction
   layer_id: application
   name: foldForSize
-  description: Folds the heaviest sections of a codebase_extract answer to their counts and the exact call that lists them, one at a time in a fixed order, until the answer fits its budget (#2612). In a full answer the files read and not read are folded only after every other fold, and the reading guide is never folded (#2809). Totals stay whole; the answer names what it folded in foldedForSize. An answer that already fits comes back as it was.
+  description: Folds the heaviest sections of a codebase_extract answer to their counts and the exact call that lists them, one at a time in a fixed order, until the answer fits its budget (#2612). What earlier decisions did, the helpers left out of links, route files and the symbols of skipped groups fold too, and what the answer says twice is then said once (#2911). In a full answer the files read and not read are folded only after every other fold, and the reading guide is never folded (#2809). Totals stay whole; the answer names what it folded in foldedForSize, earlier folds included when it is folded again. An answer that already fits comes back as it was.
   source_reference:
     provenance: extracted
     locations:
@@ -17584,8 +17669,8 @@ application.applicationfunction.fold-for-size:
         symbol: foldForSize
   metadata:
     created_at: 2026-12-26T16:11:33.594Z
-    updated_at: 2026-12-29T23:40:18.706Z
-    version: 2
+    updated_at: 2026-12-30T19:32:27.330Z
+    version: 3
 application.applicationfunction.fold-helper-cards:
   id: 39eb5592-f227-46d9-8ba6-930ff3f5c6a6
   path: application.applicationfunction.fold-helper-cards
@@ -17773,6 +17858,23 @@ application.applicationfunction.follow-up-answer:
     created_at: 2026-12-30T00:56:11.768Z
     updated_at: 2026-12-30T07:52:08.635Z
     version: 2
+application.applicationfunction.forget-files:
+  id: 64eb081d-7396-4e5b-b7c5-5d8d8f4e1cb3
+  path: application.applicationfunction.forget-files
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: Forget Files
+  description: "Forgets what every staged changeset's extraction summary (or one's) says of its range's files (#2695): once a not-an-element decision is cleared or dropped, once a kept rule is replaced by one that decides something else, and after a pass over fewer layers, or over part of the range from another base. The record then reads as unknown until a run reads its whole range again, never as all decided. A landed record is left as it is."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/extraction-summary.ts
+        symbol: forgetFiles
+  metadata:
+    created_at: 2026-12-30T23:55:20.828Z
+    updated_at: 2026-12-30T23:55:20.828Z
+    version: 1
 application.applicationfunction.format-adoption-report:
   id: 8ffab224-1518-4dc7-a3ff-283fd4de9f0d
   path: application.applicationfunction.format-adoption-report
@@ -18299,6 +18401,23 @@ application.applicationfunction.full-identifier:
   metadata:
     created_at: 2026-12-12T17:07:32.538Z
     updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.full-report-page:
+  id: 44f86bdb-8456-4080-b9c2-fcd34f844f92
+  path: application.applicationfunction.full-report-page
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: fullReportPage
+  description: "What a paged full verify report says of its pages, against anything: page, with each list's true total, and more, which says first that this is not the whole report and names the call for the next page (#2885)."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/changeset-verify.ts
+        symbol: fullReportPage
+  metadata:
+    created_at: 2026-12-30T21:07:00.403Z
+    updated_at: 2026-12-30T21:07:00.403Z
     version: 1
 application.applicationfunction.gap-analyzer-analyze-all:
   id: 6438e7d4-99dd-4fcc-804b-4df335b1950d
@@ -19833,6 +19952,23 @@ application.applicationfunction.has-whole-word:
     created_at: 2026-12-23T12:46:34.824Z
     updated_at: 2026-12-23T13:07:15.268Z
     version: 1
+application.applicationfunction.has-word:
+  id: bd5ae935-cfb8-41ad-bbe4-3cbb492770ca
+  path: application.applicationfunction.has-word
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: hasWord
+  description: "Whether a text has a name as a whole word, in any language: what notElementsInRange asks of a base file in a language whose exports it does not read (#2800)."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/cards/visibility.ts
+        symbol: hasWord
+  metadata:
+    created_at: 2026-12-30T20:59:34.921Z
+    updated_at: 2026-12-30T20:59:34.921Z
+    version: 1
 application.applicationfunction.hash-files:
   id: ff1332e7-bc3b-4bed-bc08-5d0c1eb7c394
   path: application.applicationfunction.hash-files
@@ -19857,7 +19993,7 @@ application.applicationfunction.header-of:
   type: applicationfunction
   layer_id: application
   name: headerOf
-  description: "The header every verify output carries: the planned and against labels, confidence, the interpret block, the summary, and the subset and whole-plan counts when the report was narrowed, and the counts of test cases without a sketch. In a sections answer or a later page the leads about changed files and tests are counts, with the call that lists them, and the interpret block is short; a first answer short of room counts the leads too when there are more than three (#2739, #2673)."
+  description: "The header every verify output carries: the planned and against labels, confidence, the interpret block, the summary, and the subset and whole-plan counts when the report was narrowed, and the counts of test cases without a sketch. In a sections answer or a later page the leads about changed files and tests are counts, with the call that lists them, and the interpret block is short; a first answer short of room counts the leads too when there are more than three, and gives interpret in short (#2739, #2673, #2923)."
   source_reference:
     provenance: extracted
     locations:
@@ -19865,8 +20001,8 @@ application.applicationfunction.header-of:
         symbol: headerOf
   metadata:
     created_at: 2026-12-01T21:03:01.112Z
-    updated_at: 2026-12-30T03:39:07.683Z
-    version: 3
+    updated_at: 2026-12-30T22:26:06.036Z
+    version: 4
 application.applicationfunction.held-bundle:
   id: a72fa099-954f-4991-ae9c-397b603ff8d1
   path: application.applicationfunction.held-bundle
@@ -20665,7 +20801,7 @@ application.applicationfunction.inferred-tests-links:
   type: applicationfunction
   layer_id: application
   name: inferredTestsLinks
-  description: "codebase_verify's testing layer compares the matched test cases' tests links: in the code only, to check (the model's the graph can't confirm) and, apart from drift, those shown only by inference. A link the code shows that a recorded rejection or a kept relationship rule leaves out is listed under relationships.ignored with why, never counted as a difference (#2821)."
+  description: "codebase_verify's testing layer compares the matched test cases' tests links: in the code only, to check (the model's the graph can't confirm) and, apart from drift, those shown only by inference. A link the code shows that a recorded rejection or a kept relationship rule leaves out is listed under relationships.ignored with why, never counted as a difference (#2821). A link the model holds is matched when a call shows it, however many test files call the element, instead of being left to check (#2774)."
   source_reference:
     provenance: manual
     locations:
@@ -20673,8 +20809,8 @@ application.applicationfunction.inferred-tests-links:
         symbol: testsRelationships
   metadata:
     created_at: 2026-12-21T19:58:23.582Z
-    updated_at: 2026-12-30T05:47:58.412Z
-    version: 2
+    updated_at: 2026-12-30T16:29:35.039Z
+    version: 3
 application.applicationfunction.init-project:
   id: ebd2d812-b3e7-49ea-8eb5-4dca39fae896
   path: application.applicationfunction.init-project
@@ -20945,6 +21081,23 @@ application.applicationfunction.installed-cli-versions:
   metadata:
     created_at: 2026-12-15T14:39:31.455Z
     updated_at: 2026-12-15T14:39:31.455Z
+    version: 1
+application.applicationfunction.instance-methods:
+  id: 0fba45b1-bdec-400d-abe1-513bccebdda4
+  path: application.applicationfunction.instance-methods
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: instanceMethods
+  description: "The production methods a test file's calls on instances reach (#2774): the class is the one the text says the value is constructed from, in the module its name is imported from or where the code graph says its constructor call lands, or the one a production factory is declared to return, and the method is that class's own. Each method comes with the files the tests import its class or factory from. A call that reaches none, or whose class or method the code graph can't tell, is left out of the answer."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/cards/instance-calls.ts
+        symbol: instanceMethods
+  metadata:
+    created_at: 2026-12-30T15:22:47.677Z
+    updated_at: 2026-12-30T15:22:47.677Z
     version: 1
 application.applicationfunction.instrument-test:
   id: 0e11f8e6-f3ba-4215-b162-ebf149fbc68a
@@ -21452,6 +21605,23 @@ application.applicationfunction.is-explained-refusal:
   metadata:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-11-24T21:42:21.516Z
+    version: 1
+application.applicationfunction.is-exported-in:
+  id: b455e6ab-cb31-4727-9b3e-21203c1f9505
+  path: application.applicationfunction.is-exported-in
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: isExportedIn
+  description: "Whether a JS/TS file's text exports a declared name, on its declaration or apart from it: what tells a symbol that was private at a range's base from one exported now."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/cards/visibility.ts
+        symbol: isExportedIn
+  metadata:
+    created_at: 2026-12-30T20:10:55.200Z
+    updated_at: 2026-12-30T20:10:55.200Z
     version: 1
 application.applicationfunction.is-extracted-file:
   id: 0d1dedf4-abb1-4775-a337-5d8753de3a2e
@@ -23512,7 +23682,7 @@ application.applicationfunction.left-out-of-range:
   type: applicationfunction
   layer_id: application
   name: leftOutOfRange
-  description: Counts the symbols a range changed that earlier decisions left out as not elements, so a run with no cards says why (#2378).
+  description: 'Counts notElementsInRange''s rows, split into rejected and unstaged, so a run with no cards says why (#2378), and counts the newly exported ones, naming up to five with their recorded reasons cut short and leaving out those decided after their file was last written; points at list: "notElementsInRange", which gives every row (#2800).'
   source_reference:
     provenance: extracted
     locations:
@@ -23520,8 +23690,8 @@ application.applicationfunction.left-out-of-range:
         symbol: leftOutOfRange
   metadata:
     created_at: 2026-12-28T20:09:17.043Z
-    updated_at: 2026-12-28T20:09:17.043Z
-    version: 1
+    updated_at: 2026-12-30T21:37:21.736Z
+    version: 2
 application.applicationfunction.left-to-the-agent:
   id: 96cb59ec-c0ad-485b-b33b-059f40b1a09a
   path: application.applicationfunction.left-to-the-agent
@@ -23538,6 +23708,40 @@ application.applicationfunction.left-to-the-agent:
   metadata:
     created_at: 2026-12-28T23:24:49.657Z
     updated_at: 2026-12-28T23:24:49.657Z
+    version: 1
+application.applicationfunction.left-undecided-sentence:
+  id: c07956c8-a4fd-4bc1-a73b-9a11f37dc8cb
+  path: application.applicationfunction.left-undecided-sentence
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: leftUndecidedSentence
+  description: "What project_status says of the symbols landed plans' records left undecided (#2695): how many, on how many files that count as drift for it, the list that names them, and how to settle one that is not an element. Empty when there are none."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/project-status.ts
+        symbol: leftUndecidedSentence
+  metadata:
+    created_at: 2026-12-31T00:20:37.457Z
+    updated_at: 2026-12-31T00:20:37.457Z
+    version: 1
+application.applicationfunction.left-undecided-text:
+  id: 3e6e178d-a818-4d3e-995d-d513d9a30790
+  path: application.applicationfunction.left-undecided-text
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: leftUndecidedText
+  description: "The CI check's text for the symbols landed plans' records left undecided (#2695): a line per file with the record, the plan and the symbols, shortened past ten files or ten symbols, and the call that settles one that is not an element. Empty when there are none."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: scripts/dr-model-check.mjs
+        symbol: leftUndecidedText
+  metadata:
+    created_at: 2026-12-31T00:20:37.457Z
+    updated_at: 2026-12-31T00:20:37.457Z
     version: 1
 application.applicationfunction.legacy-active-marker-path:
   id: ed7bcaad-5909-4144-b399-18e77f426d13
@@ -25490,7 +25694,7 @@ application.applicationfunction.measure-drift:
   type: applicationfunction
   layer_id: application
   name: measureDrift
-  description: "Drift on `head` since the model's last reconcile, measured at `ref` (where the stamp is read): the commits that changed a model-relevant file no verified, landed plan covers, and those files (#2447). The commits and files the plans cover are counted apart, files whose change only moved a version are left out and listed (versionOnly, #2624), and the recorded elements that never reached the model are listed (recordedNotInModel, #2623)."
+  description: "Drift on `head` since the model's last reconcile, measured at `ref` (where the stamp is read): the commits that changed a model-relevant file no verified, landed plan covers, and those files (#2447). The commits and files the plans cover are counted apart, with how many of the files their runs did not read (#2695), files whose change only moved a version are left out and listed (versionOnly, #2624), and the recorded elements that never reached the model (recordedNotInModel, #2623) and the symbols records left undecided (leftUndecided, #2695) are listed."
   source_reference:
     provenance: extracted
     locations:
@@ -25498,8 +25702,8 @@ application.applicationfunction.measure-drift:
         symbol: measureDrift
   metadata:
     created_at: 2026-12-14T15:36:17.942Z
-    updated_at: 2026-12-28T18:43:04.579Z
-    version: 3
+    updated_at: 2026-12-31T01:05:54.756Z
+    version: 4
 application.applicationfunction.meets-target:
   id: 412d7222-4c35-4075-9b88-3ee985271c79
   path: application.applicationfunction.meets-target
@@ -27540,6 +27744,23 @@ application.applicationfunction.named-by:
     created_at: 2026-12-03T19:22:58.804Z
     updated_at: 2026-12-03T19:22:58.804Z
     version: 1
+application.applicationfunction.named-by-extraction-lists:
+  id: 25978037-73f7-4044-a350-62961b8359dd
+  path: application.applicationfunction.named-by-extraction-lists
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: namedBy (extraction lists)
+  description: "Whether a row of an extraction list is one `files` names: a file, folder or glob of its code, or one symbol of it as file#symbol, matched by the decision's key. What files filters notElements, notElementsInRange and notFollowed by (#2473, #2922)."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-reject.ts
+        symbol: namedBy
+  metadata:
+    created_at: 2026-12-30T20:59:34.921Z
+    updated_at: 2026-12-30T20:59:34.921Z
+    version: 1
 application.applicationfunction.named-or-active-changeset:
   id: f8cbfa55-606c-4f88-9224-6214e65a0cb7
   path: application.applicationfunction.named-or-active-changeset
@@ -27683,7 +27904,7 @@ application.applicationfunction.narrow-verify-report:
   type: applicationfunction
   layer_id: application
   name: narrowVerifyReport
-  description: Narrows a verify report to the items ids or layers keep, the elements on changed files included, working the summary counts out again over them and keeping the whole plan's counts beside them in wholePlan, labelled as such (#1346). Files no element names have nothing to narrow by and stay. A report no filter narrows is returned as it is.
+  description: Narrows a verify report to the items ids or layers keep, the elements on changed files and a description-only check included, working the summary counts out again over them and keeping the whole plan's counts beside them in wholePlan, labelled as such (#1346). Files no element names have nothing to narrow by and stay. A report no filter narrows is returned as it is.
   source_reference:
     provenance: manual
     locations:
@@ -27691,8 +27912,8 @@ application.applicationfunction.narrow-verify-report:
         symbol: narrowVerifyReport
   metadata:
     created_at: 2026-11-27T17:03:25.426Z
-    updated_at: 2026-12-30T05:47:58.412Z
-    version: 2
+    updated_at: 2026-12-30T22:26:06.056Z
+    version: 3
 application.applicationfunction.narrowing-key:
   id: 81010952-3e59-4c07-a2f3-ba833a9b32fd
   path: application.applicationfunction.narrowing-key
@@ -28757,6 +28978,40 @@ application.applicationfunction.not-element-record:
     created_at: 2026-12-29T10:38:56.543Z
     updated_at: 2026-12-29T10:38:56.543Z
     version: 1
+application.applicationfunction.not-element-rules:
+  id: 193e794b-12c8-44e5-b5d8-04caad136de2
+  path: application.applicationfunction.not-element-rules
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: notElementRules
+  description: "The kept rules that say one symbol is not a model element (#2695), read from extraction-rules.yaml without a parser: `as: none` with exactly one file and one exact symbol, and when it was decided. A rule with any other condition is not one: the CI check can't evaluate it, so neither reader uses it. An undated rule, or one in another YAML form, is left out too."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/drift-rule.ts
+        symbol: notElementRules
+  metadata:
+    created_at: 2026-12-30T23:20:18.483Z
+    updated_at: 2026-12-30T23:20:18.483Z
+    version: 1
+application.applicationfunction.not-elements-in-range:
+  id: 8af6ccf2-9d00-4412-89f4-6e244089bcc9
+  path: application.applicationfunction.not-elements-in-range
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: notElementsInRange
+  description: "The symbols decided not to be elements whose code a since range changed, with the recorded reason and what changed: now exported (JS and TS only: the base declared it without exporting it, even where its own lines did not change), added or edited. The newly exported come first. It also marks the ones decided after their file was last written, which are not asked about again as newly exported. The records stand: each is something to read, not a change to make (#2800)."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-reject.ts
+        symbol: notElementsInRange
+  metadata:
+    created_at: 2026-12-30T20:10:55.200Z
+    updated_at: 2026-12-30T20:10:55.200Z
+    version: 1
 application.applicationfunction.not-elements-narrowed:
   id: ec0d1246-bd14-45eb-9166-082df60fb6fe
   path: application.applicationfunction.not-elements-narrowed
@@ -28790,6 +29045,23 @@ application.applicationfunction.not-elements-result:
   metadata:
     created_at: 2026-12-29T10:38:56.543Z
     updated_at: 2026-12-29T10:38:56.543Z
+    version: 1
+application.applicationfunction.not-followed-cases:
+  id: 7df506a8-b649-4432-afa6-7224f3764cea
+  path: application.applicationfunction.not-followed-cases
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: notFollowedCases
+  description: 'One row per test case a run read whose card names calls it could not follow, with each call and why, as list: "notFollowed" reads them after the card is decided or modelled. Something to check, never drift.'
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-reject.ts
+        symbol: notFollowedCases
+  metadata:
+    created_at: 2026-12-30T20:10:55.200Z
+    updated_at: 2026-12-30T20:10:55.200Z
     version: 1
 application.applicationfunction.not-in-base-result:
   id: fe4338b6-fbe2-405e-958f-881e55ced306
@@ -29621,6 +29893,23 @@ application.applicationfunction.overrode-none-note:
     created_at: 2026-12-29T10:38:56.543Z
     updated_at: 2026-12-29T10:38:56.543Z
     version: 1
+application.applicationfunction.own-doc-comment:
+  id: 0023dfcb-e46e-4e04-b84b-69f34d6477d8
+  path: application.applicationfunction.own-doc-comment
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: ownDocComment
+  description: "The doc comment nearest a declaration, of two stacked above it: the analyzer gives both as one text, and a card's description is read from the nearest (#2774)."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/cards/build.ts
+        symbol: ownDocComment
+  metadata:
+    created_at: 2026-12-30T15:52:45.167Z
+    updated_at: 2026-12-30T15:52:45.167Z
+    version: 1
 application.applicationfunction.owner-type-resolver:
   id: bd7df2c1-105c-4f79-863a-ccbb996c496f
   path: application.applicationfunction.owner-type-resolver
@@ -29739,6 +30028,23 @@ application.applicationfunction.page-of:
   metadata:
     created_at: 2026-11-20T17:02:56.267Z
     updated_at: 2026-11-20T17:02:56.267Z
+    version: 1
+application.applicationfunction.page-verify-report:
+  id: 77076c6c-db21-4321-9aa5-1a903f76b22a
+  path: application.applicationfunction.page-verify-report
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: pageVerifyReport
+  description: "The full verify report with every list a page through one limit and offset (the shape unchanged): elements, relationships, leads, notes and the lists under sourceReferences, extraction, extraction.asBuilt, acceptedGaps and descriptionOnly, with each list's true total (#2885)."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/changeset-verify.ts
+        symbol: pageVerifyReport
+  metadata:
+    created_at: 2026-12-30T20:20:25.867Z
+    updated_at: 2026-12-30T20:20:25.867Z
     version: 1
 application.applicationfunction.page-within-budget:
   id: 07161627-0cd3-4173-a566-8135b2a5f4bb
@@ -30821,7 +31127,7 @@ application.applicationfunction.plan-covered-files:
   type: applicationfunction
   layer_id: application
   name: planCoveredFiles
-  description: "What verified, landed plans cover (#2447, #2623), for the CI check: reads the kept as-built records and the model at a git ref, with each record's landing, what changed since and the files a limited record was limited to (#2444), and gives them to the shared coveredByRecords."
+  description: "What verified, landed plans cover (#2447, #2623), for the CI check: reads the kept as-built records, the kept rules and the model at a git ref, with each record's landing, what changed since, the files a limited record was limited to (#2444) and what became of its range's files (#2695), and gives them to the shared coveredByRecords."
   source_reference:
     provenance: manual
     locations:
@@ -30829,8 +31135,8 @@ application.applicationfunction.plan-covered-files:
         symbol: planCoveredFiles
   metadata:
     created_at: 2026-12-23T16:59:35.947Z
-    updated_at: 2026-12-29T09:56:10.532Z
-    version: 3
+    updated_at: 2026-12-31T01:05:54.756Z
+    version: 4
 application.applicationfunction.plan-covers:
   id: c7fc86cd-9d7f-4ad4-8381-03b0787ebab0
   path: application.applicationfunction.plan-covers
@@ -31156,7 +31462,7 @@ application.applicationfunction.plan-relationship-batch:
   type: applicationfunction
   layer_id: application
   name: planRelationshipBatch
-  description: Plans a batch of relationship adds; a refusal for a catalog miss or a cardinality slot also carries the spec's own explanation of the rule (explainRule) and the question of how to model the pattern.
+  description: Plans a batch of relationship adds; a refusal for a catalog miss or a cardinality slot also carries the spec's own explanation of the rule (explainRule) and the question of how to model the pattern. A refusal for a missing end names the closest elements, first those whose names hold the words the id was written from (#2774).
   source_reference:
     provenance: extracted
     locations:
@@ -31164,8 +31470,8 @@ application.applicationfunction.plan-relationship-batch:
         symbol: planRelationshipBatch
   metadata:
     created_at: 2026-11-20T15:04:44.845Z
-    updated_at: 2026-12-21T22:10:07.586Z
-    version: 2
+    updated_at: 2026-12-30T19:32:27.330Z
+    version: 3
 application.applicationfunction.plan-relationships:
   id: 5138e938-39ec-460e-9dd5-d2f3af882789
   path: application.applicationfunction.plan-relationships
@@ -31173,7 +31479,7 @@ application.applicationfunction.plan-relationships:
   type: applicationfunction
   layer_id: application
   name: planRelationships
-  description: "The relationships the edge mapping gives the mapped CBM edges between two elements, at least one of them a symbol in scope or a call in a file in scope. A symbol counts as the element whose source names it (the implementing one when several do), else as the element of the function a closure is written in, of its class or module, or of an element sourced to its whole file, never as one whose code is in another file or as another function or class that shares the file. Who makes a call is read from its line. A call through a private helper rejected as not an element counts as its modelled caller's (CALL_VIA_HELPER); what a helper too widely shared or too many steps away calls is listed in helperCallsLeftOut. An edge onto a member (field or method) of a class the caller's file never refers to, resolved by name only (WRITES, USAGE, unique_name or suffix_match calls), is a name collision: it is listed in weakCallPairs for the agent to check, not staged. So is a write marked as an assignment to a bare name, even where the file imports the class, with the reason name-matched (#2823). A call to a symbol no element names is listed in unmodelledCalls for the agent to decide, with how many of the calls only a name matched, builtins left out, and reads, writes and one- or two-letter names that only a name matched counted instead of listed. With the changed symbols of a range (seeds), or, when the analyzer names none, the symbols its changed lines say it changed (rangeSymbols), the callees no changed symbol calls or is are named in unmodelledUntouched and sort after the rest (#2726). A suggested link's evidence names each end it rolled up and to what."
+  description: "The relationships the edge mapping gives the mapped CBM edges between two elements, at least one of them a symbol in scope or a call in a file in scope. A symbol counts as the element whose source names it (the implementing one when several do), else as the element of the function a closure is written in, of its class or module, or of an element sourced to its whole file, never as one whose code is in another file or as another function or class that shares the file. Who makes a call is read from its line. A call through a private function or method with no element, rejected or undecided, counts as its modelled caller's (CALL_VIA_HELPER), also when the class of a private method is modelled, unless the helper is undecided and its card suggests an element or narrows it to some types (#2774); what a helper too widely shared or too many steps away calls is listed in helperCallsLeftOut. An element three or more test files call is a helper of the tests and gets no tests link suggested, except from a file named after it or a case whose title names it; a tests link the model holds is confirmed whenever a call shows it, also one into another package. A case that calls its own package gets no link into another suggested, and a shared helper kept for its title or a held link doesn't count as such a call (#2774). An edge onto a member (field or method) of a class the caller's file never refers to, resolved by name only (WRITES, USAGE, unique_name or suffix_match calls), is a name collision: it is listed in weakCallPairs for the agent to check, not staged. So is a write marked as an assignment to a bare name, even where the file imports the class, with the reason name-matched (#2823). A call to a symbol no element names is listed in unmodelledCalls for the agent to decide, with how many of the calls only a name matched, builtins left out, and reads, writes and one- or two-letter names that only a name matched counted instead of listed. With the changed symbols of a range (seeds), or, when the analyzer names none, the symbols its changed lines say it changed (rangeSymbols), the callees no changed symbol calls or is are named in unmodelledUntouched and sort after the rest (#2726). A suggested link's evidence names each end it rolled up and to what."
   source_reference:
     provenance: extracted
     locations:
@@ -31181,8 +31487,8 @@ application.applicationfunction.plan-relationships:
         symbol: planRelationships
   metadata:
     created_at: 2026-11-20T15:04:45.123Z
-    updated_at: 2026-12-30T14:54:04.659Z
-    version: 5
+    updated_at: 2026-12-30T16:29:35.030Z
+    version: 6
 application.applicationfunction.plan-to-proposal-document:
   id: 5ac4bdb9-aee1-4f62-b4b9-0a65a9d26708
   path: application.applicationfunction.plan-to-proposal-document
@@ -32657,6 +32963,40 @@ application.applicationfunction.purpose-of:
     created_at: 2026-11-20T15:07:43.619Z
     updated_at: 2026-11-20T15:07:43.619Z
     version: 1
+application.applicationfunction.python-code-only:
+  id: 68219ab8-07db-44cd-b44b-5fe96fcadc1b
+  path: application.applicationfunction.python-code-only
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: pythonCodeOnly
+  description: A Python file's text with comments and string contents blanked and lines kept, so neither reads as an import or a call (#2790).
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/cards/py-test-calls.ts
+        symbol: pythonCodeOnly
+  metadata:
+    created_at: 2026-12-30T20:59:34.922Z
+    updated_at: 2026-12-30T20:59:34.922Z
+    version: 1
+application.applicationfunction.python-test-calls:
+  id: 23c904b2-b63b-46f7-9df3-3ece10bee70b
+  path: application.applicationfunction.python-test-calls
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: pythonTestCalls
+  description: The calls a pytest test function or method makes through a name it or its module imports (a module alias, or a function or class imported from a module), for calls the code graph has no edge for. Read from the file's text, comments and strings blanked, and only when the import names one file of the project, under a folder imports start from, and that file declares the function or class once at its top level; a name the test binds itself or patches is not taken for the import (#2790).
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/cards/py-test-calls.ts
+        symbol: pythonTestCalls
+  metadata:
+    created_at: 2026-12-30T20:10:55.200Z
+    updated_at: 2026-12-30T20:10:55.200Z
+    version: 1
 application.applicationfunction.qset-by-id:
   id: 35db3c2d-7e20-47a7-b6c3-dec24ae4beb3
   path: application.applicationfunction.qset-by-id
@@ -32792,6 +33132,23 @@ application.applicationfunction.quoted-name:
   metadata:
     created_at: 2026-12-30T11:22:42.659Z
     updated_at: 2026-12-30T11:22:42.659Z
+    version: 1
+application.applicationfunction.quotes-text:
+  id: 4400c308-27e1-469e-8312-116a6ac4a52a
+  path: application.applicationfunction.quotes-text
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: quotesText
+  description: Whether a file has a text as a whole string literal, the evidence for a route the analyzer did not read (#2930).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-reject.ts
+        symbol: quotesText
+  metadata:
+    created_at: 2026-12-31T02:18:07.625Z
+    updated_at: 2026-12-31T02:18:07.625Z
     version: 1
 application.applicationfunction.quotes-url:
   id: 1d0b538e-f266-4fdf-b86f-5b10f88f4132
@@ -33292,7 +33649,7 @@ application.applicationfunction.read-codebase-files:
   type: applicationfunction
   layer_id: application
   name: readCodebaseFiles
-  description: The codebase's files (git's list of tracked and untracked, not ignored) and a reader for their text, for the store candidate reader.
+  description: The codebase's files (git's list of tracked and untracked, not ignored) and a reader for their text, for the store candidate reader; a full codebase_extract run also takes its JS/TS test files from the list (#2790).
   source_reference:
     provenance: manual
     locations:
@@ -33300,8 +33657,8 @@ application.applicationfunction.read-codebase-files:
         symbol: readCodebaseFiles
   metadata:
     created_at: 2026-12-03T17:29:19.819Z
-    updated_at: 2026-12-03T17:29:19.819Z
-    version: 1
+    updated_at: 2026-12-30T21:37:21.780Z
+    version: 2
 application.applicationfunction.read-composed-sketches:
   id: 1d5452b9-8494-4d04-af7b-c7649d714310
   path: application.applicationfunction.read-composed-sketches
@@ -34120,7 +34477,7 @@ application.applicationfunction.read-test-scopes:
   type: applicationfunction
   layer_id: application
   name: readTestScopes
-  description: "Reads from a test file's text what each name a test case calls means where it calls it: a helper function of the file (the one visible there), a value a call returned (a factory), an import or something else."
+  description: "Reads from a test file's text what each name a test case calls means where it calls it: a helper function of the file (the one visible there), a value a call returned (a factory), an import or something else; which class a value it calls a method on is an instance of, and the module that class or its factory is imported from, when the text says so; and the modules the file mocks. A value or method the file may replace for that case (another assignment, a stub, a spy given another behaviour) is not said (#2774)."
   source_reference:
     provenance: extracted
     locations:
@@ -34128,8 +34485,8 @@ application.applicationfunction.read-test-scopes:
         symbol: readTestScopes
   metadata:
     created_at: 2026-12-29T06:04:59.424Z
-    updated_at: 2026-12-29T06:04:59.424Z
-    version: 1
+    updated_at: 2026-12-30T16:29:35.008Z
+    version: 2
 application.applicationfunction.read-tests-links:
   id: 41ebec3f-c5f1-4724-bbae-ace48490c6be
   path: application.applicationfunction.read-tests-links
@@ -34739,6 +35096,23 @@ application.applicationfunction.recorded-extract:
     created_at: 2026-12-14T15:36:17.942Z
     updated_at: 2026-12-14T15:36:17.942Z
     version: 1
+application.applicationfunction.recorded-files:
+  id: 6e53d4c6-8f23-43e9-a03b-0fe660d7e3a5
+  path: application.applicationfunction.recorded-files
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: recordedFiles
+  description: "What a kept as-built record's extraction.json says became of the files of its range (#2695): the symbols left undecided by file, the files nothing was read from, and the commit the range starts at. Undefined when the record doesn't say (an older one, or one whose files were forgotten) or can't be read."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/drift-rule.ts
+        symbol: recordedFiles
+  metadata:
+    created_at: 2026-12-30T23:20:18.483Z
+    updated_at: 2026-12-30T23:20:18.483Z
+    version: 1
 application.applicationfunction.recorded-purpose:
   id: f2ab7557-ec3d-4614-905c-c7892a5bea3d
   path: application.applicationfunction.recorded-purpose
@@ -34772,6 +35146,23 @@ application.applicationfunction.recorded-rejections:
     created_at: 2026-12-28T18:11:01.217Z
     updated_at: 2026-12-28T21:28:19.047Z
     version: 2
+application.applicationfunction.recorded-spelling:
+  id: ab9eb106-a545-4dc8-9566-4fcbc44caa5a
+  path: application.applicationfunction.recorded-spelling
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: recordedSpelling
+  description: "Which of the spellings the landed records give one decision key is this symbol's: the same text, else the same route (#2930)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-reject.ts
+        symbol: recordedSpelling
+  metadata:
+    created_at: 2026-12-31T02:18:07.625Z
+    updated_at: 2026-12-31T02:18:07.625Z
+    version: 1
 application.applicationfunction.recorded-summary:
   id: 49f34750-ecae-45f7-928e-32cc09bb0c43
   path: application.applicationfunction.recorded-summary
@@ -36264,6 +36655,23 @@ application.applicationfunction.rename-element-id:
     created_at: 2026-12-03T15:26:14.126Z
     updated_at: 2026-12-30T04:03:40.505Z
     version: 7
+application.applicationfunction.rename-record:
+  id: 362ef851-52b6-42df-8518-1b9b72cf68b5
+  path: application.applicationfunction.rename-record
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: renameRecord
+  description: Renames a staged as-built record that has a default name to the default name of the commit or range it was last written at, numbered when another changeset has that name, and the commit in the description codebase_extract wrote with it; a name the agent gave stays (#2774).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-changeset.ts
+        symbol: renameRecord
+  metadata:
+    created_at: 2026-12-30T16:10:23.738Z
+    updated_at: 2026-12-30T16:10:23.738Z
+    version: 1
 application.applicationfunction.renamed-from-evidence:
   id: 5098371c-c0b7-4dae-b6ab-7d8929c1e709
   path: application.applicationfunction.renamed-from-evidence
@@ -37750,6 +38158,23 @@ application.applicationfunction.retire-legacy-active-marker:
     created_at: 2026-11-25T17:12:51.188Z
     updated_at: 2026-11-25T17:12:51.188Z
     version: 1
+application.applicationfunction.returned-class:
+  id: faf9ed2f-0093-4f68-987d-a12a078c5acb
+  path: application.applicationfunction.returned-class
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: returnedClass
+  description: "The class a declared return type names: `Model` for `: Promise<Model | null>`. A union of two types, an array or anything less plain names none (#2774)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/cards/instance-calls.ts
+        symbol: returnedClass
+  metadata:
+    created_at: 2026-12-30T15:58:16.585Z
+    updated_at: 2026-12-30T15:58:16.585Z
+    version: 1
 application.applicationfunction.reusable-build:
   id: 2b46dc02-2739-4baf-b79b-63b3dcd9b03b
   path: application.applicationfunction.reusable-build
@@ -38054,6 +38479,23 @@ application.applicationfunction.route-handlers-from-query:
     created_at: 2026-11-20T15:07:11.555Z
     updated_at: 2026-11-20T15:07:11.555Z
     version: 1
+application.applicationfunction.route-in-code:
+  id: 25f641ad-bc58-4ddd-a96f-cd5db02fe600
+  path: application.applicationfunction.route-in-code
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: routeInCode
+  description: "The spelling the code gives a route of a file, closest first: as named, under other parameter names, with or without a last slash, then a path named with the router prefix the file declares (#2930)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-reject.ts
+        symbol: routeInCode
+  metadata:
+    created_at: 2026-12-31T02:18:07.625Z
+    updated_at: 2026-12-31T02:18:07.625Z
+    version: 1
 application.applicationfunction.route-key:
   id: 6de90c67-74a6-4b42-955a-68208ee64527
   path: application.applicationfunction.route-key
@@ -38231,7 +38673,7 @@ application.applicationfunction.rule-name-for:
   type: applicationfunction
   layer_id: application
   name: ruleNameFor
-  description: "A name for a rule nobody named: what it decides and which symbols, short and stable."
+  description: "A name for a rule nobody named: what it decides and which symbols, short and stable. The name of a rule on one symbol of one file ends in a hash of the two, so rules kept on two branches don't share a name (#2695)."
   source_reference:
     provenance: extracted
     locations:
@@ -38239,8 +38681,8 @@ application.applicationfunction.rule-name-for:
         symbol: ruleNameFor
   metadata:
     created_at: 2026-11-24T21:42:21.516Z
-    updated_at: 2026-11-24T21:42:21.516Z
-    version: 1
+    updated_at: 2026-12-31T01:05:54.756Z
+    version: 2
 application.applicationfunction.rule-name-note:
   id: 8796c106-8cd1-49c5-bda2-6a805208853e
   path: application.applicationfunction.rule-name-note
@@ -38629,6 +39071,23 @@ application.applicationfunction.run-of:
   metadata:
     created_at: 2026-12-13T16:17:38.025Z
     updated_at: 2026-12-13T16:17:38.025Z
+    version: 1
+application.applicationfunction.run-of-range:
+  id: 6f1c89cf-20e3-4abb-9845-2e8ff72746af
+  path: application.applicationfunction.run-of-range
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: runOfRange
+  description: "The run a codebase_extract read or reject of cards that names since and no changeset is about (#2927): the latest of that range among the staged as-built runs and the cards left waiting, limited or not and whichever changeset is active; for a read, a run that left nothing too, and a record kept after its plan landed when no other fits. A run is of the range when it names the same since or starts at the same merge base; a ref that moves with HEAD counts only at the commit it was read at, and a staged reconcile takes a since inside its range. Runs of the plan in force, of the purpose named and holding the layers named come first; a run at a commit this branch does not have counts only when active or of that plan. With none, it names the runs there are and why one with the same since does not count."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-changeset.ts
+        symbol: runOfRange
+  metadata:
+    created_at: 2026-12-30T22:31:43.485Z
+    updated_at: 2026-12-30T22:31:43.485Z
     version: 1
 application.applicationfunction.run-probe:
   id: 5b01e849-5103-491e-be48-232bc61ac400
@@ -39084,6 +39543,23 @@ application.applicationfunction.same-route:
     created_at: 2026-12-21T17:29:05.820Z
     updated_at: 2026-12-21T17:29:05.820Z
     version: 1
+application.applicationfunction.same-route-symbol:
+  id: 42abdeef-8031-4d37-82bc-293718ce74f4
+  path: application.applicationfunction.same-route-symbol
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: sameRouteSymbol
+  description: "Whether two symbols are one route: the same method and path, a parameter spelled `{id}` or `:id` in either (#2930). A trailing slash counts, so `/items` and `/items/` are two routes. A `:` inside a segment (`files:batch`) is part of the path, so two such routes stay apart."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/code-matcher.ts
+        symbol: sameRouteSymbol
+  metadata:
+    created_at: 2026-12-31T01:54:49.811Z
+    updated_at: 2026-12-31T01:54:49.811Z
+    version: 1
 application.applicationfunction.same-word:
   id: 7bef861e-55f7-4176-92ec-c22b20efcf6c
   path: application.applicationfunction.same-word
@@ -39159,7 +39635,7 @@ application.applicationfunction.save-project-rule:
   type: applicationfunction
   layer_id: application
   name: saveProjectRule
-  description: "Writes a kept rule to documentation-robotics/extraction-rules.yaml with its reason, when it was decided and in which changeset, in place of the one of the same name. A rule the file already holds under another name is not written twice: the answer names the one that holds it, and the rule being replaced goes either way. Rules the same call goes on to replace don't count as holding it (#2660)."
+  description: "Writes a kept rule to documentation-robotics/extraction-rules.yaml with its reason, when it was decided and in which changeset, in place of the one of the same name. A rule the file already holds under another name is not written twice: the answer names the one that holds it, and the rule being replaced goes either way. The answer also says when the replaced rule decided something else (undecides), so staged records can be made unknown. A none rule on one symbol that is kept again takes the new reason and date, which drift compares with the record's (#2695). Rules the same call goes on to replace don't count as holding it (#2660)."
   source_reference:
     provenance: extracted
     locations:
@@ -39167,8 +39643,8 @@ application.applicationfunction.save-project-rule:
         symbol: saveProjectRule
   metadata:
     created_at: 2026-11-20T16:56:25.765Z
-    updated_at: 2026-12-28T21:28:19.046Z
-    version: 2
+    updated_at: 2026-12-31T01:05:54.756Z
+    version: 3
 application.applicationfunction.save-run:
   id: b07d5e42-740e-40bf-8ae9-8c527aced962
   path: application.applicationfunction.save-run
@@ -39684,7 +40160,7 @@ application.applicationfunction.separate-tests:
   type: applicationfunction
   layer_id: application
   name: separateTests
-  description: "The other live tests a test case sketch already stands for, when a card would add its test to it: those its locations name, each case of a describe block it names included. None for a parameterized test, which is one symbol. A location whose test is gone stands for nothing (#2417)."
+  description: "The other live tests a test case sketch already stands for, when a card would add its test to it: those its locations name, each case of a describe block it names included. None for a parameterized test, which is one symbol. A location whose test is gone stands for nothing (#2417). A sketch that stands for another test is also not offered beside a card as one more location of it (#2774)."
   source_reference:
     provenance: manual
     locations:
@@ -39692,8 +40168,8 @@ application.applicationfunction.separate-tests:
         symbol: separateTests
   metadata:
     created_at: 2026-12-28T19:24:42.462Z
-    updated_at: 2026-12-28T19:24:42.462Z
-    version: 1
+    updated_at: 2026-12-30T19:32:27.330Z
+    version: 2
 application.applicationfunction.separates-from-rest:
   id: 867dd8f7-28aa-4be0-9baf-29d10a0901aa
   path: application.applicationfunction.separates-from-rest
@@ -40257,6 +40733,23 @@ application.applicationfunction.settle-stale-locations:
     created_at: 2026-12-28T15:02:53.657Z
     updated_at: 2026-12-30T07:52:08.633Z
     version: 2
+application.applicationfunction.settle-undecided:
+  id: 60a84de2-46a1-444d-9292-1f869fc89a33
+  path: application.applicationfunction.settle-undecided
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: settleUndecided
+  description: Takes symbols just rejected out of the undecided ones in a changeset's extraction.json (#2695), so a decision made without another run is in the record.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/extraction-summary.ts
+        symbol: settleUndecided
+  metadata:
+    created_at: 2026-12-30T23:20:18.483Z
+    updated_at: 2026-12-30T23:20:18.483Z
+    version: 1
 application.applicationfunction.settled-within:
   id: 8c906455-dbda-4d79-b444-b78fee983c65
   path: application.applicationfunction.settled-within
@@ -44730,7 +45223,7 @@ application.applicationfunction.suggest-tests:
   type: applicationfunction
   layer_id: application
   name: suggestTests
-  description: "From the sketches, the elements and the parsed test files: the tests links each case's imports lead to, and the cluster each sketch belongs to (the element its case exercises, else its suite's, else the suite or file). Elements called from many test files are helpers, no case's subject."
+  description: "From the sketches, the elements and the parsed test files: the tests links each case's imports lead to, and the cluster each sketch belongs to (the element its case exercises, else its suite's, else the suite or file). Elements called from many test files are helpers, no case's subject, except of a case whose file is named after the element or whose title names it (#2774)."
   source_reference:
     provenance: extracted
     locations:
@@ -44738,8 +45231,8 @@ application.applicationfunction.suggest-tests:
         symbol: suggestTests
   metadata:
     created_at: 2026-12-03T19:45:48.472Z
-    updated_at: 2026-12-03T19:45:48.472Z
-    version: 1
+    updated_at: 2026-12-30T16:29:35.039Z
+    version: 2
 application.applicationfunction.suggested-link-conflicts:
   id: ec910834-41dc-4b3d-9424-bc72c3f19698
   path: application.applicationfunction.suggested-link-conflicts
@@ -44899,7 +45392,7 @@ application.applicationfunction.summarize:
   type: applicationfunction
   layer_id: application
   name: summarize
-  description: "The summary of a stored extraction record: its staged elements without full attributes, the updates, and what extraction left to check; no cards."
+  description: "The summary of a stored extraction record: its staged elements without full attributes, the updates, what extraction left to check and, for a since run, what became of its range's files (#2695); no cards."
   source_reference:
     provenance: manual
     locations:
@@ -44907,8 +45400,8 @@ application.applicationfunction.summarize:
         symbol: summarize
   metadata:
     created_at: 2026-12-03T19:31:37.684Z
-    updated_at: 2026-12-03T19:31:37.684Z
-    version: 1
+    updated_at: 2026-12-31T01:05:54.756Z
+    version: 2
 application.applicationfunction.summarize-change:
   id: e8c26f9d-5c1a-4899-8ad7-293396496a7f
   path: application.applicationfunction.summarize-change
@@ -45248,6 +45741,23 @@ application.applicationfunction.symbol-spellings:
     created_at: 2026-11-20T15:06:35.166Z
     updated_at: 2026-11-20T15:06:35.166Z
     version: 1
+application.applicationfunction.symbols-left-undecided:
+  id: 1bc4aa5b-1407-4cf9-b460-930fdadab9fd
+  path: application.applicationfunction.symbols-left-undecided
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: symbolsLeftUndecided
+  description: "The symbols landed plans' as-built records left undecided that nothing settled since (#2695): not an element's in the model, not one the record adds, not judged by a kept rule since, and still in the code when the file changed after the read. An element's route, and a route a kept rule names, are known under any spelling of their parameters (#2930). A test's title or a route that isn't found in the text stays listed."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/drift-rule.ts
+        symbol: symbolsLeftUndecided
+  metadata:
+    created_at: 2026-12-30T23:29:30.057Z
+    updated_at: 2026-12-31T03:56:01.880Z
+    version: 2
 application.applicationfunction.symbols-named:
   id: 2c7e6644-b785-4b76-887c-246b2178dffd
   path: application.applicationfunction.symbols-named
@@ -45265,6 +45775,23 @@ application.applicationfunction.symbols-named:
     created_at: 2026-12-26T14:33:21.074Z
     updated_at: 2026-12-26T14:33:21.074Z
     version: 1
+application.applicationfunction.symbols-of-landed-records:
+  id: 0d98ee7b-962f-4410-9541-9a96055f8add
+  path: application.applicationfunction.symbols-of-landed-records
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: symbolsOfLandedRecords
+  description: "The symbols the landed as-built records add or left undecided (#2695), each under its decision key with the spellings the records give it: what drift can list, so what a kept reject may write a rule for when the code is gone, in the record's own spelling."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-records.ts
+        symbol: symbolsOfLandedRecords
+  metadata:
+    created_at: 2026-12-30T23:29:30.057Z
+    updated_at: 2026-12-31T03:56:01.877Z
+    version: 2
 application.applicationfunction.symlink-on-path:
   id: 531264f8-f91d-40c3-94fc-78102a5fb661
   path: application.applicationfunction.symlink-on-path
@@ -45516,6 +46043,23 @@ application.applicationfunction.test-file-text:
   metadata:
     created_at: 2026-12-29T10:38:56.543Z
     updated_at: 2026-12-29T10:38:56.543Z
+    version: 1
+application.applicationfunction.test-files-calling:
+  id: 247d10dc-b8de-4f60-8d58-23f615c1c3d2
+  path: application.applicationfunction.test-files-calling
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: testFilesCalling
+  description: How many of the project's test files call a method of that name, of those that import its class's file, or that import, from the index or factory file the run's own tests get the class by, a name those tests import there. A run reads the test files of its scope only, and a method the whole suite sets up with is not what one test file is about (#2774).
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/cards/instance-calls.ts
+        symbol: testFilesCalling
+  metadata:
+    created_at: 2026-12-30T15:52:45.167Z
+    updated_at: 2026-12-30T15:52:45.167Z
     version: 1
 application.applicationfunction.test-names-in:
   id: d259a46e-65c8-4003-a4ce-b3a178b19850
@@ -46140,6 +46684,23 @@ application.applicationfunction.tier1status:
   metadata:
     created_at: 2026-11-20T15:04:09.981Z
     updated_at: 2026-11-20T15:04:09.981Z
+    version: 1
+application.applicationfunction.title-names:
+  id: 9e583579-cdce-40a2-a90c-5b4a912b0fca
+  path: application.applicationfunction.title-names
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: titleNames
+  description: "Whether a test case's title path names a function: its words in a row, with the class's before them for a method of one word (`Storage.load`), also as the tool a handler serves (`changeset_brief` for `changesetBriefHandler`, `codebase_verify` for `createCodebaseVerifyHandler`). A `create` that is not a handler's stays part of the name, and one word alone is too little to say so (#2774)."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/link-ends.ts
+        symbol: titleNames
+  metadata:
+    created_at: 2026-12-30T15:22:47.679Z
+    updated_at: 2026-12-30T15:22:47.679Z
     version: 1
 application.applicationfunction.title-still-quoted:
   id: 744c5389-4cd7-40e6-8819-4a20574083cf
@@ -46895,6 +47456,23 @@ application.applicationfunction.unnamed-checkout-refusal:
     created_at: 2026-12-28T16:23:56.400Z
     updated_at: 2026-12-28T21:42:36.767Z
     version: 2
+application.applicationfunction.unnamed-route:
+  id: a71f0b1d-c253-4cb1-afd6-b423f105b4f0
+  path: application.applicationfunction.unnamed-route
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: unnamedRoute
+  description: A `METHOD /path` symbol with its parameters unnamed, null for any other symbol; :name counts as a parameter only when no letter, digit, _ or } precedes it, so /files:batch and /files:copy stay apart. A trailing slash stays (#2930).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/drift-rule.ts
+        symbol: unnamedRoute
+  metadata:
+    created_at: 2026-12-31T02:18:07.625Z
+    updated_at: 2026-12-31T02:18:07.625Z
+    version: 1
 application.applicationfunction.unpack-run:
   id: 38137a30-ec2f-43eb-86a7-379a5e6e0030
   path: application.applicationfunction.unpack-run
@@ -47769,7 +48347,7 @@ application.applicationfunction.verified-plan-coverage:
   type: applicationfunction
   layer_id: application
   name: verifiedPlanCoverage
-  description: "What verified, landed plans cover (#2025, #2447, #2623), for project_status: reads the kept as-built records from the project's changesets with each one's landing, what changed since and the files a limited record was limited to (#2444), and gives them, with the model index, to the shared coveredByRecords."
+  description: "What verified, landed plans cover (#2025, #2447, #2623), for project_status: reads the kept as-built records from the project's changesets with each one's landing, what changed since, the files a limited record was limited to (#2444) and what became of its range's files (#2695), and the kept rules, and gives them, with the model index, to the shared coveredByRecords."
   source_reference:
     provenance: manual
     locations:
@@ -47777,8 +48355,8 @@ application.applicationfunction.verified-plan-coverage:
         symbol: verifiedPlanCoverage
   metadata:
     created_at: 2026-12-21T15:04:32.445Z
-    updated_at: 2026-12-29T09:56:10.532Z
-    version: 4
+    updated_at: 2026-12-31T01:05:54.756Z
+    version: 5
 application.applicationfunction.verified-with:
   id: da1cc465-2aba-43c5-a395-8cc3b09e8b90
   path: application.applicationfunction.verified-with
@@ -48749,6 +49327,23 @@ application.applicationfunction.warning-kind:
     created_at: 2026-11-20T16:31:17.296Z
     updated_at: 2026-11-20T16:31:17.296Z
     version: 1
+application.applicationfunction.was-tip-of-branch:
+  id: 6c6239ec-ab82-44f9-8733-18feb04505ca
+  path: application.applicationfunction.was-tip-of-branch
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: wasTipOfBranch
+  description: Whether a commit was once the tip of the checked-out branch (its reflog), so a record read before a rebase or an amend is told from another branch's.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-incremental.ts
+        symbol: wasTipOfBranch
+  metadata:
+    created_at: 2026-12-30T15:35:50.967Z
+    updated_at: 2026-12-30T15:35:50.967Z
+    version: 1
 application.applicationfunction.watch-central-idle:
   id: 229fa463-51a0-4b59-8e29-810b33e2ee1a
   path: application.applicationfunction.watch-central-idle
@@ -49231,7 +49826,7 @@ application.applicationfunction.with-preview-before-read:
   type: applicationfunction
   layer_id: application
   name: withPreviewBeforeRead
-  description: "Wraps the codebase_extract run handler for a preview call that reads (view, page or list): when it names since, changeset, layers, files or forAdded it previews with those arguments first and then reads that preview; a read naming none of them reads the last preview (#2826). Nothing decides whether a saved preview matches the arguments. The recorded-decision lists and calls that decide, accept or reject go to the handler as they are. Nothing is staged."
+  description: "Wraps the codebase_extract run handler for a preview call that reads (view, page or list): when it names since, changeset, layers, files or forAdded it previews with those arguments first and then reads that preview; a read naming none of them reads the last preview (#2826). files beside a list it filters is the list's filter and no argument of the preview (#2922). Nothing decides whether a saved preview matches the arguments. A reject beside the read is put to the cards of that preview (#2927). The recorded-decision lists and calls that decide or accept go to the handler as they are. Nothing is staged."
   source_reference:
     provenance: manual
     locations:
@@ -49239,8 +49834,8 @@ application.applicationfunction.with-preview-before-read:
         symbol: withPreviewBeforeRead
   metadata:
     created_at: 2026-12-29T21:33:52.179Z
-    updated_at: 2026-12-29T21:33:52.179Z
-    version: 1
+    updated_at: 2026-12-30T22:59:06.879Z
+    version: 3
 application.applicationfunction.with-preview-turns:
   id: 83e33053-cb30-42ed-b20b-be493ec86943
   path: application.applicationfunction.with-preview-turns
@@ -49275,6 +49870,23 @@ application.applicationfunction.with-project-write-lock:
     created_at: 2026-11-20T15:07:06.100Z
     updated_at: 2026-12-30T11:19:54.738Z
     version: 2
+application.applicationfunction.with-record-named-for-its-range:
+  id: 514a6e9a-9253-4525-a043-65a08678ed56
+  path: application.applicationfunction.with-record-named-for-its-range
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: withRecordNamedForItsRange
+  description: "Wraps the codebase_extract run handler: after a call that wrote an as-built record, renames a default name for what it was read at, rewrites the answer's pointers, keeps the former name and says changeset.renamedFrom; a call naming a former name reaches the record. A rename that fails leaves the name and the run's answer (#2774)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract.ts
+        symbol: withRecordNamedForItsRange
+  metadata:
+    created_at: 2026-12-30T18:10:53.951Z
+    updated_at: 2026-12-30T18:10:53.951Z
+    version: 1
 application.applicationfunction.with-registry-lock:
   id: bb0bbf37-e6a7-46df-a9a4-1a3b4d4b5f85
   path: application.applicationfunction.with-registry-lock
@@ -49825,7 +50437,7 @@ application.applicationfunction.write-extraction-summary:
   type: applicationfunction
   layer_id: application
   name: writeExtractionSummary
-  description: Write the summary into the changeset's own folder (extraction.json), so it is committed with the changeset; nothing for a changeset with no folder.
+  description: Write the summary into the changeset's own folder (extraction.json), so it is committed with the changeset; nothing for a changeset with no folder. Only a run's own write works out what became of the range's files; any other write keeps what the summary says of them, and a run of part of the range leaves unknown what was unknown. A symbol still to decide that got no card, such as one an element made by hand names, is written as undecided too (#2695).
   source_reference:
     provenance: manual
     locations:
@@ -49833,8 +50445,8 @@ application.applicationfunction.write-extraction-summary:
         symbol: writeExtractionSummary
   metadata:
     created_at: 2026-12-03T19:31:37.684Z
-    updated_at: 2026-12-03T19:31:37.684Z
-    version: 1
+    updated_at: 2026-12-31T01:05:54.756Z
+    version: 2
 application.applicationfunction.write-file:
   id: 0c76c0d2-fc1f-4e34-b924-84193bcefa00
   path: application.applicationfunction.write-file

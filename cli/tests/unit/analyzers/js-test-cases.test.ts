@@ -443,6 +443,119 @@ describe("collectJsTestCases", () => {
   });
 });
 
+describe("an instance's method called in a test (#2774)", () => {
+  const FILE = "tests/storage.test.ts";
+  const T = `${P}.tests.storage.test`;
+  const CORE = "src/core/storage.ts";
+  const OTHER = "src/other/storage.ts";
+  const method = (cls: string, name: string, file: string): Row => [`${P}.${file.replace(/\.ts$/, "").replaceAll("/", ".")}.${cls}.${name}`, name, file, `${P}.${file.replace(/\.ts$/, "").replaceAll("/", ".")}.${cls}`];
+  const METHODS = [method("Storage", "load", CORE), method("Storage", "save", CORE), method("Storage", "load", OTHER), method("Storage", "wipe", OTHER)];
+
+  /** The methods each case links, by title. `users` are other test files that import Storage's file. */
+  async function linked(source: string, users: Record<string, string> = {}, returns = ": Promise<Storage | null>", world: { calls?: Row[]; imports?: Row[] } = {}) {
+    const root = mkdtempSync(join(tmpdir(), "dr-instance-"));
+    mkdirSync(join(root, "tests"), { recursive: true });
+    const files: Record<string, string> = { [FILE]: source, ...users };
+    for (const [f, text] of Object.entries(files)) writeFileSync(join(root, f), text);
+    const queries: string[] = [];
+    const graph: CardGraph = {
+      project: P,
+      async search() {
+        return [];
+      },
+      async rows(cypher): Promise<Row[]> {
+        queries.push(cypher);
+        if (cypher.startsWith("MATCH (m:Module) RETURN")) return Object.keys(files).map((f) => [f, `${P}.${f.replace(/\.ts$/, "").replaceAll("/", ".")}`, "true"]);
+        if (cypher.startsWith("MATCH (a)-[r:CALLS]->(b) WHERE a.file_path IN")) return world.calls ?? [[T, "Module", FILE, `${P}.src.core.open.openStorage`, "Function", "openStorage", "src/core/open.ts", "openStorage", 1, "import_map"]];
+        if (cypher.startsWith("MATCH (a)-[r:IMPORTS]->(b) WHERE a.file_path IN")) return world.imports?.filter(([from]) => from === FILE) ?? [[FILE, CORE], [FILE, "src/core/open.ts"]];
+        if (cypher.startsWith("MATCH (m:Method)")) return METHODS;
+        if (cypher.includes("f.return_type")) return [[`${P}.src.core.open.openStorage`, returns]];
+        if (cypher.includes("WHERE a.file_path IN")) return [["src/core/open.ts", CORE]];
+        if (cypher.includes("WHERE b.file_path IN") && world.imports) return world.imports.filter(([, to]) => cypher.includes(`'${to}'`));
+        if (cypher.includes("WHERE b.file_path IN")) return Object.keys(files).map((f) => [f, CORE]);
+        return [];
+      },
+      async snippet() {
+        return null;
+      },
+    };
+    const tc = await collectJsTestCases(graph, (qn) => qn, { sourceRoot: root, edgeTypes: new Set(["CALLS"]), files: new Set([FILE]) });
+    const calls: Record<string, string[]> = {};
+    for (const e of tc.edges) if (e.to.qualifiedName.includes(".Storage.")) (calls[e.from.name] ??= []).push(e.to.qualifiedName.slice(P.length + 1));
+    return { calls, testFiles: tc.methodTestFiles, queries };
+  }
+  const IMPORTS = 'import { Storage } from "../src/core/storage.js";\nimport { openStorage } from "../src/core/open.js";\n';
+  const LOAD = "src.core.storage.Storage.load";
+
+  it("links the method of a class the test constructs, also through a hook or a helper of the file", async () => {
+    const { calls } = await linked(
+      `${IMPORTS}let s: Storage;\nbeforeEach(() => { s = new Storage(); });\nfunction make() { return new Storage(); }\nasync function saved(x: Storage) { const own = new Storage(); await own.save(); }\n` +
+        'it("here", () => { const own = new Storage(); own.load(); });\nit("hook", async () => { await s.load(); });\nit("maker", () => { make().load(); });\nit("helper", async () => { await saved(s); });\nit("two", () => { s.load(); s.save(); });\n'
+    );
+    expect(calls).toEqual({ here: [LOAD], hook: [LOAD], maker: [LOAD], helper: ["src.core.storage.Storage.save"], two: [LOAD, "src.core.storage.Storage.save"] });
+  });
+
+  it("links the method of what a production factory is declared to return", async () => {
+    const body = `${IMPORTS}it("made", async () => { const s = await openStorage(); await s!.load(); });\n`;
+    expect((await linked(body)).calls).toEqual({ made: [LOAD] });
+    expect((await linked(body, {}, ": Promise<Storage | Cache>")).calls).toEqual({});
+    expect((await linked(body, {}, ": Storage[]")).calls).toEqual({});
+  });
+
+  it("links nothing for a stand-in, a parameter or a class of another module", async () => {
+    const { calls } = await linked(
+      `${IMPORTS}import { Remote } from "remote-kit";\nclass Fake extends Storage {}\nfunction use(s: any) { s.load(); }\n` +
+        'it("stand-in", () => { new Fake().load(); });\nit("object", () => { const s = { load() {} }; s.load(); });\nit("parameter", () => { use(new Fake()); });\nit("package", () => { new Remote().load(); });\n' +
+        'it("either", () => { const s = flag ? new Storage() : other; s.load(); });\nit("shadowed", () => { const Storage = Fake; new Storage().load(); });\nit("elsewhere", () => { new Storage().wipe(); });\n'
+    );
+    expect(calls).toEqual({});
+  });
+
+  it("reads the class from the module its name is imported by, not from another the file imports", async () => {
+    const constructed = (cls: string, file: string): Row => [T, "Module", FILE, `${P}.${file.replace(/\.ts$/, "").replaceAll("/", ".")}.${cls}`, "Class", cls, file, "Storage", 1, "import_map"];
+    const both = { imports: [[FILE, CORE], [FILE, OTHER]] as Row[], calls: [constructed("Storage", OTHER)] };
+    const other = 'import { Storage } from "../src/other/storage.js";\nimport { helper } from "../src/core/storage.js";\n';
+    // `save` is inherited there: whose it is, is not said.
+    expect((await linked(`${other}it("a", () => { const s = new Storage(); s.load(); s.save(); });\n`, {}, undefined, both)).calls).toEqual({ a: ["src.other.storage.Storage.load"] });
+    const stub = 'import Storage from "./memory-storage.js";\nimport { Storage as Real } from "../src/core/storage.js";\n';
+    expect((await linked(`${stub}it("a", () => { new Storage().load(); });\n`, {}, undefined, { imports: [[FILE, CORE], [FILE, "tests/memory-storage.ts"]], calls: [] })).calls).toEqual({});
+    const index = 'import { Storage } from "../src/index.js";\nit("a", () => { new Storage().load(); });\n';
+    const users = Object.fromEntries(["b", "c", "d"].map((f) => [`tests/${f}.test.ts`, index]));
+    const imports = [FILE, ...Object.keys(users)].map((f): Row => [f, "src/index.ts"]);
+    const { calls, testFiles } = await linked(index, users, undefined, { imports, calls: [constructed("Storage", CORE)] });
+    expect(calls).toEqual({ a: [LOAD] });
+    expect(testFiles.get(`${P}.${LOAD}`)).toBe(4);
+    // One that takes another class from the same index file calls another `load`.
+    const config = Object.fromEntries(Object.keys(users).map((f) => [f, index.replaceAll("Storage", "Config")]));
+    expect((await linked(index, config, undefined, { imports, calls: [constructed("Storage", CORE)] })).testFiles.get(`${P}.${LOAD}`)).toBe(1);
+  });
+
+  it("counts the files that call a factory by its own name, when the run's test renames it", async () => {
+    const user = 'import { openStorage } from "../src/core/open.js";\nit("a", async () => { (await openStorage()).load(); });\n';
+    const users = Object.fromEntries(["b", "c", "d"].map((f) => [`tests/${f}.test.ts`, user]));
+    const imports = [FILE, ...Object.keys(users)].map((f): Row => [f, "src/core/open.ts"]);
+    const calls: Row[] = [[T, "Module", FILE, `${P}.src.core.open.openStorage`, "Function", "openStorage", "src/core/open.ts", "open", 1, "import_map"]];
+    const { testFiles } = await linked('import { openStorage as open } from "../src/core/open.js";\nit("a", async () => { (await open()).load(); });\n', users, undefined, { imports, calls });
+    expect(testFiles.get(`${P}.${LOAD}`)).toBe(4);
+  });
+
+  it("links nothing for a class of a module the file mocks", async () => {
+    const call = 'it("a", () => { new Storage().load(); });\n';
+    for (const mock of ['vi.mock("../src/core/storage.js")', 'jest.mock("../src/core/storage")', 'vi.mock(import("../src/core/storage.js"))']) expect((await linked(`${mock};\n${IMPORTS}${call}`)).calls).toEqual({});
+    // A package is not the project's file of that name.
+    expect((await linked(`vi.mock("storage");\n${IMPORTS}${call}`)).calls).toEqual({ a: [LOAD] });
+    expect((await linked(`vi.mock("../src/core/open.js");\n${IMPORTS}${call}`)).calls).toEqual({ a: [LOAD] });
+  });
+
+  it("counts the project's test files that call the method, and asks nothing of the graph for a file that calls none", async () => {
+    const user = 'import { Storage } from "../src/core/storage.js";\nit("x", () => { new Storage().load(); });\n';
+    const { testFiles } = await linked(`${IMPORTS}it("a", () => { new Storage().load(); });\n`, { "tests/b.test.ts": user, "tests/c.test.ts": user.replace("load", "save") });
+    expect([...testFiles]).toEqual([[`${P}.${LOAD}`, 2]]);
+    const { queries } = await linked(`${IMPORTS}it("a", () => { openStorage(); });\n`);
+    expect(queries.some((q) => q.startsWith("MATCH (m:Method)"))).toBe(false);
+  });
+});
+
 describe("testCaseLinesIn (#2607)", () => {
   it("gives each case's lines under its title path, cases only, for the test files asked for", async () => {
     const { graph } = fixtureGraph();
@@ -886,5 +999,32 @@ describe("test cases through extraction and the plan", () => {
     // A CBM symbol in the same place goes by the seeds.
     const method = needsAttributesCard(testCase("Method", "proj.src.other", [10, 14]), ["bad"], hunks, seeds);
     expect(method.changedInRange).toBeUndefined();
+  });
+});
+
+describe("helpers deeper than a case is followed (#2789)", () => {
+  it("says so on the case, rather than leave the calls out in silence", async () => {
+    const root = mkdtempSync(join(tmpdir(), "dr-deep-"));
+    const file = "deep.test.ts";
+    const helpers = [1, 2, 3, 4, 5, 6];
+    writeFileSync(join(root, file), `${helpers.map((n) => `function h${n}() { ${n < 6 ? `h${n + 1}` : "work"}(); }`).join("\n")}\nit("goes deep", () => { h1(); });\nit("calls the deep one too", () => { h1(); h5(); });\n`);
+    const qn = (name: string) => `${P}.deep.test.${name}`;
+    const graph: CardGraph = {
+      project: P,
+      search: async () => [],
+      snippet: async () => null,
+      rows: async (cypher) => {
+        if (cypher.startsWith("MATCH (m:Module)")) return [[file, `${P}.deep.test`, true]];
+        if (!cypher.startsWith("MATCH (a)-[r:CALLS]->(b) WHERE")) return [];
+        const call = (from: string, to: string, toFile: string, line: number) => [qn(from), "Function", file, qn(to), "Function", to, toFile, to, line, ""];
+        const own = (name: string, line: number) => [`${P}.deep.test`, "Module", file, qn(name), "Function", name, file, name, line, ""];
+        return [own("h1", 7), own("h5", 8), ...helpers.slice(0, -1).map((n) => call(`h${n}`, `h${n + 1}`, file, n)), call("h6", "work", "src/work.ts", 6)];
+      },
+    };
+    const read = await collectJsTestCases(graph, (q) => q, { sourceRoot: root, edgeTypes: new Set(["CALLS"]) });
+    const card = read.symbols.find((s) => s.card.name === "goes deep")!.card;
+    expect(card.notFollowed).toEqual([{ call: "h5", reason: expect.stringContaining("more than 4 helpers deep") }]);
+    // A helper the case also calls nearer is followed from there, so nothing is said of it.
+    expect(read.symbols.find((s) => s.card.name === "calls the deep one too")!.card.notFollowed).toBeUndefined();
   });
 });

@@ -19,6 +19,7 @@
  * Tier 0, the node mapping, route recognition and Tier 1 only suggest (#1492): a card carries their
  * suggestion, and a rule or a decide item is the agent's decision about it.
  */
+import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
 import { mkdir, readFile } from "node:fs/promises";
 import path from "node:path";
@@ -27,6 +28,8 @@ import { parse as parseYAML } from "yaml";
 import { stringifyDrYaml } from "../core/dr-yaml.js";
 import { isValidLayer } from "../generated/layer-registry.js";
 import { isValidNodeType } from "../generated/node-types.js";
+import { sameRouteSymbol } from "../core/code-matcher.js";
+import { exactSymbol } from "../core/drift-rule.js";
 import { RELATIONSHIPS_BY_PREDICATE } from "../generated/relationship-index.js";
 import { CLIError, ErrorCategory } from "../utils/errors.js";
 import { writeFile } from "../utils/file-io.js";
@@ -300,6 +303,8 @@ export function compileRule(raw: unknown, position?: number): CompiledRule {
     }
     const nameRe = w.name !== undefined ? regex(name, "name", w.name as string) : null;
     const symbolRe = w.symbol !== undefined ? regex(name, "symbol", w.symbol as string) : null;
+    // A rule on one route holds however the code spells its parameters (#2930).
+    const oneRoute = w.symbol !== undefined ? exactSymbol(w.symbol as string) : undefined;
     const declarationRe = w.declaration !== undefined ? regex(name, "declaration", w.declaration as string) : null;
     const suggestedByRe = w.suggestedBy !== undefined ? regex(name, "suggestedBy", w.suggestedBy as string) : null;
     const fileMatchers = files?.map(filesMatcher);
@@ -325,7 +330,7 @@ export function compileRule(raw: unknown, position?: number): CompiledRule {
       if (visibility && !visibilityMatches(visibility, s)) return false;
       if (nested !== undefined && !!s.nested !== nested) return false;
       if (nameRe && !nameRe.test(s.name)) return false;
-      if (symbolRe && !symbolRe.test(s.symbol ?? s.name)) return false;
+      if (symbolRe && !symbolRe.test(s.symbol ?? s.name) && !(oneRoute && s.label === "Route" && sameRouteSymbol(oneRoute, s.symbol ?? s.name))) return false;
       if (declarationRe && !(s.declaration && declarationRe.test(s.declaration))) return false;
       if (ownerType && !(s.ownerType && ownerType.includes(s.ownerType))) return false;
       if (suggestedByRe && !(s.suggestion && suggestedByRe.test(s.suggestion.rule))) return false;
@@ -354,15 +359,25 @@ export function compileRule(raw: unknown, position?: number): CompiledRule {
   return { rule, decision, matches, matchesRelationship };
 }
 
-/** Compile a list of rules; a duplicate name or a malformed rule throws, naming it. */
+/** Compile a list of rules; a name with two different decisions or a malformed rule throws, naming it. */
 export function compileRules(raw: unknown[]): CompiledRule[] {
   const out: CompiledRule[] = [];
-  const seen = new Set<string>();
+  const seen = new Map<string, number>();
   raw.forEach((r, i) => {
     const compiled = compileRule(r, i);
-    if (seen.has(compiled.rule.name)) throw new Error(`rule '${compiled.rule.name}' is in the file twice: rule names are unique`);
-    seen.add(compiled.rule.name);
-    out.push(compiled);
+    const { name, decided } = compiled.rule;
+    const at = seen.get(name);
+    if (at === undefined) {
+      seen.set(name, out.length);
+      out.push(compiled);
+      return;
+    }
+    // The same decision kept on two branches, both kept in the merge (#2695): one rule, as it was decided last.
+    const first = out[at].rule;
+    if (ruleDecides(first) !== ruleDecides(compiled.rule)) {
+      throw new Error(`rule '${name}' is in the file twice, and the two decide differently: rule names are unique, so rename one or remove the one that is wrong`);
+    }
+    if ((decided?.at ?? "") > (first.decided?.at ?? "")) out[at] = compiled;
   });
   return out;
 }
@@ -424,14 +439,15 @@ function ruleDecides(rule: ProjectRule): string {
  * Add a rule to the project's file, or replace the one of the same name. Returns whether it
  * replaced one. The rule is compiled first, so a malformed one is never written. A rule the file
  * already holds under another name (the same where or relationship, as, attributes and
- * attributes) is not written again: `duplicateOf` names the one that holds it.
+ * attributes) is not written again: `duplicateOf` names the one that holds it. `undecides`: the rule it replaced decided
+ * other symbols, or decided them otherwise, so they may be undecided now.
  */
 export async function saveProjectRule(
   projectRoot: string,
   rule: ProjectRule,
   /** Rules the same call goes on to replace: what they say now is no reason not to write this one. */
   replacedNext: ReadonlySet<string> = new Set()
-): Promise<{ replaced: boolean; file: string; duplicateOf?: string }> {
+): Promise<{ replaced: boolean; undecides?: true; file: string; duplicateOf?: string }> {
   compileRule(rule);
   if (rule.as === "suggestion") {
     throw new Error(`rule '${rule.name}': as: suggestion is not kept. A suggestion changes with the code and the rules behind it, so a kept rule names the type you decided (as: layer.type, or none)`);
@@ -439,14 +455,25 @@ export async function saveProjectRule(
   const existing = (await loadProjectRules(projectRoot)).map((c) => c.rule);
   const same = existing.find((r) => r.name !== rule.name && !replacedNext.has(r.name) && ruleDecides(r) === ruleDecides(rule));
   const at = existing.findIndex((r) => r.name === rule.name);
-  if (same && at < 0) return { replaced: false, file: projectRulesPath(projectRoot), duplicateOf: same.name };
+  // A symbol judged again is judged now: drift reads when (core/drift-rule.ts notElementRules, #2695).
+  const again = !!same && isOneSymbol(rule) && rule.as === "none";
+  const undecides = at >= 0 && existing[at].where && ruleDecides(existing[at]) !== ruleDecides(rule) ? { undecides: true as const } : {};
+  if (same && at < 0 && !again) return { replaced: false, file: projectRulesPath(projectRoot), duplicateOf: same.name };
   // The rule it replaces goes, whether this one takes its place or another already says the same.
-  const rules = same ? existing.filter((_, i) => i !== at) : at >= 0 ? existing.map((r, i) => (i === at ? rule : r)) : [...existing, rule];
+  const rules = same
+    ? existing.filter((_, i) => i !== at).map((r) => (again && r === same ? { ...r, reason: rule.reason, ...(rule.decided ? { decided: rule.decided } : {}) } : r))
+    : at >= 0 ? existing.map((r, i) => (i === at ? rule : r)) : [...existing, rule];
   const file = projectRulesPath(projectRoot);
   await mkdir(path.dirname(file), { recursive: true });
   const body: ProjectRulesFile = { version: 1, rules };
   await writeFile(file, `${FILE_HEADER}${stringifyDrYaml(body)}`);
-  return { replaced: at >= 0, file, ...(same ? { duplicateOf: same.name } : {}) };
+  return { replaced: at >= 0, ...undecides, file, ...(same ? { duplicateOf: same.name } : {}) };
+}
+
+/** Whether a rule is on one symbol pattern of one file and nothing else. */
+function isOneSymbol(rule: Pick<ProjectRule, "where">): boolean {
+  const { file, symbol, ...others } = rule.where ?? {};
+  return typeof file === "string" && !!symbol && Object.values(others).every((v) => v === undefined);
 }
 
 /** A name for a rule nobody named: what it decides and which symbols, short and stable. */
@@ -467,7 +494,10 @@ export function ruleNameFor(rule: Pick<ProjectRule, "where" | "relationship" | "
     parts.push(rule.relationship.predicate, (rule.relationship.source ?? rule.relationship.target ?? "").split(".").pop() ?? "");
   }
   const decision = rule.as === "none" ? "not" : (rule.as.split(".").pop() ?? rule.as);
-  const base = slug([decision, ...parts].join(" ")).slice(0, 60) || "rule";
+  const words = slug([decision, ...parts].join(" ")).slice(0, 60) || "rule";
+  // Many files have a symbol of one name, and two branches can each keep a rule without seeing the other's: the name of a
+  // rule on one symbol of one file is its own (#2695), so both can stay in a merge.
+  const base = isOneSymbol(rule) ? `${words.slice(0, 51)}-${createHash("sha256").update(`${w!.file}#${w!.symbol}`).digest("hex").slice(0, 8)}` : words;
   if (!taken.has(base)) return base;
   for (let i = 2; ; i++) if (!taken.has(`${base}-${i}`)) return `${base}-${i}`;
 }

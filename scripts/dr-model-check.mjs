@@ -34,7 +34,9 @@ import {
   indexModel,
   landingLogArgs,
   MAX_DRIFT_COMMITS,
+  notElementRules,
   parseDriftLog,
+  recordedFiles,
   versionOnlyFiles,
   withoutVersionBumps,
   yamlLocations,
@@ -166,7 +168,7 @@ export function recordedChanges(text) {
 
 /**
  * What verified, landed plans cover of `files` (drift-rule.ts coveredByRecords, as project_status's verifiedPlanCoverage),
- * read at `ref` (the kept verification records landed since `from`, and the model) and measured at `head`.
+ * read at `ref` (the kept verification records landed since `from`, the model and the kept extraction rules) and measured at `head`.
  */
 export async function planCoveredFiles(cwd, ref, head, from, files, config = CONFIG) {
   const dir = `${config.MODEL_DIR}/changesets`;
@@ -188,18 +190,29 @@ export async function planCoveredFiles(cwd, ref, head, from, files, config = CON
     // A record limited by files to part of its range covers only those (#2444): its scope.limitedTo list.
     const limited = /^([ \t]+)limitedTo:[ \t]*\r?\n((?:[ \t]+- .*(?:\r?\n|$))*)/m.exec(meta);
     const limitedTo = limited && new Set(limited[2].split("\n").flatMap((line) => (/^[ \t]+- (.*\S)/.exec(line) ? [yamlValue(/^[ \t]+- (.*\S)/.exec(line)[1])] : [])));
+    // a record with no changes file names nothing
+    const changes = (await show(metadataPath.replace(/metadata\.yaml$/, "changes.yaml"))) ?? "";
     records.push({
       ...(limitedTo ? { limitedTo } : {}),
       name,
       plan: (verifies && nameOf(await show(`${dir}/${verifies}/metadata.yaml`))) ?? verifies ?? name,
       codeCommit,
       landing,
-      // a record with no changes file names nothing
-      ...recordedChanges((await show(metadataPath.replace(/metadata\.yaml$/, "changes.yaml"))) ?? ""),
+      modified: lastWritten(meta, changes),
+      files: recordedFiles(await show(metadataPath.replace(/metadata\.yaml$/, "extraction.json"))),
+      ...recordedChanges(changes),
     });
   }
   const model = indexModel(records.length > 0 ? [...modelElements(cwd, ref, config)].map(([id, { locations }]) => ({ id, locations })) : []);
-  return coveredByRecords(read, records, files, model, { modelDir: `${config.MODEL_DIR}/model`, from, head });
+  const notElements = notElementRules(records.length > 0 ? await show(`${config.MODEL_DIR}/extraction-rules.yaml`) : undefined);
+  return coveredByRecords(read, records, files, model, { modelDir: `${config.MODEL_DIR}/model`, from, head, notElements });
+}
+
+/** When a changeset was last written, as the CLI's store reads it: metadata.yaml leaves `modified` out when it is the newest change's time. */
+function lastWritten(meta, changes) {
+  const dates = [...meta.matchAll(/^(?:modified|created):[ \t]*["']?([\dT:.Z+-]+)/gm), ...changes.matchAll(/(?:^ +timestamp: ["']?|"timestamp":")([\dT:.Z+-]+)/gm)].map((m) => Date.parse(m[1]));
+  const newest = dates.reduce((a, b) => (b > a ? b : a), -Infinity);
+  return Number.isFinite(newest) ? new Date(newest).toISOString() : undefined;
 }
 
 /**
@@ -207,6 +220,7 @@ export async function planCoveredFiles(cwd, ref, head, from, files, config = CON
  * read): the model-relevant files no verified, landed plan accounts for, and the commits that changed one (#2447, #2623). `covered`
  * counts the rest, `versionOnly` the manifests that only moved their version (#2624), and `recordedNotInModel` lists the elements a
  * plan's record adds that never reached the model, on any file: tests are not model-relevant paths, but their sketches are read.
+ * `leftUndecided` lists the symbols a plan's record left open, on any file too, and `covered.notRead` counts the covered files its run read nothing from (#2695).
  */
 export async function measureDrift(cwd, ref, head = ref, config = CONFIG) {
   const baseline = reconcileBaseline(cwd, ref, config);
@@ -218,13 +232,14 @@ export async function measureDrift(cwd, ref, head = ref, config = CONFIG) {
   const touched = lines(git(cwd, ["-c", "core.quotePath=false", "diff", "--name-only", "--no-renames", baseline.commit, head, "--", ...config.SOURCE_PATHS]));
   const versionOnly = await versionOnlyFiles(read, baseline.commit, head, touched);
   const changed = touched.filter((f) => !versionOnly.has(f));
-  let coverage = { covered: new Map(), reached: new Map(), recordedNotInModel: [] };
+  let coverage = { covered: new Map(), reached: new Map(), recordedNotInModel: [], leftUndecided: [] };
   try {
     coverage = await planCoveredFiles(cwd, ref, head, baseline.commit, changed, config);
   } catch {
     // coverage is a credit: a problem reading it counts everything, as before
   }
-  const { covered, reached, recordedNotInModel } = coverage;
+  const { covered, reached, recordedNotInModel, leftUndecided } = coverage;
+  const notRead = [...covered.values()].filter((c) => c.read === false).length;
   const all = await withoutVersionBumps(read, parseDriftLog(git(cwd, driftLogArgs(baseline.commit, head, config.SOURCE_PATHS))), baseline.commit, head);
   const drifted = new Set(changed.filter((f) => !covered.has(f)));
   const commits = (await countDriftCommits(read, all, drifted, reached, baseline.commit)).length;
@@ -233,9 +248,10 @@ export async function measureDrift(cwd, ref, head = ref, config = CONFIG) {
     stampedBy: baseline.source,
     commits,
     files: drifted.size,
-    covered: { files: covered.size, commits: all.length - commits },
+    covered: { files: covered.size, commits: all.length - commits, ...(notRead > 0 ? { notRead } : {}) },
     ...(versionOnly.size > 0 ? { versionOnly: [...versionOnly] } : {}),
     ...(recordedNotInModel.length > 0 ? { recordedNotInModel } : {}),
+    ...(leftUndecided.length > 0 ? { leftUndecided } : {}),
     overThreshold: commits > config.MAX_DRIFT_COMMITS,
   };
 }
@@ -246,9 +262,27 @@ export function notInModelText(entries = [], limit = 10) {
   const byFile = new Map();
   for (const e of entries) byFile.set(e.file, [...(byFile.get(e.file) ?? []), e]);
   const line = ([file, of]) =>
-    `  ${file} (record "${of[0].record}" of "${of[0].plan}"): ${of.map((e) => `${e.id}${e.symbolNotFound ? " (its symbol was not found in the file)" : e.historyNotRead ? " (git could not say whether the model had it)" : ""}`).join(", ")}`;
+    `  ${file} (record "${of[0].record}" of "${of[0].plan}"): ${of.map((e) => `${e.id}${e.symbols ? ` [${e.symbols.join(", ")}]` : ""}${e.symbolNotFound ? " (its symbol was not found in the file)" : e.historyNotRead ? " (git could not say whether the model had it)" : ""}`).join(", ")}`;
   return [
-    `${entries.length} element(s) that landed plans' as-built records add are not in the model. Read each in the code: land the ones that are elements in a new plan. The rest stay listed until the next reconcile.`,
+    `${entries.length} element(s) that landed plans' as-built records add are not in the model. Read each in the code: land the ones that are elements in a new plan. ${NOT_AN_ELEMENT} An element that names no symbol stays listed until the next reconcile.`,
+    ...[...byFile].slice(0, limit).map(line),
+    ...(byFile.size > limit ? [`  and ${byFile.size - limit} more file(s): drift --json lists them all`] : []),
+  ].join("\n");
+}
+
+/** How a symbol that is not an element is settled after the landing (#2695). */
+const NOT_AN_ELEMENT =
+  'For one that is not an element, call codebase_extract with only reject: [{card: "<file>#<symbol>", keep: true, reason: "<why>"}] and commit documentation-robotics/extraction-rules.yaml.';
+
+/** The symbols plans' records left undecided, as lines to read, by file; "" when there are none. */
+export function leftUndecidedText(entries = [], limit = 10) {
+  if (entries.length === 0) return "";
+  const byFile = new Map();
+  for (const e of entries) byFile.set(e.file, [...(byFile.get(e.file) ?? []), e]);
+  const line = ([file, of]) =>
+    `  ${file} (record "${of[0].record}" of "${of[0].plan}"): ${of.slice(0, limit).map((e) => e.symbol).join(", ")}${of.length > limit ? ` and ${of.length - limit} more` : ""}`;
+  return [
+    `${byFile.size} file(s) count as drift because landed plans' as-built records left ${entries.length} symbol(s) on them undecided. Read each in the code: land the ones that are elements in a new plan. ${NOT_AN_ELEMENT}`,
     ...[...byFile].slice(0, limit).map(line),
     ...(byFile.size > limit ? [`  and ${byFile.size - limit} more file(s): drift --json lists them all`] : []),
   ].join("\n");
@@ -505,7 +539,9 @@ async function main(argv) {
         result.ok
           ? `${result.commits} commit(s), ${result.files} file(s) since ${result.baseline.slice(0, 7)} (limit ${CONFIG.MAX_DRIFT_COMMITS} commits)` +
               (result.covered.files || result.covered.commits ? `; verified, landed plans cover ${result.covered.files} more file(s) and ${result.covered.commits} more commit(s)` : "") +
-              (result.recordedNotInModel ? `\n${notInModelText(result.recordedNotInModel)}` : "")
+              (result.covered.notRead ? ` (${result.covered.notRead} of the files were not read by the plan's extraction: read their diffs)` : "") +
+              (result.recordedNotInModel ? `\n${notInModelText(result.recordedNotInModel)}` : "") +
+              (result.leftUndecided ? `\n${leftUndecidedText(result.leftUndecided)}` : "")
           : `could not measure: ${result.error}`
       );
     return 0;

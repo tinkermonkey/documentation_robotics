@@ -481,14 +481,14 @@ motivation.requirement.a-plan-is-credited-only-for-what-reached-the-model:
   type: requirement
   layer_id: motivation
   name: A plan is credited only for what reached the model
-  description: Drift credits a file to a verified, landed plan only when every element the plan's as-built record adds on it reached the model (#2623). An element is accounted for when the model has it, a landed record deletes it, a commit took it out of the model again, or another element that is new at its source location since the baseline stands for it (a rename or a merge of two). One that isn't, such as one a merge lost, holds the file's credit back while its symbol is still in the file. It is listed either way for the agent to read, also when its symbol is not found or git could not say, and neither of those holds the credit back. The commits the landing reconciled stay out of the count. A file the plan read and found nothing to add on stays credited.
+  description: Drift credits a file to a verified, landed plan only when every element the plan's as-built record adds on it reached the model (#2623). An element is accounted for when the model has it, a landed record deletes it, a commit took it out of the model again, another element that is new at its source location since the baseline stands for it (a rename or a merge of two), or a kept rule decided since the record was written says every symbol it names is not an element (#2695). One that isn't, such as one a merge lost, holds the file's credit back while its symbol is still in the file. It is listed either way for the agent to read, also when its symbol is not found or git could not say, and neither of those holds the credit back. The commits the landing reconciled stay out of the count. A file the plan read and found nothing to add on stays credited, unless the record left symbols on it undecided that nothing settled since (#2695).
   attributes:
     requirementType: functional
     priority: high
   metadata:
     created_at: 2026-12-28T17:32:40.598Z
-    updated_at: 2026-12-28T17:32:40.598Z
-    version: 1
+    updated_at: 2026-12-31T01:05:54.809Z
+    version: 2
 motivation.requirement.a-plan-landing-after-its-slices-keeps-what-they-landed:
   id: ab5a9ae2-5399-4b65-8970-9b2c62cada69
   path: motivation.requirement.a-plan-landing-after-its-slices-keeps-what-they-landed
@@ -745,14 +745,14 @@ motivation.requirement.a-suggested-tests-link-is-a-call-the-tests-own-code-makes
   type: requirement
   layer_id: motivation
   name: A suggested tests link is a call the test's own code makes
-  description: "A test case is suggested a tests link to each modelled function its own code calls: directly, through a helper of its file visible where the call is made, or, for a call of what a factory returned, to the factory. A new test case in a range is suggested its links too (#2137). A mock, a parameter or a same-named helper elsewhere in the file is not taken for the production function (#2755). Where the code graph ties a call to no case (no line, and no case names it), every case of the file is offered it, and the link says it was found by file. A call that can't be followed is listed on an open card."
+  description: 'A test case is suggested a tests link to each modelled function its own code calls: directly, through a helper of its file visible where the call is made, or, for a call of what a factory returned, to the factory. A new test case in a range is suggested its links too (#2137). A mock, a parameter or a same-named helper elsewhere in the file is not taken for the production function (#2755). Where the code graph ties a call to no case (no line, and no case names it), every case of the file is offered it, and the link says it was found by file. A call that can''t be followed is listed on an open card, and by list: "notFollowed" after the case is decided (#2789). A pytest test''s call through an imported name that the graph has no edge for is read from its text (#2790).'
   attributes:
     requirementType: functional
     priority: high
   metadata:
     created_at: 2026-12-29T06:04:59.423Z
-    updated_at: 2026-12-29T06:04:59.423Z
-    version: 1
+    updated_at: 2026-12-30T21:37:21.780Z
+    version: 2
 motivation.requirement.a-test-case-without-a-sketch-is-named-at-pr-time:
   id: 9dc5a599-055f-41ab-b661-a320d6aa6c8b
   path: motivation.requirement.a-test-case-without-a-sketch-is-named-at-pr-time
@@ -775,14 +775,14 @@ motivation.requirement.a-verify-answer-spends-its-size-budget-on-the-entries:
   type: requirement
   layer_id: motivation
   name: A verify answer spends its size budget on the entries
-  description: "A compact codebase_verify or changeset_verify answer stays within its size budget and still shows a useful page on a large model: duplicated and repeated explanation is not sent, a follow-up call gets the lists it asked for with their counts, explanation and then lists nobody has to read give up their room when a list would otherwise get too few entries, an explicit limit is honoured as far as one tool result holds, and an answer that cuts a page says what bounds it and how to get more (#2673, #2739, #2811)."
+  description: "A compact codebase_verify or changeset_verify answer stays within its size budget and still shows a useful page on a large model: duplicated and repeated explanation is not sent, a follow-up call gets the lists it asked for with their counts, fixed reading text, explanation and then lists nobody has to read give up their room when a list would otherwise get too few entries, an explicit limit is honoured as far as one tool result holds, and an answer that cuts a page says what bounds it and how to get more (#2673, #2739, #2811, #2923). changeset_verify's full report fits one tool result too, a page of each list, unless the caller asks for a size of its own (#2885)."
   attributes:
     requirementType: non-functional
     priority: high
   metadata:
     created_at: 2026-12-30T00:56:11.768Z
-    updated_at: 2026-12-30T00:56:11.768Z
-    version: 1
+    updated_at: 2026-12-30T22:26:06.029Z
+    version: 2
 motivation.requirement.a-write-can-name-its-changeset:
   id: 3dcf797f-f262-48af-8c7f-8d61fadfdaa5
   path: motivation.requirement.a-write-can-name-its-changeset
@@ -884,6 +884,26 @@ motivation.requirement.an-api-key-is-never-kept-in-a-file-git-would-add:
     created_at: 2026-12-29T03:20:04.942Z
     updated_at: 2026-12-29T05:43:38.472Z
     version: 2
+motivation.requirement.an-extraction-answer-fits-its-size-budget:
+  id: 3c2b86ff-36f2-468a-96bb-9a3894c79fd7
+  path: motivation.requirement.an-extraction-answer-fits-its-size-budget
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: An extraction answer fits its size budget
+  description: "A codebase_extract answer at default detail is held to its 15 KB budget over the range and the earlier decisions it is run on: run-wide lists give way to their counts and the call that lists them, skipped groups name fewer symbols, and many held items share one page of symbols. A page or compact answer that still can't fit says overBudget (#2911)."
+  attributes:
+    requirementType: non-functional
+    priority: high
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract.ts
+        symbol: foldForSize
+  metadata:
+    created_at: 2026-12-30T15:35:50.967Z
+    updated_at: 2026-12-30T15:35:50.967Z
+    version: 1
 motivation.requirement.an-extraction-experiment-is-judged-on-what-an-agent-builds-not-only-on-per-card-accuracy:
   id: 08e96998-baea-44fa-a5ce-314290c33698
   path: motivation.requirement.an-extraction-experiment-is-judged-on-what-an-agent-builds-not-only-on-per-card-accuracy
@@ -1018,14 +1038,14 @@ motivation.requirement.drift-counts-only-what-is-unreconciled:
   type: requirement
   layer_id: motivation
   name: Drift counts only what is unreconciled
-  description: Code drift (project_status's codeDrift and the PR model check) counts only what no reconcile and no verified, landed plan accounts for (#2447). A file a verified, landed plan's kept as-built record names or its landing brought in is covered from the commit the plan landed in, unless an element the record adds on it never reached the model (#2623). A change that only moves a package or plugin manifest's version is not drift (#2624). The commit count counts only commits that changed a file drift still counts. Covered files are listed for the agent to check, never hidden.
+  description: Code drift (project_status's codeDrift and the PR model check) counts only what no reconcile and no verified, landed plan accounts for (#2447). A file a verified, landed plan's kept as-built record names or its landing brought in is covered from the commit the plan landed in, unless an element the record adds on it never reached the model (#2623) or the record left symbols on it undecided that nothing settled since (#2695). A change that only moves a package or plugin manifest's version is not drift (#2624). The commit count counts only commits that changed a file drift still counts. Covered files are listed for the agent to check, never hidden, and say whether the run read them when the record says.
   attributes:
     requirementType: functional
     priority: high
   metadata:
     created_at: 2026-12-23T16:59:35.945Z
-    updated_at: 2026-12-28T18:43:04.489Z
-    version: 2
+    updated_at: 2026-12-31T01:05:54.756Z
+    version: 3
 motivation.requirement.drift-is-known-before-landing:
   id: 6d3aed99-7cba-451a-8a2d-11515b661066
   path: motivation.requirement.drift-is-known-before-landing
@@ -1116,14 +1136,14 @@ motivation.requirement.extraction-names-the-elements-a-range-changed:
   type: requirement
   layer_id: motivation
   name: Extraction names the elements a range changed
-  description: A since extraction names, not only counts, the elements whose code its range changed and the elements the changed code uses differently though their own code is unchanged. Each is a lead for the agent to read, never a change to make.
+  description: A since extraction names, not only counts, the elements whose code its range changed, the elements the changed code uses differently though their own code is unchanged, and the symbols decided not to be elements whose code it changed, newly exported ones first, each with its recorded reason. Each is a lead for the agent to read, never a change to make.
   attributes:
     requirementType: functional
     priority: high
   metadata:
     created_at: 2026-12-30T05:19:44.121Z
-    updated_at: 2026-12-30T05:19:44.121Z
-    version: 1
+    updated_at: 2026-12-30T21:37:21.736Z
+    version: 2
 motivation.requirement.extraction-never-replaces-an-active-plan:
   id: accb5d0c-2e07-4648-bfeb-ee1b90626dbf
   path: motivation.requirement.extraction-never-replaces-an-active-plan
@@ -1172,6 +1192,21 @@ motivation.requirement.extraction-stages-only-what-an-agent-decided:
     created_at: 2026-11-28T14:18:12.390Z
     updated_at: 2026-11-28T14:18:12.390Z
     version: 1
+motivation.requirement.extraction-suggests-the-links-the-code-plainly-makes:
+  id: 51094100-78d3-4b8e-87b4-080e91584f54
+  path: motivation.requirement.extraction-suggests-the-links-the-code-plainly-makes
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: Extraction suggests the links the code plainly makes
+  description: "When code plainly calls something the model has, the link is a suggestion the agent can accept, not one it has to find and add by hand: a call made in a private method counts as the modelled method's that calls it, a test's call on an instance counts as a call of its class's method (#2774), and a Python test's call through an imported name counts as a call of that module's function. A link that can't be read from the code is missed rather than guessed."
+  attributes:
+    requirementType: functional
+    priority: high
+  metadata:
+    created_at: 2026-12-30T15:22:47.657Z
+    updated_at: 2026-12-30T21:37:21.736Z
+    version: 2
 motivation.requirement.extraction-ties-code-by-the-name-it-uses:
   id: a8dbbdfa-b174-4f3f-a721-4053f83c444c
   path: motivation.requirement.extraction-ties-code-by-the-name-it-uses

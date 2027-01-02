@@ -5,7 +5,7 @@ import { spawnSync } from "node:child_process";
 import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { CONFIG, FIX, runCheck, measureDrift, notInModelText, planCoveredFiles, recordedChanges, recordedExtract, stampCommit } from "./dr-model-check.mjs";
+import { CONFIG, FIX, runCheck, measureDrift, leftUndecidedText, notInModelText, planCoveredFiles, recordedChanges, recordedExtract, stampCommit } from "./dr-model-check.mjs";
 import { versionOnlyChange } from "../cli/src/core/drift-rule.ts";
 
 // The repositories these tests make are read without the developer's git config (#2778). Children get what is set here.
@@ -298,6 +298,17 @@ test("the drift text names the elements to read and stays short (#2623)", () => 
   const text = notInModelText(Array.from({ length: 12 }, (_, i) => entry(i)));
   assert.match(text, /^12 element\(s\)/);
   assert.match(text, /t0\.ts \(record "r" of "p"\): a\.b\.c0 \(its symbol was not found in the file\)/);
+  assert.match(text, /and 2 more file\(s\)/);
+  assert.match(notInModelText([{ ...entry(1), symbols: ["C.run"] }]), /a\.b\.c1 \[C\.run\]/);
+});
+
+test("the drift text names the symbols left undecided by file, and the call that settles them (#2695)", () => {
+  assert.equal(leftUndecidedText([]), "");
+  const entry = (file, i) => ({ file, symbol: `s${i}`, plan: "p", record: "r" });
+  const text = leftUndecidedText([...Array.from({ length: 12 }, (_, i) => entry("a.ts", i)), ...Array.from({ length: 11 }, (_, i) => entry(`b${i}.ts`, i))]);
+  assert.match(text, /^12 file\(s\) count as drift .* left 23 symbol\(s\) on them undecided/);
+  assert.match(text, /reject: \[\{card: "<file>#<symbol>", keep: true/);
+  assert.match(text, /a\.ts \(record "r" of "p"\): s0, .*s9 and 2 more/);
   assert.match(text, /and 2 more file\(s\)/);
 });
 

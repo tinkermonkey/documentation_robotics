@@ -9,6 +9,7 @@ import { extractionOrigin, purposeOf, type ChangesetPurpose } from "../../core/c
 import type { Changeset } from "../../core/changeset.js";
 import type { StagingAreaManager } from "../../core/staging-area.js";
 import { CLIError, ErrorCategory } from "../../utils/errors.js";
+import { noneWhenShared } from "../../core/changeset-lookup.js";
 import { LAST_RUN_FILE, PENDING_FILE, cardsPath, extractDir, readJson, runCallArgs, type StoredCards } from "./codebase-extract-records.js";
 import { sameLimit } from "./codebase-extract-limit.js";
 
@@ -75,7 +76,7 @@ export async function latestRun(projectRoot: string, manager: StagingAreaManager
 }
 
 /** A ref that names another commit once HEAD moves (`HEAD~1`, `@^`): the same words are then another range. */
-const MOVES_WITH_HEAD = /(^|[^\w/-])(HEAD|@)(?![\w{/-])|^HEAD\b/;
+export const MOVES_WITH_HEAD = /(^|[^\w/-])(HEAD|@)(?![\w{/-])|^HEAD\b/;
 
 /**
  * The staged as-built record a run with no `changeset` goes on with: the latest of the same range and plan, at whatever commit it was
@@ -117,6 +118,169 @@ export async function changesetForRun(call: {
   });
   if (since && !plan && new Set(fits.map((r) => r.plan ?? "")).size > 1) return null;
   return fits[0] ?? null;
+}
+
+/**
+ * The run a read or a reject of cards that names `since` and no `changeset` is about (#2927): the latest of that range, staged or left
+ * waiting, whatever files or layers it was limited to and whichever changeset is active. For a read, one that left nothing, or a record
+ * kept after its plan landed when no other fits, too. Runs of the plan in force, and runs that hold the layers and purpose named, come
+ * before others. With none, `others` names the runs there are.
+ */
+export async function runOfRange(call: {
+  projectRoot: string;
+  manager: StagingAreaManager;
+  head: string | null;
+  plan: PlanInForce | null;
+  since: string;
+  layers?: readonly string[];
+  purpose?: string;
+  rejects: boolean;
+  isAncestor: (commit: string, of: string) => boolean;
+  /** The merge base of `since` and HEAD, for a range the runs name in other words. */
+  baseOf: () => Promise<string | undefined>;
+  /** Whether `since` is inside a staged reconcile's range (#2525). */
+  extendsRun: (run: { purpose?: string; base?: string; gitHead: string }) => boolean;
+}): Promise<{
+  changeset?: string;
+  others: string[];
+  /** Whether one of the runs there are takes this call when it is named. */
+  named: boolean;
+}> {
+  const { projectRoot, manager, head, plan, since, layers, purpose, rejects } = call;
+  type Run = Omit<AsBuiltRun, "id"> & { id?: string; last?: boolean };
+  const activeId = await manager.getActiveId();
+  const landed = new Set((await manager.listMetadata()).filter((c) => c.status === "recorded").map((c) => c.id));
+  const kept = (run: Run) => !!run.id && landed.has(run.id);
+  const runs: Run[] = await asBuiltRuns(projectRoot, manager, true);
+  for (const file of rejects ? [PENDING_FILE] : [PENDING_FILE, LAST_RUN_FILE]) {
+    const record = await readJson<StoredCards>(path.join(extractDir(projectRoot), file));
+    if (!record || (file === PENDING_FILE && !record.pending)) continue;
+    const of = planOf(record, {});
+    runs.push({ name: record.changesetName, record, last: file === LAST_RUN_FILE, ...(record.purpose ? { purpose: record.purpose } : {}), ...(of ? { plan: of } : {}) });
+  }
+  // Work of another branch has the same words for its range: a run of it counts only when it is active or of the plan in force.
+  const elsewhere = (run: Run) => {
+    const { gitHead } = run.record;
+    return !!run.id && run.id !== activeId && !(plan && run.plan === plan.id) && gitHead !== head && !(head && call.isAncestor(gitHead, head));
+  };
+  const moved = ({ record }: Run) => record.since === since && MOVES_WITH_HEAD.test(since) && record.gitHead !== head;
+  // A record kept after its plan landed takes no reject.
+  const open = runs.filter((r) => !(rejects && kept(r)));
+  const byWords = open.filter((r) => r.record.since === since && !moved(r) && !elsewhere(r));
+  // A run that names its range in other words is of this one when it starts at the same merge base.
+  const others = open.filter((r) => r.record.base && !byWords.includes(r));
+  const base = others.length ? await call.baseOf() : undefined;
+  let fits = [...byWords, ...(base ? others.filter((r) => r.record.base === base && !elsewhere(r)) : [])];
+  if (!fits.length) {
+    fits = open.filter((r) => r.id && !kept(r) && !elsewhere(r) && call.extendsRun({ purpose: r.purpose, base: r.record.base, gitHead: r.record.gitHead }));
+  }
+  const prefer = (test: (run: Run) => boolean) => {
+    const those = fits.filter(test);
+    if (those.length) fits = those;
+  };
+  prefer((r) => !kept(r));
+  if (plan) prefer((r) => r.plan === plan.id);
+  if (purpose) prefer((r) => r.purpose === purpose);
+  if (layers?.length) prefer(({ record }) => !record.layers || layers.every((l) => record.layers!.includes(l)));
+  const latest = fits.sort((a, b) => b.record.createdAt.localeCompare(a.record.createdAt))[0];
+  // A run that left nothing, whose name a changeset without its cards has since taken: the default choice reads the run itself.
+  if (latest?.last && (await manager.resolve(latest.name).catch(noneWhenShared))) return { others: [], named: true };
+  if (latest) return { changeset: !latest.id || (await manager.resolve(latest.name).catch(noneWhenShared)) ? latest.name : latest.id, others: [], named: true };
+  const said = runs.map((run) => {
+    const why = kept(run) ? ", kept after its plan landed" : moved(run) ? `, when ${since} was another commit` : elsewhere(run) ? ", a commit this branch does not have" : "";
+    return `'${run.name}' (${run.record.since ? `since: ${run.record.since}` : "the whole codebase"}, read at ${run.record.gitHead.slice(0, 7)}${why})`;
+  });
+  return { others: [...new Set(said)], named: open.length > 0 };
+}
+
+/**
+ * The latest staged record of this range that a `since` run naming no changeset did not go on with (#2914), and why: {@link changesetForRun}
+ * passed it over, so the answer says it was not updated. Of this range: read with the same `since` or from the same merge base, at a commit
+ * of this branch's own work, the tip it had before a rebase or an amend included.
+ */
+export async function earlierRecordNotUpdated(call: {
+  projectRoot: string;
+  manager: StagingAreaManager;
+  head: string;
+  /** The merge base of this run's since and HEAD. */
+  base: string;
+  since: string;
+  /** The changeset this run writes into, when it has one. */
+  current?: string;
+  plan: PlanInForce | null;
+  layers?: readonly string[];
+  purpose?: string;
+  limitedTo?: readonly string[];
+  /** The record of the whole range a limited run's message already names as unchanged. */
+  named?: string;
+  isAncestor: (commit: string, of: string) => boolean;
+  wasTip: (commit: string) => boolean;
+}): Promise<{ name: string; gitHead: string; why: string } | null> {
+  const { head, base, since, plan, layers } = call;
+  for (const { id, name, record, purpose, plan: of } of await asBuiltRuns(call.projectRoot, call.manager)) {
+    if (id === call.current || (record.since !== since && record.base !== base)) continue;
+    // With the whole range's record named, an older one of the whole range is one that record took over from.
+    if (call.named && !record.limitedTo) continue;
+    const inHistory = record.gitHead === head || call.isAncestor(record.gitHead, head);
+    // A commit the base already had is another branch's work, unless the record was read from this very base.
+    const ofThisWork = inHistory ? record.base === base || record.gitHead === head || !call.isAncestor(record.gitHead, base) : call.wasTip(record.gitHead);
+    if (!ofThisWork) continue;
+    const why = !sameLimit(record.limitedTo?.asked, call.limitedTo)
+      ? record.limitedTo
+        ? "it is limited to other files of the range"
+        : "it is of the whole range, and this run is limited by files"
+      : record.since !== since
+        ? `it was read with since: "${record.since}"`
+        : call.purpose && purpose !== call.purpose
+          ? `it is a ${purpose ?? "plan"} record, not a ${call.purpose} one`
+          : record.layers && !(layers?.length && layers.every((l) => record.layers!.includes(l)))
+            ? `it covers only the layer(s) ${record.layers.join(", ")}`
+            : plan && (of ? of !== plan.id : purpose === "reconcile")
+              ? "it is not the as-built record of the plan in force"
+              : MOVES_WITH_HEAD.test(since) && record.gitHead !== head
+                ? `"${since}" names another range since the commit moved`
+                : !inHistory && !(plan && of === plan.id)
+                  ? "it was read at a commit that is not in this branch's history (a rebase, an amend, or work merged since)"
+                  : "records of more than one plan fit, and no plan is in force to tell which";
+    return { name, gitHead: record.gitHead, why };
+  }
+  return null;
+}
+
+/**
+ * A default name of a record: the commit or range it was read at, `-files` for a limited run, a number when the name was taken. The only
+ * names codebase_extract renames (#2774): a name a person or an agent gave stays.
+ */
+export const DEFAULT_RECORD_NAME = /^extract-[0-9a-f]{7}(\.\.[0-9a-f]{7}|\+worktree)?(-files)?(-\d+)?$/;
+
+/** The default name of a run's record at `head`: with `base`, the merge base of its since, a range (`+worktree` when it holds no commit). */
+export function defaultRecordName(head: string, base: string | undefined, limited: boolean): string {
+  // A whole-codebase run and a `since` run at the same commit are different changesets. A range with no commits (only
+  // uncommitted edits) is named for the working tree. A limited run is a record of its own (#2444).
+  const range = base === undefined ? head.slice(0, 7) : base === head ? `${head.slice(0, 7)}+worktree` : `${base.slice(0, 7)}..${head.slice(0, 7)}`;
+  return `extract-${range}${limited ? "-files" : ""}`;
+}
+
+/**
+ * A record read again at another commit is renamed for what it holds now (#2774), when its name is a default one: `held` is the default
+ * name of this run, numbered when another changeset has it. Null when the name stays.
+ */
+export async function renameRecord(manager: StagingAreaManager, changeset: Changeset, held: string): Promise<Changeset | null> {
+  const current = changeset.name;
+  if (!DEFAULT_RECORD_NAME.test(current) || current === held || (current.startsWith(`${held}-`) && /^\d+$/.test(current.slice(held.length + 1)))) return null;
+  const taken = new Set((await manager.listMetadata()).filter((c) => c.id !== changeset.id).map((c) => c.name));
+  let name = held;
+  for (let n = 2; taken.has(name); n++) name = `${held}-${n}`;
+  // The description codebase_extract wrote names the commit too: one the agent wrote stays.
+  const commit = /[0-9a-f]{7}/.exec(held.slice(held.lastIndexOf(".") + 1))?.[0];
+  const description = commit ? changeset.description?.replace(/^(As-built extraction of the code at )[0-9a-f]{7}/, `$1${commit}`) : undefined;
+  return manager.update(changeset.id!, { name, ...(description && description !== changeset.description ? { description } : {}) });
+}
+
+/** The name a record has now, for a default name it had before it was renamed (#2774), else null. */
+export async function renamedRecord(projectRoot: string, manager: StagingAreaManager, former: string): Promise<string | null> {
+  if (!DEFAULT_RECORD_NAME.test(former) || (await manager.resolve(former).catch(noneWhenShared))) return null;
+  return (await asBuiltRuns(projectRoot, manager, true)).find((r) => r.record.formerNames?.includes(former))?.name ?? null;
 }
 
 /** The latest as-built record of the plan in force: the run a page, a list or a reject is about when no as-built record is active. */

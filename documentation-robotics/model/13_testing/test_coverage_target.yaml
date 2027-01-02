@@ -13,6 +13,21 @@ testing.testcoveragetarget.a-plan-landing-after-its-slices:
     created_at: 2026-12-29T03:19:29.811Z
     updated_at: 2026-12-29T03:19:29.811Z
     version: 1
+testing.testcoveragetarget.a-route-under-any-spelling:
+  id: 89053616-ebfa-4ab5-b4d7-a20ca3a10980
+  path: testing.testcoveragetarget.a-route-under-any-spelling
+  spec_node_id: testing.testcoveragetarget
+  type: testcoveragetarget
+  layer_id: testing
+  name: A route under any spelling
+  description: "Covers one route named with `{id}` or `:id`: reject, clearRejected and kept rules take the code's or the record's spelling, and a route nothing knows is not kept (#2930)."
+  attributes:
+    targetType: application-component
+    priority: medium
+  metadata:
+    created_at: 2026-12-31T02:18:41.603Z
+    updated_at: 2026-12-31T02:18:41.603Z
+    version: 1
 testing.testcoveragetarget.central-process-lifecycle:
   id: a3766d0e-f3f4-49c3-8262-9fdf6bd7b11a
   path: testing.testcoveragetarget.central-process-lifecycle
@@ -97,6 +112,21 @@ testing.testcoveragetarget.dr-bot-scoping:
     created_at: 2026-11-21T17:14:54.812Z
     updated_at: 2026-11-21T17:14:54.812Z
     version: 1
+testing.testcoveragetarget.extraction-answers-fit-and-name-what-they-leave:
+  id: 0834ed90-d96d-44f1-8a67-92fdfaf95f93
+  path: testing.testcoveragetarget.extraction-answers-fit-and-name-what-they-leave
+  spec_node_id: testing.testcoveragetarget
+  type: testcoveragetarget
+  layer_id: testing
+  name: Extraction answers fit and name what they leave
+  description: "A codebase_extract answer keeps to its size budget and names the earlier record it left as it was; a renamed as-built record, a sketch's location warning and a refused test case id name the right thing (#2911, #2914, #2774)."
+  attributes:
+    targetType: application-component
+    priority: high
+  metadata:
+    created_at: 2026-12-30T19:26:00.135Z
+    updated_at: 2026-12-30T19:26:00.135Z
+    version: 1
 testing.testcoveragetarget.extraction-answers-show-the-next-call:
   id: 19de10a7-8bf6-416d-86b4-406a7d8fbb48
   path: testing.testcoveragetarget.extraction-answers-show-the-next-call
@@ -111,6 +141,21 @@ testing.testcoveragetarget.extraction-answers-show-the-next-call:
   metadata:
     created_at: 2026-12-29T22:32:00.367Z
     updated_at: 2026-12-29T22:32:00.367Z
+    version: 1
+testing.testcoveragetarget.extraction-says-what-it-left-out:
+  id: 89ea288a-e04c-4775-b8cb-ec805f139688
+  path: testing.testcoveragetarget.extraction-says-what-it-left-out
+  spec_node_id: testing.testcoveragetarget
+  type: testcoveragetarget
+  layer_id: testing
+  name: Extraction says what it left out
+  description: "A codebase_extract run says what it left out and why: recorded not-an-element decisions a range changed, calls a test case could not follow, test files it could not read, pytest calls read from imports, and files beside a list it does not filter (#2800, #2789, #2790, #2922)."
+  attributes:
+    targetType: application-component
+    priority: high
+  metadata:
+    created_at: 2026-12-30T20:59:34.922Z
+    updated_at: 2026-12-30T20:59:34.922Z
     version: 1
 testing.testcoveragetarget.farm-v2-migration:
   id: 262322a2-ad7c-4f61-8f48-822cab30ac05
@@ -290,6 +335,20 @@ testing.testcoveragetarget.taking-a-deleted-elements-id:
     created_at: 2026-12-29T03:15:07.983Z
     updated_at: 2026-12-30T04:03:40.497Z
     version: 2
+testing.testcoveragetarget.verify-answers-fit-their-size:
+  id: f06cb74f-5c42-4ffe-b673-392e922c36b6
+  path: testing.testcoveragetarget.verify-answers-fit-their-size
+  spec_node_id: testing.testcoveragetarget
+  type: testcoveragetarget
+  layer_id: testing
+  name: Verify answers fit their size
+  description: "changeset_verify's compact, sections and full answers stay inside their sizes, every list entry reached and nothing dropped without its count (#2923, #2885)."
+  attributes:
+    targetType: application-component
+  metadata:
+    created_at: 2026-12-30T21:26:37.262Z
+    updated_at: 2026-12-30T21:26:37.262Z
+    version: 1
 testing.testcoveragetarget.verify-link-lists-that-match-the-code:
   id: 2d03fbb0-1fd7-49c5-ae64-162f30e8f2fc
   path: testing.testcoveragetarget.verify-link-lists-that-match-the-code

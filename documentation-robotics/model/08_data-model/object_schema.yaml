@@ -5785,7 +5785,7 @@ data-model.objectschema.codebase-extract-args:
   type: objectschema
   layer_id: data-model
   name: CodebaseExtractArgs
-  description: 'codebase_extract''s arguments. A re-run into an extraction changeset may narrow inside the run''s range: layers (fewer than the run had), files, or forAdded (the files of elements the agent added since the run). The changeset keeps its run''s since and layers. acceptDeletes takes an item, "all", an evidence kind or a list of those (normalizeAcceptDeletes), as acceptLinks does (#2028). list takes notRelationships (the recorded relationship rejections) beside notElements; with list: "notElements" files narrows the decisions listed (#2473), and with list: "suggestedLinks" linkFilter reads only the links its conditions match (#2160, #2476); linkFilter without that list, or naming no condition, is refused.'
+  description: 'codebase_extract''s arguments. A re-run into an extraction changeset may narrow inside the run''s range: layers (fewer than the run had), files, or forAdded (the files of elements the agent added since the run). The changeset keeps its run''s since and layers. acceptDeletes takes an item, "all", an evidence kind or a list of those (normalizeAcceptDeletes), as acceptLinks does (#2028). list takes notRelationships (the recorded relationship rejections) beside notElements, and the run''s notElementsInRange, notFollowed and testFilesNotRead; with list: "notElements", "notElementsInRange" or "notFollowed" files narrows the rows listed (#2473, #2922), beside another list it is refused unless it repeats the run''s, and with list: "suggestedLinks" linkFilter reads only the links its conditions match (#2160, #2476); linkFilter without that list, or naming no condition, is refused.'
   attributes:
     type: object
   source_reference:
@@ -5795,8 +5795,8 @@ data-model.objectschema.codebase-extract-args:
         symbol: CodebaseExtractArgs
   metadata:
     created_at: 2026-11-20T15:05:47.923Z
-    updated_at: 2026-12-29T23:40:18.711Z
-    version: 3
+    updated_at: 2026-12-30T21:37:21.779Z
+    version: 4
 data-model.objectschema.codebase-extract-relationship-ref:
   id: 164e27af-6df2-48de-bde4-ff9241a9701b
   path: data-model.objectschema.codebase-extract-relationship-ref
@@ -10699,6 +10699,7 @@ data-model.objectschema.extraction-graph:
   type: objectschema
   layer_id: data-model
   name: ExtractionGraph
+  description: "What collectExtraction read of a project for a run: the symbols with their cards, the edges between them, the routes, what the test files hold and which of them could not be read (#2790) and, for each method a test case calls on an instance, how many of the project's test files call it so (#2774)."
   attributes:
     type: object
   source_reference:
@@ -10708,8 +10709,8 @@ data-model.objectschema.extraction-graph:
         symbol: ExtractionGraph
   metadata:
     created_at: 2026-11-20T15:04:09.767Z
-    updated_at: 2026-11-20T15:04:09.767Z
-    version: 1
+    updated_at: 2026-12-30T21:37:21.737Z
+    version: 3
 data-model.objectschema.extraction-origin:
   id: 61d321df-3413-4abc-88d2-e093beca3c6f
   path: data-model.objectschema.extraction-origin
@@ -12866,6 +12867,63 @@ data-model.objectschema.installed-cli:
     created_at: 2026-11-20T16:39:29.296Z
     updated_at: 2026-11-20T16:39:29.296Z
     version: 1
+data-model.objectschema.instance-call:
+  id: 7c42e4b5-881f-4026-a725-20259aa1910a
+  path: data-model.objectschema.instance-call
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: InstanceCall
+  description: "A method called on a value in a test: the method, how the call is written, and what the text says the value is, either the class it is constructed from or the project's call that returned it, with the module that name is imported from. A value that can be more than one thing, or a method the test replaces, is none."
+  attributes:
+    type: object
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/cards/test-scope.ts
+        symbol: InstanceCall
+  metadata:
+    created_at: 2026-12-30T15:22:47.680Z
+    updated_at: 2026-12-30T15:22:47.680Z
+    version: 1
+data-model.objectschema.instance-caller:
+  id: c7137045-f557-4398-8a65-f86f4a2c8c4f
+  path: data-model.objectschema.instance-caller
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: InstanceCaller
+  description: "What a test file says of the names its calls use: its calls on instances, the name a module exports for a local one (none for a default import), the files a module specifier of it names, and the production functions the code graph says a call reaches."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/cards/instance-calls.ts
+        symbol: InstanceCaller
+  metadata:
+    created_at: 2026-12-30T15:58:16.585Z
+    updated_at: 2026-12-30T15:58:16.585Z
+    version: 1
+data-model.objectschema.instance-method:
+  id: 942a154b-6de0-4c9b-9481-a08e37820bbf
+  path: data-model.objectschema.instance-method
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: InstanceMethod
+  description: "A method of a production class: its qualified name, its name, its file, and the files the tests import its class or the factory that returns one from, with the names they import there."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/cards/instance-calls.ts
+        symbol: InstanceMethod
+  metadata:
+    created_at: 2026-12-30T15:58:16.585Z
+    updated_at: 2026-12-30T15:58:16.585Z
+    version: 1
 data-model.objectschema.instance-relationship-rule:
   id: 02766042-aa9c-4f81-8038-cb9da2cf73d9
   path: data-model.objectschema.instance-relationship-rule
@@ -14234,7 +14292,7 @@ data-model.objectschema.left-out-of-range:
   type: objectschema
   layer_id: data-model
   name: LeftOutOfRange
-  description: The symbols a range changed that decisions recorded before this call left out of its cards (#2378).
+  description: "The symbols a range changed that decisions recorded before this call left out of its cards (#2378): how many, split into rejected and unstaged, and of the ones now exported how many and up to five by name, each with its recorded reason (#2800)."
   attributes:
     type: object
   source_reference:
@@ -14244,7 +14302,64 @@ data-model.objectschema.left-out-of-range:
         symbol: LeftOutOfRange
   metadata:
     created_at: 2026-12-29T10:38:56.543Z
-    updated_at: 2026-12-29T10:38:56.543Z
+    updated_at: 2026-12-30T21:37:21.737Z
+    version: 2
+data-model.objectschema.left-out-symbol:
+  id: ba635b3d-1428-4efc-bf94-6d2134faca4a
+  path: data-model.objectschema.left-out-symbol
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: LeftOutSymbol
+  description: 'One row of list: "notElementsInRange": a symbol decided not to be an element whose code the range changed, its file, how it was left out (rejected or unstaged), the recorded reason and what changed (#2800).'
+  attributes:
+    type: object
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-reject.ts
+        symbol: LeftOutSymbol
+  metadata:
+    created_at: 2026-12-30T20:59:34.922Z
+    updated_at: 2026-12-30T20:59:34.922Z
+    version: 1
+data-model.objectschema.left-undecided:
+  id: e925ca6a-edc8-430c-9f5f-0a55f054f759
+  path: data-model.objectschema.left-undecided
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: LeftUndecided
+  description: "A symbol a landed plan's as-built record left undecided and nobody settled since (#2695), for the agent to read and decide: the file, the symbol, the plan and the record."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/drift-rule.ts
+        symbol: LeftUndecided
+  metadata:
+    created_at: 2026-12-30T23:22:03.967Z
+    updated_at: 2026-12-30T23:22:03.967Z
+    version: 1
+data-model.objectschema.left-undecided-section:
+  id: 53d027f1-f33a-4abb-ba79-50b0dac552de
+  path: data-model.objectschema.left-undecided-section
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: LeftUndecidedSection
+  description: "codeDrift.leftUndecided in project_status (#2695): how many symbols landed plans' records left undecided, on how many files, and the first ones; the leftUndecided list pages them all."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/project-status-collectors.ts
+        symbol: LeftUndecidedSection
+  metadata:
+    created_at: 2026-12-30T23:29:30.057Z
+    updated_at: 2026-12-30T23:29:30.057Z
     version: 1
 data-model.objectschema.legacy-farm-entry:
   id: 2ceb9abe-43f1-4bbd-a6fd-9c15894bc3e9
@@ -17065,6 +17180,25 @@ data-model.objectschema.not-element-decision:
     created_at: 2026-11-20T15:05:47.923Z
     updated_at: 2026-12-28T21:28:19.010Z
     version: 2
+data-model.objectschema.not-element-rule:
+  id: bb97a855-6ddb-4d8b-93f4-e591eb086390
+  path: data-model.objectschema.not-element-rule
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: NotElementRule
+  description: A kept rule that one symbol of one file is not a model element, with when it was decided (#2695).
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/drift-rule.ts
+        symbol: NotElementRule
+  metadata:
+    created_at: 2026-12-30T23:22:03.967Z
+    updated_at: 2026-12-30T23:22:03.967Z
+    version: 1
 data-model.objectschema.not-followed:
   id: e8604211-1e3e-43fa-b974-1ad0b05d16c6
   path: data-model.objectschema.not-followed
@@ -18129,7 +18263,7 @@ data-model.objectschema.plan-coverage:
   type: objectschema
   layer_id: data-model
   name: PlanCoverage
-  description: "A changed file a verified, landed plan covers (#2025, #2447): the plan, and what the agent should check of it."
+  description: "A changed file a verified, landed plan covers (#2025, #2447): the plan, and what the agent should check of it, with whether the record's run read the file as it is now when the record says (#2695)."
   attributes:
     type: object
   source_reference:
@@ -18139,8 +18273,8 @@ data-model.objectschema.plan-coverage:
         symbol: PlanCoverage
   metadata:
     created_at: 2026-12-26T23:24:00.220Z
-    updated_at: 2026-12-28T18:43:04.579Z
-    version: 2
+    updated_at: 2026-12-31T01:05:54.756Z
+    version: 3
 data-model.objectschema.plan-coverage-item:
   id: cde36e3f-a2d3-43f9-adcb-ba07ea4a83f9
   path: data-model.objectschema.plan-coverage-item
@@ -18186,6 +18320,7 @@ data-model.objectschema.plan-options:
   type: objectschema
   layer_id: data-model
   name: PlanOptions
+  description: "What a caller of planElements sets: among them apart, which says a neighbour in the card's file is surely another element than the card, so it is not offered beside it (#2774)."
   attributes:
     type: object
   source_reference:
@@ -18195,8 +18330,8 @@ data-model.objectschema.plan-options:
         symbol: PlanOptions
   metadata:
     created_at: 2026-11-20T15:05:52.455Z
-    updated_at: 2026-11-20T15:05:52.455Z
-    version: 1
+    updated_at: 2026-12-30T19:32:27.373Z
+    version: 2
 data-model.objectschema.plan-reach:
   id: 5b3cefe1-5c18-4c6c-baf6-684195a87c7c
   path: data-model.objectschema.plan-reach
@@ -18223,7 +18358,7 @@ data-model.objectschema.plan-record:
   type: objectschema
   layer_id: data-model
   name: PlanRecord
-  description: "A plan's kept as-built record as the drift rule reads it: the plan and the record's name, the code it read, where it landed, the files it names, the elements it adds and deletes, with their locations, and the files it was limited to, outside which its landing covers nothing."
+  description: "A plan's kept as-built record as the drift rule reads it: the plan and the record's name, the code it read, where it landed, when it was last written, the files it names, the elements it adds and deletes, with their locations, the files it was limited to, outside which its landing covers nothing, and what became of the files of its range when it says (#2695)."
   attributes:
     type: object
   source_reference:
@@ -18233,8 +18368,8 @@ data-model.objectschema.plan-record:
         symbol: PlanRecord
   metadata:
     created_at: 2026-12-28T17:32:40.598Z
-    updated_at: 2026-12-29T09:56:10.498Z
-    version: 2
+    updated_at: 2026-12-31T01:05:54.756Z
+    version: 3
 data-model.objectschema.plan-relationships-options:
   id: b0a562ab-693c-4ffb-b46e-d8dca6ca6c60
   path: data-model.objectschema.plan-relationships-options
@@ -19473,6 +19608,25 @@ data-model.objectschema.range-account-input:
     created_at: 2026-12-28T14:59:12.401Z
     updated_at: 2026-12-28T14:59:12.401Z
     version: 1
+data-model.objectschema.range-change:
+  id: 9ac04d25-4e3e-4cc9-8654-799e2b3dae8e
+  path: data-model.objectschema.range-change
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: RangeChange
+  description: "What a range changed of a symbol decided not to be an element, in the order the rows are read: now exported, added or edited (#2800)."
+  attributes:
+    type: string
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-reject.ts
+        symbol: RangeChange
+  metadata:
+    created_at: 2026-12-30T20:59:34.922Z
+    updated_at: 2026-12-30T20:59:34.922Z
+    version: 1
 data-model.objectschema.range-coverage:
   id: 13ee0209-e82c-48a5-9459-6647857174ee
   path: data-model.objectschema.range-coverage
@@ -19945,6 +20099,25 @@ data-model.objectschema.recorded-element:
     created_at: 2026-12-28T18:38:23.953Z
     updated_at: 2026-12-28T18:38:23.953Z
     version: 1
+data-model.objectschema.recorded-files:
+  id: dc0278b5-9b47-416a-888e-9ae216f87708
+  path: data-model.objectschema.recorded-files
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: RecordedFiles
+  description: "What became of the files of an as-built record's range (#2695), as extraction.json's files keeps it: undecided, each file with the symbols whose cards were left open, that were decided as a type the model's spec version lacks, or that only an element made by hand in the changeset names (a reader passes over those the record or the model has); and notRead, the files the run read nothing from. base, the commit the range starts at (extraction.json's own base), says with the record's codeCommit which files the range has: the others were read and decided. A record without files doesn't say: unknown, never all decided."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/drift-rule.ts
+        symbol: RecordedFiles
+  metadata:
+    created_at: 2026-12-30T23:22:03.967Z
+    updated_at: 2026-12-30T23:22:03.967Z
+    version: 1
 data-model.objectschema.recorded-not-in-model:
   id: a0d1f707-f6cb-4481-ab82-84b22293ca2a
   path: data-model.objectschema.recorded-not-in-model
@@ -19952,7 +20125,7 @@ data-model.objectschema.recorded-not-in-model:
   type: objectschema
   layer_id: data-model
   name: RecordedNotInModel
-  description: "An element a plan's as-built record adds on a file that never reached the model (#2623), for the agent to read: its id, the file, the plan and the record. symbolNotFound says the file's text no longer has its symbol, historyNotRead that git could not say whether the model had it; one marked either way is listed and doesn't hold back the file's credit."
+  description: "An element a plan's as-built record adds on a file that never reached the model (#2623), for the agent to read: its id, the file, its symbols there, the plan and the record. symbolNotFound says the file's text no longer has its symbol, historyNotRead that git could not say whether the model had it; one marked either way is listed and doesn't hold back the file's credit."
   attributes:
     type: object
   source_reference:
@@ -19962,8 +20135,8 @@ data-model.objectschema.recorded-not-in-model:
         symbol: RecordedNotInModel
   metadata:
     created_at: 2026-12-28T17:32:40.598Z
-    updated_at: 2026-12-28T17:32:40.598Z
-    version: 1
+    updated_at: 2026-12-31T01:05:54.756Z
+    version: 2
 data-model.objectschema.recorded-not-in-model-section:
   id: b358a752-ed30-478e-b7bc-6e670b0b0fba
   path: data-model.objectschema.recorded-not-in-model-section
@@ -20028,7 +20201,7 @@ data-model.objectschema.records-coverage:
   type: objectschema
   layer_id: data-model
   name: RecordsCoverage
-  description: "What the kept as-built records cover of the changed files: the covered files, each with its plan and what to check of it; the files a plan reached but no longer covers, with their landing points; and the recorded elements not in the model (#2623)."
+  description: "What the kept as-built records cover of the changed files: the covered files, each with its plan and what to check of it; the files a plan reached but no longer covers, with their landing points; the recorded elements not in the model (#2623); and the symbols left undecided (#2695)."
   attributes:
     type: object
   source_reference:
@@ -20038,8 +20211,8 @@ data-model.objectschema.records-coverage:
         symbol: RecordsCoverage
   metadata:
     created_at: 2026-12-28T18:38:23.953Z
-    updated_at: 2026-12-28T18:38:23.953Z
-    version: 1
+    updated_at: 2026-12-31T01:05:54.756Z
+    version: 2
 data-model.objectschema.reference:
   id: 97fdc6d8-d6e8-47ff-9462-3c31a32ae89d
   path: data-model.objectschema.reference
@@ -20678,7 +20851,7 @@ data-model.objectschema.relationship-plan:
   type: objectschema
   layer_id: data-model
   name: RelationshipPlan
-  description: "What planRelationships returns: the suggested links, the ones already present, weak calls, unmodelled calls (those a range did not touch named in unmodelledUntouched, #2726) and how many name-only matches were left out of them, the rejected helpers whose calls are no link (helperCallsLeftOut), and the tests with no link."
+  description: "What planRelationships returns: the suggested links, the ones already present, weak calls, unmodelled calls (those a range did not touch named in unmodelledUntouched, #2726) and how many name-only matches were left out of them, the private helpers with no element whose calls are no link (helperCallsLeftOut), and the tests with no link."
   attributes:
     type: object
   source_reference:
@@ -20688,8 +20861,8 @@ data-model.objectschema.relationship-plan:
         symbol: RelationshipPlan
   metadata:
     created_at: 2026-11-20T15:05:52.456Z
-    updated_at: 2026-12-30T12:54:43.308Z
-    version: 3
+    updated_at: 2026-12-30T16:29:35.039Z
+    version: 4
 data-model.objectschema.relationship-recommendation:
   id: d60d2977-017b-4abf-9d9b-ccffe36a532c
   path: data-model.objectschema.relationship-recommendation
@@ -22359,7 +22532,7 @@ data-model.objectschema.scoped-body:
   type: objectschema
   layer_id: data-model
   name: ScopedBody
-  description: The code of a test case's callback, or of a function of the test file.
+  description: "The code of a test case's callback, or of a function of the test file: what it calls, what each name means there, and the methods it calls on an instance the text identifies (#2774)."
   attributes:
     type: object
   source_reference:
@@ -22369,8 +22542,8 @@ data-model.objectschema.scoped-body:
         symbol: ScopedBody
   metadata:
     created_at: 2026-12-29T06:40:32.489Z
-    updated_at: 2026-12-29T06:40:32.489Z
-    version: 1
+    updated_at: 2026-12-30T16:29:35.039Z
+    version: 2
 data-model.objectschema.search-options:
   id: 6c82beca-660b-44de-8c51-01fee5a5eeaf
   path: data-model.objectschema.search-options
@@ -25009,7 +25182,7 @@ data-model.objectschema.stored-cards:
   type: objectschema
   layer_id: data-model
   name: StoredCards
-  description: "The last run on a changeset: its range, files limit, plan, purpose, cards and what it staged, and the saved run a decision on it is planned from. It names none when saving failed, or when a pass over some files read code the saved run doesn't hold; a decision then reads the code (#2670). A preview's record also keeps what the preview call named and whether it decided, so a read of it can say so (#2826). A record kept after its plan landed keeps the rest and drops the saved run, written whole or not at all (#2904)."
+  description: "The last run on a changeset: its range, files limit, plan, purpose, cards and what it staged, and the saved run a decision on it is planned from. It names none when saving failed, or when a pass over some files read code the saved run doesn't hold; a decision then reads the code (#2670). A preview's record also keeps what the preview call named and whether it decided, so a read of it can say so (#2826). A record kept after its plan landed keeps the rest and drops the saved run, written whole or not at all (#2904). A renamed record keeps the names it had, so a codebase_extract call that names one still finds it (#2774)."
   attributes:
     type: object
   source_reference:
@@ -25019,8 +25192,8 @@ data-model.objectschema.stored-cards:
         symbol: StoredCards
   metadata:
     created_at: 2026-11-20T15:05:47.923Z
-    updated_at: 2026-12-30T12:54:43.341Z
-    version: 6
+    updated_at: 2026-12-30T19:32:27.373Z
+    version: 7
 data-model.objectschema.structure-component:
   id: facc47ab-fb7f-4f73-afcd-97327b95cfe9
   path: data-model.objectschema.structure-component
@@ -25567,6 +25740,7 @@ data-model.objectschema.test-case-extraction:
   type: objectschema
   layer_id: data-model
   name: TestCaseExtraction
+  description: "What reading a project's JS/TS test files gave: a symbol per suite and case, the edges from cases to production code, each file's titles, the calls each case makes, the files that are there and could not be read (#2790) and, for each method a case calls on an instance, how many of the project's test files call it so (#2774)."
   attributes:
     type: object
   source_reference:
@@ -25576,8 +25750,8 @@ data-model.objectschema.test-case-extraction:
         symbol: TestCaseExtraction
   metadata:
     created_at: 2026-11-20T15:04:42.136Z
-    updated_at: 2026-11-20T15:04:42.136Z
-    version: 1
+    updated_at: 2026-12-30T21:37:21.737Z
+    version: 3
 data-model.objectschema.test-case-options:
   id: 4200750b-261e-40c3-bcfa-b209f7d0f350
   path: data-model.objectschema.test-case-options
@@ -25753,6 +25927,7 @@ data-model.objectschema.test-scopes:
   type: objectschema
   layer_id: data-model
   name: TestScopes
+  description: "What a test file's text says of its test calls: the code of each, what the names it uses are, and the modules the file mocks, whose imports are stand-ins (#2774)."
   attributes:
     type: object
   source_reference:
@@ -25762,8 +25937,8 @@ data-model.objectschema.test-scopes:
         symbol: TestScopes
   metadata:
     created_at: 2026-12-29T06:40:32.489Z
-    updated_at: 2026-12-29T06:40:32.489Z
-    version: 1
+    updated_at: 2026-12-30T16:29:35.090Z
+    version: 2
 data-model.objectschema.test-sketch-count:
   id: 648077ac-b595-40a8-a67c-35baf430c29e
   path: data-model.objectschema.test-sketch-count
@@ -28155,6 +28330,25 @@ data-model.objectschema.verify-relationship:
   metadata:
     created_at: 2026-11-20T15:08:11.170Z
     updated_at: 2026-11-20T15:08:11.170Z
+    version: 1
+data-model.objectschema.verify-report-page:
+  id: 72b52e1d-46c7-4d19-915f-eca39cb94f68
+  path: data-model.objectschema.verify-report-page
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: VerifyReportPage
+  description: "What a paged full verify report adds to the report: confidence, interpret, the next call (more) and the page's limit, offset, list totals and next offset."
+  attributes:
+    type: object
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/changeset-verify.ts
+        symbol: VerifyReportPage
+  metadata:
+    created_at: 2026-12-30T21:07:00.403Z
+    updated_at: 2026-12-30T21:07:00.403Z
     version: 1
 data-model.objectschema.verify-rules:
   id: fd02b95d-7c11-4f38-8a22-b778ef52106d

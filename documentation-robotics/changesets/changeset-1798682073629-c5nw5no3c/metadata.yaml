@@ -1,0 +1,17 @@
+id: changeset-1798682073629-c5nw5no3c
+name: reject-keeps-a-route-under-any-spelling
+description: |-
+  A route named another way than its card (`GET /users/:id` for `GET /users/{id}`) is the same route to `codebase_extract` (#2930).
+
+  **In scope:**
+  - A kept rule on one exact route, and a `reject`, `decide`, `except` or `clearRejected` that names one, compare routes by their path parameters, however spelled.
+  - A `reject` of a route that no card, landed record or the code graph has says so and keeps no rule.
+
+  **Done when:** a rule written with another spelling matches its route, `dr` 0.25.0 still loads the rules file, and no call answers "kept" for a rule that matches nothing known.
+created: 2026-12-31T01:54:33.718Z
+modified: 2026-12-31T03:56:11.520Z
+status: committed
+baseSnapshot: v2:sha256:07a3b771fa4e321b698e7052d8d9ef4d56de8d2e97b24f615830f8ea2912da2c
+origin:
+  kind: plan
+purpose: plan

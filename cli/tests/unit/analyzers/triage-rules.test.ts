@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { cardFacts, exportedElsewhere, nestedCards, visibilityOf } from "../../../src/analyzers/cards/visibility.js";
+import { cardFacts, exportedElsewhere, isExportedIn, nestedCards, visibilityOf } from "../../../src/analyzers/cards/visibility.js";
 import type { ExtractedSymbol, ExtractionGraph } from "../../../src/analyzers/cards/extract.js";
 import {
   applyProjectRules,
@@ -31,6 +31,11 @@ function card(label: string, name: string, file: string, source: string, start =
 }
 
 describe("visibility read from the declaration", () => {
+  it("reads a const enum's own name, not a name that begins with enum", () => {
+    expect(isExportedIn("export const enum Colour { Red }", "Colour")).toBe(true);
+    expect(isExportedIn("export const enumValue = 1;", "Value")).toBeUndefined();
+  });
+
   it("tells an exported TypeScript declaration from a module-private one", () => {
     expect(visibilityOf(card("Function", "run", "src/a.ts", "export async function run() {}"))).toBe("exported");
     expect(visibilityOf(card("Function", "tally", "src/a.ts", "function tally() {}"))).toBe("local");
@@ -131,6 +136,17 @@ describe("project rules", () => {
     const rules = compileRules([{ name: "user-page", where: { file: "app/users/[id]/page.tsx", symbol: "^UserPage$" }, as: "none", reason: "x" }]);
     const out = applyProjectRules(graphOf([page("app/users/[id]/page.tsx"), page("app/users/i/page.tsx")]), rules).extraction.symbols;
     expect(out.map((s) => s.tier0?.rule ?? null)).toEqual(["project:user-page", null]);
+  });
+
+  it("matches a rule on one route however its parameters are spelled (#2930)", () => {
+    const routes = ["GET /items/{id}", "GET /items/{itemId}", "GET /items/{id}/", "POST /items:batch", "POST /items:copy"].map((s) => symbol("Route", s, "src/app.py", ""));
+    // As `reject` writes it, and as a hand might.
+    for (const written of ["^GET /items/:id$", "^GET /items/{id}$", "^GET /items/\\{id\\}$", "^POST /items:batch$"]) {
+      const rules = compileRules([{ name: "route", where: { file: "src/app.py", symbol: written }, as: "none", reason: "x" }]);
+      const applied = applyProjectRules(graphOf(routes), rules).extraction.symbols;
+      const matched = applied.flatMap((s) => (s.tier0 ? [s.card.qualified_name] : []));
+      expect(matched).toEqual(written.includes("batch") ? ["POST /items:batch"] : ["GET /items/{id}", "GET /items/{itemId}"]);
+    }
   });
 
   it("refuses a rule that is malformed, naming it and what is wrong", () => {
@@ -452,6 +468,13 @@ describe("project rules", () => {
     expect(ruleNameFor({ where: { label: "Interface" }, as: "data-model.objectschema" }, new Set())).toBe("objectschema-interface");
   });
 
+  it("gives a rule on one symbol of one file a name of its own, so two branches can both keep one (#2695)", () => {
+    const names = ["src/api/run.ts", "src/cli/run.ts", "src/api-run.ts"].map((file) => ruleNameFor({ where: { file, symbol: "^main$" }, as: "none" }, new Set()));
+    expect(new Set(names).size).toBe(3);
+    expect(names[0]).toMatch(/^not-symbol-main-in-src-api-run-ts-[0-9a-f]{8}$/);
+    expect(ruleNameFor({ where: { file: `src/${"long-".repeat(30)}.ts`, symbol: "^main$" }, as: "none" }, new Set()).length).toBeLessThanOrEqual(60);
+  });
+
   describe("the rules file", () => {
     let root: string;
     beforeEach(async () => {
@@ -490,6 +513,27 @@ describe("project rules", () => {
       expect((await loadProjectRules(root)).map((r) => r.rule.name)).toEqual(["not-in-design"]);
       // overrideTier0 no longer makes a rule decide more, so it is the same rule.
       expect((await saveProjectRule(root, { ...rule, name: "not-in-design-2", overrideTier0: true } as typeof rule)).duplicateOf).toBe("not-in-design");
+    });
+
+    it("reads one decision kept on two branches as one rule, and refuses a name that decides two things (#2695)", async () => {
+      const rule = (file: string, reason: string, at: string) => `  - name: not-main\n    where:\n      file: ${file}\n      symbol: ^main$\n    as: none\n    reason: ${reason}\n    decided:\n      at: ${at}\n`;
+      const write = async (...rules: string[]) => {
+        await mkdir(join(root, "documentation-robotics"), { recursive: true });
+        await writeFile(projectRulesPath(root), `version: 1\nrules:\n${rules.join("")}`, "utf-8");
+      };
+      await write(rule("a.ts", "later", "2026-12-02T00:00:00.000Z"), rule("a.ts", "earlier", "2026-12-01T00:00:00.000Z"));
+      expect((await loadProjectRules(root)).map((r) => r.rule.reason)).toEqual(["later"]);
+      await write(rule("a.ts", "earlier", "2026-12-01T00:00:00.000Z"), rule("a.ts", "later", "2026-12-02T00:00:00.000Z"));
+      expect((await loadProjectRules(root)).map((r) => r.rule.reason)).toEqual(["later"]);
+      await write(rule("a.ts", "x", "2026-12-01T00:00:00.000Z"), rule("b.ts", "y", "2026-12-02T00:00:00.000Z"));
+      await expect(loadProjectRules(root)).rejects.toThrow("rule 'not-main' is in the file twice, and the two decide differently");
+    });
+
+    it("takes the new reason and date of a symbol judged again, whatever name the file has it under (#2695)", async () => {
+      const rule = (name: string, reason: string, at: string) => ({ name, where: { file: "a.ts", symbol: "^main$" }, as: "none", reason, decided: { at } });
+      await saveProjectRule(root, rule("mine", "a helper", "2026-12-01T00:00:00.000Z"));
+      expect((await saveProjectRule(root, rule("not-main", "still a helper", "2026-12-05T00:00:00.000Z"))).duplicateOf).toBe("mine");
+      expect((await loadProjectRules(root)).map((r) => r.rule)).toEqual([rule("mine", "still a helper", "2026-12-05T00:00:00.000Z")]);
     });
 
     it("refuses a file it cannot read as rules, saying which rule and why", async () => {

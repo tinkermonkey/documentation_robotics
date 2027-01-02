@@ -9,6 +9,7 @@ import { verifyAgainstCode, type CodeProbe } from "../../../src/core/code-eviden
 import { CODE_EVIDENCE_SECTIONS, compactCodeEvidence, type CodeEvidenceSectionsReport, type CompactCodeEvidence } from "../../../src/core/code-evidence-compact.js";
 import type { Plan, PlannedElementChange } from "../../../src/core/changeset-verify.js";
 import { compactJson } from "../../../src/mcp/tools/shared.js";
+import { DEFAULT_ANSWER_BYTES } from "../../../src/core/paging.js";
 import { fitCodeEvidence, VERIFY_RESULT_TARGET } from "../../../src/mcp/tools/changeset-verify.js";
 
 /** A fake graph's files say nothing of a symbol it lacks. */
@@ -130,6 +131,27 @@ describe("changeset_verify against the code, when most elements can't be checked
   it("gives the whole report with detail: full alone", async () => {
     const report = await bootstrap();
     expect(compactCodeEvidence(report, { detail: "full" })).toEqual(report);
+  });
+
+  it("pages detail: full alone past one tool result, every entry reached, and takes a limit as given (#2885)", async () => {
+    const report = await bootstrap();
+    const big = { ...report, elements: Array.from({ length: 5 }, () => report.elements).flat() };
+    const bytes = (r: unknown) => Buffer.byteLength(compactJson(r), "utf-8");
+    expect(bytes(big)).toBeGreaterThan(DEFAULT_ANSWER_BYTES);
+
+    const seen: unknown[] = [];
+    for (let offset: number | undefined = 0; offset !== undefined; ) {
+      const page = fitCodeEvidence(big, { detail: "full", offset }) as any;
+      expect(bytes(page)).toBeLessThanOrEqual(DEFAULT_ANSWER_BYTES);
+      expect(page.page.totals.elements).toBe(big.elements.length);
+      expect(page.summary).toEqual(report.summary);
+      expect(page.interpret).toEqual(report.interpret);
+      seen.push(...page.elements);
+      offset = page.page.nextOffset;
+    }
+    expect(seen).toEqual(big.elements);
+    expect((fitCodeEvidence(big, { detail: "full" }) as any).more).toStartWith("Not the whole report");
+    expect((fitCodeEvidence(big, { detail: "full", limit: 100_000 }) as any).elements).toHaveLength(big.elements.length);
   });
 
   it("narrows by ids and layers, the counts too, with the whole plan's beside them", async () => {

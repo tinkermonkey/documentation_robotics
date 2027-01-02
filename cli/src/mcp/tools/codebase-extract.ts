@@ -71,7 +71,7 @@
 import { recordedRejections } from "../../analyzers/recorded-rejections.js";
 import { ignoreRecordBaseIndex } from "../../core/changeset-base-index.js";
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { mkdir, readdir, rename, rm, writeFile } from "node:fs/promises";
 import { atomicWrite } from "../../utils/file-io.js";
 import path from "node:path";
@@ -102,9 +102,10 @@ import { codeChangesSince, inDirs, scopeChanges, sinceWarning, type CodeChangesR
 import { CARD_VERSION, INFRA_FILE, VENDOR_EXCLUDE, isExtractedFile } from "../../analyzers/cards/build.js";
 import { fileKind, findContentFolders, groupContentChanges, rangeFirst, scanWrittenDirectories, touchedByRange, type CodeSite, type ContentChangeGroup, type ContentFolderCandidate, type FolderNames, type RangeLines, type StoreCandidate } from "../../analyzers/cards/store-candidates.js";
 import { readCodebaseFiles } from "../../analyzers/codebase-files.js";
+import { isJsTestFile } from "../../analyzers/cards/test-cases.js";
 import { findRouteCandidates, type RouteCandidate } from "../../analyzers/cards/route-candidates.js";
 import { findApiClientCandidates, type ApiClientCandidate } from "../../analyzers/cards/api-client-candidates.js";
-import { elementLocations, routeKey } from "../../core/code-matcher.js";
+import { elementLocations, routeKey, routerPrefixReader } from "../../core/code-matcher.js";
 import { rangeSize as gitRangeSize, type RangeSize } from "../../analyzers/range-size.js";
 import { ExtractionTimeoutError, shortQualifiedName, type ExtractedSymbol, type ExtractionGraph } from "../../analyzers/cards/extract.js";
 import type { GraphNode } from "../../analyzers/cards/types.js";
@@ -128,7 +129,7 @@ import {
   saveRun,
   type SavedRun,
 } from "./codebase-extract-run.js";
-import { decidedByFile, incrementalRerun, isAncestorCommit, mergeRunLists, ROUTE_EDGE_FILES, routeReach, type IncrementalBasis, type IncrementalPlan, type WholeRead } from "./codebase-extract-incremental.js";
+import { decidedByFile, incrementalRerun, isAncestorCommit, mergeRunLists, ROUTE_EDGE_FILES, routeReach, wasTipOfBranch, type IncrementalBasis, type IncrementalPlan, type WholeRead } from "./codebase-extract-incremental.js";
 import type { ClusterReport } from "../../analyzers/cards/clusters.js";
 import {
   attributeChangedLines,
@@ -151,6 +152,7 @@ import {
   sortUndecided,
   sourceSymbolOf,
   asSentence,
+  INFERRED_TEST_EDGE,
   symbolChangedInRange,
   codeChangedIn,
   type ElementPlan,
@@ -160,6 +162,7 @@ import {
   type PlannedUpdate,
   type UndecidedCard,
   type UndecidedKind,
+  parseRouteReference,
 } from "../../analyzers/extraction-plan.js";
 import { relationshipNotInDeclaredSpec, typeNotInDeclaredSpec } from "../../core/declared-spec.js";
 import { getCliBundledSpecVersion } from "../../utils/spec-version.js";
@@ -313,6 +316,7 @@ import {
   SHOWN_FILE,
   KEEP_FILES,
   extractDir,
+  symbolsOfLandedRecords,
   writeCardsRecord,
   cardsPath,
   emptyChangeset,
@@ -329,6 +333,7 @@ import {
   markRecords,
   unstagedIds,
 } from "./codebase-extract-records.js";
+import { forgetFiles, readExtractionSummary, settleUndecided } from "../../core/extraction-summary.js";
 import { askedEntries, limitBlock, limitDetection, limitHeld, limitRange, limitSentence, readBefore, sameLimit, type RangeLimit } from "./codebase-extract-limit.js";
 import {
   changesetForRun,
@@ -343,6 +348,13 @@ import {
   latestRun,
   recordOfPlan,
   runsAt,
+  DEFAULT_RECORD_NAME,
+  MOVES_WITH_HEAD,
+  runOfRange,
+  defaultRecordName,
+  earlierRecordNotUpdated,
+  renameRecord,
+  renamedRecord,
   type AsBuiltRun,
   type PlanInForce,
 } from "./codebase-extract-changeset.js";
@@ -384,14 +396,21 @@ import {
   modelledKeys,
   plannedKeys,
   exactly,
+  routeInCode,
+  recordedSpelling,
+  quotesText,
   relationshipsToReject,
   relationshipsInFiles,
+  namedBy,
   notElementItems,
   notElementsNarrowed,
   notRelationshipItems,
   notRelationshipsResult,
   leftOutNote,
   leftOutOfRange,
+  notElementsInRange,
+  notFollowedCases,
+  type LeftOutOfRange,
   ownersOfSymbols,
 } from "./codebase-extract-reject.js";
 import { DEFAULT_HELD_SYMBOLS, UNAPPLIED, decideResultsOf, decisionNeedsAttention, heldSection, keptRuleConflicts, sameFileByFile, sameFileSection, shortSameFileRow, whatWasRecorded, type WaitingDecision, modelledNote } from "./codebase-extract-decide-results.js";
@@ -476,10 +495,29 @@ const RUN_LISTS = [
   "leftOut",
   "carried",
   "sameFile",
+  "helperCallsLeftOut",
+  "notElementsInRange",
+  "notFollowed",
+  "testFilesNotRead",
 ] as const;
 
 /** A list `list` can read: the name a shortened list's hint gives. */
 type RunListName = (typeof RUN_LISTS)[number];
+
+/** The lists `files` filters. Beside any other list it limits or names a run, or is refused (#2922): never ignored. */
+const LISTS_BY_FILES: ReadonlySet<string> = new Set<RunListName>(["notElements", "notElementsInRange", "notFollowed"]);
+const filtersByFiles = (list: string | undefined): boolean => !!list && LISTS_BY_FILES.has(list);
+
+/** A `files` or `view` beside a list it doesn't filter: refused, naming what does (#2922). */
+function notFilteredBy(argument: "files" | "view", list: string, more: string[] = []): CLIError {
+  const filter =
+    list === "suggestedLinks"
+      ? 'linkFilter: {files} filters "suggestedLinks"'
+      : list === "groups"
+        ? 'view: {files} filters "groups"'
+        : `files filters list: ${[...LISTS_BY_FILES].map((name) => `"${name}"`).join(", ")}; view: {files} reads the cards of some files`;
+  return new CLIError(`${argument} doesn't filter list: "${list}". Nothing was read`, ErrorCategory.USER, [filter, `Or leave ${argument} out to read the whole list`, ...more]);
+}
 
 /**
  * Which suggested links the agent accepts, as its own decision. Every condition given must hold; an
@@ -489,7 +527,7 @@ const acceptLinkItemSchema = strictItem("An acceptLinks[] item", {
   edge: z
     .union([z.string().min(1), z.array(z.string().min(1)).min(1)])
     .optional()
-    .describe("The evidence the suggestion rests on: the CBM edge (CALLS, USAGE, ...), TEST_FILE_NAME (a tests link inferred from a test file's name), TEST_CALL_VIA_REJECTED (a test's call followed through code no element stands for) or CALL_VIA_HELPER (a call made through a private helper rejected as not an element)."),
+    .describe("The evidence the suggestion rests on: the CBM edge (CALLS, USAGE, ...), TEST_FILE_NAME (a tests link inferred from a test file's name), TEST_CALL_VIA_REJECTED (a test's call followed through code no element stands for) or CALL_VIA_HELPER (a call made through a private helper that is no element)."),
   predicate: z.union([z.string().min(1), z.array(z.string().min(1)).min(1)]).optional().describe("The suggested relationship's predicate (tests, depends-on, ...)."),
   files: z
     .union([z.string().min(1), z.array(z.string().min(1)).min(1)])
@@ -591,7 +629,7 @@ const inputSchema = {
         "so a range that also holds other work can be read for one change's files (by file: one both touched shows both; git diff --name-only --no-renames --relative <base> <head> lists a change's files). " +
         "Cards, suggestions and the record cover only them, scope.limitedTo says what was left out, later calls into its changeset keep the limit, and it is always a verification record; after a fix, name that changeset with a list that covers the old one to extend the limit. " +
         "With changeset naming any other run: narrow this pass to these files inside what that run read, so a large changeset re-runs within its time; its other cards, candidate deletes and suggestions stay. " +
-        'With list: "notElements" and nothing to decide they filter that list instead.'
+        'With list: "notElements", "notElementsInRange" or "notFollowed" and nothing to decide they filter that list instead; beside another list they are refused unless they name the run read.'
     ),
   forAdded: z
     .literal(true)
@@ -645,13 +683,13 @@ const inputSchema = {
         "later runs leave them out; what is still staged for them in the changeset is unstaged (an element with its relationships). " +
         "An item that names nothing (a pattern no card is in, an unknown card) is listed in reject.attention and the others are still recorded; " +
         "the call is refused only when no item applies. A call with only reject or clearRejected records and runs nothing. " +
-        "Recorded decisions are this worktree's: each worktree starts from a copy of the main checkout's file, and later ones don't reach the others (not in git); keep: true writes a rule instead. A card you can name as file#symbol, and a route as file#METHOD /path (codebase_verify's in_graph_only routes, which have no card), is rejected without a run having shown it; any other name needs the run that shows its cards (codebase_extract with since in this worktree). With preview: true nothing is recorded or unstaged and each item says would-record."
+        "Recorded decisions are this worktree's: each worktree starts from a copy of the main checkout's file, and later ones don't reach the others (not in git); keep: true writes a rule instead. A card you can name as file#symbol, and a route as file#METHOD /path ({id} or :id; codebase_verify's in_graph_only routes, which have no card), is rejected without a run having shown it; any other name needs the run that shows its cards (codebase_extract with since in this worktree). With preview: true nothing is recorded or unstaged and each item says would-record."
     ),
   clearRejected: z
     .union([z.literal(true), z.array(z.string().min(1))])
     .optional()
     .describe(
-      "Forget not-an-element and not-a-relationship decisions: true for all, or a list of symbols (or file#symbol) as notElements " +
+      "Forget not-an-element and not-a-relationship decisions: true for all, or a list of symbols (or file#symbol; a route with {id} or :id) as notElements " +
         "lists them, and relationships as source::predicate::target."
     ),
   preview: z
@@ -792,7 +830,7 @@ const inputSchema = {
     .optional()
     .describe(
       "Read one list of the last run in full, a page at a time (limit, offset): nothing is extracted or staged. Each list a run shortens says " +
-        "which name to pass here. ruleDecided needs rule (the rule's name). notElements and notRelationships read this checkout's recorded decisions, run or no run; files narrows notElements (file, folder, glob or file#symbol). " +
+        "which name to pass here. ruleDecided needs rule (the rule's name). notElements and notRelationships read this checkout's recorded decisions, run or no run; files narrows notElements, notElementsInRange and notFollowed (file, folder, glob or file#symbol). " +
         "A list (and page 2 on) reads the record on a stale index too: its stale block says so and names the run call that reads the code as it is now. " +
         "suggestedLinks takes linkFilter. With decide, acceptLinks or acceptDeletes the list is read from the run they make, under listRead in their answer."
     ),
@@ -971,6 +1009,15 @@ export function listedCards<T extends { cardId: string; file?: string | null; me
   items: readonly T[]
 ): Array<{ cardId: string; file?: string | null }> {
   return items.flatMap((c) => [c, ...(c.members ?? [])]);
+}
+
+/** The cards shown stay in the agent's view when their record is renamed (#2774). */
+async function renameShown(projectRoot: string, was: string, name: string): Promise<void> {
+  const file = path.join(extractDir(projectRoot), SHOWN_FILE);
+  await new FileLock(file).withLock(async () => {
+    const shown = await readJson<ShownCards>(file);
+    if (shown?.changesetName === was) await atomicWrite(file, JSON.stringify({ ...shown, changesetName: name }));
+  });
 }
 
 /**
@@ -1597,20 +1644,24 @@ const RANGE_FILES_NOTE =
   "outsidePass (code a narrower pass left out), vendored, notCode, deleted. Never counted as missing or as drift.";
 
 /** A since run's account of its range as its answer's `scope` gives it (#2520, #2632): compact, the first few files of each list. */
-export function compactRangeRead(coverage: RangeCoverage): Pick<RangeCoverage, "read" | "notRead"> {
-  return shortRangeRead(coverage, COMPACT_ATTENTION);
+export function compactRangeRead(coverage: RangeCoverage, listCall?: string): Pick<RangeCoverage, "read" | "notRead"> {
+  return shortRangeRead(coverage, COMPACT_ATTENTION, listCall);
 }
 
+/** How a shortened file list's rest is read: a run waiting for Tier 1 saves no record, so only the repeated call has one. */
+const FILES_CALL = 'call codebase_extract with list: "rangeFiles"';
+const WARMING_FILES_CALL = `repeat the call once Tier 1's cache is filled, then ${FILES_CALL}`;
+
 /** The files read and not read, at most `limit` of each list: every total whole, a shortened list with the call for the rest. */
-function shortRangeRead({ read, notRead }: Pick<RangeCoverage, "read" | "notRead">, limit: number): Pick<RangeCoverage, "read" | "notRead"> {
+function shortRangeRead({ read, notRead }: Pick<RangeCoverage, "read" | "notRead">, limit: number, listCall?: string): Pick<RangeCoverage, "read" | "notRead"> {
   return {
-    ...(read ? { read: someFiles(read, limit) } : {}),
-    ...(notRead ? { notRead: Object.fromEntries(Object.entries(notRead).map(([reason, list]) => [reason, someFiles<unknown>(list, limit)])) as RangeCoverage["notRead"] } : {}),
+    ...(read ? { read: someFiles(read, limit, listCall) } : {}),
+    ...(notRead ? { notRead: Object.fromEntries(Object.entries(notRead).map(([reason, list]) => [reason, someFiles<unknown>(list, limit, listCall)])) as RangeCoverage["notRead"] } : {}),
   };
 }
 
 /** A file list's first `limit` files, its total whole and the call for the rest: what an answer keeps of it. */
-function someFiles<T>(list: RangeFileList<T>, limit = COMPACT_ATTENTION): RangeFileList<T> & { filesNotListed?: number; more?: string } {
+function someFiles<T>(list: RangeFileList<T>, limit = COMPACT_ATTENTION, listCall = FILES_CALL): RangeFileList<T> & { filesNotListed?: number; more?: string } {
   const files = list.files.slice(0, limit);
   const left = list.total - files.length;
   return {
@@ -1618,7 +1669,7 @@ function someFiles<T>(list: RangeFileList<T>, limit = COMPACT_ATTENTION): RangeF
     files,
     // The note says what the flags on a file mean (cbmignored, modelElements): it stays with the list a compact answer keeps.
     ...(list.note ? { note: list.note } : {}),
-    ...(left > 0 ? { filesNotListed: left, more: `${left} more: call codebase_extract with list: "rangeFiles".` } : {}),
+    ...(left > 0 ? { filesNotListed: left, more: `${left} more: ${listCall}.` } : {}),
   };
 }
 
@@ -1710,11 +1761,11 @@ function compactRun(answer: Record<string, unknown>, total: number, pages: numbe
  * A compact answer held to the compact budget (#2612): folded to its counts and list calls when a range is large enough to push it over, and
  * said so when even that is not enough (overBudget), as a page of cards says it.
  */
-function foldedCompact(answer: Record<string, unknown>): Record<string, unknown> {
+function foldedCompact(answer: Record<string, unknown>, instead = "read a section at a time with list or view"): Record<string, unknown> {
   const folded = foldForSize(answer, RESPONSE_BUDGET_BYTES);
   return Buffer.byteLength(compactJson(folded), "utf-8") <= RESPONSE_BUDGET_BYTES
     ? folded
-    : { ...folded, overBudget: `Even folded, this compact answer is over about ${RESPONSE_BUDGET_BYTES / 1024} KB: read a section at a time with list or view.` };
+    : { ...folded, overBudget: `Even folded, this answer is over about ${RESPONSE_BUDGET_BYTES / 1024} KB: ${instead}.` };
 }
 
 /** A rendered list section (`capped`'s shape) as the size fold reads it. */
@@ -1812,7 +1863,7 @@ const SIZE_FOLDS: Array<{
       const scope = answer.scope as Pick<RangeCoverage, "read" | "notRead"> | undefined;
       const lists = [scope?.read, ...Object.values(scope?.notRead ?? {})];
       if (!lists.some((list) => (list?.files.length ?? 0) > COMPACT_ATTENTION)) return undefined;
-      return { ...answer, scope: { ...scope, ...shortRangeRead(scope!, COMPACT_ATTENTION) } };
+      return { ...answer, scope: { ...scope, ...shortRangeRead(scope!, COMPACT_ATTENTION, answer.warming ? WARMING_FILES_CALL : undefined) } };
     },
   },
   {
@@ -1851,7 +1902,64 @@ const SIZE_FOLDS: Array<{
     },
   },
   {
-    // The reading guide of a run: its first lines, which say how to start, and the rest one detail: "full" call away. The last fold, for an answer nothing else brings under.
+    // What earlier decisions did (#2911): each kind's count, and the call that lists every item.
+    name: "carried (total and call)",
+    lastInFull: true,
+    fold: (answer) => {
+      const carried = answer.carried as Record<string, RenderedList> | undefined;
+      const lists = Object.entries(carried ?? {}).filter(([key, list]) => key !== "checkAgain" && list.items?.length);
+      if (!carried || !lists.length) return undefined;
+      return {
+        ...answer,
+        carried: {
+          ...carried,
+          ...Object.fromEntries(lists.map(([key, list]) => [key, { total: list.total, items: [] }])),
+          more: `${answer.preview === true ? `list: "carried" with preview: true` : `list: "carried"`} lists every one`,
+        },
+      };
+    },
+  },
+  {
+    // The private helpers whose calls are left out: the count and the call (#2911).
+    name: "helperCallsLeftOut (total and call)",
+    lastInFull: true,
+    fold: (answer) => {
+      const unchanged = answer.unchanged as { unmodelledCalls?: { helperCallsLeftOut?: { total: number; first: unknown[] } } } | undefined;
+      const section = unchanged?.unmodelledCalls?.helperCallsLeftOut;
+      if (!section?.first.length) return undefined;
+      return {
+        ...answer,
+        unchanged: {
+          ...unchanged,
+          unmodelledCalls: { ...unchanged!.unmodelledCalls, helperCallsLeftOut: { total: section.total, first: [], more: foldedMore("helperCallsLeftOut", section.total, "Helpers whose calls are left out:") } },
+        },
+      };
+    },
+  },
+  {
+    // The route candidates' line per file: the candidates themselves carry their files.
+    name: "routeCandidates.byFile (files counted)",
+    lastInFull: true,
+    fold: (answer) => {
+      const section = answer.routeCandidates as (Record<string, unknown> & { total?: number; byFile?: unknown[] }) | undefined;
+      if (!section?.byFile?.length) return undefined;
+      const { byFile, ...rest } = section;
+      return { ...answer, routeCandidates: { ...rest, filesTotal: byFile.length, byFileFolded: `list: "routeCandidates" lists every candidate with its file.` } };
+    },
+  },
+  {
+    // The cards a decide call's rules skipped: each group's first few symbols, its count whole.
+    name: "decide.skipped (first symbols)",
+    lastInFull: true,
+    fold: (answer) => foldSkipped(answer, SKIPPED_KEPT),
+  },
+  {
+    name: "decide.skipped (counts)",
+    lastInFull: true,
+    fold: (answer) => foldSkipped(answer, 0),
+  },
+  {
+    // The reading guide of a run: its first lines, which say how to start, and the rest one detail: "full" call away.
     name: "interpret.start (first lines)",
     notInFull: true,
     fold: (answer) => {
@@ -1867,7 +1975,94 @@ const SIZE_FOLDS: Array<{
       };
     },
   },
+  {
+    name: "repeats (said once)",
+    notInFull: true,
+    fold: saidOnce,
+  },
+  {
+    // The files a range's run read and did not read (#2911): their counts stay in scope.files, and the list call names every one.
+    name: "scope files (counts and call)",
+    lastInFull: true,
+    fold: (answer) => {
+      const scope = answer.scope as (Pick<RangeCoverage, "read" | "notRead"> & Record<string, unknown>) | undefined;
+      if (!scope?.read && !scope?.notRead) return undefined;
+      const { read: _read, notRead: _notRead, ...counts } = scope;
+      return { ...answer, scope: { ...counts, filesList: answer.warming ? WARMING_FILES_CALL : RANGE_FILES_CALL } };
+    },
+  },
+  {
+    // The newly exported symbols recorded as not elements: the counts and the call (#2800). Last: they are few, and the
+    // ones a count alone would hide.
+    name: "notElements.inRange (counts and call)",
+    lastInFull: true,
+    fold: (answer) => {
+      const notElements = answer.notElements as { inRange?: LeftOutOfRange } | undefined;
+      const exported = notElements?.inRange?.nowExported;
+      if (!exported?.first) return undefined;
+      return { ...answer, notElements: { ...notElements, inRange: { ...notElements!.inRange, nowExported: { total: exported.total } } } };
+    },
+  },
 ];
+
+/**
+ * What an answer says twice, said once (#2911): a stale index's warning, message sentence, reason and file list when a next step says the same
+ * with the call; why detect_changes was not used, which detectChangesFallback says; that lists were shortened, which each list's own `more` says;
+ * and Tier 1's notice when it only repeats its reason.
+ */
+function saidOnce(answer: Record<string, unknown>): Record<string, unknown> | undefined {
+  const { warning, listsShortened, ...out } = answer;
+  const next = Array.isArray(answer.next) ? (answer.next as unknown[]) : [];
+  const reindexStep = next.find((step): step is string => typeof step === "string" && step.includes("after the index was taken") && step.includes("codebase_index"));
+  let changed = listsShortened !== undefined;
+  if (reindexStep && typeof out.message === "string" && out.message.includes(reindexStep)) {
+    out.message = out.message.replace(reindexStep, "").replace(/ {2,}/g, " ").trim();
+    changed = true;
+  }
+  const symbols = (out.scope as { changedSymbols?: { fallback?: unknown } } | undefined)?.changedSymbols;
+  if (symbols?.fallback !== undefined && symbols.fallback === (out.detectChangesFallback as { why?: unknown } | undefined)?.why) {
+    const { fallback: _fallback, ...rest } = symbols;
+    out.scope = { ...(out.scope as Record<string, unknown>), changedSymbols: rest };
+    changed = true;
+  }
+  if (warning !== undefined) {
+    if (reindexStep && typeof warning === "string" && warning.includes("after the index was taken")) changed = true;
+    else out.warning = warning;
+  }
+  const index = out.index as { reason?: unknown; uncommittedEdits?: unknown[] } | undefined;
+  if (reindexStep && index?.uncommittedEdits?.length) {
+    const { reason: _reason, uncommittedEdits, ...rest } = index;
+    out.index = { ...rest, uncommittedEditsTotal: uncommittedEdits.length };
+    changed = true;
+  }
+  const tier1 = out.tier1 as { reason?: string; notice?: string } | undefined;
+  if (tier1?.reason && tier1.notice?.endsWith(tier1.reason)) {
+    const { notice: _notice, ...rest } = tier1;
+    out.tier1 = rest;
+    changed = true;
+  }
+  return changed ? out : undefined;
+}
+
+/** How many symbols of a skipped group an answer over its budget names first. */
+const SKIPPED_KEPT = 3;
+
+/** A decide answer's skipped groups with at most `kept` symbols each: the group's count is the whole, and its `next` says what to do about the cards. */
+function foldSkipped(answer: Record<string, unknown>, kept: number): Record<string, unknown> | undefined {
+  const decide = answer.decide as { attention?: Array<{ skipped?: Array<{ symbols?: unknown[] }> }> } | undefined;
+  if (!decide?.attention?.some((a) => a.skipped?.some((g) => (g.symbols?.length ?? 0) > kept))) return undefined;
+  const attention = decide.attention.map((a) =>
+    a.skipped ? { ...a, skipped: a.skipped.map((g) => ((g.symbols?.length ?? 0) > kept ? { ...g, symbols: g.symbols!.slice(0, kept) } : g)) } : a
+  );
+  return {
+    ...answer,
+    decide: {
+      ...decide,
+      attention,
+      symbolsFolded: `A skipped group names ${kept ? `its first ${kept} symbols` : "no symbol"} here, and count is how many cards it holds: view: {} lists those still open, and the others are counted only.`,
+    },
+  };
+}
 
 /** The lines of a run's reading guide (interpret.start) an answer folded to its budget keeps. */
 const INTERPRET_START_KEPT = 3;
@@ -1881,14 +2076,15 @@ export function foldForSize(answer: Record<string, unknown>, budget: number, onl
   const fits = (a: Record<string, unknown>) => Buffer.byteLength(compactJson(a), "utf-8") <= budget;
   if (fits(answer)) return answer;
   let current = answer;
-  const folded: string[] = [];
+  // An answer folded already, and grown since (a rename), keeps naming what was folded.
+  const folded: string[] = [...((answer.foldedForSize as string[] | undefined) ?? [])];
   const folds = only.full ? [...SIZE_FOLDS.filter((f) => !f.notInFull && !f.lastInFull), ...SIZE_FOLDS.filter((f) => f.lastInFull)] : SIZE_FOLDS;
   for (const { name, fold, light } of folds) {
     if (only.light && !light) continue;
     const next = fold(current);
     if (!next) continue;
     current = next;
-    folded.push(name);
+    if (!folded.includes(name)) folded.push(name);
     if (fits({ ...current, foldedForSize: folded })) break;
   }
   return folded.length ? { ...current, foldedForSize: folded } : current;
@@ -2557,13 +2753,23 @@ const USED_BY_CHANGED_NOTE =
 /** The most items a run answer shows of each lead list: `list:` reads the rest. */
 const LEAD_ITEMS = 10;
 
-/** The answer's `onChangedFiles` and `usedByChanged` (#2835, #2721): counts and the first items, or (`limit` 0) the counts and the call that lists them alone. */
+/** The private helpers whose calls are left out (`unchanged.unmodelledCalls`): their count, the first of them, and the call that lists the rest (#2911). */
+function helperCallsSection(rows: unknown[], limit: number) {
+  const more = limit >= rows.length ? undefined : limit ? listCall("helperCallsLeftOut", limit) : listAllCall("helperCallsLeftOut", rows.length);
+  return { total: rows.length, first: rows.slice(0, limit), ...(more ? { more } : {}) };
+}
+
+/**
+ * The answer's `onChangedFiles` and `usedByChanged` (#2835, #2721): counts and the first items, or (`limit` 0) the counts and the call that
+ * lists them alone. `usedByChanged` shows items only with detail: "full" (`usesLimit`): elsewhere it is its count and the call (#2911).
+ */
 function changedSections(
   leads: ChangedFileLead[],
   uses: ChangedUse[],
   why: { unplacedWhy?: string; notComputed?: string },
   limit: number,
-  repeated: { onChangedFiles?: boolean; usedByChanged?: boolean; changeset?: string } = {}
+  repeated: { onChangedFiles?: boolean; usedByChanged?: boolean; changeset?: string } = {},
+  usesLimit = 0
 ): Record<string, unknown> {
   const sameAsLastRun = (name: "onChangedFiles" | "usedByChanged", total: number) => `The same ${total} element(s) as the last run of '${repeated.changeset}': list: "${name}" lists them.`;
   const countReading = (of: ChangedFileLead["reading"]) => leads.filter((l) => l.reading === of).length;
@@ -2571,30 +2777,61 @@ function changedSections(
   const condition = uses.filter((u) => u.why === "condition").length;
   const common = uses.filter((u) => u.callers !== undefined).length;
   const used = { total: uses.length, condition, changedLine: uses.length - condition, ...(common ? { commonHelpers: common } : {}) };
-  const reading = (note: string) => (limit ? { note } : {});
+  const reading = (note: string, shown: number) => (shown ? { note } : {});
   return {
     ...(leads.length
       ? {
           onChangedFiles: repeated.onChangedFiles
             ? { ...onChanged, same: sameAsLastRun("onChangedFiles", leads.length) }
-            : { ...capped(leads, limit, "onChangedFiles"), ...onChanged, ...(why.unplacedWhy ? { unplacedWhy: why.unplacedWhy } : {}), ...reading(ON_CHANGED_FILES_LEADS_NOTE) },
+            : { ...capped(leads, limit, "onChangedFiles"), ...onChanged, ...(why.unplacedWhy ? { unplacedWhy: why.unplacedWhy } : {}), ...reading(ON_CHANGED_FILES_LEADS_NOTE, limit) },
         }
       : {}),
     ...(why.notComputed
       ? { usedByChanged: { notComputed: why.notComputed } }
       : uses.length
-        ? { usedByChanged: repeated.usedByChanged ? { ...used, same: sameAsLastRun("usedByChanged", uses.length) } : { ...capped(uses, limit, "usedByChanged"), ...used, ...reading(USED_BY_CHANGED_NOTE) } }
+        ? { usedByChanged: repeated.usedByChanged ? { ...used, same: sameAsLastRun("usedByChanged", uses.length) } : { ...capped(uses, usesLimit, "usedByChanged"), ...used, ...reading(USED_BY_CHANGED_NOTE, usesLimit) } }
         : {}),
   };
 }
 
-/** The next step for the leads a range's own changes give: read, not stage. */
-function changedStep(leads: ChangedFileLead[], uses: ChangedUse[]): string[] {
+/** When a file was last written (epoch ms): by an edit, committed or not, or by a checkout. Undefined when it isn't there. */
+function writtenAt(codebaseRoot: string, file: string): number | undefined {
+  try {
+    return statSync(path.join(codebaseRoot, file)).mtimeMs;
+  } catch {
+    return undefined;
+  }
+}
+
+/** The JS/TS test files of a codebase that `.cbmignore` doesn't leave out: what a full run is asked to read. None, with git's reason, when git can't list them. */
+function codebaseTestFiles(codebaseRoot: string, list: typeof readCodebaseFiles = readCodebaseFiles): { files: string[]; error?: string } {
+  const listed = list(codebaseRoot);
+  const tests = listed.files.filter((file) => isJsTestFile(file, false));
+  const ignored = cbmIgnored(codebaseRoot, tests);
+  return { files: tests.filter((file) => !ignored.has(file)), ...(listed.error ? { error: listed.error } : {}) };
+}
+
+/** A run's test files that could not be read or looked for, so it says which cases it may lack (#2790). */
+function testFilesNotRead({ testFilesNotRead: files, testFilesUnlisted: unlisted }: ExtractionGraph): Record<string, unknown> {
+  const notListed = unlisted ? `Git couldn't list the project's files (${unlisted.slice(0, 200)}), so test files the code graph holds no node for were not looked for: their test cases are not in this run.` : undefined;
+  if (!files?.length) return notListed ? { testFilesNotRead: { note: notListed } } : {};
+  const notReadNote = "These test files are there and could not be read (permissions, or a link out of the project): their test cases are not in this run.";
+  return { testFilesNotRead: { total: files.length, files: files.slice(0, 5), ...(files.length > 5 ? { more: 'list: "testFilesNotRead" has them all.' } : {}), note: notListed ? `${notReadNote} ${notListed}` : notReadNote } };
+}
+
+/** The next step for symbols recorded as not elements that the range made reachable from other files (#2800): read, nothing staged. */
+function exportedStep(left: LeftOutOfRange | null): string[] {
+  if (!left?.nowExported) return [];
+  return [`${left.nowExported.total} symbol(s) recorded as not elements are exported now: read each (list: "notElementsInRange", with its recorded reason), model one that is an element now, and leave the rest.`];
+}
+
+/** The next step for the leads a range's own changes give: read, not stage. It names no `usedByChanged` id unless the answer lists them (`usesListed`, #2911). */
+function changedStep(leads: ChangedFileLead[], uses: ChangedUse[], usesListed: boolean): string[] {
   const changed = leads.filter((l) => l.reading === "changed");
   const firstFew = (ids: Array<{ id: string }>) => `${ids.slice(0, 3).map((i) => i.id).join(", ")}${ids.length > 3 ? ", ..." : ""}`;
   const parts = [
     ...(changed.length ? [`${changed.length} element(s) whose own code this range changed (onChangedFiles: ${firstFew(changed)})`] : []),
-    ...(uses.length ? [`${uses.length} that the changed code calls or runs (usedByChanged: ${firstFew(uses)})`] : []),
+    ...(uses.length ? [`${uses.length} that the changed code calls or runs (${usesListed ? `usedByChanged: ${firstFew(uses)}` : 'list: "usedByChanged"'})`] : []),
   ];
   return parts.length ? [`Leads to read, nothing staged: ${parts.join(" and ")}. model_update only one that no longer says what its code does.`] : [];
 }
@@ -3567,8 +3804,8 @@ export function whyNotIndexedFirst(args: CodebaseExtractArgs): string {
   if (args.preview === true) return "A preview call never indexes first: run codebase_index, then repeat this call.";
   if (args.autoIndex === false) return "autoIndex: false was passed, so this call doesn't index first; drop it and a run indexes first.";
   const reads = args.list !== undefined ? "list" : pastFirst(args) ? "page" : "reject or clearRejected";
-  // Beside list: "notElements", files filters the list and limits no run.
-  const own = runCallArgs({ changeset: args.changeset, since: args.since, layers: args.layers, files: args.list === "notElements" ? undefined : args.files, forAdded: args.forAdded });
+  // Beside a list they filter, files filter it and limit no run.
+  const own = runCallArgs({ changeset: args.changeset, since: args.since, layers: args.layers, files: filtersByFiles(args.list) ? undefined : args.files, forAdded: args.forAdded });
   return (
     `A ${reads} call never indexes first (autoIndex applies to runs and to a view on page 1). ` +
     `To index and read the cards in one go: call codebase_extract with ${own ? `${own}, ` : ""}view: {}, which indexes first and re-runs` +
@@ -3878,12 +4115,16 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           "To stage links by those conditions, acceptLinks takes them with the run's own arguments",
         ]);
       }
+      if (args.list !== undefined && args.list !== "groups" && args.view && Object.keys(args.view).length && !args.decide?.length && !args.file && !acceptLinks && !acceptDeletes) {
+        throw notFilteredBy("view", args.list);
+      }
       if (args.linkFilter && !linkFilterGiven(args.linkFilter)) {
         throw new CLIError("linkFilter names no condition", ErrorCategory.USER, [
           'Give edge, predicate, files, source, target, minConfidence or keys, or leave linkFilter out to list every suggested link (list: "suggestedLinks")',
         ]);
       }
       if ((args.list === "notElements" || args.list === "notRelationships") && !args.reject?.length && !args.decide?.length && args.clearRejected === undefined && !args.file) {
+        if (args.list === "notRelationships" && args.files) throw notFilteredBy("files", args.list);
         const decisions = await readDecisions(projectRoot);
         const limit = listPageLimit(args.limit, MAX_LISTED, args.list);
         const narrowedTo = args.list === "notElements" ? askedEntries(args.files, codebaseRoot) : undefined;
@@ -3937,17 +4178,17 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
       const planNow = await planInForce(projectRoot, manager, args.plan);
       let chosen: AsBuiltRun | null = null;
       // The files the call names (#2444): with since and no changeset, the run is limited to them, whatever the range's whole-range record holds.
-      // Beside list: "notElements" with nothing to apply they filter the list, and neither limit nor narrow a run (#2473).
-      const listFiles = args.list === "notElements" ? askedEntries(args.files, codebaseRoot) : undefined;
-      const asked = args.list === "notElements" && !decideItems.length && !acceptsInRun ? undefined : askedEntries(args.files, codebaseRoot);
+      // Beside a list they filter (LISTS_BY_FILES) with nothing to apply, they neither limit nor narrow a run (#2473).
+      const listFiles = filtersByFiles(args.list) ? askedEntries(args.files, codebaseRoot) : undefined;
+      const asked = filtersByFiles(args.list) && !decideItems.length && !acceptsInRun ? undefined : askedEntries(args.files, codebaseRoot);
       /** What the call named, before choose() fills the changeset in: a preview records it (#2826). */
       const namedChangeset = args.changeset;
       /** The as-built record of the whole range that a new limited run leaves as it is: the answer names it. */
       let wholeRecord: string | undefined;
+      const headNow = (deps.gitHead ?? currentGitHead)(codebaseRoot);
       const choose = async () => {
         if (args.changeset) return;
         const decides = decideItems.length > 0 || acceptsInRun;
-        const headNow = (deps.gitHead ?? currentGitHead)(codebaseRoot);
         if ((decides || args.acceptTier1) && !asked && args.since !== undefined && headNow) {
           const isAncestor = (a: string, b: string) => (deps.isAncestor ?? isAncestorCommit)(codebaseRoot, a, b);
           const kept = await limitLeftOut({ projectRoot, manager, head: headNow, since: args.since, isAncestor });
@@ -3979,6 +4220,33 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
       // A preview read chooses no run: it reads the preview's record.
       const readsPreview = args.preview === true && readsRecord && !decideItems.length && !acceptsInRun;
       if (!readsPreview && (decideItems.length || acceptsInRun || asked || !(readsRecord || onlyRejects))) await choose();
+      // A read, or a reject of cards, that names its range and no changeset is of the latest run of that range, whichever is active (#2927).
+      const rejectsOnlyCards = !readsRecord && onlyRejects && rejectItems.some((i) => i.card !== undefined || i.files !== undefined);
+      let noRunOfRange: { others: string[]; named: boolean } | undefined;
+      // A previewed reject may be of the cards the last preview showed, when that is of this range at this commit (#2322).
+      let ofPreview = false;
+      if (!readsPreview && args.since !== undefined && !args.changeset && !asked && (rejectsOnlyCards || (readsRecord && !decideItems.length && !acceptsInRun))) {
+        const since = args.since;
+        const found = await runOfRange({
+          projectRoot,
+          manager,
+          head: headNow,
+          plan: planNow,
+          since,
+          layers: argLayers,
+          purpose: args.purpose,
+          rejects: rejectsOnlyCards,
+          isAncestor: (a, b) => (deps.isAncestor ?? isAncestorCommit)(codebaseRoot, a, b),
+          baseOf: async () => (await (deps.codeChanges ?? codeChangesSince)(codebaseRoot, since).catch(() => null))?.base,
+          extendsRun: (run) => (deps.extendsRun ?? extendsReconcileRun)(codebaseRoot, run, since) !== undefined,
+        });
+        if (found.changeset) args.changeset = found.changeset;
+        else {
+          const shown = rejectsOnlyCards && args.preview ? await readJson<StoredCards>(path.join(extractDir(projectRoot), PREVIEW_FILE)) : null;
+          ofPreview = !!shown?.cards?.length && shown.since === since && shown.gitHead === headNow;
+          if (!ofPreview && found.others.length) noRunOfRange = found;
+        }
+      }
       let passedOver = false;
       const saved = await savedRunFor({ args, decideItems, rejectItems, acceptsInRun, projectRoot, codebaseRoot, manager, plan: planNow, deps, indexedAgain: () => (passedOver = true) });
 
@@ -3988,9 +4256,10 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
 
       // A record kept after its plan landed takes no run: no call on it indexes, a read answers from the record and any other call is
       // refused as recorded. A stale index doesn't stop either (#2904).
-      const landed = !!args.changeset && (await manager.resolve(args.changeset).catch(noneWhenShared))?.status === "recorded";
+      // A first page that found it by its range (#2927) is not one that named it: on a stale index it indexes and re-runs, as any view.
+      const ofLanded = !!args.changeset && (await manager.resolve(args.changeset).catch(noneWhenShared))?.status === "recorded";
+      const landed = ofLanded && !!namedChangeset;
       const onlyReads = readsRecord && !decideItems.length && !acceptsInRun && !rejectItems.length && args.clearRejected === undefined && args.acceptTier1 !== true && args.preview !== true;
-      const landedRead = landed && onlyReads;
 
       // A run builds a missing or stale index first, within its budget (#1347); other calls refuse as before.
       const indexing = !saved && !landed && indexesFirst(args)
@@ -4015,6 +4284,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           : { whenRefused: landed ? `'${args.changeset}' is a record kept after its plan landed, and no call on it indexes first.` : whyNotIndexedFirst(args) }),
         ...(!indexing && (landed || readsRecordOnly(args)) ? { readsRecord: true } : {}),
       });
+      const landedRead = ofLanded && onlyReads && !indexing?.indexedFirst;
       // Planning from a saved run is planning at the commit it was read at, whatever HEAD is now.
       const head = saved ? saved.run.head : freshness.currentGitHead;
 
@@ -4027,7 +4297,20 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
       // A view or a list reads the last run's record, as a later page does: nothing is extracted or staged.
       const reading = !viewAfterRun && (args.view !== undefined || args.list !== undefined);
       const paging = !viewAfterRun && ((args.page ?? 1) > 1 || reading);
-      if (viewAfterRun && args.since !== undefined) await choose();
+      if (viewAfterRun && args.since !== undefined) {
+        // It is a run now: it goes on with what a run of the range does, not with the record it would have read.
+        args.changeset = namedChangeset;
+        await choose();
+      }
+      // What reads the range a refused read or reject names, for that call to be sent again (#2927).
+      const readFirst = () =>
+        `Or read the code for these arguments first: call codebase_extract with ${[runCallArgs({ since: args.since, layers: args.layers, files: asked && args.files }), ...(args.purpose ? [`purpose: "${args.purpose}"`] : []), ...(args.plan ? [`plan: "${args.plan}"`] : [])].filter(Boolean).join(", ") || "no arguments"}, then send this call again without changeset`;
+      if (noRunOfRange && !viewAfterRun) {
+        throw new CLIError(`No run of since: ${args.since} is in this checkout to ${rejectsOnlyCards ? "reject from" : "read"}: the runs here are ${noRunOfRange.others.slice(0, 5).join(", ")}${noRunOfRange.others.length > 5 ? ` and ${noRunOfRange.others.length - 5} more` : ""}. Nothing was read, recorded, staged or created`, ErrorCategory.USER, [
+          ...(noRunOfRange.named ? ["For one of those runs, pass its changeset and leave since out"] : []),
+          readFirst(),
+        ]);
+      }
       if (paging && decideItems.length) {
         throw new CLIError("decide is applied in a run; it can't be combined with page without view, nor with list when the items come from file", ErrorCategory.USER, [
           "Call codebase_extract with decide and the run's own arguments (changeset, or since and layers); add view: {} (and page) to get the cards left",
@@ -4066,7 +4349,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
       /** A record that `files` with since and no changeset name (#2444): one limited to the same. Any record when the call names none. */
       const namedByFiles = (record: StoredCards) => !asked || args.since === undefined || sameLimit(record.limitedTo?.asked, asked);
       // With files, choose() has found any staged run of them: the active or latest one of the range is another.
-      if (!args.changeset && (paging || decisionsOnly) && !previewRead && !(asked && args.since !== undefined)) {
+      if (!args.changeset && (paging || decisionsOnly) && !previewRead && !ofPreview && !(asked && args.since !== undefined)) {
         const activeId = await manager.getActiveId();
         const active = activeId ? await manager.load(activeId) : null;
         const activeRecord = active?.status === "staged" ? await readJson<StoredCards>(cardsPath(projectRoot, active.id!)) : null;
@@ -4108,6 +4391,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         !args.changeset &&
         (paging || decisionsOnly) &&
         !previewRead &&
+        !ofPreview &&
         pending &&
         namedByFiles(pending) &&
         (!changeset || !stored || stored.createdAt < pending.createdAt)
@@ -4185,9 +4469,13 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
       let layers = argLayers;
       // A since run into a staged reconcile, starting inside its range, extends it to the new head (#2525).
       let extension: { since: string; from: string; to: string } | undefined;
-      if (stored && (changeset ? changeset.status === "staged" : !!stored.pending) && !decisionsOnly) {
+      const holdsRun = !!stored && (changeset ? changeset.status === "staged" : !!stored.pending) && !decisionsOnly;
+      // A read is of the range it names whatever the record is (one kept after its plan landed, or of a run that left nothing), and so is a
+      // reject of cards (#2927). A relationship or a cleared decision is about no run.
+      const rejectsCards = decisionsOnly && rejectItems.some((i) => i.card !== undefined || i.files !== undefined);
+      if (stored && (holdsRun || paging || rejectsCards)) {
         const conflicts: string[] = [];
-        if (args.since !== undefined && args.since !== (stored.since ?? undefined)) {
+        if (args.since !== undefined && (args.since !== (stored.since ?? undefined) || ((paging || rejectsCards) && MOVES_WITH_HEAD.test(args.since) && stored.gitHead !== headNow))) {
           // Another name for the same range (origin/main for a main that was not behind it) is the same run: the run's since stays (#2191).
           let askedError: string | undefined;
           const asked = stored.base
@@ -4199,7 +4487,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           const extendsRun = !(asked && asked.base === stored.base) && changeset?.status === "staged"
             ? (deps.extendsRun ?? extendsReconcileRun)(codebaseRoot, { purpose: stored.purpose ?? changeset.purpose, base: stored.base, gitHead: stored.gitHead }, args.since)
             : undefined;
-          if (extendsRun && stored.gitHead !== head && !paging) {
+          if (extendsRun && stored.gitHead !== head && !paging && !decisionsOnly) {
             extension = { since: args.since, from: stored.gitHead, to: head };
           } else if (extendsRun) {
             // Inside the run's range with nothing new since it read: the same run.
@@ -4209,25 +4497,29 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             );
           }
         }
-        if (args.purpose && stored.purpose && args.purpose !== stored.purpose) {
+        if (holdsRun && args.purpose && stored.purpose && args.purpose !== stored.purpose) {
           conflicts.push(`purpose: ${args.purpose} (its run was a ${stored.purpose})`);
         }
         // Fewer layers than the run had is a narrower pass inside its range; layers it did not have are another run.
-        const outsideRun = stored.layers ? (argLayers ?? []).filter((l) => !stored!.layers!.includes(l)) : [];
+        const outsideRun = holdsRun && stored.layers ? (argLayers ?? []).filter((l) => !stored!.layers!.includes(l)) : [];
         if (outsideRun.length) {
           conflicts.push(`layers: ${outsideRun.join(", ")} (its run had layers: ${stored.layers!.join(", ")}; a re-run may name some of those)`);
         }
         if (conflicts.length) {
           const purposeFixed = !!(args.purpose && stored.purpose && args.purpose !== stored.purpose);
-          throw new CLIError(`'${stored.changesetName}' holds another run's extraction: this call names ${conflicts.join(" and ")}. Nothing was read, staged or created`, ErrorCategory.USER, [
+          throw new CLIError(`'${stored.changesetName}' holds another run's extraction: this call names ${conflicts.join(" and ")}. Nothing was read, ${rejectsCards ? "recorded, " : ""}staged or created`, ErrorCategory.USER, [
             ...(purposeFixed ? [purposeFixedHint(stored.changesetName, stored.purpose!, args.purpose!)] : []),
             "Leave since and layers out to use that run's",
             ...((stored.purpose ?? changeset?.purpose) === "reconcile"
               ? ["A since inside this reconcile's range (at or after where it started, up to the head it read) extends it to the current head"]
               : []),
-            "Or pass another changeset name for a run with these arguments",
+            paging || rejectsCards
+              ? purposeFixed ? "Leave purpose out to read or reject from the run there is" : readFirst()
+              : "Or pass another changeset name for a run with these arguments",
           ]);
         }
+      }
+      if (stored && holdsRun) {
         since = stored.since ?? undefined;
         layers = argLayers && !sameLayers(stored.layers, argLayers) ? argLayers : (stored.layers ?? undefined);
         // A re-run of a staged reconcile at a newer head (its own since, or none named) takes in the new commits the same way.
@@ -4236,13 +4528,16 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         }
       }
       // The layers the record keeps: the run's own, even when this call narrowed them.
-      const holdsRun = !!stored && (changeset ? changeset.status === "staged" : !!stored.pending) && !decisionsOnly;
       const recordLayers = holdsRun ? (stored!.layers ?? undefined) : layers;
       // The files of the run (#2444), resolved once: `limit` is what it reads of the range (its record's, else what this call names for a new
       // run) and `narrowFiles` what this pass alone narrows to (`files` beside a run with no limit, or naming part of one). Nothing after reads args.files.
       const heldLimit = stored ? (holdsRun || paging || decisionsOnly ? stored.limitedTo?.asked : undefined) : changeset?.scope?.limitedTo;
       let limit = heldLimit;
       let narrowFiles = asked;
+      // Beside a list they don't filter, files can only name the run whose list is read (#2922).
+      if (asked && args.list !== undefined && !previewRead && !decideItems.length && !acceptsInRun && !sameLimit(heldLimit, asked)) {
+        throw notFilteredBy("files", args.list, since && !args.changeset ? ["To read the list of a run limited to these files, run the same call without list first"] : []);
+      }
       /** This pass reads or plans only part of what a run of the record would. */
       const partial = () => !!narrowFiles?.length || args.forAdded === true || !sameLayers(recordLayers ?? null, layers ?? null);
       if (heldLimit) {
@@ -4336,16 +4631,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
       if (since && (!(paging || decisionsOnly) || (!changeset && !stored))) changes = saved ? changesOf(saved.run) : await (deps.codeChanges ?? codeChangesSince)(codebaseRoot, since);
 
       if (!changeset && !args.changeset && !stored?.pending) {
-        // A whole-codebase run and a `since` run at the same commit are different changesets. A
-        // range with no commits (only uncommitted edits) is named for the working tree.
-        const rangeName = !changes
-          ? `extract-${head.slice(0, 7)}`
-          : changes.base === head
-            ? `extract-${head.slice(0, 7)}+worktree`
-            : `extract-${changes.base.slice(0, 7)}..${head.slice(0, 7)}`;
-        // A limited run is a record of its own, apart from the range's and from one of another file list (#2444).
         const newLimit = changes ? asked : undefined;
-        const defaultName = newLimit ? `${rangeName}-files` : rangeName;
+        const defaultName = defaultRecordName(head, changes?.base, !!newLimit);
         name = defaultName;
         changeset = await manager.load(name);
         // A default name already landed (or discarded) at this commit, or the as-built side of another plan: take the next free one.
@@ -4445,12 +4732,13 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         const stagedIds = new Set(allChangesets.filter((c) => c.status === "staged").map((c) => c.id));
         const landedIds = new Set(allChangesets.filter((c) => c.status === "committed" || c.status === "recorded").map((c) => c.id));
         let pruned = false;
+        let prunedElement = false;
         // An unstaged element or relationship stays decided once its changeset lands without it;
         // discarding the changeset drops the decision.
         for (const [key, d] of Object.entries(decisions.notElements)) {
           if (d.how === "unstaged" && !(d.changesetId && (stagedIds.has(d.changesetId) || landedIds.has(d.changesetId)))) {
             delete decisions.notElements[key];
-            pruned = true;
+            pruned = prunedElement = true;
           }
         }
         for (const [key, d] of Object.entries(decisions.notRelationships)) {
@@ -4535,7 +4823,13 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         /** A reject item's element-id symbols that another element names too: reject item index → those elements (#1255). */
         const symbolKeptFor = new Map<number, string[]>();
         /** Reject items that name code no run showed as a card, by index, and whether its file has the symbol (#2378). */
-        const outsideCards = new Map<number, { key: string; found: boolean }>();
+        const outsideCards = new Map<number, { key: string; alsoKey?: string; found: boolean; route: boolean }>();
+        /** A route item recorded under another spelling than it named, by index: that spelling (#2930). */
+        const respelled = new Map<number, string>();
+        /** Why the code's routes could not be read, so a route no card shows was not checked (#2930). */
+        let routesUnread: string | undefined;
+        /** The symbols this call's rejects decide, for the changeset's committed summary (#2695). */
+        const settledNow: Array<{ file: string | null; symbol: string }> = [];
         const inBase: string[] = [];
         const keptElements: Array<{ id: string; alsoNames: string[] }> = [];
         const relationshipsToUnstage: Array<RelationshipRef & { key: string }> = [];
@@ -4615,10 +4909,12 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         let elementCodeResolver: (entry: string) => string[] | null = () => null;
         // A preview of a reject with no run's cards in this worktree reads the cards the last preview at this commit showed (#2322):
         // those are the cards the agent was looking at, and nothing is recorded either way.
-        // Only for a reject-only call on no changeset: a call that also runs, or names a changeset, is not about the preview's cards.
-        if (rejects && preview && decisionsOnly && !changeset && !args.changeset && !stored?.cards?.length) {
+        // Only for a reject-only call on no changeset, or beside a read of the preview (#2927): a call that also runs, or names a changeset,
+        // is not about the preview's cards.
+        if (rejects && preview && (previewRead || (decisionsOnly && !changeset && !args.changeset)) && !stored?.cards?.length) {
           const shown = await readJson<StoredCards>(path.join(extractDir(projectRoot), PREVIEW_FILE));
-          const sameRange = args.since === undefined || args.since === (shown?.since ?? undefined);
+          // A preview read is of the preview just made with this call's arguments.
+          const sameRange = previewRead || args.since === undefined || args.since === (shown?.since ?? undefined);
           if (shown && shown.gitHead === head && shown.cards?.length && sameRange) stored = shown;
         }
         if (rejects) {
@@ -4708,17 +5004,42 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           const filesWaiting = filesWait(inFiles);
           // A card a decide item of this call names is decide's: the reject item says so and records nothing.
           const decideKeys = new Set<string>();
+          const runCards: CardRef[] = [...(stored?.cards ?? []), ...((stored?.earlierCards ?? []) as CardRef[])];
           for (const d of decideItems) {
             if (d.card === undefined) continue;
-            const known = [...(stored?.cards ?? []), ...((stored?.earlierCards ?? []) as CardRef[])];
-            for (const c of cardsNamed(known, d.card)) decideKeys.add(decisionKey(normFile(c.file), c.symbol));
+            for (const c of cardsNamed(runCards, d.card)) decideKeys.add(decisionKey(normFile(c.file), c.symbol));
             decideKeys.add(d.card);
           }
           const cardRefs = [...rejects.cards, ...inFiles.refs];
+          // Read for a kept item, whose rule is what drift reads, and a route, which a record may spell another way.
+          const recorded = rejects.cards.some((c) => keepAt(c.index) || parseRouteReference(c.card)) ? await symbolsOfLandedRecords(projectRoot) : undefined;
+          // The routes the code has, read once, when a reject names a route that no card does (#2930).
+          let codeRoutes: Array<{ file: string; symbol: string }> = [];
+          const rejectables = changesetRejectables(extractionChangeset, graph);
+          const carded = [...runCards, ...rejectables];
+          if (cardRefs.some((r) => parseRouteReference(r.card) && !cardsNamed(carded, r.card).length)) {
+            try {
+              const reader = await deps.getAnalyzer(analyzer);
+              if (!reader?.codeRoutes) throw new Error(`the ${analyzer} analyzer does not read routes`);
+              codeRoutes = await reader.codeRoutes(projectRoot, { codebaseRoot });
+            } catch (error) {
+              routesUnread = error instanceof Error ? error.message : String(error);
+            }
+          }
+          const prefixesOf = routerPrefixReader((file) => readFileSync(path.join(codebaseRoot, file), "utf-8"));
+          const spelled = (file: string, symbol: string) => routeInCode(codeRoutes, prefixesOf(file), file, symbol);
           const fromCards = cardRefs.length
-            ? cardsToReject(stored, changesetRejectables(extractionChangeset, graph), changesetLabel, cardRefs, {
+            ? cardsToReject(stored, rejectables, changesetLabel, cardRefs, {
                 owners: await symbolOwners(graph),
-                read: (file, symbol) => (path.relative(codebaseRoot, path.resolve(codebaseRoot, file)).startsWith("..") || !existsSync(path.resolve(codebaseRoot, file)) ? "no-file" : fileHoldsSymbol(codebaseRoot, file, symbol) ? "in-file" : "not-found"),
+                read: (file, symbol) => {
+                  const at = path.resolve(codebaseRoot, file);
+                  if (path.relative(codebaseRoot, at).startsWith("..") || !existsSync(at)) return "no-file";
+                  if (routeKey(symbol) === null) return fileHoldsSymbol(codebaseRoot, file, symbol) ? "in-file" : "not-found";
+                  // A route the code has, or one written out as a string (a test titled by its route).
+                  return spelled(file, symbol) !== undefined || quotesText(at, symbol) ? "in-file" : "not-found";
+                },
+                recorded: (file, symbol) => recordedSpelling(recorded?.get(decisionKey(file, symbol)), symbol),
+                spelled,
               })
             : { found: [], problems: [] };
           const decidedHere: RejectProblem[] = [];
@@ -4735,7 +5056,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           if (decideKeys.size) {
             const decidedItems = new Set(rejects.cards.filter((c) => decideKeys.has(c.card)).map((c) => c.index));
             fromCards.found = fromCards.found.filter((f) => {
-              const decided = decidedItems.has(f.index) || decideKeys.has(decisionKey(normFile(f.file), f.symbol));
+              const decided = decidedItems.has(f.index) || [f.symbol, f.alsoAs].some((s) => s !== undefined && decideKeys.has(decisionKey(normFile(f.file), s)));
               if (decided && !decidedHere.some((p) => p.index === f.index)) {
                 decidedHere.push({
                   index: f.index,
@@ -4823,27 +5144,46 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
               toUnstage.set(card.elementId, card.symbol);
               continue;
             }
-            rejectedKeys.set(key, card.symbol);
-            if (card.outsideCards) outsideCards.set(card.index, { key, found: card.outsideCards === "in-file" });
+            // The route's spelling, and the one a landed record gives it when that is another path.
+            const spellings = [card.symbol, ...(card.alsoAs !== undefined ? [card.alsoAs] : [])];
+            for (const symbol of spellings) {
+              rejectedKeys.set(decisionKey(card.file, symbol), card.symbol);
+              settledNow.push({ file: card.file, symbol });
+            }
+            const route = routeKey(card.symbol) !== null;
+            // A decision is stored once for each key (which a last slash doesn't change); a kept rule, once for each spelling.
+            const byKey = [...new Map(spellings.map((symbol) => [decisionKey(card.file, symbol), symbol] as const).reverse())];
+            if (card.outsideCards) {
+              const also = byKey.length > 1 ? { alsoKey: decisionKey(card.file, card.alsoAs!) } : {};
+              outsideCards.set(card.index, { key, ...also, found: card.outsideCards === "in-file", route });
+            }
+            const sent = parseRouteReference(rejectItems[card.index]?.card ?? "")?.symbol;
+            const under = keepAt(card.index) ? spellings : byKey.map(([, symbol]) => symbol);
+            if (under.length > 1 || (sent !== undefined && route && sent !== card.symbol)) respelled.set(card.index, under.join(" and "));
             if (keepAt(card.index)) {
-              const why = card.outsideCards === "not-found" ? "its file does not have the symbol's text, so a rule on it may hold nothing" : unkeepable(card);
+              const unseen = route ? `${routesUnread ? "the code's routes could not be read" : "no such route was read in its file"}, so a rule on it may hold nothing (if the code has it, ${routesUnread ? "index the code and call again, or " : ""}write the rule in documentation-robotics/extraction-rules.yaml)` : "its file does not have the symbol's text, so a rule on it may hold nothing";
+              const why = card.outsideCards === "not-found" && !card.recorded ? unseen : unkeepable(card);
               if (!why && filesItems.has(card.index) && ruledFiles.has(card.index)) continue;
               if (!why && !filesItems.has(card.index)) {
                 // A card kept is a rule on its file and symbol. It was named one at a time, as a recorded
                 // decision is.
-                keptRuleFor(card.index, {
-                  // The file exactly: a path with glob characters names only itself.
-                  where: { file: card.file!, symbol: exactly(card.symbol) },
-                  as: "none",
-                  reason: card.reason,
-                  decided: { at: rejectedAt, changeset: changesetLabel },
-                });
+                for (const symbol of spellings) {
+                  keptRuleFor(card.index, {
+                    // The file exactly: a path with glob characters names only itself.
+                    where: { file: card.file!, symbol: exactly(symbol) },
+                    as: "none",
+                    reason: card.reason,
+                    decided: { at: rejectedAt, changeset: changesetLabel },
+                  });
+                }
                 continue;
               }
               noteNotKept(card.index, why ?? refusedFiles.get(card.index) ?? NO_CODE_CARD);
             }
-            decisions.notElements[key] = notElementRecord(card, card.reason, "rejected", changesetRef, rejectedAt);
-            recordedNow.push({ symbol: card.symbol, file: card.file, how: "rejected" });
+            for (const [at, symbol] of byKey) {
+              decisions.notElements[at] = notElementRecord({ ...card, symbol }, card.reason, "rejected", changesetRef, rejectedAt);
+              recordedNow.push({ symbol, file: card.file, how: "rejected" });
+            }
           }
           // Elements that name a rejected symbol. One the changeset adds is unstaged when every
           // symbol it names is rejected; one that also names other code stays, and is listed. One
@@ -4934,6 +5274,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           await writeCardsRecord(projectRoot, changeset.id!, stored);
           if (wasPending) await rm(path.join(extractDir(projectRoot), PENDING_FILE), { force: true });
         }
+        if (!preview && (cleared || prunedElement)) await forgetFiles(projectRoot);
+        else if (!preview && settledNow.length && changeset?.status === "staged") await settleUndecided(projectRoot, changeset.id!, settledNow);
         if (unstaged.length || unstagedRels.length) await reloadModel(args.rootPath);
         // Each reject item's result, in the shape of the other batch writes (batch-result.ts): counts
         // over the whole call, and in full only the items that did nothing. A preview's say what a
@@ -4957,18 +5299,26 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             };
           }
           const outside = outsideCards.get(index);
+          const as = respelled.get(index);
+          const how = as === undefined ? "as you named it" : `as ${as}`;
           return {
             index,
             ...(outside
               ? outside.found
-                ? { notes: [`No run showed ${outside.key} as a card; its file has it. ${preview ? "It would be recorded" : "Recorded"} as you named it.`] }
+                ? { notes: [`No run showed ${outside.key} as a card; its file has it. ${preview ? "It would be recorded" : "Recorded"} ${how}.`] }
                 : {
                     warnings: [
-                      `${outside.key}: the file is there but its text does not have that symbol${/[.]/.test(outside.key.slice(outside.key.indexOf("#"))) ? "" : " (a method is named Class.method)"}. ` +
-                        `${preview ? "It would be recorded" : "Recorded"} as you named it${preview ? "" : `; if the name is wrong, undo it with clearRejected: ["${outside.key}"]`}.`,
+                      (!outside.route
+                        ? `${outside.key}: the file is there but its text does not have that symbol${/[.]/.test(outside.key.slice(outside.key.indexOf("#"))) ? "" : " (a method is named Class.method)"}. `
+                        : routesUnread
+                          ? `${outside.key}: the code's routes could not be read (${routesUnread}), so it was not checked. `
+                          : `${outside.key}: the analyzer reads no such route in that file (codebase_verify lists the routes it reads; it may not read how yours is registered). `) +
+                        `${preview ? "It would be recorded" : "Recorded"} ${how}${preview ? "" : kept ? "; if the name is wrong, remove its rule from documentation-robotics/extraction-rules.yaml" : `; if the name is wrong, undo it with clearRejected: ["${[outside.key, ...(outside.alsoKey ? [outside.alsoKey] : [])].join('", "')}"]`}.`,
                     ],
                   }
-              : {}),
+              : as !== undefined
+                ? { notes: [`${preview ? "It would be recorded" : "Recorded"} ${how}.`] }
+                : {}),
             status: kept ? (preview ? "would-keep" : "kept") : preview ? "would-record" : "recorded",
             ...(kept ? { rule: kept } : {}),
             ...(item.files !== undefined ? { recorded: rejectedPerItem.get(index) ?? 0 } : {}),
@@ -5105,8 +5455,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           // A paging read that names a changeset and gives an intent makes the changeset, as any run does (#2493): the run that left these
           // cards waiting made none, and the call that names it with its purpose is the one the answer's next step points at.
           let createdHere = false;
-          if (!previewRead && args.intent && args.changeset && !changeset && stored?.pending && stored.changesetName === args.changeset && makesOnIntent(stored)) {
-            changeset = await manager.create(args.changeset, args.intent, { kind: "extract" });
+          if (!previewRead && args.intent && namedChangeset && !changeset && stored?.pending && stored.changesetName === namedChangeset && makesOnIntent(stored)) {
+            changeset = await manager.create(namedChangeset, args.intent, { kind: "extract" });
             createdHere = true;
             if (!(await manager.getActiveId())) await manager.setActive(changeset.id!);
             await reloadModel(args.rootPath);
@@ -5190,7 +5540,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                   : `Run codebase_index, then ${previewAgain}.`),
             };
           }
-          const otherRecords = args.changeset ? undefined : await otherRecordsNote(projectRoot, stored, previewRead);
+          const otherRecords = namedChangeset ? undefined : await otherRecordsNote(projectRoot, stored, previewRead);
           // A landed record's changes are in the model already.
           const graph = await ChangesetGraph.build(model, changeset && !landedRecord ? changeset : emptyChangeset());
           const modelledAt = new Map<string, string>();
@@ -5264,7 +5614,17 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             const linksInRecord =
               args.list === "suggestedLinks" ? (recordedItems as ListedSuggestedLink[] | undefined)?.filter((l) => !gone?.has(l.source) && !gone?.has(l.target)) : undefined;
             const linkRead = linksInRecord && args.linkFilter ? suggestedLinkMatches(args.linkFilter, linksInRecord) : undefined;
-            const items = linkRead ? linkRead.matched : (linksInRecord ?? recordedItems);
+            const listed = linkRead ? linkRead.matched : (linksInRecord ?? recordedItems);
+            // notElements is narrowed as it is read from the decisions; a run's own lists, here.
+            const narrowed = narrowedTo && listed && args.list !== "notElements" ? (listed as Parameters<ReturnType<typeof namedBy>>[0][]).filter(namedBy(narrowedTo)) : listed;
+            // Which element each case's sketch is, as the record has it now: decided since the run or not.
+            const items =
+              args.list === "notFollowed"
+                ? (narrowed as Array<{ file: string; symbol: string }> | undefined)?.map((row) => {
+                    const element = modelledAt.get(`${row.file}#${row.symbol}`);
+                    return element ? { ...row, element } : row;
+                  })
+                : narrowed;
             if (!items) {
               if (args.list === "ruleDecided") {
                 // Without rule: the rules that decided something in the run, each a call that lists them (#2460).
@@ -5302,10 +5662,12 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                     })()
                   : {}),
                 ...filtered,
-                ...(narrowedTo ? notElementsNarrowed(decisions, narrowedTo, items.length) : {}),
+                ...(narrowedTo ? (args.list === "notElements" ? notElementsNarrowed(decisions, narrowedTo, items.length) : { files: narrowedTo, inAll: recordedItems?.length ?? 0 }) : {}),
                 ...(args.list === "groups" ? { cards: cards.length, ...(untouched ? { untouched } : {}) } : {}),
                 ...(args.list === "rangeFiles" ? { files: rangeCoverage(items as RangeFile[]).counts, note: items.length ? RANGE_FILES_NOTE : "The run had no since, so no range of files to account for." } : {}),
+                ...(args.list === "notElementsInRange" && !items.length && !stored?.since ? { note: 'The run had no since, so no range to compare. list: "notElements" has every recorded decision.' } : {}),
                 ...(args.list === "contentChanges" ? contentChangesUnit(contentChangeFiles(items as ContentChangeGroup[])) : {}),
+                ...(args.list === "usedByChanged" && items.length ? { note: USED_BY_CHANGED_NOTE } : {}),
                 ...(linksInRecord
                   ? {
                       // The true totals of what this read lists, by group, so a large set can be read by the group that matters (#2476).
@@ -5401,8 +5763,10 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         const liveIds = new Set<string>();
         // The elements this changeset adds, by the symbols they name: a card the agent staged.
         const addedAt = new Map<string, string>();
+        /** The same symbols as the elements spell them: a key is not (a route's parameters). */
+        const addedSymbols = new Map<string, { file: string; symbol: string }>();
         const readLive = () => {
-          for (const held of [referenced, referencedCount, liveKeys, liveIds, addedAt]) held.clear();
+          for (const held of [referenced, referencedCount, liveKeys, liveIds, addedAt, addedSymbols]) held.clear();
           for (const e of before.elements.values()) {
             if (e.status === "deleted") continue;
             liveIds.add(e.id);
@@ -5415,7 +5779,10 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
               if (!l.symbol) continue;
               const key = decisionKey(file || null, l.symbol);
               liveKeys.add(key);
-              if (e.status === "added" && !e.alreadyInBase && !addedAt.has(key)) addedAt.set(key, e.id);
+              if (e.status === "added" && !e.alreadyInBase && !addedAt.has(key)) {
+                addedAt.set(key, e.id);
+                if (file) addedSymbols.set(key, { file, symbol: l.symbol });
+              }
             }
           }
         };
@@ -5693,9 +6060,12 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             extraction = await startActiveSpan(
               "codebase_extract.read",
               async (span) => {
+                // A full run reads every test file of the codebase, the ones the graph holds no node for too (#2790).
+                const tests = searched ? undefined : codebaseTestFiles(codebaseRoot, deps.codebaseFiles);
                 const read = await backend!.extract!(projectRoot, {
                   codebaseRoot,
                   ...(searched ? { files: searched } : {}),
+                  ...(tests ? { alsoReadTestFiles: tests.files } : {}),
                   ...(carriedNodes ? { carried: carriedNodes } : {}),
                   checkFiles: [...checkFiles],
                   // The whole range's code files, so a run over some of them can still say whether a callee's own code changed (#2721).
@@ -5706,6 +6076,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                   ...(crossRepo ? { crossModel: true } : {}),
                 });
                 setSpanAttribute(span, "extract.symbols", read.symbols.length);
+                if (tests?.error) read.testFilesUnlisted = tests.error;
                 return read;
               },
               {
@@ -5765,6 +6136,14 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                 return text;
               },
             };
+            // What the base held of every changed file with a symbol: a symbol decided after this run is compared with it too (#2800).
+            const renamed = new Map([...changes.deleted].flatMap(([from, to]) => (to ? [[to, from] as const] : [])));
+            const compared = new Set(extraction.symbols.flatMap((s) => {
+              const file = normFile(s.card.file_path);
+              return file && changes!.changed.has(file) ? [renamed.get(file) ?? file] : [];
+            }));
+            changes.readAtBase?.(compared);
+            for (const file of compared) changes.fileAtBase!(file);
           }
         }
         const dirtyNow = saves ? await uncommittedFileHashes(codebaseRoot, (f) => savedRunSees(f) || f in reader.files) : null;
@@ -5884,15 +6263,30 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         // With a range whose changed lines are known, a rule that names a type stages only what the range changed.
         // Without the changed lines (git couldn't give them) nothing says which symbols the range touched: every card is listed.
         const rangeChanged = changes && changes.hunks && !changes.hunksError ? changes : null;
-        // What decisions recorded before this call left out of the range's cards: a run with no card says why (#2378). Unknown without the changed lines.
-        const leftOut = rangeChanged
-          ? leftOutOfRange(
+        // What decisions recorded before this call left out of the range's cards, each symbol with what changed (#2378, #2800). Unknown without the changed lines.
+        const inRangeNotElements = rangeChanged
+          ? notElementsInRange(
               extraction.symbols
-                .map((s) => ({ key: decisionKey(s.card.file_path ?? null, sourceSymbolOf(s)), changed: symbolChangedInRange(s, rangeChanged.hunks, rangeChanged) }))
+                .map((s) => ({ key: decisionKey(s.card.file_path ?? null, sourceSymbolOf(s)), file: normFile(s.card.file_path), name: s.card.name, label: s.card.label, changed: symbolChangedInRange(s, rangeChanged.hunks, rangeChanged) }))
                 .filter(({ key }) => !checkAgain.has(key)),
-              decidedBefore
+              decidedBefore,
+              rangeChanged,
+              saved ? (file) => saved.run.files[file]?.text : (file) => reader.text(file),
+              (file) => writtenAt(codebaseRoot, file)
             )
           : null;
+        const leftOut = inRangeNotElements && leftOutOfRange(inRangeNotElements);
+        // The calls test case cards could not follow: kept as a list, so deciding a card does not lose them (#2789).
+        const notFollowed = notFollowedCases(extraction.symbols.map((s) => ({ file: normFile(s.card.file_path), symbol: sourceSymbolOf(s), calls: s.card.notFollowed })));
+        const notFollowedSection = () =>
+          notFollowed.length
+            ? {
+                notFollowed: {
+                  total: notFollowed.length,
+                  more: 'list: "notFollowed" lists them: calls in test cases to check, never drift; nothing is staged from them.',
+                },
+              }
+            : {};
         // The cards the agent was shown: a where item that reaches others is held for confirm, alone (#1941, #2660).
         const shownIds = decideItems.length ? await readShown(projectRoot, changeset?.name ?? name, head, codebaseRoot) : new Set<string>();
         const holds = !preview && !args.confirm;
@@ -5932,6 +6326,14 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         let heldStale: HeldForStaleIndexPlan = { candidateDeletes: [], sketchesToCheck: [], cardsInStaleFiles: 0 };
         const planWith = (graph: ExtractionGraph) => {
           const planned = planElements(graph, before, {
+            // A sketch stands for one test: one that stands for another test is no place this card's could be another location of (#2774).
+            apart: (near, card) => {
+              const [layer, type] = near.type.split(".");
+              // Its tests in the card's file, at the path they have now, and any it names in another.
+              const elsewhere = elementLocations(before.getElement(near.id)).filter((l) => l.file !== card.file);
+              const locations = [...near.symbols.map((symbol) => ({ file: card.file, symbol })), ...elsewhere];
+              return separateTests({ layer, type, locations }, card, graph.symbols, (file, symbol) => fileHoldsSymbol(codebaseRoot, file, symbol)).length > 0;
+            },
             layers,
             plannedBy: plannedAt,
             ...(alternativesOf ? { alternativesOf } : {}),
@@ -6080,14 +6482,15 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         // would refuse it (#1411). Against the version assumed for a manifest with no spec_version
         // it is staged, as model_add stages it, with the warning. Leaving an element out also
         // leaves out its relationships: they are planned from the staged elements only.
-        const notInDeclaredSpec: Array<{ kind: "element" | "relationship"; id: string; type: string; since: string }> = [];
+        const notInDeclaredSpec: Array<{ kind: "element" | "relationship"; id: string; type: string; since: string; file?: string; symbol?: string }> = [];
         const assumedSpecWarnings: string[] = [];
         const valid = validAll.filter(({ add }) => {
           const type = `${add.layer}.${normalizeNodeType(add.layer, add.type)}`;
           const gap = typeNotInDeclaredSpec(model.manifest, type);
           if (gap?.assumed) assumedSpecWarnings.push(gap.message);
           if (!gap || gap.assumed) return true;
-          notInDeclaredSpec.push({ kind: "element", id: add.id, type, since: gap.since });
+          const file = add.symbol.card.file_path;
+          notInDeclaredSpec.push({ kind: "element", id: add.id, type, since: gap.since, ...(file ? { file: normFile(file), symbol: sourceSymbolOf(add.symbol) } : {}) });
           return false;
         });
         const adds = valid.map((v) => v.add);
@@ -6242,7 +6645,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           changedFiles: rangeChanges!.changed.size,
           deletedFiles: rangeRead!.counts.deleted ?? 0,
           files: rangeRead!.counts,
-          ...(lists === "counts" ? { filesList: RANGE_FILES_CALL } : lists === "compact" ? compactRangeRead(rangeRead!) : shortRangeRead(rangeRead!, Infinity)),
+          ...(lists === "counts" ? { filesList: RANGE_FILES_CALL } : lists === "compact" ? compactRangeRead(rangeRead!, heldForWarming && !preview ? WARMING_FILES_CALL : undefined) : shortRangeRead(rangeRead!, Infinity)),
         });
         const kept = new Set(adds);
         for (const add of plan.adds) {
@@ -6376,6 +6779,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         const relationships = acceptance.accepted.filter((r) => !linkConflicts.has(linkKey(r)));
         const acceptedKeys = new Set(relationships.map(linkKey));
         const suggestedLinks = suggestedAll.filter((r) => !acceptedKeys.has(linkKey(r)));
+        // Of the links this run suggests, accepted ones too: not those the range left out or a decision rejected (#2774).
+        const inferredTests = suggestedAll.filter((r) => r.edge === INFERRED_TEST_EDGE).length;
         const acceptConflicts = acceptance.accepted.filter((r) => linkConflicts.has(linkKey(r)));
 
         // What each rule decided, and how each decide item of this call fared.
@@ -6395,7 +6800,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           }
           if (keys.length) retiredByRule.set(r.rule.name, keys);
         }
-        const heldPage = { offset: args.offset ?? 0, limit: args.limit ?? DEFAULT_HELD_SYMBOLS };
+        // The default page is shared among the held items, so many of them keep the answer inside its budget (#2911).
+        const heldPage = { offset: args.offset ?? 0, limit: args.limit ?? Math.ceil(DEFAULT_HELD_SYMBOLS / Math.max(applied.held.size, 1)) };
         const { decideResults, heldItems, waitingDecisions: decisionsThatWait } = decideResultsOf({
           decided,
           plan,
@@ -6426,8 +6832,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         const othersApplied = decideResults.some((r) => r.status === "applied" || r.kept) || !!args.acceptLinks?.length || !!args.acceptDeletes?.length || rejectItems.length > problemAt.size || cleared + clearedRelationships > 0;
         const heldAnswer = heldSection(heldItems, shownIds.size, heldPage, othersApplied);
         if (heldItems.size && !othersApplied) {
-          return jsonResult(
-            {
+          const onlyHeld = {
               changeset: changeset ? { id: changeset.id, name: changeset.name } : null,
               ...heldAnswer,
               // limit and offset page the held symbols, not the report: the report keeps its own default page (#2028).
@@ -6437,9 +6842,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
               next: [
                 "Nothing was staged or recorded. Read the held items' counts and symbols, then call codebase_extract again with the same decide items and confirm: true to apply them, or with narrower items.",
               ],
-            },
-            { compact: true }
-          );
+          };
+          return jsonResult(args.detail === "full" ? onlyHeld : foldedCompact(onlyHeld, "send fewer decide items in a call, or a smaller limit"), { compact: true });
         }
 
         // Everything staged in one write: adds, updates (an update of an element this changeset
@@ -6733,6 +7137,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             if (d.keep) {
               const saved = await saveProjectRule(projectRoot, { ...r, decided: { at: now, changeset: decidedIn } }, toKeep);
               rulesFileWritten ||= !saved.duplicateOf || saved.replaced;
+              if (saved.undecides) await forgetFiles(projectRoot);
               if (saved.duplicateOf) {
                 heldAlready.set(r.name, saved.duplicateOf);
                 const result = decideResults.find((x) => x.index === d.index);
@@ -7054,6 +7459,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         keepList("unwiredTests", planned.unwiredTests);
         keepList("weakCalls", planned.weakCallPairs);
         keepList("unmodelledCalls", planned.unmodelledCalls);
+        keepList("helperCallsLeftOut", planned.helperCallsLeftOut);
         keepList("contradictedGaps", contradictedGaps);
         keepList("declaredSpecNotStaged", notInDeclaredSpec);
         keepList("retiredDecisions", plan.decisions?.retired ?? []);
@@ -7064,6 +7470,9 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         keepList("rangeFiles", rangeFiles ?? []);
         keepList("leftOut", rangeLimit?.leftOut ?? []);
         keepList("carried", carriedItems(carriedDecisions, carriedDone));
+        keepList("notElementsInRange", inRangeNotElements?.rows ?? []);
+        keepList("notFollowed", notFollowed);
+        keepList("testFilesNotRead", (extraction.testFilesNotRead ?? []).map((file) => ({ file })));
         for (const r of rules) {
           const d = plan.byRule.get(r.rule.name);
           keepList(`ruleDecided:${r.rule.name}`, [
@@ -7175,8 +7584,14 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           const would =
             `A run with these arguments would stage ${summary.adds} add(s), ${summary.updates} update(s)${summary.deletes ? `, ${summary.deletes} delete(s)` : ""} ` +
             `and ${summary.relationships} relationship(s) into '${target}', and leave ${summary.cards} card(s) and ${summary.candidateDeletes} candidate delete(s).${summary.cards ? "" : leftOutNote(leftOut)}${rangeLimit ? ` ${limitSentence(rangeLimit.limitedTo).trim()}` : ""}`;
+          // Held to the budget as a run's answer is (#2911): its pointers are made the preview's own before the fold, and after it.
+          const heldToBudget = (answer: Record<string, unknown>) => {
+            if (args.detail === "full") return asPreviewReads(preview, foldForSize(asPreviewReads(preview, answer), FULL_BUDGET_BYTES, { full: true }));
+            const instead = preview ? "preview fewer decide items at a time, without verbose or a large limit" : "repeat the call once Tier 1's cache is filled";
+            return asPreviewReads(preview, foldedCompact(asPreviewReads(preview, answer), instead));
+          };
           return jsonResult(
-            asPreviewReads(preview, {
+            heldToBudget({
               ...(fallbackNotice ? { detectChangesFallback: fallbackNotice } : {}),
               ...(warnings.length ? { ruleWarnings: warnings } : {}),
               ...(preview
@@ -7253,6 +7668,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
               ...decideSection(args.detail === "full" ? undefined : COMPACT_ATTENTION),
               ...rejectSection(),
               ...helpersSection(),
+              ...notFollowedSection(),
+              ...testFilesNotRead(extraction),
               ...(ignore ? { ignoreCandidates: ignore } : {}),
               ...notElementsResult(onDisk, plan.skipped, [], 0, MAX_LISTED, undefined, leftOut),
               ...notRelationshipsResult(onDisk, relationshipsSkipped, [], 0),
@@ -7275,6 +7692,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                         .join(", ")}; add preview: true to count it first.`,
                     ]
                   : []),
+                ...exportedStep(leftOut),
                 ...(ignore ? [ignoreStep(ignore)] : []),
               ],
               durationMs: Date.now() - startedAt,
@@ -7414,6 +7832,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           // The account is of the whole range already: this pass's entries, and the earlier run's for the files it didn't read (#2632).
           if (runLists.rangeFiles) merged.rangeFiles = runLists.rangeFiles;
           if (runLists.leftOut) merged.leftOut = runLists.leftOut;
+          // Decided since: no longer one the declared spec kept out.
+          if (merged.declaredSpecNotStaged) merged.declaredSpecNotStaged = (merged.declaredSpecNotStaged as typeof notInDeclaredSpec).filter((n) => !n.file || !n.symbol || !decidedKeys.has(decisionKey(n.file, n.symbol)) || notInDeclaredSpec.includes(n));
           return merged;
         };
         const wantedFiles = narrowing ? [...narrowing.files] : null;
@@ -7589,9 +8009,11 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           }
           // The links the agent accepted from the suggestions stay recorded: one it unstages later is its decision that the link is wrong.
           const stagedRelationships = [...new Set([...carriedLinks(relationshipsBefore.still, carriedDone), ...relationships.map(relationshipKey)])];
+          const formerNames = (await readJson<StoredCards>(cardsPath(projectRoot, changeset.id!)))?.formerNames;
           const record: StoredCards = {
             changesetId: changeset.id!,
             changesetName: changeset.name,
+            ...(formerNames ? { formerNames } : {}),
             gitHead: head,
             since: since ?? null,
             ...(since && changes?.base ? { base: changes.base } : {}),
@@ -7612,7 +8034,18 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             ...(Object.keys(runLists).length || narrowedRun ? { lists: narrowedRun ? carriedLists() : runLists } : {}),
             ...(stagedRelationships.length ? { stagedRelationships } : {}),
           };
-          await writeCardsRecord(projectRoot, changeset.id!, record);
+          // A pass over fewer layers makes no card for the symbols of the others, and one from another base has files and lines
+          // the run it carries from didn't read as changed: neither can say what is undecided (#2695).
+          if (narrowedRun && (!sameLayers(recordLayers ?? null, layers ?? null) || (carrySource?.base ?? null) !== (changes?.base ?? null))) await forgetFiles(projectRoot, changeset.id!);
+          // Symbols with no card (#2695): one an element made by hand names, and, outside the files a narrower pass read, one still open since such an element went.
+          const fromRuns = new Set(staged.map((s) => decisionKey(s.file, s.symbol)));
+          const byHand = [...addedSymbols].flatMap(([key, named]) => (fromRuns.has(key) ? [] : [named]));
+          const openBefore = narrowedRun ? ((await readExtractionSummary(projectRoot, changeset.id!))?.files?.undecided ?? []).flatMap((u) => u.symbols.map((symbol) => ({ file: u.file, symbol }))) : [];
+          const noCard = [
+            ...byHand.filter((b) => rangeChanges?.changed.has(b.file)),
+            ...openBefore.filter((o) => !decidedKeys.has(decisionKey(o.file, o.symbol)) && !(wantedFiles && fileMatches(o.file, wantedFiles))),
+          ];
+          await writeCardsRecord(projectRoot, changeset.id!, record, { ran: narrowedRun ? "part" : "whole", noCard });
           // The record makes a changeset this run didn't create extraction's: it declares so.
           await declareExtractionPurpose(projectRoot, manager, changeset, record);
           // Waiting cards this changeset now holds.
@@ -7717,6 +8150,25 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         // Cards the plan's elements name (verify mode): stage them as the planned type, by card.
         const plannedCards = shown.filter((c) => c.planned).length;
         const changedCards = rangeOnly ? 0 : shown.filter((c) => c.changedInRange).length;
+        // A since run that named no changeset and went on with no record says which earlier one it left as it was (#2914).
+        const notUpdated =
+          since && changes?.base && !namedChangeset && !chosen && !usedActive
+            ? await earlierRecordNotUpdated({
+                projectRoot,
+                manager,
+                head,
+                base: changes.base,
+                since,
+                current: changeset?.id,
+                named: rangeLimit ? wholeRecord : undefined,
+                plan: planNow,
+                layers: argLayers,
+                purpose: args.purpose,
+                limitedTo: asked,
+                isAncestor: (a, b) => (deps.isAncestor ?? isAncestorCommit)(codebaseRoot, a, b),
+                wasTip: (commit) => wasTipOfBranch(codebaseRoot, commit),
+              })
+            : null;
         const changesetRef = changeset ? { id: changeset.id!, name: changeset.name } : null;
         const viewArg = viewCallArgs(args, args.changeset ?? (active ? undefined : (changesetRef?.name ?? name)));
         // The impacted list in full once per extraction: a later run with the same list gives its count (#1350).
@@ -7833,11 +8285,17 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                 }
               : (chosen as AsBuiltRun | null)
                 ? { changesetChosen: `No changeset was named, so this run went on with '${name}', the as-built record of the same range and plan. Pass changeset with another name for a separate one.` }
-                : {}),
+                : notUpdated
+                  ? {
+                      changesetChosen:
+                        `'${notUpdated.name}' holds an earlier record of this range, read at ${notUpdated.gitHead.slice(0, 7)}, and this run did not update it: ${notUpdated.why}. ` +
+                        `To go on with it, call codebase_extract with ${runCallArgs({ changeset: notUpdated.name, since })}.`,
+                    }
+                  : {}),
             ...(recordedPrevious ? { plan: recordedPrevious } : {}),
             ...(active ? {} : { stillActive: activeNow }),
             ...(extension ? { extended: extendedAnswer(extension) } : {}),
-            ...carriedAnswer(carriedDecisions, carriedDone, shown, { preview: false, listed: `list: "carried" lists every one` }),
+            ...carriedAnswer(carriedDecisions, carriedDone, shown, { preview: false, listed: `list: "carried" lists every one`, limit: fit.listLimit }),
             ...(message ? { message } : {}),
             ...heldAnswer,
             ...waitingSection(),
@@ -7973,7 +8431,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             ...changedSections(changedLeads, changedUses, { unplacedWhy: leadsUnplacedWhy, notComputed: usesNotComputed }, fit.noLeads ? 0 : Math.min(bulk ?? LEAD_ITEMS, LEAD_ITEMS), {
               ...leadsRepeated,
               changeset: changesetRef?.name ?? name,
-            }),
+            }, args.detail === "full" && !fit.noLeads ? Math.min(bulk ?? LEAD_ITEMS, LEAD_ITEMS) : 0),
             cards: {
               // The cards left for you to decide: undecided.total, budget.open and interpret.cards say the same number (#2160, #2226).
               open: shown.length,
@@ -8048,7 +8506,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                             ...capped(suggestedLinks.map((r) => suggestedLinkItem(r, extraction.project, linkConflicts)), bulk, "suggestedLinks"),
                             note:
                               "Relationships the edge mapping suggests from CBM edges (a call, a usage, a test file's name): none is staged, because a call is not a rule for how the code is modelled. " +
-                              "Each carries its evidence (the edge, up to three call sites, the best resolution confidence and how it was resolved, and rolledUpEnds when a symbol with no element counts as its class's or module's element, its enclosing function's, or the element sourced at its whole file; a site's writtenIn names the function its line is in, when from is the file, a variable or another closure of that name; CALL_VIA_HELPER is a call the source makes through a private helper you rejected, which via names). You decide: read a sample against the code, " +
+                              "Each carries its evidence (the edge, up to three call sites, the best resolution confidence and how it was resolved, and rolledUpEnds when a symbol with no element counts as its class's or module's element, its enclosing function's, or the element sourced at its whole file; a site's writtenIn names the function its line is in, when from is the file, a variable or another closure of that name; CALL_VIA_HELPER is a call the source makes through a private helper with no element, which via names). You decide: read a sample against the code, " +
                               "then acceptLinks in bulk (edge, predicate, files, source, target, minConfidence, keys, all) as your own decision, and reject the wrong ones. " +
                               "A link with a conflict would be a second parent (or a second link out of its source) the catalog allows no second of: acceptLinks does not stage it, and the conflict names the link that holds the slot, for you to decide. " +
                               "weakCalls (unchanged) are lower-confidence links the index matched by name: listed to check, not acceptable here; wire a real one with relationship_add.",
@@ -8126,11 +8584,11 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                 ? {
                     unmodelledCalls: {
                       ...(planned.unmodelledNameMatches ? { nameMatchesLeftOut: planned.unmodelledNameMatches } : {}),
-                      ...(planned.helperCallsLeftOut.length ? { helperCallsLeftOut: { total: planned.helperCallsLeftOut.length, first: planned.helperCallsLeftOut.slice(0, fit.compact ? 3 : 10) } } : {}),
+                      ...(planned.helperCallsLeftOut.length ? { helperCallsLeftOut: helperCallsSection(planned.helperCallsLeftOut, fit.compact ? 3 : Math.min(fit.listLimit ?? 10, 10)) } : {}),
                       ...rangeSection(rangeUnmodelled, planned.unmodelledCalls.length, fit.compact ? 0 : Math.min(fit.listLimit ?? 20, 20), "unmodelledCalls", apart),
                       note:
                         "Calls from an element's code to code no element names and no element contains (its class or module, or an element sourced at its whole file), so no link is suggested: " +
-                        "a function or class that only shares the callee's file is not what the call reaches. With since, items and total are the callees a changed symbol calls or is; outsideRange counts the rest. nameOnlyCalls counts the calls the index matched by the name alone, with no import of the callee's file that it resolved: read the caller before you believe those (callees with only such calls sort last). nameMatchesLeftOut counts the uses not listed because only a variable's name, or a name of one or two letters, matched them. helperCallsLeftOut names private helpers you rejected whose calls to elements (reaches) or to callees no element names (unmodelled) are not suggested for the callers listed, because more than three elements call the helper (shared) or these do only through more than three helpers (deep): read them, and relationship_add a link that is real. Read the callee: model it (model_add), or leave it out when it is a detail of its callers.",
+                        "a function or class that only shares the callee's file is not what the call reaches. With since, items and total are the callees a changed symbol calls or is; outsideRange counts the rest. nameOnlyCalls counts the calls the index matched by the name alone, with no import of the callee's file that it resolved: read the caller before you believe those (callees with only such calls sort last). nameMatchesLeftOut counts the uses not listed because only a variable's name, or a name of one or two letters, matched them. helperCallsLeftOut names private helpers with no element whose calls to elements (reaches) or to callees no element names (unmodelled) are not suggested for the callers listed, because more than three elements call the helper (shared) or these do only through more than three helpers (deep): read them, and relationship_add a link that is real. Read the callee: model it (model_add), or leave it out when it is a detail of its callers.",
                     },
                   }
                 : {}),
@@ -8233,10 +8691,12 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                   },
                   layout
                 ),
-            ...(planned.unwiredTests.length || planned.inferredTests || planned.sharedTestHelpers.length
+            ...notFollowedSection(),
+            ...testFilesNotRead(extraction),
+            ...(planned.unwiredTests.length || inferredTests || planned.sharedTestHelpers.length
               ? {
                   testLinks: {
-                    ...(planned.inferredTests ? { inferredFromFileName: planned.inferredTests } : {}),
+                    ...(inferredTests ? { inferredFromFileName: inferredTests } : {}),
                     ...(planned.sharedTestHelpers.length
                       ? (() => {
                           // Shortened with the other lists (bulk): 20 at most, none in a compact answer or a shortened one (#2612); what is not listed says the call that lists it.
@@ -8259,7 +8719,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                     note:
                       "Test cases with an element that test nothing: no call from the test reaches an element, and no source file is named as the test file is. " +
                       "inferredFromFileName counts links made from the name alone (foo.spec.ts tests the element that owns foo.ts; origin rule edge:TEST_FILE_NAME); a link made by following a test's calls through a symbol a rule rejected has origin rule edge:TEST_CALL_VIA_REJECTED. " +
-                      "sharedHelpers are elements many test files call and none is named after: no tests link was staged for them. " +
+                      "sharedHelpers are elements many test files call: a tests link is suggested only from a file named after one or a case whose title names it. " +
                       "Each unwired file lists candidates, the elements its calls or its name point at: work for you to check, then wire with relationship_add (testcasesketch tests <element>). " +
                       "A wrong group of test links goes in reject as {files: <test file or glob>, predicate: \"tests\", reason}.",
                   },
@@ -8341,7 +8801,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                       ...(ignore ? [ignoreStep(ignore)] : []),
                     ]
                   )),
-              ...changedStep(leadsRepeated.onChangedFiles ? [] : changedLeads, leadsRepeated.usedByChanged ? [] : changedUses),
+              ...exportedStep(leftOut),
+              ...changedStep(leadsRepeated.onChangedFiles ? [] : changedLeads, leadsRepeated.usedByChanged ? [] : changedUses, args.detail === "full"),
               ...(impactedRepeated ? [] : impactStep(impactHints)),
               ...suggestionSteps({
                 links: suggestedLinks.length,
@@ -8376,7 +8837,81 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
       }
     }));
   };
-  return withPreviewTurns(withPreviewBeforeRead(withListAfterDecision(runHandler)));
+  return withPreviewTurns(withPreviewBeforeRead(withListAfterDecision(withRecordNamedForItsRange(runHandler))));
+}
+
+/**
+ * A record read again at another commit is named for what it holds now (#2774). After a call that wrote one, a default name that says
+ * another commit or range is renamed, every pointer of the answer with it, and `changeset.renamedFrom` says what it was. The old name still
+ * reaches it (the record's formerNames). A preview or a read renames nothing.
+ */
+function withRecordNamedForItsRange(run: (args: RawCodebaseExtractArgs, context?: McpToolContext, listBytes?: number) => Promise<CallToolResult>) {
+  return async function codebaseExtractHandler(rawArgs: RawCodebaseExtractArgs, context?: McpToolContext, listBytes?: number): Promise<CallToolResult> {
+    const roots = async () => {
+      const model = await loadModel(rawArgs.rootPath);
+      return { projectRoot: (await canonicalRoots(model)).projectRoot, manager: new StagingAreaManager(model.rootPath, model) };
+    };
+    let args = rawArgs;
+    if (rawArgs.changeset && DEFAULT_RECORD_NAME.test(rawArgs.changeset)) {
+      // A model the run refuses: the run says why.
+      const now = await roots()
+        .then(({ projectRoot, manager }) => renamedRecord(projectRoot, manager, rawArgs.changeset!))
+        .catch(() => null);
+      if (now) args = { ...rawArgs, changeset: now };
+    }
+    const made = await run(args, context, listBytes);
+    const reads =
+      args.preview ||
+      args.status ||
+      ((args.list !== undefined || args.view !== undefined || (args.page ?? 1) > 1) && !args.decide?.length && !args.file && args.acceptLinks === undefined && args.acceptDeletes === undefined && !args.acceptTier1);
+    if (made.isError || reads) return made;
+    const text = made.content.map((part) => (part.type === "text" ? part.text : "")).join("");
+    let answer: { changeset?: { id?: string | null; name?: string; renamedFrom?: string } | null };
+    try {
+      answer = JSON.parse(text);
+    } catch {
+      return made;
+    }
+    const id = answer.changeset?.id;
+    if (!id) return made;
+    // The run has staged: a rename that fails leaves the name, never the run's answer.
+    const renamed = await renameAfterRun(id).catch(() => null);
+    if (!renamed) return made;
+    const { was, name } = renamed;
+    // Every call the answer names goes to the new name. The old one is not part of a longer name (another record's).
+    const pointer = new RegExp(`(?<![\\w+.-])${was.replace(/[.+]/g, "\\$&")}(?![\\w+-]|\\.[\\w.])`, "g");
+    const renamedAnswer = JSON.parse(text.replace(pointer, name)) as typeof answer;
+    renamedAnswer.changeset!.renamedFrom = was;
+    // The answer was fitted to its budget before it said so (#2911).
+    const fitted = args.detail === "full" ? renamedAnswer : foldForSize(renamedAnswer as Record<string, unknown>, RESPONSE_BUDGET_BYTES);
+    return jsonResult(fitted, { compact: true });
+
+    async function renameAfterRun(id: string): Promise<{ was: string; name: string } | null> {
+      const { projectRoot, manager } = await roots();
+      const release = await acquireProjectWriteLock(rawArgs.rootPath);
+      try {
+        const record = await readJson<StoredCards>(cardsPath(projectRoot, id));
+        const changeset = await manager.load(id);
+        // A record with since and no base says no range to name it for.
+        if (!record || record.pending || changeset?.status !== "staged" || (record.since && !record.base)) return null;
+        const was = changeset.name;
+        const renamed = await renameRecord(manager, changeset, defaultRecordName(record.gitHead, record.since ? record.base : undefined, !!record.limitedTo));
+        if (!renamed) return null;
+        const name = renamed.name;
+        try {
+          await writeCardsRecord(projectRoot, id, { ...record, changesetName: name, formerNames: [...(record.formerNames ?? []), was] });
+        } catch (error) {
+          // Without the former name in its record the old name would reach nothing: it keeps it.
+          await manager.update(id, { name: was });
+          throw error;
+        }
+        await renameShown(projectRoot, was, name);
+        return { was, name };
+      } finally {
+        release();
+      }
+    }
+  };
 }
 
 /**
@@ -8413,7 +8948,7 @@ function withListAfterDecision(run: (args: RawCodebaseExtractArgs, context?: Mcp
     // half of it, so a large answer can't shrink the page to an item or two; its next call keeps the limit asked for (#2677).
     const room = Math.max(COMPACT_BUDGET_BYTES - Buffer.byteLength(textOf(made)), COMPACT_BUDGET_BYTES / 2);
     const read = await run(
-      { rootPath: rawArgs.rootPath, ...(changesetName ? { changeset: changesetName } : {}), list, limit, offset, rule, linkFilter, groupBy, groupDepth, ...(list === "notElements" ? { files: rawArgs.files } : {}) },
+      { rootPath: rawArgs.rootPath, ...(changesetName ? { changeset: changesetName } : {}), list, limit, offset, rule, linkFilter, groupBy, groupDepth, ...(filtersByFiles(list) ? { files: rawArgs.files } : {}) },
       context,
       room
     );
@@ -8451,12 +8986,16 @@ function withPreviewTurns(run: (args: RawCodebaseExtractArgs, context?: McpToolC
  */
 function withPreviewBeforeRead(run: (args: RawCodebaseExtractArgs, context?: McpToolContext) => Promise<CallToolResult>) {
   return async function codebaseExtractHandler(rawArgs: RawCodebaseExtractArgs, context?: McpToolContext): Promise<CallToolResult> {
-    const { view, list, page, offset, limit, rule, linkFilter, groupBy, groupDepth, ...previewArgs } = rawArgs;
+    // A reject beside the read is put to the cards of the preview made here, not of the last one (#2927).
+    const { view, list, page, offset, limit, rule, linkFilter, groupBy, groupDepth, reject: _reject, clearRejected: _clears, ...runArgs } = rawArgs;
+    // Beside a list they filter, files are the read's, not the preview's.
+    const { files: _filterFiles, ...unfiltered } = runArgs;
+    const previewArgs: RawCodebaseExtractArgs = filtersByFiles(list) ? unfiltered : runArgs;
     const reads = rawArgs.preview === true && (view !== undefined || list !== undefined || (page ?? 1) > 1);
     const { since, layers, files, changeset, forAdded } = previewArgs;
     const names = since !== undefined || !!layers?.length || files !== undefined || changeset !== undefined || forAdded === true;
-    // A call that decides, accepts or rejects is run as it was, and beside list: "notElements" files filters the list.
-    const acts = !!(rawArgs.decide?.length || rawArgs.acceptLinks || rawArgs.acceptDeletes || rawArgs.reject?.length || rawArgs.file) || rawArgs.clearRejected !== undefined;
+    // A call that decides or accepts is run as it was. list: "notElements" and "notRelationships" read the decisions, no run.
+    const acts = !!(rawArgs.decide?.length || rawArgs.acceptLinks || rawArgs.acceptDeletes || rawArgs.file);
     if (!reads || !names || acts || list === "notElements" || list === "notRelationships") return run(rawArgs, context);
     const savedAt = async () => {
       try {
@@ -8501,12 +9040,12 @@ export const codebaseExtractTool: McpToolDefinition<typeof inputSchema> = {
     "Stages only what you decided and what differs from the model (matched by source file and symbol): new symbols are cards with a suggestion, and what the code says about an element the model has is a suggested update (suggestedUpdates), neither staged until you decide. " +
     "A run saves what it read, in this checkout's git-ignored .dr/ (source text of the files it read included): a later call that decides, accepts, rejects or previews is planned from it and reads no code (scope.savedRun), unless the code was indexed again at the same commit with no file it read changed. " +
     "What it decides on a file that changed since that run waits, listed in waiting with the call that reads the file, and the call's other decisions apply; unjudged lists elements whose files that run did not read. " +
-    "Relationships (from calls and other CBM edges, and tests links inferred from a test file's name) and deletions are suggestions: suggested.links lists each relationship with its evidence (the edge, call sites, resolution confidence) and candidateDeletes each element with code that is gone (file-deleted, symbol-missing, ...), and nothing is staged for either until you accept it, in bulk, with acceptLinks (by edge, predicate, files, source, target, minConfidence, keys or all) or acceptDeletes (by evidence, files, ids or all), as your own decision (origin agent); list: \"suggestedLinks\" with linkFilter reads them by the same conditions. A test case's tests links are calls its code makes, so setup calls are among them, and an open card lists in notFollowed calls that could not be followed, not all of them: read the case. A since run also says, on each suggested delete, where its symbol is declared now (movedTo) or which of its locations are not found gone (otherLocations), why each element the plan deletes is not suggested (plannedDeletesNotSuggested), and lists the model's links that a call supported at since and none does now (linksToCheck): to check against the code, never drift and never staged. since (a git ref) limits it to " +
+    "Relationships (from calls and other CBM edges, and tests links inferred from a test file's name) and deletions are suggestions: suggested.links lists each relationship with its evidence (the edge, call sites, resolution confidence) and candidateDeletes each element with code that is gone (file-deleted, symbol-missing, ...), and nothing is staged for either until you accept it, in bulk, with acceptLinks (by edge, predicate, files, source, target, minConfidence, keys or all) or acceptDeletes (by evidence, files, ids or all), as your own decision (origin agent); list: \"suggestedLinks\" with linkFilter reads them by the same conditions. A test case's tests links are calls its code makes, so setup calls are among them, and notFollowed (on an open card; list: \"notFollowed\" after it is decided) names calls that could not be followed, not all of them: read the case. testFilesNotRead names test files a full run could not read. A since run also says, on each suggested delete, where its symbol is declared now (movedTo) or which of its locations are not found gone (otherLocations), why each element the plan deletes is not suggested (plannedDeletesNotSuggested), and lists the model's links that a call supported at since and none does now (linksToCheck): to check against the code, never drift and never staged. It counts in notElements.inRange the changed symbols decided not to be elements (list: \"notElementsInRange\"; read nowExported first). since (a git ref) limits it to " +
     "files changed since then, for verifying a branch (read the diff and the code too: a change no card shows is yours to find and stage): its cards are the symbols the range changed, and the symbols it did not touch are counted " +
     "(undecided.untouched; view: {changed: false} lists them). With a plan active before a since run, or named with plan (a staged changeset's id or name), planCoverage pairs the plan's elements with the as-built side as changeset_verify does (id, name, source file and symbol; a probable pairing says why) and lists those with " +
     "no as-built element yet, with the cards that could be them. " +
     "With since, scope.changedSymbols says how changed symbols were found (the analyzer's detect_changes, or git's changed " +
-    "lines, with why; detectChangesFallback, first in the answer, says when detect_changes failed and what to do next), and impacted lists existing elements whose code calls changed code, onChangedFiles the ones sourced to changed files (reading: changed, unplaced, unchanged) and usedByChanged unchanged ones the changed code calls or runs: review hints, never staged. " +
+    "lines, with why; detectChangesFallback, first in the answer, says when detect_changes failed and what to do next), and impacted lists existing elements whose code calls changed code, onChangedFiles the ones sourced to changed files (reading: changed, unplaced, unchanged) and usedByChanged unchanged ones the changed code calls or runs (counted; list: or detail: \"full\" names them): review hints, never staged. " +
     "With since, scope accounts for every changed file: scope.files counts them by what became of them, scope.read names the ones read, scope.notRead the ones nothing was read from, by reason (read their diffs: nothing says the model matches them), and list: \"rangeFiles\" lists them all. " +
     "Extraction reads no card from files that are not code (fixtures, sample projects, data files): with since, the ones the range changed come back as contentChanges, grouped by folder, and folders that code names by path " +
     "come back as storeCandidates, each with the code that names it, what the folder holds and a suggested FILE_STORE database, and so do directories the code writes (caches, settings folders), each with its writers, readers and the lines that digest values to name an entry (keyDerivation, for the access pattern's keyCondition). Both are evidence for you to check, never drift, and nothing is staged for them: " +
@@ -8524,7 +9063,7 @@ export const codebaseExtractTool: McpToolDefinition<typeof inputSchema> = {
     "that need attention (verbose: true for every item). sharedHelpers lists functions that realize more services than sharedBy: decide their relationship none if they are shared helpers. " +
     "A long since range says so (range) with narrower since refs; preview: true counts a run, with its groups, without staging anything. " +
     "A run or page into an extraction changeset keeps that run's since and layers; a re-run may narrow inside them (fewer layers, files, or forAdded: true for the files of elements you added) to get suggested links for new elements fast, and a run that runs past its budget says how far it got and the exact narrower call. " +
-    "With no changeset named, a run goes on with the staged as-built record of the same range and plan, at whatever commit it was read, else makes extract-<sha>. Decisions made in it stand: a decided card whose code changed since comes back first as a check-again card (checkAgain: what was decided, and why) and stays staged until you decide it again; " +
+    "With no changeset named, a run goes on with the staged as-built record of the same range and plan, at whatever commit it was read, else makes extract-<sha>. Such a default name follows the range read again (changeset.renamedFrom; the old name still works here), and changesetChosen names an earlier record of the range this run did not update. Decisions made in it stand: a decided card whose code changed since comes back first as a check-again card (checkAgain: what was decided, and why) and stays staged until you decide it again; " +
     "a renamed test's sketch follows the test; a staged item whose symbol is gone is unstaged, or listed to check when that can't be confirmed (carried says all of it). " +
     "The changeset is created when a decision stages something; a bootstrap or a reconcile is also created by intent (the confirmed purpose, used as its description), a verification record never empty. " +
     "A run never replaces the active changeset: only a bootstrap or a reconcile becomes active, when nothing is. plan names the plan the run is compared with, stillActive the changeset that is active when this one is not. Calls sent at once take turns. " +

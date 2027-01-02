@@ -1,0 +1,14 @@
+id: changeset-1798675644922-zb8it5b1j
+name: as-built-record-says-what-became-of-each-file
+description: What issue 2695's build changed, read from the code
+created: 2026-12-31T00:07:25.027Z
+modified: 2026-12-31T01:06:05.678Z
+status: recorded
+baseSnapshot: v2:sha256:80d9331eaa268becd1297d8459a3540c0b7f24b6480b091a8794143a24db8edb
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798672814632-jm8n116o4
+scope:
+  since: origin/main
+  codeCommit: 033cafbbb0063e763c6ffd320de8d0691fa8dd1c

@@ -40,6 +40,7 @@ import { buildFactsIndex, factsFor } from "./facts.js";
 import { collectHandRoutes, definitionFor, readRouteDefinitions, type RouteDefinition } from "./hand-routes.js";
 import { TEST_PATH, namedRoutePath, normRoutePath, routeReach, routesCalledIn, type RouteReach } from "./routes.js";
 import { TEST_CASE_LABEL, collectJsTestCases, testCaseLinesIn, type TestCaseStats } from "./test-cases.js";
+import { pythonTestCalls } from "./py-test-calls.js";
 import { symbolLinesIn, type SymbolLines } from "../call-path.js";
 import { isDeclaredVariable, declarationShapesOf } from "./shapes.js";
 import { tier0ForCard } from "./tier0.js";
@@ -117,6 +118,8 @@ export interface ExtractOptions {
    * result is what a read of all the files gives.
    */
   carried?: { files: ReadonlySet<string>; nodes: readonly GraphNode[] };
+  /** Without `files`: the codebase's JS/TS test files, so the cases of one the graph holds no node for are read too (#2790). */
+  alsoReadTestFiles?: readonly string[];
   /** CBM labels to extract (default: the card labels plus every label a rule names). */
   labels?: string[];
   /**
@@ -355,12 +358,18 @@ export interface ExtractionGraph {
    * (cards/test-cases.ts): a test-case symbol a file in this list doesn't have is gone.
    */
   testFiles?: string[];
+  /** Test files that are there and could not be read: none of their cases is extracted. */
+  testFilesNotRead?: string[];
+  /** Why git couldn't list the project's files, so a full run looked for no test file the graph holds no node for. */
+  testFilesUnlisted?: string;
   /** For each of those files: the titles of its cases alone, so a title that is only a suite's is not a test (#1589). */
   testCaseTitles?: Record<string, string[]>;
   /** And the titles of their suites alone (a `describe`). */
   testSuiteTitles?: Record<string, string[]>;
   /** What reading the JS/TS test files found, when there were any. */
   testCases?: TestCaseStats;
+  /** For each method a test case calls on an instance: how many of the project's test files call it so (#2774). */
+  methodTestFiles?: Map<string, number>;
   /** With `clusters`: whether the evidence came, and the component proposals. */
   clusters?: ClusterReport;
   /** With {@link ExtractOptions.crossModel}: the `CROSS_*` edges whose source is in scope. */
@@ -979,6 +988,7 @@ export async function collectExtraction(
     testCases = await collectJsTestCases(graph, (qn) => cardId(graph.project, qn), {
       sourceRoot: options.sourceRoot,
       files: scope,
+      ...(options.alsoReadTestFiles ? { alsoRead: options.alsoReadTestFiles } : {}),
       edgeTypes: mappedEdges,
     });
     for (const s of testCases.symbols) {
@@ -988,6 +998,17 @@ export async function collectExtraction(
       else summary.rejected++;
     }
     for (const e of testCases.edges) {
+      const key = `${e.type}|${e.from.qualifiedName}|${e.to.qualifiedName}`;
+      if (edgeSeen.has(key)) continue;
+      edgeSeen.add(key);
+      edges.push(e);
+    }
+  }
+
+  // The calls a pytest test makes through an import of its own, which the graph holds no edge for (#2790). Not for a read of
+  // some labels alone (codebase_verify), which asks nothing of the tests' calls.
+  if (sourceText && !options.labels?.length && mappedEdges.has("CALLS")) {
+    for (const e of await pythonTestCalls(graph, symbols, sourceText)) {
       const key = `${e.type}|${e.from.qualifiedName}|${e.to.qualifiedName}`;
       if (edgeSeen.has(key)) continue;
       edgeSeen.add(key);
@@ -1114,8 +1135,10 @@ export async function collectExtraction(
           })),
         }
       : {}),
+    ...(testCases?.unread.length ? { testFilesNotRead: testCases.unread } : {}),
     ...(testCases ? { testFiles: testCases.filesRead, testCaseTitles: testCases.fileCases, testSuiteTitles: testCases.fileSuites } : {}),
     ...(testCases?.stats.files ? { testCases: testCases.stats } : {}),
+    ...(testCases?.methodTestFiles.size ? { methodTestFiles: testCases.methodTestFiles } : {}),
     ...(clusters ? { clusters } : {}),
     ...(crossEdges ? { crossEdges } : {}),
   };

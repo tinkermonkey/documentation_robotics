@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798693385729-acy1qstjv",
+  "changesetName": "extract-9f0c0af..98feb07",
+  "gitHead": "1b5bdf28a1ff079bb588027cac15e873397e5fe0",
+  "since": "origin/main",
+  "base": "9f0c0af946e1d00c808d8b0a05920f896253753f",
+  "layers": null,
+  "writtenAt": "2026-12-31T05:50:13.896Z",
+  "staged": [],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [],
+  "suggestedDeletes": []
+}

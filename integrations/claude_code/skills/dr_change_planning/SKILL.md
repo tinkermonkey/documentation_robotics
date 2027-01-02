@@ -301,7 +301,7 @@ A changeset is for a change to the model; a change to behavior only, which leave
      your elements (`suggested.links`, each with its evidence: the CBM edge, call sites, resolution
      confidence) and stages none. Read a sample against the code, then accept in bulk as your own
      decision with `acceptLinks` (by `edge`, `predicate`, `files`, `minConfidence`, `keys` or `all`);
-     `reject` the wrong ones. `CALL_VIA_HELPER` is a call made through a private helper you rejected
+     `reject` the wrong ones. `CALL_VIA_HELPER` is a call made through a private helper with no element
      (`via` names it): read both calls, and the helpers `helperCallsLeftOut` lists with no link. A call is how the code runs, not what the architecture relates, so add the
      links the code shows that no edge suggested.
    - Elements whose code is gone are `candidateDeletes`, suggested with their evidence (a deleted file, a
@@ -316,7 +316,8 @@ A changeset is for a change to the model; a change to behavior only, which leave
      caller (`stillUsed` says what may still hold the link) and `relationship_delete` the ones that are
      no longer true. A call made under another name is not seen, so they are to check, not drift.
    - `onChangedFiles` (`reading: changed`) and `usedByChanged` name elements the model already has whose
-     code the range changed, or that the changed code calls or runs: read whether each still says what its
+     code the range changed, or that the changed code calls or runs (`list: "usedByChanged"` names these):
+     read whether each still says what its
      code does. They are leads, nothing is staged, and most need no edit.
    - After a later commit (a review fix, a merge), call `codebase_extract` again with the same `since`. Your
      decisions stand and need not be sent again. A card whose code changed since you decided it comes back
@@ -331,7 +332,7 @@ A changeset is for a change to the model; a change to behavior only, which leave
    isn't known to be dead: read where the code is, and send its call only for a location you found dead or moved,
    adding `addSourceLocation` to it when it moved. `sections: [...]` returns only some
    sections in full (`["unplanned"]` lists the unplanned items, `["matched"]` every match with its notes),
-   narrowed with `layers` or `ids`; `detail: "full"` returns the whole report. Settle each missing,
+   narrowed with `layers` or `ids`; `detail: "full"` returns every field, its lists in pages when large. Settle each missing,
    unplanned or divergent item by reading the code: fix it in the code or in the plan, or correct the
    as-built record. `changeset_adopt_unplanned` takes into the plan what the build added and updated that
    you agree with (with `deletes: true`, what it deleted too); its `notTaken` names the rest with the calls. A match whose status the build moved forward (`lifecycle`) carries `takeBuilt`: send those the code bears out, or the plan lands with its old status. `unverifiable` items are the parts of the plan the tools can't see (motivation,
@@ -437,6 +438,9 @@ A changeset is for a change to the model; a change to behavior only, which leave
    reconcile the model with the code: `project_status` keeps counting code drift from that landing.
    A model with none yet counts drift from its last commit, so committing the landed plan resets
    it. `changeset_commit`'s `codeDrift` says which applies.
+   `codeDrift.recordedNotInModel` and `leftUndecided` list what landed as-built records name and nobody
+   settled. Read each in the code: add an element in a new plan; for one that is not, call
+   `codebase_extract` with only `reject: [{card: "<file>#<symbol>", keep: true, reason}]` and commit the rules file.
 
    **When main moves after the landing.** Another PR's landing into the same model files is
    normal while several branches build at once. Merge main into the branch locally (GitHub's merge

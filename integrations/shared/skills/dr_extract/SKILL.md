@@ -144,8 +144,8 @@ what the change touches.
 
 Run `codebase_extract` again: it suggests relationships (calls and the other graph edges, and `tests`
 links inferred from a test file's name) with their evidence in `suggested.links`, and candidate deletes
-in `candidateDeletes`. A `CALL_VIA_HELPER` link is a call made through a private helper you
-rejected (`via` names it); `helperCallsLeftOut` lists the helpers too shared or too deep to link, for
+in `candidateDeletes`. A `CALL_VIA_HELPER` link is a call made through a private helper with
+no element (`via` names it); `helperCallsLeftOut` lists the helpers too shared or too deep to link, for
 you to read. Accept the links you judge right with `acceptLinks` and the deletes with
 `acceptDeletes`; reject a wrong one with `reject` and `relationship: {source, predicate, target}`. Wire
 the remaining orphans with `model_add` `relationships` or `relationship_add`, and accept a link that
@@ -153,8 +153,13 @@ truly does not apply with `gap_accept` and the reason (several in one call: `gap
 
 A test case's `tests` links are the calls its code makes, followed through the file's helpers and the
 factories that made what it calls, so setup calls are among them: read the case before you accept. An open
-card says in `notFollowed` calls that could not be followed. It doesn't list every one: a method called on a
-value, or a factory imported from a package, may not be seen.
+card says in `notFollowed` calls that could not be followed, and `list: "notFollowed"` still reads them once
+the case is decided: check them in the test, they are not drift. It doesn't list every one: a method called
+on a value, or a factory imported from a package, may not be seen.
+
+A `since` run also counts, in `notElements.inRange`, the symbols it changed that were decided not to be
+elements. `list: "notElementsInRange"` gives each with its reason and what changed. Read the ones now
+exported first (`inRange.nowExported`): model the one that is an element now.
 
 A `since` run also lists `linksToCheck`: links of the model that a call supported at `since` and none
 does now. Read each caller (`stillUsed` says what may still hold the link) and `relationship_delete`
@@ -165,7 +170,7 @@ It names what the range changed too, as leads to read: `onChangedFiles`, the mod
 changed file, as `changeset_verify` lists them (`reading: changed` when their own code did, `unchanged` when
 only their file did), and `usedByChanged`, elements whose code didn't change but that the changed code calls
 on a changed line or under a changed condition, calls for what it does where when may have changed, or runs
-as a program. Check what each says its code does or when, and `model_update` only one that is now wrong: most
+as a program (a run answer counts these: `list: "usedByChanged"` names them). Check what each says its code does or when, and `model_update` only one that is now wrong: most
 need no edit.
 
 ## 7. Verify and report

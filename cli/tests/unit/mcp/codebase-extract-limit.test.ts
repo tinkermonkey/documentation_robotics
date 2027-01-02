@@ -81,13 +81,14 @@ function refused(result: any): string {
   return result.content[0].text;
 }
 
-function handler(project = springProject()) {
+const neverEnds: SpawnFn = () => Object.assign(new EventEmitter(), { pid: 60000, unref() {} }) as any;
+
+function handler(project = springProject(), spawn = neverEnds) {
   const backend = {
     name: "cbm",
     detect: async () => ({ installed: true, binary_path: "/bin/cbm" }),
     extract: async (_root: string, options: any) => collectExtraction(fakeGraph(project), CONFIG, "cbm", options),
   } as unknown as AnalyzerBackend;
-  const spawn: SpawnFn = () => Object.assign(new EventEmitter(), { pid: 60000, unref() {} }) as any;
   return createCodebaseExtractHandler({
     getAnalyzer: async (name: string) => (name === "cbm" ? backend : undefined),
     discover: async () => ({ found: [], selected: "cbm" }),
@@ -574,5 +575,96 @@ describe("codebase_extract limited by files (#2444)", () => {
       ["add", "c", undefined],
       ["delete", "c", undefined],
     ]);
+  });
+});
+
+describe("a reject is of the since it names, over a repository (#2927)", () => {
+  const stagedIn = async (id: string) => (await new StagedChangesetStorage(rootPath).load(id))!.changes.filter((c) => c.type === "add").length;
+
+  it("takes the latest run of the range, limited or not, and unstages from it", async () => {
+    const run = handler();
+    ok(await run({ rootPath, since: base }));
+    const helper = (await cards(run, { since: base })).find((c) => c.file === HELPERS_FILE)!;
+    const whole = ok(await run({ rootPath, since: base, decide: [asService(helper, "Helper")] }));
+    const limited = await stageLimited(run, SERVICE_FILE, "Service");
+    expect(limited.changeset.id).not.toBe(whole.changeset.id);
+    expect(ok(await run({ rootPath, since: base, view: {} })).changeset.id).toBe(limited.changeset.id);
+
+    // A later run of the range that left nothing holds no card to reject.
+    ok(await run({ rootPath, since: base, layers: ["security"], changeset: "sec" }));
+    expect(ok(await run({ rootPath, since: base, list: "groups" })).scope.since).toBe(base);
+    const answer = ok(await run({ rootPath, since: base, reject: [{ card: "application.applicationservice.service", reason: "not an element" }] }));
+    expect(answer.changeset.id).toBe(limited.changeset.id);
+    expect(await stagedIn(limited.changeset.id)).toBe(0);
+    expect(await stagedIn(whole.changeset.id)).toBe(1);
+  });
+
+  it("refuses a since that names another range once the commit moved, and records nothing", async () => {
+    const run = handler();
+    ok(await run({ rootPath, since: "HEAD~1" }));
+    const [card] = await cards(run, { since: "HEAD~1" });
+    const staged = ok(await run({ rootPath, since: "HEAD~1", decide: [asService(card, "Owner")] }));
+    write("docs/notes.md", "# More notes\n");
+    commit("edit the notes");
+    const reject = [{ files: "src/**", reason: "not an element" }];
+    expect(refused(await run({ rootPath, since: "HEAD~1", reject }))).toContain("No run of since: HEAD~1 is in this checkout to reject from");
+    expect(refused(await run({ rootPath, since: "HEAD~1", changeset: staged.changeset.name, reject }))).toContain("this call names since: HEAD~1");
+    expect(ok(await run({ rootPath, list: "notElements" })).total).toBe(0);
+    // The commit it named then is still that run's range.
+    expect(ok(await run({ rootPath, since: git("rev-parse", "HEAD~2"), view: {} })).changeset.id).toBe(staged.changeset.id);
+  });
+
+  it("takes the later of two runs of one range under other names", async () => {
+    git("tag", "start", base);
+    const run = handler();
+    ok(await run({ rootPath, since: base }));
+    const [first, second] = await cards(run, { since: base });
+    const early = ok(await run({ rootPath, since: base, decide: [asService(first, "Early")] }));
+    ok(await run({ rootPath, since: "start", changeset: "later" }));
+    const late = ok(await run({ rootPath, since: "start", changeset: "later", decide: [asService(second, "Late")] }));
+    expect(late.changeset.id).not.toBe(early.changeset.id);
+    expect(ok(await run({ rootPath, since: base, view: {} })).changeset.id).toBe(late.changeset.id);
+    ok(await run({ rootPath, since: base, reject: [{ card: "application.applicationservice.late", reason: "not an element" }] }));
+    expect(await stagedIn(late.changeset.id)).toBe(0);
+    expect(await stagedIn(early.changeset.id)).toBe(1);
+  });
+
+  it("keeps to the plan named when a later run of the range is another plan's", async () => {
+    git("tag", "start", base);
+    const run = handler();
+    for (const name of ["p1", "p2"]) ok(await changesetCreateHandler({ rootPath, name, description: name } as any));
+    const staged: string[] = [];
+    for (const [plan, since] of [["p1", "start"], ["p2", base]]) {
+      ok(await run({ rootPath, since, plan, changeset: `built-${plan}` }));
+      const [card] = await cards(run, { since, plan, changeset: `built-${plan}` });
+      staged.push(ok(await run({ rootPath, since, plan, changeset: `built-${plan}`, decide: [asService(card, "Same")] })).changeset.id);
+    }
+    expect(ok(await run({ rootPath, since: base, plan: "p1", view: {} })).changeset.id).toBe(staged[0]);
+    ok(await run({ rootPath, since: base, plan: "p1", reject: [{ card: "application.applicationservice.same", reason: "not an element" }] }));
+    expect(await stagedIn(staged[0])).toBe(0);
+    expect(await stagedIn(staged[1])).toBe(1);
+  });
+
+  it("previews a reject on the last preview's cards, and indexes for a view of a landed range whose code moved", async () => {
+    const run = handler();
+    const made = await stageLimited(run, SERVICE_FILE, "Service");
+    const metadata = path.join(rootPath, "documentation-robotics", "changesets", made.changeset.id, "metadata.yaml");
+    writeFileSync(metadata, metadataOf(made.changeset.id).replace(/^status: staged$/m, "status: recorded"));
+    clearModelCache();
+    const reject = [{ files: "src/**", reason: "not an element" }];
+    expect(refused(await run({ rootPath, since: base, reject }))).toContain("kept after its plan landed");
+    ok(await run({ rootPath, since: "HEAD~1", preview: true }));
+    expect(ok(await run({ rootPath, since: "HEAD~1", preview: true, reject })).reject.counts["would-record"]).toBe(1);
+
+    expect(ok(await run({ rootPath, since: base, view: {} })).changeset.id).toBe(made.changeset.id);
+    write(SERVICE_FILE, source("again"));
+    commit("change the service again");
+    let started = false;
+    const indexing = handler(springProject(), () => {
+      started = true;
+      throw new Error("no index run in this test");
+    });
+    refused(await indexing({ rootPath, since: base, view: {} }));
+    expect(started).toBe(true);
   });
 });

@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from "bun:test";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -23,9 +23,11 @@ import {
   elementsNotInModel,
   filesNotCredited,
   withoutVersionBumps,
+  notElementRules,
   yamlLocations,
   indexModel,
   type DriftGit,
+  type LeftUndecided,
   type PlanRecord,
   type RecordedNotInModel,
   type RecordsCoverage,
@@ -33,6 +35,8 @@ import {
 import { LARGE_DRIFT } from "../../../src/mcp/tools/project-status.js";
 import { modelIndex, verifiedPlanCoverage } from "../../../src/mcp/tools/project-status-collectors.js";
 import { Model } from "../../../src/core/model.js";
+import { ruleNameFor, saveProjectRule } from "../../../src/analyzers/project-rules.js";
+import { exactly } from "../../../src/mcp/tools/codebase-extract-reject.js";
 import { runGit } from "../../../src/mcp/tools/codebase-shared.js";
 
 const ci = (await import(pathToFileURL(path.resolve(import.meta.dir, "../../../../scripts/dr-model-check.mjs")).href)) as {
@@ -45,9 +49,10 @@ const ci = (await import(pathToFileURL(path.resolve(import.meta.dir, "../../../.
     baseline: string;
     commits: number;
     files: number;
-    covered: { files: number; commits: number };
+    covered: { files: number; commits: number; notRead?: number };
     versionOnly?: string[];
     recordedNotInModel?: RecordedNotInModel[];
+    leftUndecided?: LeftUndecided[];
     overThreshold: boolean;
   }>;
   planCoveredFiles(cwd: string, ref: string, head: string, from: string, files: string[]): Promise<RecordsCoverage>;
@@ -359,8 +364,8 @@ describe("one drift rule for project_status and the CI check (#2352)", () => {
     expect(script.recordedNotInModel).toEqual(project.recordedNotInModel);
     const from = { plan: "the-plan", record: "as-built" };
     expect(project.recordedNotInModel).toEqual([
-      { id: "application.applicationservice.missing", file: "cli/src/missing.ts", ...from },
-      { id: "application.applicationservice.removed", file: "cli/src/removed.ts", ...from, symbolNotFound: true },
+      { id: "application.applicationservice.missing", file: "cli/src/missing.ts", symbols: ['a suite > says "hi" to all'], ...from },
+      { id: "application.applicationservice.removed", file: "cli/src/removed.ts", symbols: ["Class.removedInReview"], ...from, symbolNotFound: true },
     ]);
     // Only the file whose code still holds the element loses the credit; the one read and found to add nothing keeps it.
     expect([...project.covered.keys()].sort()).toEqual(files.filter((f) => f !== "cli/src/missing.ts").sort());
@@ -456,6 +461,208 @@ describe("one drift rule for project_status and the CI check (#2352)", () => {
       expect(await found("a test says so.", "other")).toBe(false);
       expect(await found("a > says it's v1.2 so.", "it('says it\\'s v1.2 so.')")).toBe(true);
       expect(await found("odd.", "anything")).toBe(false);
+    });
+  });
+
+  describe("what a record says became of its range's files (#2695)", () => {
+    const RECORDS = "documentation-robotics/changesets";
+    const RULES = "documentation-robotics/extraction-rules.yaml";
+    const READ_AT = "2026-12-01T00:00:00.000Z";
+    const code: Record<string, string> = {
+      "cli/src/open.ts": "export function open() {}\nexport function Klass() {}\n",
+      "cli/src/nothing.ts": "export const nothing = 1;\n",
+      "cli/src/unread.ts": "export const unread = 1;\n",
+    };
+    const FILES = Object.keys(code);
+    /** What extraction.json holds: `files` as the run left them. */
+    const summary = (base: string, files?: unknown) => JSON.stringify({ version: 1, changesetId: "x", base, ...(files ? { files } : {}) });
+    const LEFT = { undecided: [{ file: "cli/src/open.ts", symbols: ["Klass.get", "open"] }], notRead: ["cli/src/unread.ts"] };
+
+    function record(cwd: string, name: string, options: { codeCommit: string; modified?: string; summary?: string; adds?: Array<[string, string, string]> }) {
+      const dir = path.join(cwd, RECORDS, `changeset-${name}`);
+      mkdirSync(dir, { recursive: true });
+      const changes = (options.adds ?? []).map(([id, file, symbol], i) => ({
+        type: "add", elementId: `application.applicationservice.${id}`, layerName: "application", timestamp: READ_AT, sequenceNumber: i,
+        after: { name: id, source_reference: { provenance: "extracted", locations: [{ file, symbol }] } },
+      }));
+      writeFileSync(path.join(dir, "changes.yaml"), changes.map((c) => `- ${JSON.stringify(c)}\n#\n`).join("") || "[]\n");
+      if (options.summary) writeFileSync(path.join(dir, "extraction.json"), options.summary);
+      return commit(
+        cwd,
+        `${RECORDS}/changeset-${name}/metadata.yaml`,
+        `id: changeset-${name}\nname: ${name}\ndescription: as built\ncreated: 2026-11-01T00:00:00.000Z\n${options.modified ? `modified: ${options.modified}\n` : ""}status: recorded\nbaseSnapshot: v2:sha256:00\n` +
+          `origin:\n  kind: extract\npurpose: verification\nverifies: plan-of-${name}\nscope:\n  since: origin/main\n  codeCommit: ${options.codeCommit}\n`
+      );
+    }
+    const merge = (cwd: string, branch: string) => {
+      git(cwd, "checkout", "-q", "main");
+      git(cwd, "-c", "user.name=t", "-c", "user.email=t@t", "merge", "-q", "--no-ff", "-m", `merge ${branch}`, branch);
+    };
+    /** A repository whose plan built three files, with a record that says (or, older, doesn't say) what became of them. */
+    function landed(files?: unknown, adds?: Array<[string, string, string]>): { cwd: string; base: string } {
+      const cwd = mkdtempSync(path.join(tmpdir(), "drift-files-"));
+      git(cwd, "init", "-q", "-b", "main");
+      writeModel(cwd, [{ name: "other", file: "cli/src/other.ts", symbol: "other" }]);
+      for (const file of FILES) commit(cwd, file, "0");
+      const stamp = `${ci.CONFIG.LANDINGS_DIR}/20260101T000000000Z-committed-x.yaml`;
+      const base = commit(cwd, stamp, "reconciled:\n  changeset: x\n");
+      const start = commit(cwd, stamp, `reconciled:\n  changeset: x\n  code_commit: ${base}\n`);
+      git(cwd, "checkout", "-qb", "feat");
+      for (const [file, text] of Object.entries(code)) commit(cwd, file, text);
+      // dr leaves `modified` out when it is the newest change's time, and both readers have to take it from there.
+      record(cwd, "as-built", { codeCommit: git(cwd, "rev-parse", "HEAD"), ...(adds ? {} : { modified: READ_AT }), summary: summary(start, files), adds });
+      merge(cwd, "feat");
+      return { cwd, base };
+    }
+    /** Both readers' answer, checked to be one. */
+    async function both({ cwd, base }: { cwd: string; base: string }) {
+      const project = await verifiedPlanCoverage(runGit, cwd, cwd, "", base, FILES, await index(cwd));
+      const script = await ci.planCoveredFiles(cwd, "HEAD", "HEAD", base, FILES);
+      expect([...script.covered]).toEqual([...project.covered]);
+      expect([...script.reached]).toEqual([...project.reached]);
+      expect(script.recordedNotInModel).toEqual(project.recordedNotInModel);
+      expect(script.leftUndecided).toEqual(project.leftUndecided);
+      return { ...project, measured: await ci.measureDrift(cwd, "HEAD") };
+    }
+    /** Keeps the rule `reject` with keep: true writes for one symbol. */
+    async function judge(cwd: string, file: string, symbol: string, at: string) {
+      const rule = { where: { file, symbol: exactly(symbol) }, as: "none", reason: "a helper: not modelled, # or 'so'", decided: { at, changeset: "x" } };
+      await saveProjectRule(cwd, { name: ruleNameFor(rule, new Set()), ...rule });
+      git(cwd, "add", "-A");
+      git(cwd, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "judged");
+    }
+    const from = { plan: "plan-of-as-built", record: "as-built" };
+
+    it("counts a file whose cards were left undecided, and tells a file read that adds nothing from one nobody read", async () => {
+      const repo = landed(LEFT);
+      const { covered, leftUndecided, measured } = await both(repo);
+      expect(leftUndecided).toEqual([
+        { file: "cli/src/open.ts", symbol: "Klass.get", ...from },
+        { file: "cli/src/open.ts", symbol: "open", ...from },
+      ]);
+      expect(Object.fromEntries(covered)).toEqual({
+        "cli/src/nothing.ts": { plan: from.plan, changedAfterRead: false, rangeOnly: true, read: true },
+        "cli/src/unread.ts": { plan: from.plan, changedAfterRead: false, rangeOnly: true, read: false },
+      });
+      // Reported, and the plan's commits stay reconciled: the check's verdict, which counts commits, doesn't move.
+      expect(measured).toMatchObject({ files: 1, commits: 0, overThreshold: false, covered: { files: 2, notRead: 1 } });
+      expect(measured.leftUndecided).toEqual(leftUndecided);
+    });
+
+    it("reads a record that doesn't say as before, and one that says every file was decided", async () => {
+      const old = await both(landed());
+      expect(old.leftUndecided).toEqual([]);
+      expect([...old.covered.values()].every((c) => !("read" in c))).toBe(true);
+      expect(old.measured).toMatchObject({ files: 0, commits: 0, covered: { files: 3 } });
+      expect(old.measured.leftUndecided).toBeUndefined();
+      const decided = await both(landed({ undecided: [], notRead: [] }));
+      expect([...decided.covered.values()].map((c) => c.read)).toEqual([true, true, true]);
+      // Half a field, as a damaged file would have, says nothing.
+      expect((await both(landed({ undecided: [] }))).covered.get("cli/src/open.ts")).not.toHaveProperty("read");
+    });
+
+    it("stops listing what a kept rule judged since, and lists it again when a later record names it", async () => {
+      const repo = landed(LEFT, [["gone", "cli/src/nothing.ts", "nothing"]]);
+      const { cwd } = repo;
+      expect((await both(repo)).recordedNotInModel.map((e) => e.id)).toEqual(["application.applicationservice.gone"]);
+      // Decided before the record was written: the record knew better.
+      await judge(cwd, "cli/src/nothing.ts", "nothing", "2026-11-30T00:00:00.000Z");
+      expect((await both(repo)).recordedNotInModel).toHaveLength(1);
+      await judge(cwd, "cli/src/nothing.ts", "nothing", "2026-12-02T00:00:00.000Z");
+      await judge(cwd, "cli/src/open.ts", "Klass.get", "2026-12-02T00:00:00.000Z");
+      const one = await both(repo);
+      expect(one.recordedNotInModel).toEqual([]);
+      expect(one.leftUndecided.map((e) => e.symbol)).toEqual(["open"]);
+      expect(one.covered.has("cli/src/open.ts")).toBe(false);
+      // An element for the other symbol settles it.
+      writeModel(cwd, [{ name: "open", file: "cli/src/open.ts", symbol: "open" }]);
+      git(cwd, "add", "-A");
+      git(cwd, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "a new plan lands it");
+      expect((await both(repo)).measured).toMatchObject({ files: 0, covered: { files: 3 } });
+      // The symbol comes back: a later plan's record adds an element for it, and it is lost before the model has it.
+      git(cwd, "checkout", "-qb", "again");
+      const read = commit(cwd, "cli/src/nothing.ts", "export const nothing = 2;\n");
+      record(cwd, "later", { codeCommit: read, modified: "2026-12-03T00:00:00.000Z", adds: [["nothing", "cli/src/nothing.ts", "nothing"]] });
+      merge(cwd, "again");
+      expect((await both(repo)).recordedNotInModel).toEqual([
+        { id: "application.applicationservice.nothing", file: "cli/src/nothing.ts", symbols: ["nothing"], plan: "plan-of-later", record: "later" },
+      ]);
+    });
+
+    it("stops listing a route a kept rule names with another spelling of its parameters (#2930)", async () => {
+      const repo = landed({ undecided: [{ file: "cli/src/open.ts", symbols: ["GET /open/{id}", "open"] }], notRead: [] });
+      await judge(repo.cwd, "cli/src/open.ts", "GET /open/:openId", "2026-12-02T00:00:00.000Z");
+      expect((await both(repo)).leftUndecided.map((e) => e.symbol)).toEqual(["open"]);
+    });
+
+    it("takes a symbol whose code a later change removed as settled, but not a title or a route it can't find", async () => {
+      const repo = landed({ undecided: [{ file: "cli/src/open.ts", symbols: ["GET /open", "open"] }], notRead: [] });
+      commit(repo.cwd, "cli/src/open.ts", "export const reopened = 1;\n");
+      expect((await both(repo)).leftUndecided.map((e) => e.symbol)).toEqual(["GET /open"]);
+      git(repo.cwd, "rm", "-q", "cli/src/open.ts");
+      git(repo.cwd, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "gone");
+      expect((await both(repo)).leftUndecided).toEqual([]);
+      // A clone without the commit the record read, as a squash merge leaves it, answers the same.
+      const meta = path.join(repo.cwd, RECORDS, "changeset-as-built/metadata.yaml");
+      writeFileSync(meta, readFileSync(meta, "utf-8").replace(/codeCommit: .*/, `codeCommit: ${"a".repeat(40)}`));
+      git(repo.cwd, "add", "-A");
+      git(repo.cwd, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "squashed");
+      expect((await both(repo)).leftUndecided).toEqual([]);
+    });
+
+    it("knows a route the element spells another way than the card", async () => {
+      const routes = ["GET /open/{id}", "GET /open/", "POST /open/{id}"];
+      const repo = landed({ undecided: [{ file: "cli/src/open.ts", symbols: routes }], notRead: [] }, [["get-open", "cli/src/open.ts", "GET /open/:id"]]);
+      expect((await both(repo)).leftUndecided.map((e) => e.symbol)).toEqual(["GET /open/", "POST /open/{id}"]);
+      writeModel(repo.cwd, [{ name: "list", file: "cli/src/open.ts", symbol: "GET /open" }, { name: "post", file: "cli/src/open.ts", symbol: "POST /open/{openId}" }]);
+      git(repo.cwd, "add", "-A");
+      git(repo.cwd, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "modelled");
+      expect((await both(repo)).leftUndecided).toEqual([]);
+    });
+
+    it("reads the files of a project in a folder of its repository", async () => {
+      const { cwd, base } = landed(LEFT);
+      const top = mkdtempSync(path.join(tmpdir(), "drift-sub-"));
+      git(top, "init", "-q", "-b", "main");
+      cpSync(path.join(cwd, "documentation-robotics"), path.join(top, "sub/documentation-robotics"), { recursive: true });
+      for (const [file, text] of Object.entries(code)) mkdirSync(path.dirname(path.join(top, "sub", file)), { recursive: true }), writeFileSync(path.join(top, "sub", file), text);
+      const start = commit(top, "other.txt", "x");
+      expect(base).not.toBe(start);
+      const meta = path.join(top, `sub/${RECORDS}/changeset-as-built/metadata.yaml`);
+      const text = readFileSync(meta, "utf-8").replace(/codeCommit: .*/, `codeCommit: ${start}`);
+      git(top, "rm", "-q", "--cached", `sub/${RECORDS}/changeset-as-built/metadata.yaml`);
+      git(top, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "not landed yet");
+      commit(top, `sub/${RECORDS}/changeset-as-built/metadata.yaml`, text);
+      const project = path.join(top, "sub");
+      const read = async () => (await verifiedPlanCoverage(runGit, top, project, "sub", start, FILES.map((f) => `sub/${f}`), modelIndex(await Model.load(project, { lazyLoad: false }), "sub"))).leftUndecided;
+      expect((await read()).map((e) => e.file)).toEqual(["sub/cli/src/open.ts", "sub/cli/src/open.ts"]);
+      await judge(project, "cli/src/open.ts", "open", "2026-12-02T00:00:00.000Z");
+      expect((await read()).map((e) => e.symbol)).toEqual(["Klass.get"]);
+    });
+
+    it("reads from the rules file only a dated rule on exactly one symbol of one file", async () => {
+      const cwd = mkdtempSync(path.join(tmpdir(), "drift-rules-"));
+      const at = "2026-12-02T00:00:00.000Z";
+      const symbols = ["Class.method", "a suite > says \"hi\": it's (100%) [ok], # and a very long title that the YAML writer folds over lines", "GET /users/{id}", "$store", "C:\\path"];
+      for (const symbol of symbols) {
+        const rule = { where: { file: "src/[id]/a b.ts", symbol: exactly(symbol) }, as: "none", reason: "where: file: x\n- name: not a rule", decided: { at, changeset: "x" } };
+        await saveProjectRule(cwd, { name: ruleNameFor(rule, new Set()), ...rule });
+      }
+      const text = readFileSync(path.join(cwd, RULES), "utf-8");
+      expect(notElementRules(text)).toEqual(symbols.map((symbol) => ({ file: "src/[id]/a b.ts", symbol, at })));
+      expect(notElementRules(text.replace(/\n/g, "\r\n"))).toHaveLength(symbols.length);
+      const rule = (where: string, rest = `as: none\n    decided:\n      at: ${at}`) => notElementRules(`version: 1\nrules:\n  - name: r\n    where:\n${where}\n    ${rest}\n    reason: x\n`);
+      const exact = "      file: a.ts # its file\n      symbol: ^a$";
+      expect(rule(exact)).toEqual([{ file: "a.ts", symbol: "a", at }]);
+      expect(rule(`${exact}\n      label: Function`)).toEqual([]);
+      expect(rule("      file:\n        - a.ts\n        - b.ts\n      symbol: ^a$")).toEqual([]);
+      expect(rule("      file: a.ts\n      symbol: ^a.*$")).toEqual([]);
+      expect(rule("      file: a.ts\n      symbol: ^\\w$")).toEqual([]);
+      expect(rule("      files: a.ts\n      symbol: ^a$")).toEqual([]);
+      expect(rule(exact, "as: none")).toEqual([]);
+      expect(rule(exact, "as: none\n    decided:\n      at: 2026")).toEqual([]);
+      expect(rule(exact, `as: data-model.objectschema\n    decided:\n      at: ${at}`)).toEqual([]);
+      expect(notElementRules(undefined)).toEqual([]);
     });
   });
 
