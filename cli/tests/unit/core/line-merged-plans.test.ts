@@ -16,6 +16,7 @@ const ID = "changeset-1-plan";
 const FOLDER = join("documentation-robotics", "changesets", ID);
 const RULE = "*/changes.yaml merge=union\n";
 
+// One repository at a time: CI runs this folder's tests concurrently, and these share it.
 let scratch: string;
 let root: string;
 let clock = 0;
@@ -68,8 +69,8 @@ beforeEach(async () => {
 });
 afterEach(() => rm(scratch, { recursive: true, force: true }));
 
-describe("what merges by line did to a plan", () => {
-  it("names the element two branches clash over, both what each did, and the call that takes it back", async () => {
+describe.serial("what merges by line did to a plan", () => {
+  it.serial("names the element two branches clash over, both what each did, and the call that takes it back", async () => {
     const rows = await mergeByLine(change("delete", "third", 0), change("update", "third", 0));
     const [said, ...more] = await faults(rows);
     expect(more).toEqual([]);
@@ -77,16 +78,16 @@ describe("what merges by line did to a plan", () => {
     expect(said).toContain('changeset_unstage {"changes":[{"elementId":"product.feature.third"}]}');
   });
 
-  it("does the same for a merge that isn't committed yet", async () => {
+  it.serial("does the same for a merge that isn't committed yet", async () => {
     const rows = await mergeByLine(change("delete", "third", 0), change("update", "third", 0), "--no-commit");
     expect(await faults(rows)).toHaveLength(1);
   });
 
-  it("says nothing of two branches that changed different elements", async () => {
+  it.serial("says nothing of two branches that changed different elements", async () => {
     expect(await faults(await mergeByLine(change("delete", "third", 0), change("update", "other", 0)))).toEqual([]);
   });
 
-  it("says nothing of a plan only one branch of a merge changed, whatever is in it", async () => {
+  it.serial("says nothing of a plan only one branch of a merge changed, whatever is in it", async () => {
     await write([], "base");
     const rows = [change("update", "third", 0), change("delete", "third", 1)];
     git(root, "checkout", "-q", "-b", "ours");
@@ -99,14 +100,14 @@ describe("what merges by line did to a plan", () => {
     expect(await faults(rows)).toEqual([]);
   });
 
-  it("says nothing where the merge was settled by taking one side whole", async () => {
+  it.serial("says nothing where the merge was settled by taking one side whole", async () => {
     const ours = change("delete", "third", 0);
     await mergeByLine(ours, change("update", "third", 0), "-s", "ours");
     expect(await faults([ours])).toEqual([]);
   });
 });
 
-describe("what settles a clash", () => {
+describe.serial("what settles a clash", () => {
   /** A tombstone: `row` was taken out, or folded into a later change, at revision 9. */
   const gone = (row: StagedChange, rewritten?: true) => ({ sequence: row.sequenceNumber, removedAt: 9, change: row, ...(rewritten ? { rewritten } : {}) });
   const after = (changes: StagedChange[], unstaged: ReturnType<typeof gone>[]) => lineMergeFaults(root, { id: ID, changes, unstaged }, outcomeOf);
@@ -116,41 +117,41 @@ describe("what settles a clash", () => {
     [ours, theirs] = await mergeByLine(change("update", "third", 0, "ours"), change("update", "third", 0, "theirs"));
   });
 
-  it("is one branch's change unstaged", async () => {
+  it.serial("is one branch's change unstaged", async () => {
     expect(await after([ours], [gone(theirs)])).toEqual([]);
   });
 
-  it("is both unstaged and the element changed again", async () => {
+  it.serial("is both unstaged and the element changed again", async () => {
     expect(await after([change("update", "third", 10, "again")], [gone(ours), gone(theirs)])).toEqual([]);
   });
 
-  it("is not an edit of something else", async () => {
+  it.serial("is not an edit of something else", async () => {
     expect(await after([ours, theirs, change("update", "other", 10)], [])).toHaveLength(1);
   });
 
-  it("is not a later edit that both are folded into", async () => {
+  it.serial("is not a later edit that both are folded into", async () => {
     const folded = { ...change("update", "third", ours.sequenceNumber, "later"), timestamp: theirs.timestamp };
     expect(await after([folded], [gone(ours, true), gone(theirs)])).toHaveLength(1);
   });
 });
 
-describe("where git can't answer, a plan is not refused for it", () => {
+describe.serial("where git can't answer, a plan is not refused for it", () => {
   const clashing = () => mergeByLine(change("delete", "third", 0), change("update", "third", 0));
 
-  it("with no git repository", async () => {
+  it.serial("with no git repository", async () => {
     const rows = await clashing();
     await rm(join(root, ".git"), { recursive: true });
     expect(await faults(rows)).toEqual([]);
   });
 
-  it.each([1, 2])("in a clone %i commits deep", async (depth) => {
+  it.serial.each([1, 2])("in a clone %i commits deep", async (depth) => {
     const rows = await clashing();
     const clone = join(scratch, "clone");
     git(scratch, "clone", "-q", "--depth", String(depth), `file://${root}`, clone);
     expect(await faults(rows, clone)).toEqual([]);
   });
 
-  it("with a commit the merge was made of gone", async () => {
+  it.serial("with a commit the merge was made of gone", async () => {
     const rows = await clashing();
     const gone = git(root, "rev-parse", "theirs");
     await rm(join(root, ".git", "objects", gone.slice(0, 2), gone.slice(2)), { force: true });

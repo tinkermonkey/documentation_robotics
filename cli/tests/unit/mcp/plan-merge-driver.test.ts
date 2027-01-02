@@ -37,7 +37,8 @@ type Act = () => Promise<unknown>;
 const rename = (id: string, newId: string) => w.ok("model_update", { id, newId });
 const edit = (id: string, description: string) => w.ok("model_update", { id, description });
 const remove = (id: string) => w.ok("model_delete", { id, force: true });
-const add = (name: string) => w.ok("model_add", { layer: "product", type: "feature", name, attributes: { size: "xl", priority: "low" } });
+const add = (name: string) => w.ok("model_add", { layer: "product", type: "feature", name, attributes: { size: "xl", priority: "low", status: "planned" } });
+const note = (id: string, documentation: string) => w.ok("model_update", { id, attributePatch: { documentation } });
 const link = (source: string, note: string) => w.ok("relationship_add", { source, predicate: "serves", target: SELLER, properties: { note } });
 const unstage = (elementId: string) => w.ok("changeset_unstage", { changeset: "plan", elementId });
 const open = async () => { clearModelCache(); await w.ok("changeset_activate", { changeset: "plan" }); };
@@ -120,15 +121,19 @@ beforeEach(async () => {
 afterEach(() => w.remove());
 
 describe("a plan merged through the driver", () => {
-  const settled: Array<[string, { shared?: Act; ours: Act; theirs: Act; ends: Record<string, string> }]> = [
+  const settled: Array<[string, { shared?: Act; ours: Act; theirs: Act; ends: Record<string, string>; note?: string }]> = [
     ["an edit on the element the other branch renames", { ours: () => rename(THIRD, SPARE), theirs: () => edit(THIRD, "x"), ends: { ...start, third: "spare: x, t" } }],
     ["an edit beside another's that took the id", { shared: () => edit(OTHER, "y"), ours: async () => { await remove(THING); await rename(THIRD, THING); }, theirs: () => edit(OTHER, "z"), ends: { other: "other: z, no link", third: "thing: start-third, t" } }],
     ["changes of different elements", { ours: () => edit(THING, "x"), theirs: async () => { await edit(OTHER, "y"); await link(OTHER, "n"); }, ends: { ...start, thing: "thing: x, no link", other: "other: y, n" } }],
     ["a change one branch takes back", { shared: async () => { await edit(THING, "x"); await edit(OTHER, "y"); }, ours: () => unstage(THING), theirs: () => edit(OTHER, "z"), ends: { ...start, other: "other: z, no link" } }],
+    ["what one branch adds to an edit the other takes back", { shared: () => edit(THIRD, "x"), ours: () => unstage(THIRD), theirs: () => note(THIRD, "d"), ends: start, note: "d" }],
+    ["what one branch adds to an edit the other takes back and makes anew", { shared: () => edit(THIRD, "x"), ours: async () => { await unstage(THIRD); await edit(THIRD, "x2"); }, theirs: () => note(THIRD, "d"), ends: { ...start, third: "third: x2, t" }, note: "d" }],
+    ["an edit one branch takes back and makes anew as the other does", { shared: () => edit(THIRD, "x"), ours: async () => { await unstage(THIRD); await edit(THIRD, "x2"); }, theirs: () => edit(THIRD, "x2"), ends: { ...start, third: "third: x2, t" } }],
+    ["an element made anew where the other branch deletes the old one over again", { shared: () => remove(OTHER), ours: () => add("other"), theirs: async () => { await unstage(OTHER); await remove(OTHER); }, ends: { thing: start.thing, third: start.third, planned: "other: , no link" } }],
     ["the same rename on both", { ours: () => rename(THIRD, SPARE), theirs: () => rename(THIRD, SPARE), ends: { ...start, third: "spare: start-third, t" } }],
   ];
   for (const way of Object.keys(WAYS)) {
-    for (const [what, { shared, ours, theirs, ends }] of settled) {
+    for (const [what, { shared, ours, theirs, ends, note: written }] of settled) {
       it(`${way}: lands ${what}`, async () => {
         await shared?.();
         await branches(ours, theirs);
@@ -137,6 +142,7 @@ describe("a plan merged through the driver", () => {
         expect(run.status).toBe(0);
         expect(await land()).toBe("landed");
         expect(await base()).toEqual(ends);
+        if (written) expect((await w.call("model_show", { id: THIRD, base: true })).content[0].text).toContain(`"documentation": "${written}"`);
       });
     }
 
@@ -194,6 +200,21 @@ describe("a plan merged through the driver", () => {
     const run = bring("merged into ours");
     expect(run.status).not.toBe(0);
     expect(run.out).toContain("takes back what the plan did to it");
+  });
+
+  it("names both ids of a rename where older rows don't say which element is meant, and that call settles it", async () => {
+    await rename(THIRD, SPARE);
+    await w.forgetElements();
+    await branches(() => edit(SPARE, "e"), () => rename(SPARE, THIRD));
+    const run = bring("merged into ours");
+    expect(run.status).not.toBe(0);
+    const [, call] = /on ours \(HEAD\): changeset_unstage (\{.*\})/.exec(run.out) ?? [];
+    expect(JSON.parse(call ?? "{}").changes).toEqual(expect.arrayContaining([{ elementId: SPARE }, { elementId: THIRD }]));
+    git("merge", "--abort");
+    await open();
+    await w.ok("changeset_unstage", JSON.parse(call));
+    commit("take it back");
+    expect(bring("merged into ours").status).toBe(0);
   });
 
   it("keeps the plan unread where one of its two files is settled and the other is not", async () => {
@@ -262,11 +283,19 @@ describe("registering the driver", () => {
     await writeFile(file, "");
     expect(await ensureChangesetMergeDriver(w.rootPath)).toEqual({ status: "off", wrote: false });
     git("config", "--unset", "dr.changesetMerge");
-    for (const line of ["**/changes.yaml merge=mine\n**/unstaged.yaml merge=mine\n", "**/changes.yaml merge=union\n"]) {
+    for (const line of ["*.yaml merge=union\n", "documentation-robotics/** merge=union\n", "**/changes.yaml merge=mine\n**/unstaged.yaml merge=mine\n", "**/changes.yaml merge=union\n"]) {
       await writeFile(file, line);
       expect(await ensureChangesetMergeDriver(w.rootPath)).toEqual({ status: "other", wrote: false });
       expect(await attributes()).toBe(line);
     }
+  });
+
+  it("replaces a registration that isn't this version's, and adds no line twice", async () => {
+    const text = await attributes();
+    git("config", "merge.dr-changeset.driver", "dr merge-changeset %A");
+    expect(await changesetDriverStatus(w.rootPath)).toBe("missing");
+    expect(await ensureChangesetMergeDriver(w.rootPath)).toEqual({ status: "registered", wrote: true });
+    expect(await attributes()).toBe(text);
   });
 
   it("is one for all worktrees of a clone, and a new clone has none until dr writes there", async () => {
@@ -295,9 +324,14 @@ describe("generated orders", () => {
       const here = Object.keys(places).filter((id) => id.startsWith("product.feature."));
       const id = pick(here);
       const free = [THING, OTHER, THIRD, SPARE, EXTRA].filter((one) => !here.includes(one));
-      const kind = pick(["edit", "edit", "rename", "take", "delete", "swap"]);
+      const kind = pick(["edit", "edit", "rename", "take", "delete", "swap", "take back"]);
+      // An edit of an element that hasn't moved: what is left of half a rename is not this test's.
+      if (kind === "take back") {
+        const edited = here.find((one) => one === `product.feature.${places[one].who}` && places[one].description !== `start-${places[one].who}`);
+        if (edited) { did.push(`${branch}: take back ${edited}`); await unstage(edited); return next() < 0.5 ? edit(edited, `${branch}${n}`) : undefined; }
+      }
       did.push(`${branch}: ${kind} ${id}`);
-      if (kind === "edit" || here.length < 2) return edit(id, `${branch}${n}`);
+      if (kind === "edit" || kind === "take back" || here.length < 2) return edit(id, `${branch}${n}`);
       const to = pick(here.filter((one) => one !== id));
       if (kind === "delete") return remove(id);
       if (kind === "rename") return rename(id, pick(free));

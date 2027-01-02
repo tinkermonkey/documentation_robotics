@@ -15,13 +15,15 @@
  */
 
 import path from "node:path";
-import { type Change, dedupeTombstones, isLinkChange, type StagedChange, type UnstagedChange } from "./changeset.js";
+import { type Change, dedupeTombstones, isLinkChange, type StagedChange } from "./changeset.js";
+import { readChanges, readUnstaged, rowKey, sameRows } from "./changeset-rows.js";
 import { stable } from "./field-values.js";
 import { takeFields } from "./landing-merge.js";
+import { changesToTakeBack } from "./landing-result.js";
 import { rowOf } from "./link-ends.js";
 import { isUnrecorded } from "./link-plan.js";
-import { differingFields, homesOf, isLinkEdit, type MergedPlan, mergePlans, type PlanClash, type PlanReading, readPlan } from "./plan-merge.js";
-import { parseChangesetFile, stringifyEntries } from "./staged-changeset-storage.js";
+import { differingFields, homesOf, isLinkEdit, type MergedPlan, mergePlans, type PlanClash, type PlannedLink, type PlanReading, readPlan } from "./plan-merge.js";
+import { stringifyEntries } from "./staged-changeset-storage.js";
 
 export interface ChangesetFileInput {
   base: string;
@@ -44,41 +46,12 @@ type Rows = StagedChange[];
 type Versions = Record<"base" | "ours" | "theirs", Rows>;
 const VERSIONS = ["base", "ours", "theirs"] as const;
 
-/** What a row does, whatever its number and whether an older version has dropped its record. */
-const contentOf = ({ type, elementId, before, after }: Change) => stable([type, elementId, type === "add" || type === "relationship-add" ? null : (before ?? null), after ?? null]);
-const keyOf = (change: Change) => `${change.timestamp}\u0000${contentOf(change)}`;
-/** What tells a row from any other, in whatever version of the plan it is: its time and what it does. */
-export const rowKey = keyOf;
-/** Whether two versions have the same changes in the same order. */
-export const sameRows = (one: Rows, other: Rows) => one.length === other.length && one.every((change, index) => keyOf(change) === keyOf(other[index]));
-
-/** The rows of a changeset's `changes.yaml`, as they stand in it. */
-export function readLines(text: string, file: string): Rows {
-  const parsed = text.trim() === "" ? [] : (parseChangesetFile(file, text) ?? []);
-  if (!Array.isArray(parsed) || !parsed.every((row) => row && typeof row === "object" && typeof row.type === "string" && typeof row.elementId === "string")) {
-    throw new Error(`${file} is not a list of staged changes`);
-  }
-  return parsed.map((row, index) => (typeof row.sequenceNumber === "number" ? row : { ...row, sequenceNumber: index })) as Rows;
-}
-
-/** The changes of a version of the plan, each once and in the order they were made. */
-export function readChanges(text: string, file: string): Rows {
-  const rows = readLines(text, file);
-  // A line merge can have left a row twice, and two rows with one number: what stands later in the file came later.
-  const seen = new Set<string>();
-  const once = rows.filter((row) => !seen.has(keyOf(row)) && seen.add(keyOf(row)));
-  let last = -1;
-  const isInOrder = once.every(({ sequenceNumber }) => sequenceNumber > last && (last = sequenceNumber) >= 0);
-  const numbers = once.map(({ sequenceNumber }) => sequenceNumber);
-  return isInOrder || new Set(numbers).size < numbers.length ? once : [...once].sort((a, b) => a.sequenceNumber - b.sequenceNumber);
-}
-
 /** The versions with the record of each row, where an older version of dr dropped it on one branch and another version still has it. */
 function withRecords(versions: Versions): Versions {
   const known = new Map<string, StagedChange>();
-  for (const version of VERSIONS) for (const row of versions[version]) if (!isUnrecorded(row) && !known.has(keyOf(row))) known.set(keyOf(row), row);
+  for (const version of VERSIONS) for (const row of versions[version]) if (!isUnrecorded(row) && !known.has(rowKey(row))) known.set(rowKey(row), row);
   const restore = (row: StagedChange): StagedChange => {
-    const was = isUnrecorded(row) ? known.get(keyOf(row)) : undefined;
+    const was = isUnrecorded(row) ? known.get(rowKey(row)) : undefined;
     return was ? { ...row, ...(was.madeOn ? { madeOn: was.madeOn } : {}), ...(was.implied ? { implied: was.implied } : {}) } : row;
   };
   return { base: versions.base.map(restore), ours: versions.ours.map(restore), theirs: versions.theirs.map(restore) };
@@ -98,6 +71,11 @@ function withSharedAdds(versions: Versions): Versions {
   return { ...versions, theirs: JSON.parse(renamed) as Rows };
 }
 
+const namesIn = (change: Change): PlannedLink["name"] | undefined => {
+  const row = rowOf(change);
+  return row && { source: row.source, predicate: row.predicate, target: row.target };
+};
+
 /** The ids a row is about: an element's, or those of a link's ends. */
 function idsOf(change: Change): string[] {
   const row = isLinkChange(change) ? rowOf(change) : undefined;
@@ -109,10 +87,10 @@ const handsOn = (change: Change) => !isLinkChange(change) && (change.type !== "u
 
 /** The ids where a row with no record leaves open which element is meant, and both branches did something. */
 function unclearIds(versions: Versions): string[] {
-  const had = new Set(versions.base.map(keyOf));
+  const had = new Set(versions.base.map(rowKey));
   const changedIn = (rows: Rows): Rows => {
-    const has = new Set(rows.map(keyOf));
-    return [...rows.filter((row) => !had.has(keyOf(row))), ...versions.base.filter((row) => !has.has(keyOf(row)))];
+    const has = new Set(rows.map(rowKey));
+    return [...rows.filter((row) => !had.has(rowKey(row))), ...versions.base.filter((row) => !has.has(rowKey(row)))];
   };
   const [ours, theirs] = [changedIn(versions.ours), changedIn(versions.theirs)];
   const all = [...versions.base, ...ours, ...theirs];
@@ -127,9 +105,10 @@ function unclearIds(versions: Versions): string[] {
     const own = rows.filter((row) => !isLinkChange(row) && row.elementId === id);
     return own.length === 1 && own[0].type === "add" && !own[0].madeOn?.path ? own[0] : undefined;
   };
+  const fieldsOf = ({ after }: StagedChange) => new Map(Object.entries({ name: after?.name, description: after?.description, attributes: after?.attributes }));
   return [...unclear].filter((id) => {
     const [our, their] = [alone(ours, id), alone(theirs, id)];
-    return !our || !their || versions.base.some((row) => idsOf(row).includes(id)) || differingFields(new Map(Object.entries({ name: our.after?.name, description: our.after?.description, attributes: our.after?.attributes })), new Map(Object.entries({ name: their.after?.name, description: their.after?.description, attributes: their.after?.attributes }))).length > 0;
+    return !our || !their || versions.base.some((row) => idsOf(row).includes(id)) || differingFields(fieldsOf(our), fieldsOf(their)).length > 0;
   });
 }
 
@@ -171,9 +150,9 @@ function chooseRows(versions: Versions, merged: MergedPlan, homes: ReadonlyMap<s
 
   // What follows from a rename or a delete goes with the version that has it; it is never read as an edit.
   const others = VERSIONS.map((version) => versions[version].filter((row) => isLinkChange(row) && !isLinkEdit(row)));
-  const [b, o, t] = others.map((rows) => new Set(rows.map(keyOf)));
-  take(others[1].filter((row) => t.has(keyOf(row)) || !b.has(keyOf(row))), false);
-  take(others[2].filter((row) => !o.has(keyOf(row)) && !b.has(keyOf(row))), true);
+  const [b, o, t] = others.map((rows) => new Set(rows.map(rowKey)));
+  take(others[1].filter((row) => t.has(rowKey(row)) || !b.has(rowKey(row))), false);
+  take(others[2].filter((row) => !o.has(rowKey(row)) && !b.has(rowKey(row))), true);
 
   return settleContent(chosen, merged, versions, homes);
 }
@@ -197,17 +176,25 @@ function settleContent(chosen: { row: StagedChange; isTheirs: boolean }[], merge
     for (const version of ["ours", "theirs"] as const) {
       const row = versions[version].filter((own) => own.elementId === path && own.type === "update").at(-1);
       if (!row) continue;
-      result.push({ row, isTheirs: version === "theirs" });
+      // The other branch took back part of what this row does: that part is as the plan found it again.
+      const own = readPlan(versions[version], homes).elements.get(element.id)?.left;
+      result.push({ row: { ...row, after: takeFields(row.after!, element.left!, differingFields(own, element.left)) }, isTheirs: version === "theirs" });
       break;
     }
   }
   return result;
 }
 
+interface Unlike {
+  about: string;
+  ids: string[];
+  link?: PlannedLink["name"];
+}
+
 /** Whether rows come to what was worked out; else what differs. */
-function unlike(rows: Rows, merged: MergedPlan, homes: ReadonlyMap<string, string>): { about: string; ids: string[] }[] {
+function unlike(rows: Rows, merged: MergedPlan, homes: ReadonlyMap<string, string>): Unlike[] {
   const reading = readPlan(rows, homes);
-  const wrong: { about: string; ids: string[] }[] = [];
+  const wrong: Unlike[] = [];
   for (const id of new Set([...merged.elements.keys(), ...reading.elements.keys()])) {
     const [meant, got] = [merged.elements.get(id), reading.elements.get(id)];
     const at = got?.at ?? (meant?.home ? [meant.home] : []);
@@ -218,31 +205,37 @@ function unlike(rows: Rows, merged: MergedPlan, homes: ReadonlyMap<string, strin
     const got = reading.links.get(key);
     if (got?.left === merged.links.get(key)) continue;
     const [source, predicate, target] = got ? [got.name.source, got.predicate, got.name.target] : key.split("\u0000");
-    wrong.push({ about: `the link ${source} ${predicate} ${target}`, ids: [source, target] });
+    wrong.push({ about: `the link ${source} ${predicate} ${target}`, ids: [source, target], ...(got ? { link: got.name } : {}) });
   }
   return wrong;
 }
 
-/** The merged rows in order: ours keep their numbers, and a row that is only theirs gets one that neither side used. */
+/**
+ * The merged rows in order: ours keep their numbers, and a row that is only theirs gets one that neither side used. So does a
+ * row that stands though the other branch took it back: a load drops it by its number, which that branch's tombstone names. What
+ * a side staged after a row with a new number gets one too, so that it stays after.
+ */
 function numbered(chosen: { row: StagedChange; isTheirs: boolean }[], versions: Versions): Rows {
   const was = new Map(versions.base.map((row) => [row.sequenceNumber, row]));
   const taken = new Set(chosen.filter(({ isTheirs }) => !isTheirs).map(({ row }) => row.sequenceNumber));
   const last = lastNumber({ ...versions, theirs: [] });
-  const first = lastNumber(versions) + 1;
-  let next = first;
+  let next = lastNumber(versions) + 1;
+  const isMoved = { ours: false, theirs: false };
   const inOrder = [...chosen].sort((a, b) => a.row.sequenceNumber - b.row.sequenceNumber);
   const rows = inOrder.map(({ row, isTheirs }) => {
-    if (!isTheirs) return row;
+    const [side, other] = isTheirs ? (["theirs", "ours"] as const) : (["ours", "theirs"] as const);
     const number = row.sequenceNumber;
-    const shared = was.get(number);
-    // Theirs rewrote a row of the version both started from: it keeps its place.
-    const isInPlace = shared?.elementId === row.elementId && shared.type === row.type && !taken.has(number);
-    // One that follows another with a new number gets one too: what was staged after stays after.
-    if (isInPlace || (number > last && next === first)) {
-      taken.add(number);
-      return row;
+    const isIt = (own: StagedChange | undefined) => own?.sequenceNumber === number && own.elementId === row.elementId && own.type === row.type;
+    const isShared = isIt(was.get(number));
+    const isTakenBack = isShared && !versions[other].some(isIt);
+    // Theirs keeps its place where it rewrote a row of the version both started from, or comes after all of ours.
+    const keeps = !isTheirs || (isShared && !taken.has(number)) || number > last;
+    if (isMoved[side] || isTakenBack || !keeps) {
+      isMoved[side] = true;
+      return { ...row, sequenceNumber: next++ };
     }
-    return { ...row, sequenceNumber: next++ };
+    taken.add(number);
+    return row;
   });
   return rows.sort((a, b) => a.sequenceNumber - b.sequenceNumber);
 }
@@ -256,8 +249,9 @@ export function mergeChanges(read: Versions): { rows?: Rows; clashes: PlanClash[
   const merged = mergePlans(versions, homes);
   const clashes = [...merged.clashes];
   const both = "changes it, or which element is there";
-  const sides = (ids: string[]): Pick<PlanClash, "ours" | "theirs"> => {
-    const staged = (rows: Rows) => ids.filter((id) => rows.some((row) => !isLinkChange(row) && row.elementId === id)).map((elementId) => ({ elementId }));
+  const sides = (ids: string[], link?: PlannedLink["name"]): Pick<PlanClash, "ours" | "theirs"> => {
+    const isStaged = (rows: Rows) => !!link && rows.some((row) => isLinkChange(row) && stable(namesIn(row)) === stable(link));
+    const staged = (rows: Rows) => changesToTakeBack(ids, rows, isStaged(rows) ? [link!] : []);
     return { ours: { does: both, unstage: staged(versions.ours) }, theirs: { does: both, unstage: staged(versions.theirs) } };
   };
   const isNamed = (ids: string[]) => clashes.some((clash) => ids.some((id) => clash.ids.includes(id)));
@@ -272,23 +266,23 @@ export function mergeChanges(read: Versions): { rows?: Rows; clashes: PlanClash[
   const rows = numbered(chooseRows(versions, merged, homes), versions);
   const wrong = unlike(rows, merged, homes);
   if (wrong.length === 0) return { rows, clashes };
-  return { clashes: wrong.map(({ about, ids }) => ({ about, ids, ...sides(ids) })) };
+  return { clashes: wrong.map(({ about, ids, link }) => ({ about, ids, ...sides(ids, link) })) };
 }
 
 /** Both sides' rows between conflict markers, the rows the two share before them. Each has a number nothing else had: a change taken back on the other branch is dropped by its number. */
 function withMarkers(versions: Versions, note: string[], labels: ChangesetFileInput["labels"]): string {
-  const theirs = new Set(versions.theirs.map(keyOf));
-  const ours = new Set(versions.ours.map(keyOf));
+  const theirs = new Set(versions.theirs.map(rowKey));
+  const ours = new Set(versions.ours.map(rowKey));
   const first = lastNumber(versions) + 1;
   const block = (rows: Rows) => stringifyEntries(rows.map((row, index) => ({ ...row, sequenceNumber: first + index })));
   const label = (side: "ours" | "theirs") => (labels?.[side] ? `${side} (${labels[side]})` : side);
   return [
-    stringifyEntries(versions.ours.filter((row) => theirs.has(keyOf(row)))),
+    stringifyEntries(versions.ours.filter((row) => theirs.has(rowKey(row)))),
     `<<<<<<< ${label("ours")}\n`,
     ...note.map((line) => `# ${line}\n`),
-    block(versions.ours.filter((row) => !theirs.has(keyOf(row)))),
+    block(versions.ours.filter((row) => !theirs.has(rowKey(row)))),
     "=======\n",
-    block(versions.theirs.filter((row) => !ours.has(keyOf(row)))),
+    block(versions.theirs.filter((row) => !ours.has(rowKey(row)))),
     `>>>>>>> ${label("theirs")}\n`,
   ].join("");
 }
@@ -320,13 +314,6 @@ export function mergeChangesetFile(input: ChangesetFileInput): ChangesetFileMerg
   const { rows, clashes } = mergeChanges(versions);
   if (rows) return { text: stringifyEntries(rows), clashes };
   return { text: withMarkers(versions, describeClashes(clashes, input.path, input.labels), input.labels), clashes };
-}
-
-/** The entries of a changeset's `unstaged.yaml`. */
-export function readUnstaged(text: string, file: string): UnstagedChange[] {
-  const parsed = text.trim() === "" ? [] : (parseChangesetFile(file, text) ?? []);
-  if (!Array.isArray(parsed)) throw new Error(`${file} is not a list of unstaged changes`);
-  return parsed as UnstagedChange[];
 }
 
 function mergeUnstaged(input: ChangesetFileInput): string {

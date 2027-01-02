@@ -29,7 +29,9 @@ import { spawnSync } from "node:child_process";
 import { appendFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { AsyncLocalStorage } from "node:async_hooks";
+import { devNull } from "node:os";
 import path from "node:path";
+import { getErrorMessage } from "../utils/errors.js";
 import { logDebug } from "../utils/globals.js";
 import { GIT_READ_CONFIG } from "./git-read-config.js";
 
@@ -153,6 +155,8 @@ export function modelGitAttributesPath(projectRoot: string): string {
  */
 export const CHANGESET_DRIVER_NAME = "dr-changeset";
 export const CHANGESET_DRIVER_RULES = ["changes.yaml", "unstaged.yaml"].map((file) => `**/documentation-robotics/changesets/*/${file} merge=${CHANGESET_DRIVER_NAME}`);
+/** One of each file the driver merges, to ask git about. */
+const CHANGESET_FILES = ["changes.yaml", "unstaged.yaml"].map((file) => `documentation-robotics/changesets/any/${file}`);
 /** The git setting that keeps the driver out of a clone. */
 export const CHANGESET_DRIVER_SETTING = "dr.changesetMerge";
 const CHANGESET_DRIVER_HEADING = `# Documentation Robotics: merge a staged changeset's files by element (dr merge-changeset). To keep dr from adding this: git config ${CHANGESET_DRIVER_SETTING} false`;
@@ -176,8 +180,8 @@ export const CHANGESET_MERGE_DRIVER = [
 /** What a clone has of the changeset merge driver: `off` by the setting, `other` where the project or the clone merges these files another way. */
 export type ChangesetDriverStatus = "registered" | "missing" | "off" | "other" | "no-repo";
 
-function git(projectRoot: string, args: string[]): string | undefined {
-  const result = spawnSync("git", [...GIT_READ_CONFIG, "-C", projectRoot, ...args], { encoding: "utf-8" });
+function git(projectRoot: string, args: string[], env: Record<string, string> = {}): string | undefined {
+  const result = spawnSync("git", [...GIT_READ_CONFIG, "-C", projectRoot, ...args], { encoding: "utf-8", timeout: 10_000, env: { ...process.env, ...env } });
   return result.error || result.status !== 0 ? undefined : result.stdout.trim();
 }
 
@@ -187,17 +191,30 @@ function cloneAttributesPath(projectRoot: string): string | undefined {
   return file ? path.resolve(projectRoot, file) : undefined;
 }
 
+/** Git run with no attributes but the clone's own: of an empty tree, and without the user's and the machine's. */
+const ONLY_THE_CLONES = ["-c", `core.attributesFile=${devNull}`];
+const EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904";
+
+/**
+ * Whether the clone's own attributes file says how these files merge, which is then somebody's choice: the committed rule is dr's. Git before 2.40 can't
+ * read attributes without the committed ones, so there only a line that names one of the files counts.
+ */
+async function isChosenHere(projectRoot: string): Promise<boolean> {
+  const says = git(projectRoot, [...ONLY_THE_CLONES, "check-attr", `--source=${EMPTY_TREE}`, "merge", "--", ...CHANGESET_FILES], { GIT_ATTR_NOSYSTEM: "1" });
+  if (says !== undefined) return says.split("\n").some((line) => !/: (unspecified|dr-changeset)$/.test(line));
+  const file = cloneAttributesPath(projectRoot);
+  const own = file ? await readFile(file, "utf-8").catch(() => "") : "";
+  return own.split(/\r?\n/).some((line) => !line.startsWith("#") && /(changes|unstaged)\.yaml\s.*merge=(?!dr-changeset)/.test(line));
+}
+
 /** What this clone has of the changeset merge driver. Reads only. */
 export async function changesetDriverStatus(projectRoot: string): Promise<ChangesetDriverStatus> {
   if (git(projectRoot, ["rev-parse", "--is-inside-work-tree"]) !== "true") return "no-repo";
   if (git(projectRoot, ["config", "--type=bool", "--get", CHANGESET_DRIVER_SETTING]) === "false") return "off";
-  const merges = CHANGESET_DRIVER_RULES.map((rule) => git(projectRoot, ["check-attr", "merge", "--", `documentation-robotics/changesets/any/${path.posix.basename(rule.split(" ")[0])}`])?.split(": ").at(-1));
+  const merges = (git(projectRoot, ["check-attr", "merge", "--", ...CHANGESET_FILES]) ?? "").split("\n").map((line) => line.split(": ").at(-1));
   const isOn = merges.every((merge) => merge === CHANGESET_DRIVER_NAME);
   if (!isOn && !merges.every((merge) => merge === "union" || merge === "unspecified" || merge === CHANGESET_DRIVER_NAME)) return "other";
-  const file = cloneAttributesPath(projectRoot);
-  // A union rule somebody wrote into the clone's own file is their choice; the committed one is dr's.
-  const own = file ? await readFile(file, "utf-8").catch(() => "") : "";
-  if (!isOn && own.split(/\r?\n/).some((line) => !line.startsWith("#") && /(changes|unstaged)\.yaml\s.*merge=(?!dr-changeset)/.test(line))) return "other";
+  if (!isOn && (await isChosenHere(projectRoot))) return "other";
   return isOn && git(projectRoot, ["config", "--local", "--get", `merge.${CHANGESET_DRIVER_NAME}.driver`]) === CHANGESET_MERGE_DRIVER ? "registered" : "missing";
 }
 
@@ -262,7 +279,7 @@ export async function modelMergeStatus(projectRoot: string): Promise<ModelMergeS
 
 export interface ModelMergeResult {
   /** What this call wrote: the attribute file, the clone's driver registration. */
-  wrote: Array<"attribute" | "driver" | "changeset driver">;
+  wrote: Array<"attribute" | "driver">;
   driver: ModelMergeStatus["driver"];
 }
 
@@ -304,9 +321,35 @@ export async function ensureModelMergeDriver(projectRoot: string): Promise<Model
     wrote.push("driver");
     driver = "registered";
   }
-  // Another clone-wide registration, made wherever this one is (#2851).
-  if ((await ensureChangesetMergeDriver(projectRoot)).wrote) wrote.push("changeset driver");
   return { wrote, driver };
+}
+
+export interface MergeDriversResult {
+  /** What this call wrote: the attribute file, this clone's registration of the model driver, and of the changeset driver. */
+  wrote: Array<ModelMergeResult["wrote"][number] | "changeset driver">;
+  /** The model driver's status; none where the project has no model, or registering it failed. */
+  driver?: ModelMergeStatus["driver"];
+  /** What could not be registered, as a sentence each, with what it means for a merge. */
+  failed: string[];
+}
+
+/** Registers both merge drivers in this clone, each whatever becomes of the other. Never throws. */
+export async function ensureMergeDrivers(projectRoot: string): Promise<MergeDriversResult> {
+  const result: MergeDriversResult = { wrote: [], failed: [] };
+  if (!existsSync(path.join(projectRoot, "documentation-robotics", "model"))) return result;
+  try {
+    const model = await ensureModelMergeDriver(projectRoot);
+    result.wrote.push(...(model?.wrote ?? []));
+    result.driver = model?.driver;
+  } catch (error) {
+    result.failed.push(`The model merge driver was not registered: ${getErrorMessage(error)}. Without it, two branches that edit one model file merge by line.`);
+  }
+  try {
+    if ((await ensureChangesetMergeDriver(projectRoot)).wrote) result.wrote.push("changeset driver");
+  } catch (error) {
+    result.failed.push(`The changeset merge driver was not registered: ${getErrorMessage(error)}. Without it, two branches of one changeset merge by line.`);
+  }
+  return result;
 }
 
 const registeredRoots = new Set<string>();
@@ -324,29 +367,24 @@ export function withoutMergeRuleWrites<T>(fn: () => Promise<T>): Promise<T> {
 }
 
 /**
- * {@link ensureModelMergeDriver} for the places that write on the way to something else (a changeset
- * write): it never throws, returns the failure for the caller to word, and skips the git calls once
- * this process has seen the clone registered.
+ * {@link ensureMergeDrivers} for the places that write on the way to something else (a changeset write): it returns the failures
+ * for the caller to word, and skips the git calls once this process has seen the clone registered.
  */
-export async function keepModelMergeDriver(projectRoot: string): Promise<{ error?: string }> {
-  if (registeredRoots.has(projectRoot)) return {};
-  try {
-    const result = await ensureModelMergeDriver(projectRoot);
-    if (result?.driver === "registered") registeredRoots.add(projectRoot);
-    return {};
-  } catch (error) {
-    return { error: error instanceof Error ? error.message : String(error) };
-  }
+export async function keepMergeDrivers(projectRoot: string): Promise<{ failed: string[] }> {
+  if (registeredRoots.has(projectRoot)) return { failed: [] };
+  const { driver, failed } = await ensureMergeDrivers(projectRoot);
+  if (driver === "registered" && failed.length === 0) registeredRoots.add(projectRoot);
+  return { failed };
 }
 
 /**
  * What a changeset write keeps in place on the way to something else: the changesets' union rule and
- * the model merge driver. The union rule's failure throws, as it always did; the driver's is best effort
+ * the merge drivers. The union rule's failure throws, as it always did; the drivers' is best effort
  * and goes to the debug log.
  */
 export async function ensureMergeRulesForWrite(projectRoot: string): Promise<void> {
   if (mergeRuleWrites.getStore() === false) return;
   await ensureChangesetMergeRule(projectRoot);
-  const { error } = await keepModelMergeDriver(projectRoot);
-  if (error) logDebug(`Registering the model merge driver failed (non-fatal): ${error}`);
+  const { failed } = await keepMergeDrivers(projectRoot);
+  for (const message of failed) logDebug(`${message} (non-fatal)`);
 }

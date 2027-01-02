@@ -542,8 +542,8 @@ supposed to confirm it, and git already shows everything that changed.
   Nor can it say whether the other branch removed a link before it deleted its element: unstaging that delete brings the link back, and `changeset_unstage` names it.
 
 - **One plan on two branches (#2851).** When git merges two branches that both staged into one changeset, dr merges the plan by element, not by line. An edit one branch made stays on its element where the other renamed it,
-  a change one branch took back stays out, and two branches that staged different things never conflict.
-  - **Where the two clash, the merge stops.** One branch deletes, or unstages the change to, what the other edits or renames; both set one field to different values; both rename one element, or two elements come to one id;
+  a change one branch took back stays out, and two branches that staged different things merge without a conflict, unless what they did meets as below.
+  - **Where the two clash, the merge stops.** One branch deletes what the other edits or renames, or unstages a change the other goes on from; both set one field to different values; both rename one element, or two elements come to one id;
     one links an element the other deletes. Git reports the conflict, and the message names the elements, what each branch did, and a `changeset_unstage` call for each branch. So it does where an older dr wrote part of the plan and nothing
     says which element its changes are on. Both sides are left in `changes.yaml` between conflict markers, and every dr call on the plan is refused until that is settled, also if the file is committed like that.
     Abort the merge, run one of the two calls on its branch, commit and merge again, then stage again what is still to do. Or keep one side of the file whole, which drops what the other branch did to the plan.
@@ -551,7 +551,8 @@ supposed to confirm it, and git already shows everything that changed.
     git's own union merge, for a clone with no dr). Lines you have there are kept, and a merge you chose for these files yourself is left alone. To take it out: `git config dr.changesetMerge false`, and delete the two lines. A rebase and a cherry-pick use it too.
     With no dr on the PATH git runs in, or one from before 0.26.0, the files are merged by line, and git's output says so.
   - **Without the driver (a host's merge button, say), the landing checks.** It reads the merge commits that joined two branches' versions of this plan, merges them again by element, and refuses, with the call that clears it, where that would have stopped or where
-    the lines come to something else. Once something at the ids it names is unstaged, it counts as settled. A squash merge and a rebase leave no merge commit, so after one of those, made without the driver, nothing is checked:
+    the lines come to something else. Once something at the ids it names is unstaged, it counts as settled. Where the merge dropped the only change there, no call can name it: stage it again. `--no-validate` skips this check.
+    A squash merge and a rebase leave no merge commit, and a merge of three branches or more at once isn't read, so after one of those, made without the driver, nothing is checked, as before this version:
     a change can be lost, come back, or be on another element without a word. Merge two branches of one plan locally, with dr on the PATH. Nor is anything checked where the clone lacks the history (a shallow one), and no plan is refused for that.
 
 - A part of a plan (`ids`, `milestone`, `withSourceReference`) takes both halves of a move or neither: the change that puts the element at its

@@ -39,7 +39,7 @@ import {
   type DotDrIgnoreResult,
 } from "../../core/dot-dr-ignore.js";
 import { PRETTIER_IGNORE_BY_HAND, ensurePrettierIgnoresDrFiles } from "../../core/prettier-ignore.js";
-import { ensureChangesetMergeRule, ensureModelMergeDriver } from "../../core/git-attributes.js";
+import { ensureChangesetMergeRule, ensureMergeDrivers } from "../../core/git-attributes.js";
 import { commitHookNotes } from "../../core/commit-hooks.js";
 import { scanOutsideModel, unignoredBesidesSpec, type OutsideModel } from "../../core/upgrade-outside-model.js";
 import { retireLegacyActiveMarker, retiredMarkerClause } from "../../core/active-changeset-marker.js";
@@ -301,7 +301,7 @@ export async function projectInitHandler(args: ProjectInitArgs): Promise<CallToo
 export const projectInitTool: McpToolDefinition<typeof initInputSchema> = {
   name: "project_init",
   description:
-    "Create an empty DR model at the current spec version in the project folder (documentation-robotics/), with its spec reference (.dr/). Before calling it, propose a name (usually the project's) and confirm it with the user. Fails if the folder already has a model. Installs no integration files. Writes the git merge rules for the changesets and the model (a .gitattributes in each), a documentation-robotics/.gitignore for dr's temporary files, and registers the model merge driver in this clone. Lists documentation-robotics/ in .prettierignore when the project uses prettier, and warns when a commit hook would get in the way of committing dr's files (a large-file hook that would refuse a changeset's changes.yaml, a prettier hook that still receives the folder).",
+    "Create an empty DR model at the current spec version in the project folder (documentation-robotics/), with its spec reference (.dr/). Before calling it, propose a name (usually the project's) and confirm it with the user. Fails if the folder already has a model. Installs no integration files. Writes the git merge rules for the changesets and the model (a .gitattributes in each), a documentation-robotics/.gitignore for dr's temporary files, and registers git's merge drivers for both in this clone (.git/config, .git/info/attributes). Lists documentation-robotics/ in .prettierignore when the project uses prettier, and warns when a commit hook would get in the way of committing dr's files (a large-file hook that would refuse a changeset's changes.yaml, a prettier hook that still receives the folder).",
   inputSchema: initInputSchema,
   writes: () => true,
   handler: projectInitHandler,
@@ -1749,7 +1749,7 @@ export const projectUpgradeTool: McpToolDefinition<typeof upgradeInputSchema> = 
   handler: projectUpgradeHandler,
 };
 
-/** The merge rules: the union rule for the changesets folder (#1705) and the model merge driver (#2287). Best effort, a failure is a warning. */
+/** The merge rules: the union rule for the changesets folder (#1705), and the merge drivers for the model (#2287) and for a changeset (#2851). Best effort, a failure is a warning. */
 async function keepModelMergeable(projectRoot: string, warnings: string[]): Promise<{ mergeDriver?: { wrote: string[]; driver: string } }> {
   try {
     await ensureChangesetMergeRule(projectRoot);
@@ -1758,13 +1758,7 @@ async function keepModelMergeable(projectRoot: string, warnings: string[]): Prom
       `The changesets folder's .gitattributes was not written: ${getErrorMessage(error)}. Without it, two branches that stage into one changeset conflict at git merge.`
     );
   }
-  try {
-    const result = await ensureModelMergeDriver(projectRoot);
-    return result ? { mergeDriver: { wrote: result.wrote, driver: result.driver } } : {};
-  } catch (error) {
-    warnings.push(
-      `The model merge driver was not registered: ${getErrorMessage(error)}. Without it, two branches that edit one model file merge by line.`
-    );
-    return {};
-  }
+  const { wrote, driver, failed } = await ensureMergeDrivers(projectRoot);
+  warnings.push(...failed);
+  return driver ? { mergeDriver: { wrote, driver } } : {};
 }

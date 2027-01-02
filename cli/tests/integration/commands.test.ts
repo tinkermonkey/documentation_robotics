@@ -42,6 +42,14 @@ describe("CLI Commands Integration Tests", () => {
     await tempDir.cleanup();
   });
 
+  // What git's registered merge driver asks a dr on the PATH before it uses it (#2287, #2851): with another answer every clone would
+  // go back to merging by line.
+  it.each(["merge-model", "merge-changeset"])("%s has a usage line of its own", async (command) => {
+    const result = await runDr(command, "--help");
+    expect(result.exitCode).toBe(0);
+    expect(result.stdout).toContain(`dr ${command}`);
+  });
+
   describe("init command", () => {
     // Note: init tests are skipped because the golden-copy test helper already provides
     // a pre-initialized model. Init command testing is covered in init-specific test files.

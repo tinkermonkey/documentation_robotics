@@ -14,7 +14,8 @@
 
 import { type Change, isLinkChange } from "./changeset.js";
 import { stable } from "./field-values.js";
-import { type Fields, fieldsOf, mergeFields, mergeStagedUpdate, movedFrom, movedTogether, movesNamed, plannedMoves, takerOf } from "./landing-merge.js";
+import { type Fields, fieldsOf, mergeFields, mergeStagedUpdate, movedFrom, movesNamed, takerOf } from "./landing-merge.js";
+import { changesToTakeBack } from "./landing-result.js";
 import { ENDS, linkEnds, rowOf } from "./link-ends.js";
 
 type Record_ = Record<string, unknown>;
@@ -197,13 +198,7 @@ export function mergePlans(rows: Record<"base" | "ours" | "theirs", ReadonlyArra
   const merged: MergedPlan = { elements: new Map(), links: new Map(), clashes };
   const states = new Map<string, Record<"base" | "ours" | "theirs", PlannedElement>>();
 
-  /** What takes back what a version does at these ids: with every id its moves join with them, or an element would be left halfway. */
-  const takeBack = (version: "ours" | "theirs", ids: string[]): object[] => {
-    const own = movesNamed(rows[version].filter((change) => !isLinkChange(change)));
-    const staged = new Set(own.map((change) => change.elementId));
-    const moves = plannedMoves(own);
-    return [...new Set(ids.flatMap((id) => movedTogether(moves, id)))].filter((id) => staged.has(id)).map((elementId) => ({ elementId }));
-  };
+  const takeBack = (version: "ours" | "theirs", ids: string[]): object[] => changesToTakeBack(ids, rows[version]);
   const clash = (about: string, ids: string[], does: [string, string], unstage?: [object[], object[]]): void => {
     clashes.push({ about, ids, ours: { does: does[0], unstage: unstage?.[0] ?? takeBack("ours", ids) }, theirs: { does: does[1], unstage: unstage?.[1] ?? takeBack("theirs", ids) } });
   };
