@@ -58,6 +58,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`changeset_overlaps` says what the landings then do (#2855, #2783).** Where a plan deletes an element, adds it again, gives its id to another element or moves it, and another plan touches that element or a link on it, the severity, text and `suggestedOrder` now match the landings, in both orders.
+  - A delete staged against a plan that gives the id away is a `conflict` that names both elements and prints the `changeset_unstage` call. The second landing was already refused, so the other element survives.
+  - A delete goes before a plan that adds the element again.
+  - A link a replacement drops is no longer called "Nothing to do". The answer says which order keeps it, and prints the calls that keep it where neither does.
+  - "Replaced", "already removed" and "the same" are no longer said where the second landing is refused.
 - **A route is one route however its parameters are spelled (#2930).** `reject` with `keep: true` on `GET /users/:id` for a route the code spells `GET /users/{id}` answered "kept" and wrote a rule that matched nothing. Now:
   - `reject`, `decide`, `except` and `clearRejected` take either spelling. A kept rule holds the card's spelling; for a route no card has, the first of the code's, a landed record's and the one sent that names its parameters. Where the item names a route as a landed record spells it, with the router's prefix, it is settled under that spelling as well as the code's. The answer says what was recorded when it is not what was sent.
   - A rule already written the other way (`^GET /users/:id$`) now applies, so it can conflict with a later rule on the same route.
