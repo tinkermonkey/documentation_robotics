@@ -1,0 +1,30 @@
+id: changeset-1798658519135-1vpev7mf0
+name: 2866-links-from-edits
+description: |-
+  A plan's edits and links reach the element they were made on when it lands, or the call refuses and names both elements (#2866, the first of three PRs; replaces the plan `2866-links-keep-their-elements` of #2890).
+
+  What a plan's links come to is read from the edits made to them, each with the elements it was made on. `planLinks` works out what deletes and renames do to links, for the view, the validator and the landing. `settleLinks` writes the rows, from the same reading of the plan, and still writes those that follow from a delete or a rename, marked `implied`, for an older dr.
+
+  **As built:**
+  - every staged change says which element it was made on (`madeOn`, `withRecord`): an add, an edit or a delete its stored id, a move the whole element with the id it was at, a link the elements at its ends
+  - `planLinks`: the link changes a plan comes to over the base, and the clashes with it
+  - a staged link row is one of three: `implied: true` (it follows from a delete or a rename, is there for an older dr to land, and is never read as a change), `madeOn` without `implied` (someone's change), or neither (an older dr staged or rewrote it: only then do its time and number say what it is)
+  - a write leaves the rows of every link it does nothing to as they are, so branches of one plan don't differ for no change
+  - rows with neither record are read two ways where an id has had two elements, and the plan is refused where the readings differ
+  - an update an older dr left without its record may be an edit or a move (`unclearMoves`): refused where nothing says which
+  - delete, rename and unstage ask for the element's own change only; the write adds, rewrites or takes out the link rows that follow
+  - a landing is refused where it can't make a change, or where what it comes to holds a link with nothing at one end or one element at two ids
+  - `changeset_merge` stages an element the other branch moved as that move, and lists one that both branches changed or moved as `moved-there-changed-here`
+
+  **Known limits:**
+  - in a plan an older dr has staged or written to, a few cases still land on another element without a word
+  - after a git merge of two branches of a plan, some orders land wrong without a word (#2851, which the release waits for)
+  - a few orders land wrong without a word, on the version before this change too (#2939), and so do some merges with `changeset_merge` (#2935)
+  - a few cases are refused that the version before this change lands right; each refusal says what to do
+created: 2026-12-30T19:21:59.273Z
+modified: 2027-01-02T09:55:39.098Z
+status: staged
+baseSnapshot: v2:sha256:e850dfd254239517b926280664507fb623b6993cca0915064de10c77eee6c381
+origin:
+  kind: plan
+purpose: plan

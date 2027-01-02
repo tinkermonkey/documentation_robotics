@@ -1,0 +1,855 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798769404032-e7nopa6m3",
+  "changesetName": "as-built-2866-links-from-edits",
+  "gitHead": "3bcb92087e4a95829feddcb4c610b4f87598888b",
+  "since": "origin/main",
+  "base": "c35dbead196c01f080347ba20a58c8cb789f5c48",
+  "layers": null,
+  "writtenAt": "2027-01-02T09:54:50.414Z",
+  "staged": [
+    {
+      "id": "testing.testcasesketch.a-base-change-that-overlaps-a-staged-change-warns-and-the-changeset-still-lands-the-removal-of-the-44078987",
+      "file": "cli/tests/unit/core/changeset-drift-overlap.test.ts",
+      "symbol": "a base change that overlaps a staged change warns, and the changeset still lands > the removal of the element it updates (removed-in-base): the landing is refused, and lands once the update is unstaged",
+      "name": "a base change that overlaps a staged change warns, and the changeset still lands > the removal of the element it updates (removed-in-base): the landing is refused, and lands once the update is unstaged",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.renumber-duplicate-sequences-gives-a-later-duplicate-the-next-unused-number-by-file-order-and-what-84e6a896",
+      "file": "cli/tests/unit/core/changeset-git-merge.test.ts",
+      "symbol": "renumberDuplicateSequences > gives a later duplicate the next unused number, by file order, and what followed it too",
+      "name": "renumberDuplicateSequences > gives a later duplicate the next unused number, by file order, and what followed it too",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.drop-unstaged-changes-and-dedupe-tombstones-drops-a-change-its-tombstone-matches-by-sequence-ddcf4a96",
+      "file": "cli/tests/unit/core/changeset-unstage-merge.test.ts",
+      "symbol": "dropUnstagedChanges and dedupeTombstones > drops a change its tombstone matches by sequence, element, type and time",
+      "name": "dropUnstagedChanges and dedupeTombstones > drops a change its tombstone matches by sequence, element, type and time",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.landing-merges-reports-only-the-updates-that-met-an-edited-element-or-one-the-base-no-longer-has",
+      "file": "cli/tests/unit/core/landing-merge.test.ts",
+      "symbol": "landingMerges > reports only the updates that met an edited element, or one the base no longer has",
+      "name": "landingMerges > reports only the updates that met an edited element, or one the base no longer has",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-a-link-the-base-gave-the-cd6611ca",
+      "file": "cli/tests/unit/mcp/changeset-view-lands.test.ts",
+      "symbol": "a base edit made after another element took a deleted element's id (#2775) > a link the base gave the replaced element goes with it, named, and never to the one that took its id",
+      "name": "a base edit made after another element took a deleted element's id (#2775) > a link the base gave the replaced element goes with it, named, and never to the one that took its id",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-an-elements-own-stored-id-is-a042c6a3",
+      "file": "cli/tests/unit/mcp/changeset-view-lands.test.ts",
+      "symbol": "a base edit made after another element took a deleted element's id (#2775) > an element's own stored id > is not deleted, with the links that name it, by a plan that deletes it at the id it has left",
+      "name": "a base edit made after another element took a deleted element's id (#2775) > an element's own stored id > is not deleted, with the links that name it, by a plan that deletes it at the id it has left",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-an-elements-own-stored-id-06de00a9",
+      "file": "cli/tests/unit/mcp/changeset-view-lands.test.ts",
+      "symbol": "a base edit made after another element took a deleted element's id (#2775) > an element's own stored id > stays with one of them in the view when the plan leaves the element at its old id too, which doesn't land",
+      "name": "a base edit made after another element took a deleted element's id (#2775) > an element's own stored id > stays with one of them in the view when the plan leaves the element at its old id too, which doesn't land",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-is-refused-where-the-element-42bb3d5e",
+      "file": "cli/tests/unit/mcp/changeset-view-lands.test.ts",
+      "symbol": "a base edit made after another element took a deleted element's id (#2775) > is refused where the element that takes the id is left at its old one too",
+      "name": "a base edit made after another element took a deleted element's id (#2775) > is refused where the element that takes the id is left at its old one too",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-where-a-move-and-the-bases-9b55d199",
+      "file": "cli/tests/unit/mcp/changeset-view-lands.test.ts",
+      "symbol": "a base edit made after another element took a deleted element's id (#2775) > where a move and the base's own changes meet > refuses an edit to a replaced element once the plan landed the other there",
+      "name": "a base edit made after another element took a deleted element's id (#2775) > where a move and the base's own changes meet > refuses an edit to a replaced element once the plan landed the other there",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-write-that-names-its-changeset-leaves-both-changesets-as-they-were-when-the-calls-write-fails",
+      "file": "cli/tests/unit/mcp/named-changeset-writes.test.ts",
+      "symbol": "a write that names its changeset > leaves both changesets as they were when the call's write fails",
+      "name": "a write that names its changeset > leaves both changesets as they were when the call's write fails",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.base-drift-on-the-changeset-endpoints-an-update-of-an-element-the-base-removed-reads-drifted-with-c95fa720",
+      "file": "cli/tests/unit/server/changeset-drift-rest.test.ts",
+      "symbol": "base drift on the changeset endpoints > an update of an element the base removed reads drifted with removed-in-base, and commit refuses it",
+      "name": "base drift on the changeset endpoints > an update of an element the base removed reads drifted with removed-in-base, and commit refuses it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.link-comparison-link-edit",
+      "file": "cli/src/core/link-comparison.ts",
+      "symbol": "LinkEdit",
+      "name": "link-comparison LinkEdit",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.layer-source",
+      "file": "cli/src/core/link-ends.ts",
+      "symbol": "LayerSource",
+      "name": "LayerSource",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.link-end",
+      "file": "cli/src/core/link-ends.ts",
+      "symbol": "LinkEnd",
+      "name": "LinkEnd",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.link-ends",
+      "file": "cli/src/core/link-ends.ts",
+      "symbol": "LinkEnds",
+      "name": "LinkEnds",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.row",
+      "file": "cli/src/core/link-ends.ts",
+      "symbol": "Row",
+      "name": "Row",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.link-edit",
+      "file": "cli/src/core/link-plan.ts",
+      "symbol": "LinkEdit",
+      "name": "LinkEdit",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.planned-links",
+      "file": "cli/src/core/link-plan.ts",
+      "symbol": "PlannedLinks",
+      "name": "PlannedLinks",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.staged-plan",
+      "file": "cli/src/core/link-plan.ts",
+      "symbol": "StagedPlan",
+      "name": "StagedPlan",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.unseen-link",
+      "file": "cli/src/core/link-plan.ts",
+      "symbol": "UnseenLink",
+      "name": "UnseenLink",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.since-made",
+      "file": "cli/src/core/link-record-lost.ts",
+      "symbol": "SinceMade",
+      "name": "SinceMade",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.staged-rewrite",
+      "file": "cli/src/core/staged-changeset-storage.ts",
+      "symbol": "StagedRewrite",
+      "name": "StagedRewrite",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.schemadefinition.link-state",
+      "file": "cli/src/core/link-comparison.ts",
+      "symbol": "LinkState",
+      "name": "LinkState",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.schemadefinition.end-reader",
+      "file": "cli/src/core/link-ends.ts",
+      "symbol": "EndReader",
+      "name": "EndReader",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.schemadefinition.linked-model",
+      "file": "cli/src/core/link-ends.ts",
+      "symbol": "LinkedModel",
+      "name": "LinkedModel",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.schemadefinition.staged-key",
+      "file": "cli/src/core/staged-changeset-storage.ts",
+      "symbol": "StagedKey",
+      "name": "StagedKey",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationcomponent.elements-by-id",
+      "file": "cli/src/core/link-ends.ts",
+      "symbol": "ElementsById",
+      "name": "ElementsById",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.is-link-change",
+      "file": "cli/src/core/changeset.ts",
+      "symbol": "isLinkChange",
+      "name": "isLinkChange",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.is-absent",
+      "file": "cli/src/core/field-values.ts",
+      "symbol": "isAbsent",
+      "name": "isAbsent",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.is-plain-object",
+      "file": "cli/src/core/field-values.ts",
+      "symbol": "isPlainObject",
+      "name": "isPlainObject",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.same-field",
+      "file": "cli/src/core/field-values.ts",
+      "symbol": "sameField",
+      "name": "sameField",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.stable",
+      "file": "cli/src/core/field-values.ts",
+      "symbol": "stable",
+      "name": "stable",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.dropped-delete",
+      "file": "cli/src/core/landing-merge.ts",
+      "symbol": "droppedDelete",
+      "name": "droppedDelete",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.first-changes",
+      "file": "cli/src/core/landing-merge.ts",
+      "symbol": "firstChanges",
+      "name": "firstChanges",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.is-moved-already",
+      "file": "cli/src/core/landing-merge.ts",
+      "symbol": "isMovedAlready",
+      "name": "isMovedAlready",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.linked-base",
+      "file": "cli/src/core/landing-merge.ts",
+      "symbol": "linkedBase",
+      "name": "linkedBase",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.moved-together",
+      "file": "cli/src/core/landing-merge.ts",
+      "symbol": "movedTogether",
+      "name": "movedTogether",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.moves-named",
+      "file": "cli/src/core/landing-merge.ts",
+      "symbol": "movesNamed",
+      "name": "movesNamed",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.name-fits-id",
+      "file": "cli/src/core/landing-merge.ts",
+      "symbol": "nameFitsId",
+      "name": "nameFitsId",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.never-updated",
+      "file": "cli/src/core/landing-merge.ts",
+      "symbol": "neverUpdated",
+      "name": "neverUpdated",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.replaces-unnamed",
+      "file": "cli/src/core/landing-merge.ts",
+      "symbol": "replacesUnnamed",
+      "name": "replacesUnnamed",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.staged-plan",
+      "file": "cli/src/core/landing-merge.ts",
+      "symbol": "stagedPlan",
+      "name": "stagedPlan",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.elements-twice",
+      "file": "cli/src/core/landing-result.ts",
+      "symbol": "elementsTwice",
+      "name": "elementsTwice",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.without-end",
+      "file": "cli/src/core/landing-result.ts",
+      "symbol": "withoutEnd",
+      "name": "withoutEnd",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.compare-link",
+      "file": "cli/src/core/link-comparison.ts",
+      "symbol": "compareLink",
+      "name": "compareLink",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.same-link-state",
+      "file": "cli/src/core/link-comparison.ts",
+      "symbol": "sameLinkState",
+      "name": "sameLinkState",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.apply-link-changes",
+      "file": "cli/src/core/link-ends.ts",
+      "symbol": "applyLinkChanges",
+      "name": "applyLinkChanges",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.as-end",
+      "file": "cli/src/core/link-ends.ts",
+      "symbol": "asEnd",
+      "name": "asEnd",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.end-reader",
+      "file": "cli/src/core/link-ends.ts",
+      "symbol": "endReader",
+      "name": "endReader",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.is-other-models",
+      "file": "cli/src/core/link-ends.ts",
+      "symbol": "isOtherModels",
+      "name": "isOtherModels",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.link-ends",
+      "file": "cli/src/core/link-ends.ts",
+      "symbol": "linkEnds",
+      "name": "linkEnds",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.lookup-for",
+      "file": "cli/src/core/link-ends.ts",
+      "symbol": "lookupFor",
+      "name": "lookupFor",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.row-of",
+      "file": "cli/src/core/link-ends.ts",
+      "symbol": "rowOf",
+      "name": "rowOf",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.rows-of-link",
+      "file": "cli/src/core/link-ends.ts",
+      "symbol": "rowsOfLink",
+      "name": "rowsOfLink",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.same-end",
+      "file": "cli/src/core/link-ends.ts",
+      "symbol": "sameEnd",
+      "name": "sameEnd",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.stamp-link-ends",
+      "file": "cli/src/core/link-ends.ts",
+      "symbol": "stampLinkEnds",
+      "name": "stampLinkEnds",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.is-unrecorded",
+      "file": "cli/src/core/link-plan.ts",
+      "symbol": "isUnrecorded",
+      "name": "isUnrecorded",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.link-edits",
+      "file": "cli/src/core/link-plan.ts",
+      "symbol": "linkEdits",
+      "name": "linkEdits",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.links-in-parts",
+      "file": "cli/src/core/link-plan.ts",
+      "symbol": "linksInParts",
+      "name": "linksInParts",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.plan-links",
+      "file": "cli/src/core/link-plan.ts",
+      "symbol": "planLinks",
+      "name": "planLinks",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.settle-links",
+      "file": "cli/src/core/link-plan.ts",
+      "symbol": "settleLinks",
+      "name": "settleLinks",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.unseen-links",
+      "file": "cli/src/core/link-plan.ts",
+      "symbol": "unseenLinks",
+      "name": "unseenLinks",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.since-made",
+      "file": "cli/src/core/link-record-lost.ts",
+      "symbol": "sinceMade",
+      "name": "sinceMade",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.staged-after",
+      "file": "cli/src/core/staged-changeset-storage.ts",
+      "symbol": "stagedAfter",
+      "name": "stagedAfter",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.same-stored-id",
+      "file": "cli/src/utils/id-generator.ts",
+      "symbol": "sameStoredId",
+      "name": "sameStoredId",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.changeset-graph-is-moved-to",
+      "file": "cli/src/core/changeset-graph.ts",
+      "symbol": "ChangesetGraph.isMovedTo",
+      "name": "ChangesetGraph isMovedTo",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.elements-by-id-after",
+      "file": "cli/src/core/link-ends.ts",
+      "symbol": "ElementsById.after",
+      "name": "ElementsById after",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.elements-by-id-at",
+      "file": "cli/src/core/link-ends.ts",
+      "symbol": "ElementsById.at",
+      "name": "ElementsById at",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.elements-by-id-last-at",
+      "file": "cli/src/core/link-ends.ts",
+      "symbol": "ElementsById.lastAt",
+      "name": "ElementsById lastAt",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.elements-by-id-path-of",
+      "file": "cli/src/core/link-ends.ts",
+      "symbol": "ElementsById.pathOf",
+      "name": "ElementsById pathOf",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.elements-by-id-wherever",
+      "file": "cli/src/core/link-ends.ts",
+      "symbol": "ElementsById.wherever",
+      "name": "ElementsById wherever",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.staging-area-manager-link-edits",
+      "file": "cli/src/core/staging-area.ts",
+      "symbol": "StagingAreaManager.linkEdits",
+      "name": "StagingAreaManager linkEdits",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.virtual-projection-engine-effective-changes",
+      "file": "cli/src/core/virtual-projection.ts",
+      "symbol": "VirtualProjectionEngine.effectiveChanges",
+      "name": "VirtualProjectionEngine effectiveChanges",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.virtual-projection-engine-landing-base",
+      "file": "cli/src/core/virtual-projection.ts",
+      "symbol": "VirtualProjectionEngine.landingBase",
+      "name": "VirtualProjectionEngine landingBase",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.compare-link-s",
+      "file": "cli/tests/unit/core/link-comparison.test.ts",
+      "symbol": "compareLink > %s",
+      "name": "compareLink > %s",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-elements-a-staged-link-was-made-on-are-those-at-its-ends-an-end-that-is-no-element-left-out-and-edf30dce",
+      "file": "cli/tests/unit/core/link-ends.test.ts",
+      "symbol": "the elements a staged link was made on > are those at its ends, an end that is no element left out, and one said already kept",
+      "name": "the elements a staged link was made on > are those at its ends, an end that is no element left out, and one said already kept",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-write-that-would-drop-the-delete-of-an-element-the-base-has-moved-is-refused-naming-both",
+      "file": "cli/tests/unit/mcp/one-id-two-elements.test.ts",
+      "symbol": "a write that would drop the delete of an element the base has moved is refused, naming both",
+      "name": "a write that would drop the delete of an element the base has moved is refused, naming both",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.half-of-a-rename-unstaged-by-the-old-id-where-it-goes-to-how-the-answer-says-what-stays-and-the-89f78bec",
+      "file": "cli/tests/unit/mcp/one-id-two-elements.test.ts",
+      "symbol": "half of a rename unstaged by the old id > where it goes to ${how}: the answer says what stays, and the call it gives takes that back",
+      "name": "half of a rename unstaged by the old id > where it goes to ${how}: the answer says what stays, and the call it gives takes that back",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.an-element-an-older-version-gives-the-id-of-one-with-the-same-link-keeps-its-own-in-the-view-and-daeaf046",
+      "file": "cli/tests/unit/mcp/rows-with-no-record.test.ts",
+      "symbol": "an element an older version gives the id of one with the same link > keeps its own, in the view and landed",
+      "name": "an element an older version gives the id of one with the same link > keeps its own, in the view and landed",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.unclear-moves",
+      "file": "cli/src/core/landing-merge.ts",
+      "symbol": "unclearMoves",
+      "name": "unclearMoves",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.with-record",
+      "file": "cli/src/core/landing-merge.ts",
+      "symbol": "withRecord",
+      "name": "withRecord",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.with-moves-recorded",
+      "file": "cli/src/core/link-plan.ts",
+      "symbol": "withMovesRecorded",
+      "name": "withMovesRecorded",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-is-refused-in-a-changeset-2d153b33",
+      "file": "cli/tests/unit/mcp/changeset-view-lands.test.ts",
+      "symbol": "a base edit made after another element took a deleted element's id (#2775) > is refused in a changeset staged before the rename recorded it, where nothing else tells the two apart",
+      "name": "a base edit made after another element took a deleted element's id (#2775) > is refused in a changeset staged before the rename recorded it, where nothing else tells the two apart",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.an-element-the-plan-moves-where-the-base-may-have-given-its-own-the-same-name-is-refused-where-both-955c6fec",
+      "file": "cli/tests/unit/mcp/every-change-says-its-element.test.ts",
+      "symbol": "an element the plan moves, where the base may have given its own the same name > is refused where both were made in one write and read the same, and what it says lands it",
+      "name": "an element the plan moves, where the base may have given its own the same name > is refused where both were made in one write and read the same, and what it says lands it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.what-a-write-says-of-its-element-a-new-element-an-edit-and-a-delete-have-its-stored-id-alone-and-a-ae7ab63e",
+      "file": "cli/tests/unit/mcp/every-change-says-its-element.test.ts",
+      "symbol": "what a write says of its element > a new element, an edit and a delete have its stored id alone, and a rename the whole element with the path it had",
+      "name": "what a write says of its element > a new element, an edit and a delete have its stored id alone, and a rename the whole element with the path it had",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-moves-of-the-branch-that-changeset-merge-brings-in-a-rename-is-staged-as-the-move-it-is-and-f7dceca5",
+      "file": "cli/tests/unit/mcp/merge-of-moved-elements.test.ts",
+      "symbol": "the moves of the branch that changeset_merge brings in > a rename is staged as the move it is, and lands with its links and its stored id",
+      "name": "the moves of the branch that changeset_merge brings in > a rename is staged as the move it is, and lands with its links and its stored id",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [
+    "application.applicationfunction.changes-with-dependencies",
+    "application.applicationfunction.staged-add-keys-of",
+    "application.applicationfunction.staged-changeset-storage-add-change",
+    "application.applicationfunction.staged-changeset-storage-remove-change",
+    "application.applicationfunction.staged-changeset-storage-remove-changes",
+    "application.applicationfunction.staged-changeset-storage-remove-changes-by-sequence",
+    "application.applicationfunction.staged-relationship-keys",
+    "testing.testcasesketch.a-base-change-that-overlaps-a-staged-change-warns-and-the-changeset-still-lands-the-removal-of-the-3c22106e",
+    "testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-an-elements-own-stored-id-2c7a548b",
+    "testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-an-elements-own-stored-id-ef7d7cc3",
+    "testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-knows-the-element-that-took-a3d70e7a",
+    "testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-names-a-link-the-base-gave-61b90bb6",
+    "testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-where-a-move-and-the-bases-559aa370",
+    "testing.testcasesketch.a-write-that-names-its-changeset-leaves-the-active-changeset-as-it-was-when-the-call-fails-partway",
+    "testing.testcasesketch.an-element-that-takes-a-deleted-elements-id-2771-says-which-values-are-the-bases-when-an-older-fbd8edea",
+    "testing.testcasesketch.base-drift-on-the-changeset-endpoints-an-update-of-an-element-the-base-removed-reads-drifted-with-9588ae99",
+    "testing.testcasesketch.drop-unstaged-changes-and-dedupe-tombstones-drops-a-change-its-tombstone-matches-by-sequence-52f7ea96",
+    "testing.testcasesketch.landing-merges-reports-only-the-updates-that-met-an-edited-element-and-nothing-for-an-element-it-3a8f6da9",
+    "testing.testcasesketch.renumber-duplicate-sequences-gives-a-later-duplicate-the-next-unused-number-by-file-order",
+    "testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-is-read-as-before-in-a-e11e5f94"
+  ],
+  "suggestedLinks": [
+    "application.applicationfunction.canonical-roots::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.end-span::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.file-matches::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.json-result::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.load-model::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.next-sequence-number::realizes::application.applicationservice.changeset-unstage-handler",
+    "application.applicationfunction.parse-route-reference::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.read-batch-file::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.read-build-files::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.reload-model::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.rename-element-id::accesses::data-model.schemadefinition.error-category",
+    "application.applicationfunction.router-prefix-reader::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.run-tool::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.set-span-attribute::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.start-active-span::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.start-span::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.with-sequence-numbers::realizes::application.applicationservice.changeset-unstage-handler",
+    "application.applicationinterface.central-server-http-api::depends-on::application.applicationfunction.read-scenarios-through-sequence-rules",
+    "testing.testcasesketch.a-base-change-that-overlaps-a-staged-change-warns-and-the-changeset-still-lands-an-edit-to-another-9c3b439f::tests::application.applicationfunction.changeset-graph-build",
+    "testing.testcasesketch.a-base-change-that-overlaps-a-staged-change-warns-and-the-changeset-still-lands-an-edit-to-the-same-a30d9280::tests::application.applicationfunction.changeset-graph-build",
+    "testing.testcasesketch.a-base-change-that-overlaps-a-staged-change-warns-and-the-changeset-still-lands-an-update-then-a-7510b98a::tests::application.applicationfunction.changeset-graph-build",
+    "testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-is-refused-in-a-changeset-2d153b33::tests::application.applicationfunction.staged-changeset-storage-list",
+    "testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-is-refused-in-a-changeset-2d153b33::tests::application.applicationfunction.staged-changeset-storage-save",
+    "testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-is-refused-when-the-base-has-51472817::tests::application.applicationfunction.staged-changeset-storage-list",
+    "testing.testcasesketch.a-write-that-names-its-changeset-leaves-both-changesets-as-they-were-when-the-calls-write-fails::tests::application.applicationfunction.read-active-marker-sync",
+    "testing.testcasesketch.base-snapshot-manager-should-capture-snapshot-hash::tests::application.applicationcomponent.model",
+    "testing.testcasesketch.base-snapshot-manager-should-detect-drift-after-model-changes::tests::application.applicationcomponent.model",
+    "testing.testcasesketch.base-snapshot-manager-should-detect-no-drift-for-identical-models::tests::application.applicationcomponent.model",
+    "testing.testcasesketch.base-snapshot-manager-should-produce-consistent-snapshot-hash::tests::application.applicationcomponent.model",
+    "testing.testcasesketch.changeset-files-are-written-atomically-2132-replaces-metadata-yaml-changes-yaml-and-the-unstaged-a0fa9e4d::tests::application.applicationfunction.staged-changeset-storage-create",
+    "testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-533909c3::tests::application.applicationfunction.write-index-meta",
+    "testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-533909c3::tests::application.applicationfunction.write-session",
+    "testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-533909c3::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-538de306::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-60157c36::tests::application.applicationfunction.write-index-meta",
+    "testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-60157c36::tests::application.applicationfunction.write-session",
+    "testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2930-a-route-named-another-way-than-the-code-spells-it-b16179cb::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.made-on-on-a-staged-change-is-kept-on-an-ordinary-update-that-another-folds-into-on-a-delete-and-on-684835a8::tests::application.applicationfunction.staged-changeset-storage-create",
+    "testing.testcasesketch.made-on-on-a-staged-change-is-kept-through-a-save-a-load-and-a-fold::tests::application.applicationfunction.staged-changeset-storage-create",
+    "testing.testcasesketch.made-on-on-a-staged-change-tells-two-changes-apart-in-the-revision-token-and-a-landed-parts-hash-46c12f8c::tests::application.applicationfunction.elements-by-id-after",
+    "testing.testcasesketch.made-on-on-a-staged-change-tells-two-changes-apart-in-the-revision-token-and-a-landed-parts-hash-46c12f8c::tests::application.applicationfunction.is-link-change",
+    "testing.testcasesketch.made-on-on-a-staged-change-tells-two-changes-apart-in-the-revision-token-and-a-landed-parts-hash-46c12f8c::tests::data-model.objectschema.staged-change",
+    "testing.testcasesketch.model-update-new-id-1594-stages-a-model-elements-rename-as-delete-add-moving-its-relationship-and-8eeaa1f6::tests::application.applicationfunction.staging-area-manager-get-active"
+  ],
+  "suggestedDeletes": []
+}
