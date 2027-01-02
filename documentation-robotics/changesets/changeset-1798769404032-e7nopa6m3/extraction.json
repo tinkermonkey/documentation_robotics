@@ -2,11 +2,11 @@
   "version": 1,
   "changesetId": "changeset-1798769404032-e7nopa6m3",
   "changesetName": "as-built-2866-links-from-edits",
-  "gitHead": "3bcb92087e4a95829feddcb4c610b4f87598888b",
+  "gitHead": "9a834867295b0f0ec9a85fff354307aa84f3eb17",
   "since": "origin/main",
   "base": "c35dbead196c01f080347ba20a58c8cb789f5c48",
   "layers": null,
-  "writtenAt": "2027-01-02T09:54:50.414Z",
+  "writtenAt": "2027-01-02T11:39:32.834Z",
   "staged": [
     {
       "id": "testing.testcasesketch.a-base-change-that-overlaps-a-staged-change-warns-and-the-changeset-still-lands-the-removal-of-the-44078987",
@@ -781,6 +781,150 @@
       "origin": {
         "by": "agent"
       }
+    },
+    {
+      "id": "testing.testcasesketch.a-plan-with-more-unstaged-and-rewritten-changes-than-it-keeps-keeps-no-more-than-it-reads-of-them-2521beed",
+      "file": "cli/tests/unit/mcp/long-plans.test.ts",
+      "symbol": "a plan with more unstaged and rewritten changes than it keeps > keeps no more than it reads of them, and lets those go once nothing staged names the element",
+      "name": "a plan with more unstaged and rewritten changes than it keeps > keeps no more than it reads of them, and lets those go once nothing staged names the element",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-plan-with-more-unstaged-and-rewritten-changes-than-it-keeps-still-knows-an-element-it-made-and-557ab93f",
+      "file": "cli/tests/unit/mcp/long-plans.test.ts",
+      "symbol": "a plan with more unstaged and rewritten changes than it keeps > still knows an element it made, and lands it with its link",
+      "name": "a plan with more unstaged and rewritten changes than it keeps > still knows an element it made, and lands it with its link",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-plan-with-more-unstaged-and-rewritten-changes-than-it-keeps-still-knows-an-element-it-took-from-96b02889",
+      "file": "cli/tests/unit/mcp/long-plans.test.ts",
+      "symbol": "a plan with more unstaged and rewritten changes than it keeps > still knows an element it took from the base, and is refused where the base has deleted that",
+      "name": "a plan with more unstaged and rewritten changes than it keeps > still knows an element it took from the base, and is refused where the base has deleted that",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-plan-with-more-unstaged-and-rewritten-changes-than-it-keeps-still-knows-it-after-a-change-of-its-5cedc298",
+      "file": "cli/tests/unit/mcp/long-plans.test.ts",
+      "symbol": "a plan with more unstaged and rewritten changes than it keeps > still knows it after a change of its name alone, which takes nothing",
+      "name": "a plan with more unstaged and rewritten changes than it keeps > still knows it after a change of its name alone, which takes nothing",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.skips-an-add-the-base-has-made-too-as-before-once-the-plan-is-re-baselined",
+      "file": "cli/tests/unit/mcp/long-plans.test.ts",
+      "symbol": "skips an add the base has made too, as before, once the plan is re-baselined",
+      "name": "skips an add the base has made too, as before, once the plan is re-baselined",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.works-out-each-plan-of-a-chain-of-dependent-ones-once-for-a-read",
+      "file": "cli/tests/unit/mcp/long-plans.test.ts",
+      "symbol": "works out each plan of a chain of dependent ones once for a read",
+      "name": "works out each plan of a chain of dependent ones once for a read",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-reviewed-commit-that-fails-leaves-the-plan-and-the-model-as-they-were-whichever-file-cant-be-68691f1a",
+      "file": "cli/tests/unit/server/reviewed-commit-undo.test.ts",
+      "symbol": "a reviewed commit that fails > leaves the plan and the model as they were, whichever file can't be written",
+      "name": "a reviewed commit that fails > leaves the plan and the model as they were, whichever file can't be written",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-reviewed-commit-that-fails-leaves-them-as-they-were-in-a-plan-with-more-unstaged-changes-than-it-aadebec7",
+      "file": "cli/tests/unit/server/reviewed-commit-undo.test.ts",
+      "symbol": "a reviewed commit that fails > leaves them as they were in a plan with more unstaged changes than it keeps",
+      "name": "a reviewed commit that fails > leaves them as they were in a plan with more unstaged changes than it keeps",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-reviewed-commit-that-fails-leaves-them-as-they-were-where-s-fails",
+      "file": "cli/tests/unit/server/reviewed-commit-undo.test.ts",
+      "symbol": "a reviewed commit that fails > leaves them as they were where %s fails",
+      "name": "a reviewed commit that fails > leaves them as they were where %s fails",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-reviewed-commit-that-fails-says-so-where-the-dropped-changes-cant-be-put-back",
+      "file": "cli/tests/unit/server/reviewed-commit-undo.test.ts",
+      "symbol": "a reviewed commit that fails > says so where the dropped changes can't be put back",
+      "name": "a reviewed commit that fails > says so where the dropped changes can't be put back",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.staged-changeset-storage-undo-write",
+      "file": "cli/src/core/staged-changeset-storage.ts",
+      "symbol": "StagedChangesetStorage.undoWrite",
+      "name": "StagedChangesetStorage.undoWrite",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.staged-write",
+      "file": "cli/src/core/staged-changeset-storage.ts",
+      "symbol": "StagedWrite",
+      "name": "StagedWrite",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.staged-changeset-storage-review-and-origin-undoes-a-write-keeping-what-was-staged-meanwhile",
+      "file": "cli/tests/unit/core/changeset-review.test.ts",
+      "symbol": "StagedChangesetStorage review and origin > undoes a write, keeping what was staged meanwhile",
+      "name": "StagedChangesetStorage review and origin > undoes a write, keeping what was staged meanwhile",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.staged-changeset-storage-review-and-origin-undoes-an-edit-where-a-link-of-the-element-was-made-since",
+      "file": "cli/tests/unit/core/changeset-review.test.ts",
+      "symbol": "StagedChangesetStorage review and origin > undoes an edit where a link of the element was made since",
+      "name": "StagedChangesetStorage review and origin > undoes an edit where a link of the element was made since",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.staged-changeset-storage-review-and-origin-undoes-nothing-of-a-write-where-s-has-been-staged-since",
+      "file": "cli/tests/unit/core/changeset-review.test.ts",
+      "symbol": "StagedChangesetStorage review and origin > undoes nothing of a write where %s has been staged since",
+      "name": "StagedChangesetStorage review and origin > undoes nothing of a write where %s has been staged since",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.staged-changeset-storage-review-and-origin-undoes-nothing-of-a-write-where-a-change-of-the-element-5a7d0ce1",
+      "file": "cli/tests/unit/core/changeset-review.test.ts",
+      "symbol": "StagedChangesetStorage review and origin > undoes nothing of a write where a change of the element it left has been unstaged since",
+      "name": "StagedChangesetStorage review and origin > undoes nothing of a write where a change of the element it left has been unstaged since",
+      "origin": {
+        "by": "agent"
+      }
     }
   ],
   "updated": [],
@@ -804,12 +948,17 @@
     "testing.testcasesketch.drop-unstaged-changes-and-dedupe-tombstones-drops-a-change-its-tombstone-matches-by-sequence-52f7ea96",
     "testing.testcasesketch.landing-merges-reports-only-the-updates-that-met-an-edited-element-and-nothing-for-an-element-it-3a8f6da9",
     "testing.testcasesketch.renumber-duplicate-sequences-gives-a-later-duplicate-the-next-unused-number-by-file-order",
-    "testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-is-read-as-before-in-a-e11e5f94"
+    "testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-is-read-as-before-in-a-e11e5f94",
+    "application.applicationfunction.staged-changeset-storage-restore-unstaged",
+    "application.applicationfunction.staged-changeset-storage-update-change"
   ],
   "suggestedLinks": [
+    "application.applicationcomponent.model::accesses::data-model.objectschema.change",
     "application.applicationfunction.canonical-roots::realizes::application.applicationservice.create-codebase-extract-handler",
     "application.applicationfunction.end-span::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.end-span::realizes::application.applicationservice.update-command",
     "application.applicationfunction.file-matches::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.find-element-layer::realizes::application.applicationservice.update-command",
     "application.applicationfunction.json-result::realizes::application.applicationservice.create-codebase-extract-handler",
     "application.applicationfunction.load-model::realizes::application.applicationservice.create-codebase-extract-handler",
     "application.applicationfunction.next-sequence-number::realizes::application.applicationservice.changeset-unstage-handler",
@@ -821,16 +970,19 @@
     "application.applicationfunction.router-prefix-reader::realizes::application.applicationservice.create-codebase-extract-handler",
     "application.applicationfunction.run-tool::realizes::application.applicationservice.create-codebase-extract-handler",
     "application.applicationfunction.set-span-attribute::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.staged-changeset-storage-write-folder::depends-on::application.applicationfunction.atomic-write",
+    "application.applicationfunction.staging-area-manager-load::realizes::application.applicationservice.update-command",
+    "application.applicationfunction.staging-area-manager-restage::realizes::application.applicationservice.update-command",
+    "application.applicationfunction.staging-area-manager-unstage-sequences::depends-on::application.applicationfunction.staging-area-manager-stage-many",
     "application.applicationfunction.start-active-span::realizes::application.applicationservice.create-codebase-extract-handler",
     "application.applicationfunction.start-span::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.start-span::realizes::application.applicationservice.update-command",
     "application.applicationfunction.with-sequence-numbers::realizes::application.applicationservice.changeset-unstage-handler",
     "application.applicationinterface.central-server-http-api::depends-on::application.applicationfunction.read-scenarios-through-sequence-rules",
     "testing.testcasesketch.a-base-change-that-overlaps-a-staged-change-warns-and-the-changeset-still-lands-an-edit-to-another-9c3b439f::tests::application.applicationfunction.changeset-graph-build",
     "testing.testcasesketch.a-base-change-that-overlaps-a-staged-change-warns-and-the-changeset-still-lands-an-edit-to-the-same-a30d9280::tests::application.applicationfunction.changeset-graph-build",
     "testing.testcasesketch.a-base-change-that-overlaps-a-staged-change-warns-and-the-changeset-still-lands-an-update-then-a-7510b98a::tests::application.applicationfunction.changeset-graph-build",
-    "testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-is-refused-in-a-changeset-2d153b33::tests::application.applicationfunction.staged-changeset-storage-list",
     "testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-is-refused-in-a-changeset-2d153b33::tests::application.applicationfunction.staged-changeset-storage-save",
-    "testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-is-refused-when-the-base-has-51472817::tests::application.applicationfunction.staged-changeset-storage-list",
     "testing.testcasesketch.a-write-that-names-its-changeset-leaves-both-changesets-as-they-were-when-the-calls-write-fails::tests::application.applicationfunction.read-active-marker-sync",
     "testing.testcasesketch.base-snapshot-manager-should-capture-snapshot-hash::tests::application.applicationcomponent.model",
     "testing.testcasesketch.base-snapshot-manager-should-detect-drift-after-model-changes::tests::application.applicationcomponent.model",
