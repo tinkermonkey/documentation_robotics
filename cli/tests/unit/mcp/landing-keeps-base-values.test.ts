@@ -7,15 +7,15 @@
  * wherever each is, and has to be on them after the landing too (#2866).
  *
  * DR_LANDING_ORDERS=<n> tries more orders than the few a normal run does (about two seconds each), from
- * DR_LANDING_FROM=<n> on. DR_LANDING_LOG=<file> gets a line for each landing: the order so far and what it did.
+ * DR_LANDING_FROM=<n> on, and fails where one was not judged. DR_LANDING_LOG=<file> gets a line for each landing: the order so far and what it did.
  * DR_LANDING_KEPT=<n> keeps only the newest n unstaged changes of a plan, as a long one keeps its newest 200.
  * DR_LANDING_OLD=1 drops the records of the elements changes were made on before each landing, as dr 0.25.0 does.
  */
 
-import { describe, it, expect, afterEach } from "bun:test";
+import { describe, it, expect, afterAll, afterEach } from "bun:test";
 import { limitTombstonesForTests, StagedChangesetStorage } from "../../../src/core/staged-changeset-storage.js";
 import { clearModelCache } from "../../../src/mcp/tools/shared.js";
-import { ALIKE, EVERYONE, FIELDS, FURTHER, isAlike, isShared, madeAgainBy, MovingElements, NAMES, note, ordersToTry, PREFIX, SAME, SHARED, where, whoOf, WIDER, WIDEST, type Notes, type Places } from "../../helpers/moving-elements.js";
+import { ALIKE, counted, everyOrderJudged, EVERYONE, FIELDS, FURTHER, isAlike, isShared, madeAgainBy, MovingElements, NAMES, note, ordersToTry, PREFIX, SAME, SHARED, where, whoOf, WIDER, WIDEST, type Notes, type Places } from "../../helpers/moving-elements.js";
 
 /** Orders where the base edits an element whose id the plan has given away already. */
 const EDITED_ONCE_REPLACED = [15, 60, 145];
@@ -103,7 +103,10 @@ if (process.env.DR_LANDING_KEPT) limitTombstonesForTests(Number(process.env.DR_L
 import { Meant, stateOf } from "../../helpers/meant-state.js";
 
 describe("a landing keeps each element's values its own, in any order of moves and edits (#2775)", () => {
-  it.each(ordersToTry(USUAL))("order %i", async (seed) => {
+  const orders = ordersToTry(USUAL);
+  afterAll(() => everyOrderJudged(orders));
+
+  it.each(orders)("order %i", counted(async (seed) => {
     const w = (world = await MovingElements.create(seed));
     const { next, order, set, rootPath } = w;
     const wider = seed >= WIDER;
@@ -425,5 +428,5 @@ describe("a landing keeps each element's values its own, in any order of moves a
       await ok("changeset_activate", { changeset: "next" });
       order.push(`next: ${await land(undefined, "next")}`);
     }
-  }, 60_000);
+  }), 60_000);
 });

@@ -87,8 +87,25 @@ export function ordersToTry(usual: number[]): number[][] {
   return [...new Set(from ? chosen : [...chosen, ...usual])].map((seed) => [seed]);
 }
 
+const judged = new Set<number>();
+
+/** An order that is counted as judged once it ends, or was found wrong: not where it ran out of time or a call of its own failed. */
+export const counted = (order: (seed: number) => Promise<void>) => async (seed: number): Promise<void> => {
+  await order(seed);
+  judged.add(seed);
+};
+
+/** Says how many orders were asked for and judged, and fails where any was not, so that a count of wrong ones can't hide it. */
+export function everyOrderJudged(asked: number[][]): void {
+  const without = asked.flat().filter((seed) => !judged.has(seed));
+  const said = `orders asked ${asked.length}, with a verdict ${asked.length - without.length}, without ${without.length}${without.length > 0 ? `: ${without.join(" ")}` : ""}`;
+  if (process.env.DR_LANDING_ORDERS) console.log(said);
+  if (without.length > 0) throw new Error(said);
+}
+
 /** Adds what a landing or a merge did to the file DR_LANDING_LOG names, one line each, to compare two versions of dr. */
 export async function note(line: Record<string, unknown>): Promise<void> {
+  if (line.did === "wrong") judged.add(Number(line.seed));
   if (process.env.DR_LANDING_LOG) await appendFile(process.env.DR_LANDING_LOG, `${JSON.stringify(line)}\n`);
 }
 
