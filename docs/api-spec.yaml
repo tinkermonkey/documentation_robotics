@@ -264,10 +264,10 @@ components:
                       the current base is not one); removed-in-base: a staged
                       update or recreate of one the base removed;
                       linked-in-base: a staged delete of one the base has since
-                      linked, whose new relationship the delete would remove,
-                      or, in a changeset an older version staged, an update that
-                      gives the element's id to another, which then keeps that
-                      relationship"
+                      linked, whose new relationship the delete would remove, or
+                      an update that gives the element's id to another: that
+                      relationship stays with the element it was made on, and
+                      goes if the plan deletes it"
                   consequence:
                     type: string
                     description:
@@ -4704,6 +4704,14 @@ paths:
                                 the base had none such and this changeset, or
                                 one it depends on, adds it. Absent in older
                                 changesets"
+                            implied:
+                              type: boolean
+                              enum:
+                                - true
+                              description:
+                                "On a relationship change: it only follows from a delete or a
+                                rename of an element, and is no change someone
+                                made. Absent in older changesets"
                           required:
                             - type
                             - elementId
@@ -4793,6 +4801,14 @@ paths:
                             and added where the base had none such and this
                             changeset, or one it depends on, adds it. Absent in
                             older changesets"
+                        implied:
+                          type: boolean
+                          enum:
+                            - true
+                          description:
+                            "On a relationship change: it only follows from a delete or a
+                            rename of an element, and is no change someone made.
+                            Absent in older changesets"
                         blockers:
                           type: array
                           items:
@@ -5854,7 +5870,9 @@ paths:
         drifted), it lands all the same, and the result's drift lists each
         overlap with what landing did about it. An update to an element the base
         edited lands only the fields the plan changed; it is refused (409,
-        drift.blocksCommit true) only when both changed the same field. Show GET
+        drift.blocksCommit true) when both changed the same field, when the base
+        has removed an element the plan edits, or when an edit or a link would
+        land on another element than it was made on. Show GET
         /api/changesets/:id's drift.overlapping, with each consequence, before
         calling this. Refused (409) for a verification record or an upgrade
         record (whose actions do not include commit): it is never landed., in
@@ -5988,10 +6006,11 @@ paths:
                                     recreate of one the base removed;
                                     linked-in-base: a staged delete of one the
                                     base has since linked, whose new
-                                    relationship the delete would remove, or, in
-                                    a changeset an older version staged, an
+                                    relationship the delete would remove, or an
                                     update that gives the element's id to
-                                    another, which then keeps that relationship"
+                                    another: that relationship stays with the
+                                    element it was made on, and goes if the plan
+                                    deletes it"
                                 consequence:
                                   type: string
                                   description:
@@ -6458,10 +6477,11 @@ paths:
                                     recreate of one the base removed;
                                     linked-in-base: a staged delete of one the
                                     base has since linked, whose new
-                                    relationship the delete would remove, or, in
-                                    a changeset an older version staged, an
+                                    relationship the delete would remove, or an
                                     update that gives the element's id to
-                                    another, which then keeps that relationship"
+                                    another: that relationship stays with the
+                                    element it was made on, and goes if the plan
+                                    deletes it"
                                 consequence:
                                   type: string
                                   description:
