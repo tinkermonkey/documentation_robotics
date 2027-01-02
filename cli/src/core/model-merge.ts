@@ -458,8 +458,7 @@ export function computeModelMerge(base: ModelSide, theirs: ModelSide, ours: Mode
       const isKept = !el.base || el.paired || el.maybeTheirs || asked.has(el) || isEditedHere(el) || isMovedHere(el) || el.isLinkedHere;
       return isKept ? "stays" : "goes";
     }
-    // A link made here can be one that the type it has there can't have.
-    const isFollowed = isMovedThere(el) && el.theirs.path !== el.ours.path && el.base && !isEditedHere(el) && !isMovedHere(el) && !(isRetyped(el) && el.isLinkedHere);
+    const isFollowed = isMovedThere(el) && el.theirs.path !== el.ours.path && el.base && !isEditedHere(el) && !isMovedHere(el);
     return isFollowed ? "moves" : "stays";
   };
   const tied = new Map<Merged, Merged>();
@@ -471,6 +470,16 @@ export function computeModelMerge(base: ModelSide, theirs: ModelSide, ours: Mode
     el.step = "stays";
     tied.set(el, tie);
   }
+  /** The links of an element that stay here, and that the other branch doesn't have: the type it has there may not allow them. */
+  const onlyHere = (el: Merged, asOne?: MergeElement): MergeRelationship[] =>
+    [...links.ours].flatMap(([key, { rel, source, target }]) => {
+      const one = asOne && at.theirs.get(asOne.path);
+      const isThere = links.theirs.has(key) || (!!one && links.theirs.has(keyOf(source === el ? one : source, rel.predicate, target === el ? one : target)));
+      if ((source !== el && target !== el) || isThere) return [];
+      const isRemoved = links.base.has(key) && [source, target].every((end) => typeof end !== "string" && (end.theirs || end.step === "goes"));
+      return isRemoved ? [] : [rel];
+    });
+  for (const el of known) if (el.step === "moves" && isRetyped(el) && onlyHere(el).length > 0) el.step = "stays";
   // One has the id it has there only where what is at that id here leaves it.
   const held = new Map(known.filter((el) => el.step === "stays").map((el) => [el.ours!.path, el]));
   const isHeld = (el: Merged) => (el.step === "moves" || el.step === "comes") && held.has(el.theirs!.path);
@@ -504,8 +513,12 @@ export function computeModelMerge(base: ModelSide, theirs: ModelSide, ours: Mode
   /** The call that gives an element another id, with what makes room for it there. */
   const moveCall = (from: string, to: string, then = "", there?: MergeElement): string => {
     // Another type has other attributes, and its id comes with it.
-    const move = there && there.type !== at.ours.get(from)?.ours?.type ? { id: from, newId: to, type: there.type, attributes: there.record.attributes ?? {} } : { id: from, newId: to };
-    return held.has(to) ? callOn([from, to], `model_update ${JSON.stringify({ updates: [{ id: to, newId: spare(to) }, move] })}`, then) : callOn([from], `model_update ${JSON.stringify(move)}`, then);
+    const el = at.ours.get(from);
+    const isRetype = !!there && !!el?.ours && there.type !== el.ours.type;
+    const move = { id: from, newId: to, ...(isRetype ? { type: there.type, attributes: there.record.attributes ?? {} } : {}) };
+    const unlink = isRetype ? onlyHere(el, there).map(({ source, predicate, target }) => `relationship_delete ${JSON.stringify({ source, predicate, target })}`) : [];
+    const first = unlink.length > 0 ? `remove those of its links that a ${there!.type} can't have (${unlink.join(", ")}), then ` : "";
+    return held.has(to) ? callOn([from, to], `${first}model_update ${JSON.stringify({ updates: [{ id: to, newId: spare(to) }, move] })}`, then) : callOn([from], `${first}model_update ${JSON.stringify(move)}`, then);
   };
   const deleteCall = (id: string): string => callOn([id], `model_delete ${JSON.stringify({ id, force: true })}`);
   const TIED = "landing that can put a link of an element that shares its stored id on the other.";
@@ -623,9 +636,8 @@ export function computeModelMerge(base: ModelSide, theirs: ModelSide, ours: Mode
       continue;
     }
     if (mine && there && el.step === "stays" && isMovedThere(el) && there.path !== mine.path) {
-      const why = isMovedHere(el) ? "moved it too" : isEditedHere(el) ? "changed it" : held.get(there.path) ? "keeps another element at that id" : "made links to or from it";
-      const madeHere = [...links.ours].filter(([key, { source, target }]) => !links.base.has(key) && (source === el || target === el)).map(([, { rel }]) => labelOf(rel));
-      const asAnother = ` It is a ${there.type} there, so nothing else the other branch changed on it, and no link it made to it, is staged before that: run changeset_merge again then.${madeHere.length > 0 ? ` Remove the links made here that a ${there.type} can't have first, with relationship_delete: ${madeHere.join(", ")}.` : ""}`;
+      const why = isMovedHere(el) ? "moved it too" : isEditedHere(el) ? "changed it" : held.get(there.path) ? "keeps another element at that id" : "has links to or from it that the other branch doesn't have";
+      const asAnother = ` It is a ${there.type} there, so nothing else the other branch changed on it, and no link it made to it, is staged before that: run changeset_merge again then.`;
       list(
         "moved-there-changed-here",
         there.path,
@@ -795,6 +807,7 @@ export function computeModelMerge(base: ModelSide, theirs: ModelSide, ours: Mode
 
   /** What an end of a link may be here: itself, or the elements that may be the one this branch no longer has at its id. */
   const mayBeHere = (end: Merged | string) => (typeof end !== "string" && !end.ours && end.maybeOurs ? end.maybeOurs.map((one) => at.ours.get(one.path)!) : [end]);
+  const mayBeThere = (end: Merged | string) => (typeof end !== "string" && !end.theirs && end.maybeTheirs ? end.maybeTheirs.map((one) => at.theirs.get(one.path) ?? one.path) : [end]);
   for (const [key, { rel, source, target }] of links.base) {
     if (links.theirs.has(key)) continue;
     const mine = links.ours.get(key)?.rel;
@@ -811,8 +824,15 @@ export function computeModelMerge(base: ModelSide, theirs: ModelSide, ours: Mode
     const ends = [source, target].filter((end): end is Merged => typeof end !== "string");
     const going = ends.filter((end) => end.step === "goes");
     if (going.length === 0) {
-      // One that the other branch removed, and that stays here, keeps its links.
-      if (ends.some((end) => !end.theirs && !end.paired)) continue;
+      // One that the other branch removed, and that stays here, keeps its links. One that may be at another id there has them there.
+      if (ends.some((end) => !end.theirs && !end.paired)) {
+        const isStill = mayBeThere(source).some((from) => mayBeThere(target).some((to) => links.theirs.has(keyOf(from, rel.predicate, to))));
+        if (ends.every((end) => end.theirs || end.paired || end.maybeTheirs) && !isStill) {
+          const gone = ends.filter((end) => end.maybeTheirs).map((end) => `${end.base!.path}, which may be ${end.maybeTheirs!.map((one) => one.path).join(" or ")} there`);
+          list("unclear-which-element", labelOf(mine), `The other branch no longer has this link. It is one of ${gone.join(", and of ")}: no stored id tells. It is not removed. If the removal stands, ${callOn([mine.source, mine.target], `relationship_delete ${JSON.stringify({ source: mine.source, predicate: mine.predicate, target: mine.target })}`)}.`);
+        }
+        continue;
+      }
       const unclear = ends.find(isShared) ?? ends.find((end) => end.tiedTo)?.tiedTo;
       if (unclear) {
         list("unclear-which-element", labelOf(mine), `The other branch removed this link, which is not staged: ${ownId(unclear)}.`);

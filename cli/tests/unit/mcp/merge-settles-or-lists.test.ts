@@ -360,7 +360,11 @@ describe("a merge settles or lists what two branches did (#2935)", () => {
       // Where the entry has both, the call is what makes room for what is taken, or is the other way to settle it.
       if (call && (!take || call.index < take.index)) {
         await world.ok("changeset_create", { name: "settled", description: "As an entry says" });
-        await land("settled", await world.call(call[1], JSON.parse(call[2])));
+        // Links that are in its way go first, in the same changeset.
+        const calls = [...detail.matchAll(new RegExp(CALL, "g"))];
+        for (const [, name, args] of calls.slice(0, calls.findIndex(([, name]) => name !== "relationship_delete"))) await world.ok(name!, JSON.parse(args!));
+        const last = calls.find(([, name]) => name !== "relationship_delete") ?? calls.at(-1)!;
+        await land("settled", await world.call(last[1]!, JSON.parse(last[2]!)));
       } else {
         commit();
         await land("taken", await world.call("changeset_merge", { ...decided, takeTheirs: JSON.parse(take![1]), stage: true, changeset: "taken" }));

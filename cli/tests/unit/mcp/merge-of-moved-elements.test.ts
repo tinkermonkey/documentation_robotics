@@ -516,9 +516,8 @@ describe("what both branches did to one element (#2935)", () => {
     await land();
     const [entry, ...rest] = await overlaps();
     expect([entry!.kind, entry!.id, rest]).toEqual(["moved-there-changed-here", CAPABILITY, []]);
-    expect(entry!.detail).toContain(`relationship_delete: ${THIRD} --serves--> ${SELLER}`);
-    await landed(() => w.ok("relationship_delete", { source: THIRD, predicate: "serves", target: SELLER }));
-    commit();
+    expect(entry!.detail).toContain(`relationship_delete ${JSON.stringify({ source: THIRD, predicate: "serves", target: SELLER })}), then model_update`);
+    await doAsSaid(CAPABILITY);
     await again();
     expect(await says(CAPABILITY)).toBe("start-third");
     expect(await listed()).toEqual([]);
