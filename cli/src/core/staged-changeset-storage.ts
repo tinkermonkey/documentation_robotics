@@ -201,6 +201,7 @@ function trimTombstones(changeset: Changeset): void {
  * of each is enough, the newest. So are those a staged removal of a link came with, by their time (`takenBy`): the elements
  * that write took away. So they are at most two for each element a staged change names, and for each time a staged removal
  * has, one for each of these elements that went then. They go once nothing staged names the element.
+ * The ids a link's own `madeOn` has (`source`, `target`) aren't counted: no reader looks a tombstone up by a link's end.
  */
 function stillRead(changeset: Changeset): Set<UnstagedChange> {
   const named = new Set(changeset.changes.flatMap(({ before, after, madeOn }) => [before?.id, after?.id, madeOn?.id]));

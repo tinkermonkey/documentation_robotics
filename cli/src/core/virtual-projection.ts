@@ -90,13 +90,13 @@ export interface ModelDiff {
   }>;
 }
 
+/** What changesets come to, by their ids. */
+export type EffectiveChanges = Map<string, StagedChange[]>;
+
 /**
  * Single cached layer projection.
  * Stores the computed projected layer and timestamp for cache expiration.
  */
-/** What changesets come to, by their ids. */
-export type EffectiveChanges = Map<string, StagedChange[]>;
-
 interface CacheEntry {
   layer: Layer;
   computedAt: string; // ISO timestamp for age calculation
