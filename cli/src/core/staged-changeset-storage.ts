@@ -1285,11 +1285,11 @@ export class StagedChangesetStorage {
   /**
    * Undo a write, under the changeset's file lock: each change it took out, rewrote or added is as it was before, the links
    * that went with them too, and the tombstones it left are removed. Anything staged or changed since stays as it is; the
-   * revision is not lowered (the write's numbers stay used). Where something has since been staged for an element or a link
-   * the write changed, nothing is undone: the two would be changes of one thing, and one of them would be lost (#2866).
+   * revision is not lowered (the write's numbers stay used). Where something has since been staged or unstaged for an element or
+   * a link the write changed, nothing is undone: the two would be changes of one thing, and one of them would be lost (#2866).
    *
    * @returns The sequence numbers put back
-   * @throws Where something was staged since for what the write changed
+   * @throws Where something was staged or unstaged since for what the write changed
    */
   async undoWrite(id: string, { was, left, unstaged, to }: StagedWrite): Promise<number[]> {
     return new FileLock(this.getChangesetPath(id)).withLock(async () => {
@@ -1305,9 +1305,14 @@ export class StagedChangesetStorage {
       const isAsLeft = (c: StagedChange) => isSame(after.get(c.sequenceNumber), c);
       const written = [...was.filter((c) => !isSame(c, after.get(c.sequenceNumber))), ...left.filter((c) => !isSame(before.get(c.sequenceNumber), c))];
       const keys = new Set(written.map((c) => c.elementId));
-      const keysOf = (c: StagedChange) => [c.elementId, ...(isLinkChange(c) ? [c.before, c.after].flatMap((link) => [link?.source, link?.target]) : [c.madeOn?.path])];
-      const over = now.find((c) => !isAsLeft(c) && !isSame(before.get(c.sequenceNumber), c) && keysOf(c).some((key) => keys.has(key as string)));
-      if (over) throw new Error(`${over.elementId} has been staged since`);
+      // A link made since is at stake only where its end was added, deleted or moved: an edit of the end leaves it as it is.
+      const placed = new Set(written.filter((c) => c.type !== "update" || c.madeOn?.path).map((c) => c.elementId));
+      const ends = (c: StagedChange) => (isLinkChange(c) ? [c.before, c.after].flatMap((link) => [link?.source, link?.target]) : []);
+      const isOver = (c: StagedChange) => keys.has(c.elementId) || keys.has(String(c.madeOn?.path)) || ends(c).some((end) => placed.has(String(end)));
+      const over =
+        now.find((c) => !isAsLeft(c) && !isSame(before.get(c.sequenceNumber), c) && isOver(c)) ??
+        left.find((c) => !held.has(c.sequenceNumber) && isOver(c));
+      if (over) throw new Error(`${over.elementId} has changed in the plan since`);
       const back = was.filter((c) => !after.has(c.sequenceNumber) && !held.has(c.sequenceNumber));
       const kept = now.flatMap((c) => (isAsLeft(c) ? (before.get(c.sequenceNumber) ?? []) : c));
       changeset.changes = [...kept, ...back].sort((a, b) => a.sequenceNumber - b.sequenceNumber);

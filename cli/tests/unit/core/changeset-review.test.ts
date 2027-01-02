@@ -289,10 +289,35 @@ describe("StagedChangesetStorage review and origin", () => {
       await storage.addChanges("cs-9", [], [], ["motivation.goal.a"], undefined, write);
       await storage.addChanges("cs-9", [{ ...since, layerName: "motivation" }]);
 
-      await expect(storage.undoWrite("cs-9", write as StagedWrite)).rejects.toThrow(`${since.elementId} has been staged since`);
+      await expect(storage.undoWrite("cs-9", write as StagedWrite)).rejects.toThrow(`${since.elementId} has changed in the plan since`);
       const loaded = (await storage.load("cs-9"))!;
       expect(loaded.changes.map(({ type }) => type)).toEqual([since.type]);
       expect(loaded.unstaged.map(({ change }) => change.type)).toEqual(["delete"]);
+    }));
+
+  it("undoes nothing of a write where a change of the element it left has been unstaged since", () =>
+    withStorage(async (storage) => {
+      await storage.create("cs-10", "ten", undefined, "base");
+      const moved = { type: "update", elementId: "motivation.goal.a", layerName: "motivation", before: { id: "a" }, after: { id: "b" }, madeOn: { id: "b", path: "motivation.goal.b" } } as const;
+      await storage.addChanges("cs-10", [moved]);
+      await storage.addChanges("cs-10", [{ type: "delete", elementId: "motivation.goal.a", layerName: "motivation", before: { id: "b" } }]);
+      const write: Partial<StagedWrite> = {};
+      await storage.addChanges("cs-10", [], [], [{ elementId: "motivation.goal.a", type: "delete" }], undefined, write);
+      await storage.addChanges("cs-10", [], [], [{ elementId: "motivation.goal.a", type: "update" }]);
+
+      await expect(storage.undoWrite("cs-10", write as StagedWrite)).rejects.toThrow("motivation.goal.a has changed in the plan since");
+    }));
+
+  it("undoes an edit where a link of the element was made since", () =>
+    withStorage(async (storage) => {
+      await storage.create("cs-11", "eleven", undefined, "base");
+      await storage.addChanges("cs-11", [{ type: "update", elementId: "motivation.goal.a", layerName: "motivation", before: { id: "a" }, after: { id: "a", description: "edited" } }]);
+      const write: Partial<StagedWrite> = {};
+      await storage.addChanges("cs-11", [], [], ["motivation.goal.a"], undefined, write);
+      await storage.addChanges("cs-11", [{ type: "relationship-add", elementId: "motivation.goal.a::supports::motivation.goal.b", layerName: "motivation", after: { source: "motivation.goal.a", predicate: "supports", target: "motivation.goal.b" } }]);
+
+      expect(await storage.undoWrite("cs-11", write as StagedWrite)).toEqual([0]);
+      expect((await storage.load("cs-11"))!.changes.map(({ type }) => type)).toEqual(["update", "relationship-add"]);
     }));
 
   it("undoes a write, keeping what was staged meanwhile", () =>
