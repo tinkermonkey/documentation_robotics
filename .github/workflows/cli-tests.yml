@@ -14,12 +14,13 @@ concurrency:
 
 jobs:
   # The unit suite's blocks are defined in cli/scripts/test-blocks.mjs, which also fails here when a
-  # test file under cli/tests belongs to none. Each block gets a job of its own below.
+  # test file under cli/tests belongs to none or to two. Each block gets a job of its own below, and a
+  # slow block several, each running a shard of its files.
   unit-blocks:
     name: List Unit Test Blocks
     runs-on: ubuntu-latest
     outputs:
-      blocks: ${{ steps.list.outputs.blocks }}
+      jobs: ${{ steps.list.outputs.jobs }}
 
     steps:
       - uses: actions/checkout@v4
@@ -29,22 +30,22 @@ jobs:
         with:
           node-version: "22"
 
-      - name: List the blocks
+      - name: List the jobs
         id: list
         working-directory: ./cli
         run: |
-          blocks="$(node scripts/test-blocks.mjs list)"
-          echo "blocks=$blocks" >> "$GITHUB_OUTPUT"
+          jobs="$(node scripts/test-blocks.mjs list)"
+          echo "jobs=$jobs" >> "$GITHUB_OUTPUT"
 
   unit-block:
-    name: Unit Tests (${{ matrix.block }})
+    name: Unit Tests (${{ matrix.name }})
     needs: unit-blocks
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
       fail-fast: false # every block reports, whatever the others do
       matrix:
-        block: ${{ fromJSON(needs.unit-blocks.outputs.blocks) }}
+        include: ${{ fromJSON(needs.unit-blocks.outputs.jobs) }}
 
     steps:
       - uses: actions/checkout@v4
@@ -82,7 +83,7 @@ jobs:
 
       - name: Run the unit tests
         working-directory: ./cli
-        run: npm run test:unit -- ${{ matrix.block }}
+        run: npm run test:unit -- ${{ matrix.block }} ${{ matrix.shard }}
 
   # One check that is green only when every block ran and passed, whatever the blocks are called.
   unit-tests:
