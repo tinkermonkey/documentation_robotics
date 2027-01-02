@@ -34,10 +34,10 @@
 import { type Change, isLinkChange, sequenceOf, type StagedChange, type UnstagedChange } from "./changeset.js";
 import type { BaseIndex } from "./changeset-base-index.js";
 import { CLIError, ErrorCategory } from "../utils/errors.js";
-import { sameStoredId } from "../utils/id-generator.js";
+import { sameStoredId, standInId } from "../utils/id-generator.js";
 import { isMovedAlready, type LandingMerge, madeAgain, movedFrom, movedTogether, movesNamed, nameFitsId, neverUpdated, plannedMoves, takerOf, unclearMoves } from "./landing-merge.js";
 import { compareLink, type LinkState, sameLinkState } from "./link-comparison.js";
-import { asEnd, ElementsById, ENDS, isOtherModels, type LinkedModel, type LinkEnd, type LinkEnds, linkEnds, lookupFor, type Row, rowOf, sameEnd } from "./link-ends.js";
+import { asEnd, type BaseLookup, ElementsById, ENDS, isOtherModels, type LinkedModel, type LinkEnd, type LinkEnds, linkEnds, lookupFor, type Row, rowOf, sameEnd } from "./link-ends.js";
 import { type SinceMade, sinceMade } from "./link-record-lost.js";
 import type { StagedRewrite } from "./staged-changeset-storage.js";
 
@@ -100,23 +100,24 @@ interface Taken {
 }
 
 /** What takes each element out of the plan, by the element's stored id: more than one where two branches each did. */
-function takenBy(changes: ReadonlyArray<StagedChange>, unstaged: ReadonlyArray<UnstagedChange>, base: (id: string) => Record<string, unknown> | undefined): Map<string, Taken[]> {
+function takenBy(changes: ReadonlyArray<StagedChange>, unstaged: ReadonlyArray<UnstagedChange>, base: BaseLookup): Map<string, Taken[]> {
   const moves = plannedMoves(changes);
-  const moved = new Set(moves.map(({ from }) => String(from.id)));
+  const idOf = (record: Record<string, unknown> | undefined, at: string) => (record?.id ? base.idOf(record, at) : undefined);
+  const moved = new Set(moves.map(({ change, from }) => idOf(from, change.elementId)));
   // Moved and deleted there, it is taken by that delete. An older version's holds the stored id of the one there before: its name says so.
   const isOf = (change: Change, { change: move, from }: (typeof moves)[number]) =>
     move.elementId === change.elementId && (change.madeOn ? sameStoredId(String(from.id), change.madeOn.id, change.elementId) : move.after?.name === change.before?.name);
-  const deletedAfter = (change: Change) => (change.type === "delete" ? moves.find((move) => isOf(change, move))?.from.id : undefined);
+  const deletedAfter = (change: Change) => (change.type === "delete" ? moves.find((move) => isOf(change, move))?.from : undefined);
   // An older version drops which element an update gives the id to: the name says it is another's.
   const takes = (change: Change) => change.type === "delete" || (change.type === "update" && (change.madeOn ? !!takerOf(change) : change.before?.name !== change.after?.name));
   const before = new Map<unknown, Array<[string, number]>>();
-  for (const { change, sequence } of unstaged) if (change.timestamp && takes(change)) before.set(change.before?.id, [...(before.get(change.before?.id) ?? []), [change.timestamp, sequence]]);
+  for (const { change, sequence } of unstaged) if (change.timestamp && takes(change)) before.set(idOf(change.before, change.elementId), [...(before.get(idOf(change.before, change.elementId)) ?? []), [change.timestamp, sequence]]);
   const taken = new Map<string, Taken[]>();
   for (const change of changes) {
     const there = deletedAfter(change);
-    const id = there ?? (change.type === "delete" || takerOf(change) ? change.before?.id : undefined);
-    if (!id || (!there && moved.has(String(id))) || isMovedAlready(change, base(change.elementId))) continue;
-    taken.set(String(id), [...(taken.get(String(id)) ?? []), { change, times: new Map([...(before.get(id) ?? []), [change.timestamp, change.sequenceNumber]]) }]);
+    const id = idOf(there ?? (change.type === "delete" || takerOf(change) ? change.before : undefined), change.elementId);
+    if (!id || (!there && moved.has(id)) || isMovedAlready(change, base(change.elementId))) continue;
+    taken.set(id, [...(taken.get(id) ?? []), { change, times: new Map([...(before.get(id) ?? []), [change.timestamp, change.sequenceNumber]]) }]);
   }
   return taken;
 }
@@ -222,6 +223,9 @@ function changedBeforeGiven(rows: ReadonlyArray<StagedChange>, moves: ReadonlyAr
   });
 }
 
+/** The dotted id an element had when a staged link was made on it: the link's own end (`at`), unless the record says another. */
+const placeOf = (made: LinkEnd, base: BaseLookup, at: string): string => made.shared?.[0] ?? made.path ?? (base(at)?.path as string | undefined) ?? at;
+
 /** A plan read against a base: where its elements are, the base's links near them, and the plan's edits. */
 class Reading {
   readonly edits = new Map<string, Edit>();
@@ -234,10 +238,12 @@ class Reading {
   private readonly aliases: Map<string, string>;
   /** Ends that are no element here: another model's, or one that is missing. */
   private readonly unresolved = new Set<string>();
+  /** Ends recorded while another element had the stored id too, where nothing shows which of them it was: by what they are known by here. */
+  private readonly either = new Map<string, LinkEnd>();
 
   private constructor(
     readonly own: StagedChange[],
-    private readonly base: (id: string) => Record<string, unknown> | undefined,
+    private readonly base: BaseLookup,
     readonly before: ElementsById,
     readonly after: ElementsById,
     /** The plan's element changes, each that moves an element saying which (`movesNamed`). */
@@ -252,7 +258,7 @@ class Reading {
     const sorted = inOrder(changes);
     const own = sorted.filter((change) => !isLinkChange(change));
     const rows = sorted.flatMap((change) => (isLinkChange(change) && rowOf(change) ? [{ change, row: rowOf(change)! }] : []));
-    const near = await lookupFor(model, rows.map(({ row }) => row), own);
+    const near = await lookupFor(model, rows.map(({ row }) => row), sorted);
     const touched = new Set<string>();
     const touch = (id: string): void => {
       touched.add(id);
@@ -267,11 +273,13 @@ class Reading {
       for (const side of ENDS) {
         touch(row[side]);
         const made = linkEnds(change)[side];
-        if (made) touch(made.id);
+        if (!made) continue;
+        touch(made.id);
+        touch(standInId(made.id, placeOf(made, near, row[side])));
       }
     }
     const baseRows = (model.getBaseRelationships?.() ?? []).filter((row) => touched.has(row.source) || touched.has(row.target));
-    const base = await lookupFor(model, [...rows.map(({ row }) => row), ...baseRows], own);
+    const base = await lookupFor(model, [...rows.map(({ row }) => row), ...baseRows], sorted);
     const folded = movesNamed(own);
     const [before, after] = [new ElementsById(base), ElementsById.after(base, folded)];
     const reading = new Reading(own, base, before, after, folded, takenBy(folded, unstaged, base));
@@ -354,7 +362,7 @@ class Reading {
     const lost = ENDS.find((side) => this.isMissing(edit.link[side]));
     if (!lost || !edit.rows.every(isUnrecorded)) return;
     const other = edit.link[lost === "source" ? "target" : "source"];
-    const isMoved = !!this.after.wherever(other) && this.moves.some((change) => change.type === "delete" && this.known(String(change.before?.id)) === other);
+    const isMoved = !!this.after.wherever(other) && this.moves.some((change) => change.type === "delete" && this.known(this.base.idOf(change.before ?? {}, change.elementId)) === other);
     if (!isMoved) return;
     edit.unsure = [lost];
     edit.unshown =
@@ -447,6 +455,15 @@ class Reading {
       this.edits.set(key, { link, found, leaves, rows: [...(edit?.rows ?? []), change] });
     });
     this.checkGivenAfter(rows.map(({ change }) => change));
+    for (const edit of this.edits.values()) {
+      const side = ENDS.find((end) => this.either.has(edit.link[end]));
+      if (!side) continue;
+      const { name, shared } = this.either.get(edit.link[side])!;
+      edit.unsure = [side];
+      edit.unshown =
+        `${shared!.join(" and ")} have had one stored id. Nothing shows which element "${name}" is now. ` +
+        "changeset_unstage the link by source and target, and stage it again on the element meant";
+    }
     for (const [key, edit] of this.edits) {
       const { isRemovedToo, isMadeTwice, leaves } = edit.rows.every(isUnrecorded) ? readRowByRow(edit.rows) : { isRemovedToo: false, isMadeTwice: false };
       if (isRemovedToo) edit.leaves = null;
@@ -522,11 +539,11 @@ class Reading {
    */
   private elementOf(change: Change, side: Side, row: Row, added: ReadonlySet<string>): string {
     const at = row[side];
-    const made = linkEnds(change)[side];
+    const made = this.madeOn(change, side, at);
     const isAdd = change.type === "relationship-add";
     const held = (isAdd ? this.after : this.before).at(at);
-    if (!made?.id) return this.known(this.resolve(isAdd ? (this.after.refusedAt.get(at) ?? this.after.lastAt(at)) : held, at));
-    if (held && held.id !== made.id && !this.aliases.has(made.id) && !this.after.wherever(made.id) && !this.base(made.id)) {
+    if (!made) return this.known(this.resolve(isAdd ? (this.after.refusedAt.get(at) ?? this.after.lastAt(at)) : held, at));
+    if (held && held.id !== made.id && !this.either.has(made.id) && !this.aliases.has(made.id) && !this.after.wherever(made.id) && !this.base(made.id)) {
       // Gone, it is the one made under its id and name instead, by the base since or by the plan. One the base had all
       // along took both from it, unless the base never had the link's own and nothing was done to the one there since it
       // was made: then another plan made it first.
@@ -534,6 +551,30 @@ class Reading {
       if (sameEnd(made, held, at) || (again && nameFitsId(this.before.pathOf(at), made.name, held.name))) this.aliases.set(made.id, held.id);
     }
     return this.known(made.id);
+  }
+
+  /**
+   * What a staged link's record says of an end, by what that element is known by now. Of elements that have had one stored
+   * id, a refusal gives all but one the id that stands in for it at their place (`tellApart`), which they keep wherever they
+   * go. So it is the one with that of its place, or, where each of the others has its own, the one that kept the stored id.
+   * Anything else is nobody's guess: the link is refused ({@link either}).
+   */
+  private madeOn(change: Change, side: Side, at: string): LinkEnd | undefined {
+    const made = linkEnds(change)[side];
+    if (!made?.id) return undefined;
+    const path = placeOf(made, this.base, at);
+    const given = standInId(made.id, path);
+    const now = this.base(given);
+    const [sharing, holder] = [this.base.sharing(made.id), this.base(made.id)];
+    if (sharing.includes(path)) return { ...made, id: path };
+    if (!made.shared && sharing.length === 0) return { ...made, id: now?.name === made.name ? given : made.id };
+    const without = made.shared?.filter((one) => !this.base(standInId(made.id, one))) ?? [];
+    const isKnown = sharing.length === 0 && without.length === 1;
+    // One copied later still, or moved while two had the id, can hold either id too: its place or its name says so.
+    if (isKnown && now && (holder?.path === without[0] || now.name === made.name)) return { ...made, id: given };
+    if (isKnown && !now && holder && (holder.path === path || holder.name === made.name)) return made;
+    this.either.set(given, { ...made, shared: made.shared ?? sharing });
+    return { ...made, id: given };
   }
 
   /** The link a key of `edits`, `rowsOf` or `inBase` names. */
@@ -556,13 +597,19 @@ class Reading {
 
   /** Whether the plan leaves another element at this id than it found, or had another there in between. */
   isHandedOn(id: string): boolean {
-    const had = this.moves.flatMap((change) => (change.elementId !== id ? [] : [change.before?.id, change.type === "delete" ? undefined : (takerOf(change) ?? change.madeOn ?? (change.type === "add" ? change.after : change.before))?.id]));
-    return new Set([this.before.at(id)?.id, this.after.at(id)?.id, ...had].flatMap((held) => (held ? [this.known(String(held))] : []))).size > 1;
+    const found = this.moves.filter((change) => change.elementId === id).flatMap((change) => [change.before, change.type === "delete" ? undefined : (takerOf(change) ?? change.madeOn ?? (change.type === "add" ? change.after : change.before))]);
+    const had = found.map((record) => (record?.id ? this.base.idOf(record, id) : undefined));
+    return new Set([this.before.at(id)?.id, this.after.at(id)?.id, ...had].flatMap((held) => (held ? [this.known(held)] : []))).size > 1;
+  }
+
+  /** What an element is known by here ({@link BaseLookup.idOf}). */
+  idOf(element: { id?: unknown; path?: unknown }, at: string): string {
+    return this.base.idOf(element, at);
   }
 
   /** Whether the base has the element with this stored id, wherever it is. */
   isInBase(id: string): boolean {
-    return this.base(id)?.id === id;
+    return !!this.before.wherever(id);
   }
 
   /** Whether the base has an element at this id, or the plan changes one there. */
@@ -617,7 +664,7 @@ class Reading {
         if (this.unresolved.has(link[side]) || edit?.unsure?.includes(side)) return [];
         const now = this.endOf(type, link[side]);
         const was = edit?.rows.map((row) => linkEnds(row)[side]).find((end) => end?.id);
-        return [[side, was ? { ...now, id: was.id, ...(now.name ? {} : { name: was.name }), ...(was.added ? { added: true } : {}) } : now]];
+        return [[side, was ? { ...now, id: was.id, ...(now.name ? {} : { name: was.name }), ...(was.added ? { added: true } : {}), ...(was.shared ? { shared: was.shared } : {}) } : now]];
       })
     );
   }
@@ -1010,7 +1057,7 @@ export async function settleLinks(
   if (twoWays.length > 0) throw new CLIError(`Nothing was staged: ${was.refusalsOf(twoWays).map(({ unclear }) => unclear).join(". And ")}`, ErrorCategory.USER);
   const next = Math.max(-1, ...staged.map((change) => change.sequenceNumber)) + 1;
   const after = was.leftBy([...left, ...changes]);
-  const taken = new Set([...deleted, ...changes.flatMap((change) => (change.type === "delete" || takerOf(change) ? [String(change.before?.id)] : []))]);
+  const taken = new Set([...deleted, ...changes.flatMap((change) => (change.type === "delete" || takerOf(change) ? [was.idOf(change.before ?? {}, change.elementId)] : []))]);
   const goes = ({ link }: Edit) => ENDS.some((side) => was.place(link[side]) && !was.place(link[side], after) && (taken.has(link[side]) || !was.isInBase(link[side])));
   const edits = [...was.edits.values()].filter((edit) => !(edit.leaves && goes(edit)));
   const numbers = (edit?: Edit) => edit?.rows.map((row) => row.sequenceNumber).join();
