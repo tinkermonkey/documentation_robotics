@@ -1,0 +1,18 @@
+id: changeset-1798896683747-bkfrfmtob
+name: 2935-merge-keeps-both-branches
+description: |-
+  `changeset_merge` keeps each element and link as the two branches meant, or lists what it could not settle with the call to make next (#2935, for the rule of #2866).
+
+  **In scope:**
+
+  - `application.applicationfunction.compute-model-merge`: merges by element, not by dotted id, so a move on either side is the same element.
+  - A new function that matches the elements of the base and the two branches: by stored id, by the id a move gives one that had none, and by id and name where nothing else says.
+  - `data-model.schemadefinition.overlap-kind`: kinds for an id another element has here, and for an element that can't be told from another.
+
+  **Done when:** each cause in #2935 has a test, and no generated merge loses an element or a link without listing it.
+created: 2027-01-02T13:31:23.836Z
+status: staged
+baseSnapshot: v2:sha256:b0c530e6ea3c860f96b4945a536a18d3fe7b14d2e7e7328cd49e83f8b24188b9
+origin:
+  kind: plan
+purpose: plan

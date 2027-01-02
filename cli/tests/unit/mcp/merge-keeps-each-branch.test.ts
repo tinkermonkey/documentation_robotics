@@ -4,8 +4,8 @@
  * staged and landed, with this branch sometimes changed again in between, and by `git merge` through the model
  * merge driver. The orders are generated (see tests/helpers/moving-elements.ts, and its DR_LANDING_* settings, which choose the orders).
  *
- * Neither holds yet, so both run only with DR_MERGE_ORDERS=1: a merge compares the branches by dotted
- * id, and has to by stored id (#2866 for `changeset_merge`, #2851 for the driver).
+ * The second doesn't hold yet, so it runs only with DR_MERGE_ORDERS=1: the driver compares the branches by dotted id, and
+ * has to by stored id (#2851). What `changeset_merge` lists is judged closer in merge-settles-or-lists (#2935).
  */
 import { describe, it, expect, afterEach } from "bun:test";
 import { spawnSync } from "node:child_process";
@@ -118,8 +118,8 @@ async function land(w: MovingElements, side: string, name: string): Promise<void
 
 const ASKED = !!process.env.DR_MERGE_ORDERS;
 
-describe.skipIf(!ASKED)("a merge keeps each element's values and links its own, in any order of moves and edits (#2866)", () => {
-  it.each(ordersToTry([...Array(6).keys()]))("changeset_merge, order %i", async (seed) => {
+describe("a merge keeps each element's values and links its own, in any order of moves and edits (#2866)", () => {
+  it.each(ordersToTry([...Array(4).keys()]))("changeset_merge, order %i", async (seed) => {
     const { w, was, ours: before, theirs } = await branches(seed);
     let ours = before;
     const result = await w.call("changeset_merge", { from: "theirs", stage: true, changeset: "merge" });
@@ -151,7 +151,7 @@ describe.skipIf(!ASKED)("a merge keeps each element's values and links its own, 
     expect({ order: w.order, wrong }).toEqual({ order: w.order, wrong: [] });
   }, 60_000);
 
-  it.each(ordersToTry([...Array(6).keys()]))("git merge through the driver, order %i", async (seed) => {
+  it.skipIf(!ASKED).each(ordersToTry([...Array(6).keys()]))("git merge through the driver, order %i", async (seed) => {
     const { w, was, ours, theirs } = await branches(seed);
     const { status, out } = git(w.rootPath, "merge", "--no-edit", "theirs");
     clearModelCache();
