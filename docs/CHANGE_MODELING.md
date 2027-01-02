@@ -439,8 +439,9 @@ supposed to confirm it, and git already shows everything that changed.
   element, as the plan found it at its old id. So the landing never has to work out from names which element a change is of. It is refused, naming both, where the base can't say it: two
   elements of the base have one stored id, or a 0.25.0 dr landed a swap in the base and left the stored ids at the old places, and the element there has another name than the plan found.
   Of two elements of the base with one stored id (an entry copied by hand), each is known by its dotted id: a plan that only changes other elements lands, and the links of the two stay as they
-  are (#2948). The refusal is for a plan that changes one of the two or a link of it, and it gives the `id` to put in the model file. A plan that moves or deletes both recorded one stored id for the
-  two, so it is refused once more after that: unstage those changes and stage them again.
+  are (#2948). Where the two are in one layer, a plan that changes one of them or a link of it is refused, and the refusal gives the `id` to put in the model file: for an element the plan knows by an id of its
+  own, as the copy was made later, that one. Give that id and no other, as the links staged on the two are told apart by it. A plan that moves both recorded one stored id for the two, so it is refused once more
+  after that: unstage those changes and stage them again.
 - An element can take the id of one the plan deletes: the plan deletes A and renames B to A's id (`model_update` with `newId`). On an update whose `before` is another
   element (their stored ids differ), the element at that id is replaced, and the one that takes the id lands whole. An element that is renamed, onto a taken id or a free one, keeps its own
   stored id (UUID) when it lands, so a later landing, and a plan that depends on this one, can tell which element the base has (it gets another while the model still holds it
@@ -453,7 +454,9 @@ supposed to confirm it, and git already shows everything that changed.
   ids) and its predicate. So a rename changes no link: every link of the element goes along, one the base makes or changes after the rename included. A delete
   takes the links its element has when the plan lands. The view, the validation and the landing all read this from the base as it is now, so what the view shows is what lands.
   - A staged link says which elements it was made on: its `madeOn` holds, for each end (`source`, `target`) that is an element, the stored id, the name,
-    where the plan moves the element the `path` it had, and `added` where the element is one this plan, or one it depends on, adds.
+    where the plan moves the element the `path` it had, and `added` where the element is one this plan, or one it depends on, adds. Where other elements of the
+    base had the same stored id when it was staged, `shared` lists the dotted ids, the element's own first. Once they have an id each, that says which of them the link is of. Where it doesn't (one was
+    given another id than the refusal said, was deleted, or has both another place and another name since), the landing is refused: unstage the link and stage it again.
   - A link's properties change by `relationship_delete` and then `relationship_add` with the new ones: both changes are staged. Added with the properties it
     had, or with none named, the link is restored with the base's properties, the answer's `status` is `restored`, and nothing is left staged.
   - Deleting an element takes the plan's own adds and changes of its links off the plan. A removal made on purpose stays staged, also once the delete is unstaged.

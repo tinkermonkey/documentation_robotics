@@ -12,10 +12,7 @@ import { asItLands, createdAt, isMovedAlready, landedId, movedFrom, movesNamed, 
 
 /** The element at one end of a staged link, as the plan had it. */
 export interface LinkEnd {
-  /**
-   * Its stored id. One its model file leaves out is made from the path (`path`, else the link's own end). Where another
-   * element of the base had that too, its dotted id: one of the two is given another stored id before the plan lands (#2948).
-   */
+  /** Its stored id. One its model file leaves out is made from the path (`path`, else the link's own end). */
   id: string;
   name: string;
   /** The dotted id it had when it had that stored id, where that is another than the link's end: the plan moves it. */
@@ -25,6 +22,11 @@ export interface LinkEnd {
    * land it first, with another stored id. Not refreshed: it says what was so then.
    */
   added?: true;
+  /**
+   * Where other elements of the base had its stored id too: the dotted id it had there, then theirs. All but one are given
+   * another stored id before the plan lands, and it tells which of them this is (`Reading.madeOn`, #2948).
+   */
+  shared?: string[];
 }
 
 /** `Change.madeOn` of a link: each end that is an element of this model. */
@@ -65,6 +67,8 @@ type ElementRecord = Record<string, unknown>;
 
 /** An element where it is, known by its own stored id (`BaseLookup.idOf`), whatever id it lands with there. */
 interface Held extends LinkEnd {
+  /** The stored id of one that is known by its dotted id, as another has the stored one too. */
+  sharedId?: string;
   /** The base's record, for one the plan didn't put there. */
   record?: ElementRecord;
 }
@@ -77,6 +81,8 @@ export interface BaseLookup {
    * and each is known by the dotted id it has there (`path`, else `at`): found by the stored id, one would have the other's links (#2948).
    */
   idOf(element: { id?: unknown; path?: unknown }, at: string): string;
+  /** The dotted ids of the elements with this stored id, where two or more have it. */
+  sharing(id: string): string[];
 }
 
 /** Which element is at each dotted id: in the base, and as staged changes applied to it leave it. */
@@ -170,12 +176,17 @@ export class ElementsById {
 
   private inBase(path: string): Held | undefined {
     const record = this.base(path);
-    return record ? { id: this.base.idOf(record, path), name: String(record.name ?? ""), record } : undefined;
+    return record ? { ...this.known(record, path), name: String(record.name ?? ""), record } : undefined;
   }
 
   /** An element the plan moves to `path`. */
   private moved(from: ElementRecord, path: string, name: string): Held {
-    return { id: this.base.idOf(from, path), name, ...(from.path && from.path !== path ? { path: String(from.path) } : {}) };
+    return { ...this.known(from, path), name, ...(from.path && from.path !== path ? { path: String(from.path) } : {}) };
+  }
+
+  private known(element: ElementRecord, path: string): Pick<Held, "id" | "sharedId" | "shared"> {
+    const [id, sharedId] = [this.base.idOf(element, path), String(element.id)];
+    return id === sharedId ? { id } : { id, sharedId, shared: [id, ...this.base.sharing(sharedId).filter((other) => other !== id)] };
   }
 }
 
@@ -191,16 +202,15 @@ interface BaseLayer {
 }
 
 /**
- * A layer's elements by each of their ids. The layer itself looks through all of them for one named by stored id. The stored
- * ids go into `seen`, and those seen before into `shared`.
+ * A layer's elements by each of their ids. The layer itself looks through all of them for one named by stored id. `paths`
+ * gets the dotted ids of each stored id.
  */
-function elementsOf(layer: BaseLayer, seen: Set<string>, shared: Set<string>): BaseLayer["getElement"] {
+function elementsOf(layer: BaseLayer, paths: Map<string, string[]>): BaseLayer["getElement"] {
   if (!layer.listElements) return (id) => layer.getElement(id);
   const byId = new Map<string, { toJSON(): unknown }>();
   for (const element of layer.listElements()) {
     for (const id of [element.path, element.id, element.semanticId]) if (id && !byId.has(id)) byId.set(id, element);
-    if (seen.has(element.id)) shared.add(element.id);
-    seen.add(element.id);
+    (paths.get(element.id) ?? paths.set(element.id, []).get(element.id)!).push(element.path);
   }
   return (id) => byId.get(id);
 }
@@ -214,12 +224,13 @@ export async function lookupFor(model: LayerSource, rows: Iterable<Row>, changes
       if (dotted) names.add(dotted);
     }
   }
+  for (const change of changes) if (isLinkChange(change)) for (const side of ENDS) for (const path of linkEnds(change)[side]?.shared ?? []) names.add(path.slice(0, path.indexOf(".")));
   const known = model.getLayerNames ? new Set(model.getLayerNames()) : undefined;
   const layers = new Map<string, BaseLayer["getElement"]>();
-  const [seen, shared] = [new Set<string>(), new Set<string>()];
+  const paths = new Map<string, string[]>();
   for (const name of names) {
     const layer = !known || known.has(name) ? await model.getBaseLayer(name) : undefined;
-    if (layer) layers.set(name, elementsOf(layer, seen, shared));
+    if (layer) layers.set(name, elementsOf(layer, paths));
   }
   const found = new Map<string, ElementRecord | undefined>();
   const find = (id: string) => {
@@ -230,10 +241,11 @@ export async function lookupFor(model: LayerSource, rows: Iterable<Row>, changes
     }
     return found.get(id);
   };
-  return Object.assign(find, { idOf: ({ id, path }: { id?: unknown; path?: unknown }, at: string) => (shared.has(String(id)) ? String(path ?? at) : String(id)) });
+  const sharing = (id: string) => paths.get(id)?.filter((_path, _at, { length }) => length > 1) ?? [];
+  return Object.assign(find, { sharing, idOf: ({ id, path }: { id?: unknown; path?: unknown }, at: string) => (sharing(String(id)).length > 0 ? String(path ?? at) : String(id)) });
 }
 
-export const asEnd = (held: Held | undefined): LinkEnd | undefined => (held ? { id: held.id, name: held.name, ...(held.path ? { path: held.path } : {}) } : undefined);
+export const asEnd = (held: Held | undefined): LinkEnd | undefined => (held ? { id: held.sharedId ?? held.id, name: held.name, ...(held.path ? { path: held.path } : {}), ...(held.shared ? { shared: held.shared } : {}) } : undefined);
 
 /**
  * The changes with the elements at each link's ends recorded: for a link added, those the plan has there once the

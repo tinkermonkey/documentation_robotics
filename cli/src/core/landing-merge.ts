@@ -397,6 +397,26 @@ function mayBeAnother(change: Staged, found: Record<string, unknown>, now: Recor
 /** An element as a refusal names it. */
 const called = (record: Record<string, unknown> | undefined): string => `"${record?.name}"${record?.path ? ` (${record.path})` : ""}`;
 
+/**
+ * Names elements of the base with one stored id, and says which to give another in the model file. One that was copied since
+ * the plan was staged gets back the id the plan's `changes` know it by, unless another has that now (`isHeld`). Of the rest,
+ * one the plan knows by the shared id keeps it, the one at `path` first.
+ */
+function tellApart(alike: ReadonlyArray<Record<string, unknown>>, changes: ReadonlyArray<Change>, path: string, isHeld: (id: string) => boolean): string {
+  const id = String(alike[0].id);
+  const ends = changes.flatMap((change): Array<[Record<string, unknown> | undefined, unknown]> => {
+    if (!isLinkChange(change)) return [[movedFrom(change) ?? change.before, change.elementId]];
+    const [made, row] = [change.madeOn as Record<string, Record<string, unknown>> | undefined, (change.before ?? change.after) as Record<string, unknown> | undefined];
+    return ["source", "target"].map((side) => [made?.[side], row?.[side]]);
+  });
+  const knownAs = (one: Record<string, unknown>) => ends.flatMap(([end, at]) => (end?.id && !end.shared && (end.path ?? at) === one.path ? [String(end.id)] : []));
+  const own = (one: Record<string, unknown>) => (knownAs(one).includes(id) ? undefined : knownAs(one).find((known) => !isHeld(known)));
+  const rest = alike.filter((one) => !own(one)).sort((a, b) => Number(b.path === path) - Number(a.path === path));
+  const keeps = rest.find((one) => knownAs(one).includes(id)) ?? rest[0];
+  const given = alike.filter((one) => one !== keeps).map((one) => `give ${called(one)} \`id: ${own(one) ?? standInId(id, String(one.path))}\``);
+  return `${alike.map(called).join(" and ")} with one stored id. In the model file, ${given.join(" and ")} in place of \`id: ${id}\``;
+}
+
 /** A refusal, whatever `onConflict` says, over these fields of the base's element (or its place): see `FieldMerge.unclear`. */
 function unclearMerge(unclear: string, conflicting: KeptField[]): FieldMerge & { unclear: string } {
   return { plan: [], base: [], conflicts: conflicting.map(({ field }) => field), conflicting, unclear };
@@ -555,9 +575,8 @@ function misplacedEdits(folded: ReadonlyArray<Staged>, baseElement: BaseElement,
     if (alike.length < 2) return false;
     if (shared.has(its!.id)) return true;
     shared.add(its!.id);
-    const others = alike.filter((one) => one.path !== path);
     refuse(change, change.elementId, unclearMerge(
-      `the plan ${does}, and the base has ${alike.map(called).join(" and ")} with one stored id. In the model file, ${others.map((one) => `give ${called(one)} \`id: ${standInId(String(its!.id), String(one.path))}\``).join(" and ")} in place of \`id: ${its!.id}\`, then land again`,
+      `the plan ${does}, and the base has ${tellApart(alike, folded, path, (id) => !!baseElement.having?.(layer, "id", id).length)}, then land again`,
       [{ field: "id", base: excerpt(its!.id), plan: excerpt(its!.id) }]
     ));
     return true;
