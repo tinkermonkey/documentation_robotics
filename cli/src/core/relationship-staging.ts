@@ -93,13 +93,11 @@ export type RelationshipAddPlan =
 
 export function planRelationshipAdd(graph: ChangesetGraph, triple: RelationshipTriple, properties?: Record<string, unknown>): RelationshipAddPlan {
   const existing = graph.getRelationship(triple.source, triple.predicate, triple.target);
-  if (!existing) return { action: "stage" };
-  if (existing.status !== "deleted") return { action: "duplicate" };
-  // Another element's, at an id it gave up: this one is new (#2866).
-  if (graph.isMovedTo(triple.source) || graph.isMovedTo(triple.target)) return { action: "stage" };
+  if (existing && existing.status !== "deleted") return { action: "duplicate" };
+  const removed = graph.getRemovedLink(triple.source, triple.predicate, triple.target);
   // Removed, then made with other properties: that is how a link's properties change.
-  if (properties !== undefined && stableJson(properties) !== stableJson(existing.properties ?? {})) return { action: "stage" };
-  return { action: "restore", ...(existing.properties ? { properties: existing.properties } : {}) };
+  if (!removed || (properties !== undefined && stableJson(properties) !== stableJson(removed.properties ?? {}))) return { action: "stage" };
+  return { action: "restore", ...(removed.properties ? { properties: removed.properties } : {}) };
 }
 
 /** Relationships in the projection from `source` to `target` (one predicate, or all) that are not deleted. */

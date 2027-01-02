@@ -1,0 +1,13 @@
+id: changeset-1798901489933-nazu4ogiv
+name: 2939-as-built
+description: "As-built record of #2939, plans that end right or are refused"
+created: 2027-01-02T14:51:30.064Z
+status: staged
+baseSnapshot: v2:sha256:204463da92b2f9d7ecd98550045e0678d960af90f59b97096eecc17b90791188
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798896822676-vnbvdqpsx
+scope:
+  since: origin/main
+  codeCommit: 9340f224a973b35669232c0037f131ea5a62c1a2

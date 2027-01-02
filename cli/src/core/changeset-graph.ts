@@ -22,7 +22,7 @@ import { readAcceptedGaps, type AcceptedGap } from "./accepted-gaps.js";
 import { sameField } from "./field-values.js";
 import { fieldsOf, mergeStagedChange, movedFrom, stagedPlan, takeFields, takerOf } from "./landing-merge.js";
 import { foldStackedUpdates } from "./staged-snapshot-fold.js";
-import { planLinks } from "./link-plan.js";
+import { type PlannedLinks, planLinks } from "./link-plan.js";
 import { loadDependencyChain, type MissingDependency } from "./changeset-dependencies.js";
 import { StagedChangesetStorage } from "./staged-changeset-storage.js";
 
@@ -200,6 +200,8 @@ export class ChangesetGraph {
   private adjacency: Map<string, Neighbor[]> | null = null;
   /** The ids the changeset moves an element to, whichever had them before. */
   private readonly movedTo = new Set<string>();
+  /** The base's links the changeset removes, by where it leaves their elements. */
+  private readonly removedLinks = new Map<string, PlannedLinks["removed"][number]>();
   /** The staged changes this projection applied, in sequence order. */
   private appliedChanges: StagedChange[] = [];
   /** Elements the changeset adds and then deletes (see `netZeroElements`). */
@@ -286,13 +288,14 @@ export class ChangesetGraph {
     graph.appliedChanges = applied.map(({ change }) => change);
     const current = changesetRevision(changeset);
     graph._revision = through === undefined ? current : Math.min(through, current);
-    const comesTo =
+    const planned =
       changeset.status === "staged" && typeof model.getVirtualProjectionEngine === "function" && typeof model.getBaseRelationships === "function"
-        ? ((await planLinks(await model.getVirtualProjectionEngine().landingBase(model, changeset), stagedPlan(model.rootPath, { ...changeset, changes: graph.appliedChanges }))).effective as StagedChange[])
-        : graph.appliedChanges;
-    for (const change of foldStackedUpdates(comesTo)) {
+        ? await planLinks(await model.getVirtualProjectionEngine().landingBase(model, changeset), stagedPlan(model.rootPath, { ...changeset, changes: graph.appliedChanges }))
+        : { effective: graph.appliedChanges, removed: [] };
+    for (const change of foldStackedUpdates(planned.effective)) {
       graph.apply(change);
     }
+    for (const link of planned.removed) graph.removedLinks.set(relationshipKey(link), link);
 
     return graph;
   }
@@ -336,9 +339,14 @@ export class ChangesetGraph {
     return this.records.get(this.resolve(id));
   }
 
-  /** Whether the changeset moves an element to this id: what the base has there is another's (#2866). */
-  isMovedTo(id: string): boolean {
-    return this.movedTo.has(this.resolve(id));
+  /**
+   * The base's link that the changeset took from between the elements it leaves at these ids, wherever the base has those: one
+   * it removes, or that went with an element deleted there. Not that of another element, at an id it gave up (#2866).
+   */
+  getRemovedLink(source: string, predicate: string, target: string): Pick<GraphRelationship, "properties"> | undefined {
+    const at = { source: this.resolve(source), predicate, target: this.resolve(target) };
+    const there = this.movedTo.has(at.source) || this.movedTo.has(at.target) ? undefined : this.relationshipsByKey.get(relationshipKey(at));
+    return this.removedLinks.get(relationshipKey(at)) ?? (there?.status === "deleted" ? there : undefined);
   }
 
   /** Every relationship in the projection, including the ones the changeset deletes. */

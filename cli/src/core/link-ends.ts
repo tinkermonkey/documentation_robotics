@@ -64,6 +64,8 @@ type ElementRecord = Record<string, unknown>;
 interface Held extends LinkEnd {
   /** The base's record, for one the plan didn't put there. */
   record?: ElementRecord;
+  /** When the plan made it, for one of its own. */
+  made?: unknown;
 }
 
 /** The base's element by its dotted or its stored id. */
@@ -146,7 +148,7 @@ export class ElementsById {
         else this.refusedAt.set(path, heldAt(from, path, name));
         return;
       }
-      this.put(path, from?.id ? heldAt(from, path, name) : { id: String(change.after.id ?? path), name });
+      this.put(path, from?.id ? heldAt(from, path, name) : { id: String(change.after.id ?? path), name, made: createdAt(change.after) });
       return;
     }
     const taker = isMovedAlready(change, now?.record) ? undefined : takerOf(now?.record ? asItLands(change, now.record) : change);

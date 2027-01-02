@@ -1,0 +1,21 @@
+id: changeset-1798896822676-vnbvdqpsx
+name: 2939-plans-never-end-wrong-silently
+description: |-
+  A plan that one version of dr stages and lands ends right, or is refused naming both elements with a call that clears it (#2939).
+
+  **In scope:**
+  - A write is refused where it would drop, or go along with, a change the plan made to another element that the base has moved since: one rule for deletes (there already), edits, and an element the plan both moves and deletes.
+  - A link made on an element that is gone follows one the plan makes again afterwards, not one renamed to its id.
+  - A link removed and added again gets the base's properties at whatever id the plan leaves its element.
+  - A landing of part of a plan leaves a link whose element the rest of the plan takes away.
+  - A delete staged again by a rename still names the base's edit it takes along.
+  - An element keeps its own creation time at an id another one had.
+  - The refusal of a link staged by an older version names the ids its rows are staged under, and the general sentence names both elements of an exchange in one call.
+
+  **Done when:** each of the eleven orders of #2939 has a test that runs the calls as a user would, every printed call is run by a test, and the generated orders and the repository's landed plans give what main gives.
+created: 2027-01-02T13:33:42.803Z
+status: staged
+baseSnapshot: v2:sha256:b0c530e6ea3c860f96b4945a536a18d3fe7b14d2e7e7328cd49e83f8b24188b9
+origin:
+  kind: plan
+purpose: plan

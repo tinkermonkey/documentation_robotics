@@ -405,11 +405,17 @@ function unclearMerge(unclear: string, conflicting: KeptField[]): FieldMerge & {
 /**
  * Whether the base's element at the id of a staged change, under another stored id than the change found, is
  * still the one it was made to: made again there under its name since. Older than the change, it was somewhere
- * else then and took the name with the id; one that doesn't say when it was created can't be told apart.
+ * else then and took the name with the id; one that doesn't say when it was created can't be told apart. Nor can one that
+ * something was done to since: an element made elsewhere and moved here keeps its time, and may be another (#2939).
  */
 export function madeAgain(change: Pick<Change, "timestamp">, found: Record<string, unknown>, now: Record<string, unknown>): boolean {
-  const [made, staged] = [createdAt(now), change.timestamp];
-  return now.name === found.name && !!made && (!staged || Date.parse(String(made)) >= Date.parse(staged));
+  const made = createdAt(now);
+  return now.name === found.name && !!made && isSince(change, made) && neverUpdated(now);
+}
+
+/** Whether an element was made (`made`) no earlier than a change was staged, as far as the two say when. */
+export function isSince({ timestamp }: Pick<Change, "timestamp">, made: unknown): boolean {
+  return !made || !timestamp || Date.parse(String(made)) >= Date.parse(timestamp);
 }
 
 /**
@@ -462,7 +468,9 @@ export function plannedMoves<T extends Staged>(changes: ReadonlyArray<T>): Array
   const first = firstChanges(folded);
   return [...first].flatMap(([path, earliest]) => {
     // Where the plan first deleted the element at the new id, and the base had by then none there, the move is an add of its own.
-    const change = earliest.type === "delete" ? folded.find((other) => other.elementId === path && other.type === "add") : earliest;
+    // So is one to an id where the plan had edited the element that the base has moved away since (#2939).
+    const added = earliest.type === "add" || takerOf(earliest) ? undefined : folded.find((other) => other.elementId === path && other.type === "add");
+    const change = added ?? (earliest.type === "delete" ? undefined : earliest);
     if (!change?.after) return [];
     const from = change.type === "add" ? (movedFrom(change) ?? movedUnnamed(change, first)) : change.type === "update" ? (takerOf(change) ?? (replacesUnnamed(change) ? movedUnnamed(change, first) : undefined)) : undefined;
     if (!from?.id || !from.path || from.path === path) return [];
@@ -487,7 +495,7 @@ function movedInBase(change: Pick<Change, "type" | "before" | "after" | "madeOn"
   const isSince = (one: Record<string, unknown>) => !sameField(createdAt(one), createdAt(there));
   if (was.id !== there.id) return !(isSince(was) && isSince(taker)) && "unclear";
   if (was.name === there.name) return false;
-  // An element that takes an id is given the time of the one that was there.
+  // Landed by an older version, an element that takes an id is given the time of the one that was there.
   const more = isSince(was) ? -1 : sharesMore(was, taker, there);
   return more === 0 ? "unclear" : more < 0;
 }
@@ -533,6 +541,7 @@ function misplacedEdits(folded: ReadonlyArray<Staged>, baseElement: BaseElement,
   const takers = new Set(named.filter((change) => takerOf(change)).map((change) => change.elementId));
   // One the plan makes has no change that takes it away, and had none. One of the base's had, also once that is unstaged.
   const taken = new Set([...named, ...unstaged.map(({ change }) => change)].flatMap((change) => (change.type === "delete" || takerOf(change) ? [change.before?.id] : [])));
+  const goes = new Set(named.flatMap((change) => (change.type === "delete" || takerOf(change) ? [change.before?.id] : [])));
   for (const move of unclearMoves(folded)) {
     const { change, from } = move;
     refuse(change, change.elementId, unclearMerge(unclearMove(move), [{ field: "name", base: excerpt(from.name), plan: excerpt(change.after!.name) }]));
@@ -700,8 +709,22 @@ function misplacedEdits(folded: ReadonlyArray<Staged>, baseElement: BaseElement,
       });
       continue;
     }
-    const isBases = taken.has(from.id) || (change.type === "add" && !!movedFrom(change));
     const isThere = !!there && (change.type === "add" ? there.name === change.after!.name : elementAt(change, there) === "took" || isMovedAlready(change, there));
+    // Made by the plan at an id it had freed, and the change that freed that is unstaged: the base's is back beside it (#2939).
+    const isBack = !now && !isThere && !!movedFrom(change) && !taken.has(from.id) && !!found?.id && taken.has(found.id) && !goes.has(found.id);
+    if (isBack) {
+      // An edit of the one that is back stays.
+      const isMove = (id: string) => folded.some((other) => other.elementId === id && !isLinkChange(other) && (other.type !== "update" || takerOf(other)));
+      const changes = movedTogether(moves, path).filter(isMove).map((elementId) => ({ elementId }));
+      refuse(change, path, {
+        ...unclearMerge(
+          `the plan makes ${called(from)} in place of ${called({ ...found, path: from.path })}, and moves it to ${path}. The change that took the other away is unstaged, and both would be there. changeset_unstage ${JSON.stringify({ changes })} to keep the base's, then stage again what is still meant`,
+          [{ field: "id", base: excerpt(found!.id), plan: excerpt(from.id) }]
+        ),
+      });
+      continue;
+    }
+    const isBases = taken.has(from.id) || (change.type === "add" && !!movedFrom(change));
     if (!now && isBases && !isThere && !isDeletedAt(path, change) && !unclear.has(path)) {
       const ids = [String(from.path), path].filter((id) => changeAt.has(id)).map((elementId) => ({ elementId }));
       refuse(change, path, {
@@ -769,24 +792,51 @@ function misplacedEdits(folded: ReadonlyArray<Staged>, baseElement: BaseElement,
 }
 
 /**
- * Why a write can't be made that drops the delete of an element: the plan gave its id to another, the base has moved it
- * since, and no change the write leaves (`after`) takes it away any more. It would be back, and nobody said so (#2866).
+ * Why a write can't be made that would end, without a word, what the plan does to an element the base has moved since. The
+ * plan's change is at an id that isn't the element's any more, and a call is on the element at the id it names. So the write
+ * may not drop an edit or a delete of an element it doesn't change itself (#2866), nor move an element that the plan deletes
+ * at its old id, or delete one that it moves from there: the plan would do both (#2939). `after` is what the write leaves.
  */
-export function droppedDelete(staged: ReadonlyArray<Staged>, after: ReadonlyArray<Staged>, baseElement: BaseElement): string | undefined {
+export function strandedChange(staged: ReadonlyArray<Staged>, after: ReadonlyArray<Staged>, baseElement: BaseElement): string | undefined {
   const takes = (change: Staged) => change.type === "delete" || !!takerOf(change);
   const moves = plannedMoves(movesNamed(staged));
+  const put = after.filter((change) => !isLinkChange(change) && !staged.includes(change));
+  const placeOf = (change: Staged, id: unknown) => baseElement(change.layerName, String(id))?.path;
+  const clears = (id: string, then: string) => {
+    const ids = movedTogether(moves, id).filter((one) => staged.some((change) => change.elementId === one));
+    return `changeset_unstage ${JSON.stringify({ changes: ids.map((elementId) => ({ elementId })) })}, and ${then}`;
+  };
   for (const change of staged) {
-    const gone = takes(change) && !after.includes(change) ? recordedBefore(change) : undefined;
+    const was = isLinkChange(change) || change.type === "add" ? undefined : recordedBefore(change);
+    const now = was?.id ? placeOf(change, was.id) : undefined;
     // Moved by the plan too, it is not deleted.
-    if (moves.some(({ from }) => from.id === gone?.id)) continue;
-    const now = gone?.id ? baseElement(change.layerName, String(gone.id))?.path : undefined;
-    if (!now || now === change.elementId) continue;
-    // The plan can take it away where it is now, unless the same write puts it somewhere.
-    const isBack = after.some((other) => other.type !== "delete" && !isLinkChange(other) && !staged.includes(other) && (other.madeOn ?? other.before)?.id === gone!.id);
-    if (!isBack && after.some((other) => takes(other) && other.before?.id === gone!.id)) continue;
-    const ids = movedTogether(moves, change.elementId).filter((id) => staged.some((other) => other.elementId === id));
+    if (!was || !now || now === change.elementId || (takes(change) && moves.some(({ from }) => from.id === was.id))) continue;
+    const it = called({ ...was, path: change.elementId });
+    const goesTo = put.find((other) => other.type !== "delete" && (other.madeOn ?? other.before)?.id === was.id);
+    const isTaken = after.some((other) => other !== change && takes(other) && other.before?.id === was.id);
+    if (!takes(change)) {
+      // Deleted, it needs no edit: it does where the plan only moves it.
+      const isGone = isTaken && !after.some((other) => movedFrom(other)?.id === was.id);
+      if (after.includes(change) || goesTo || isGone) continue;
+      const by = [...put, ...staged].find((other) => other !== change && other.elementId === change.elementId && other.after);
+      return `the plan edits ${it}, and the base has moved it to ${now}: this would drop that edit${by ? ` for "${by.after!.name}"` : ""}. ${clears(change.elementId, "edit it there if that is still meant")}`;
+    }
     const taker = takerOf(change);
-    return `the plan deletes ${called({ ...gone, path: change.elementId })}${taker ? ` and gives its id to ${called(taker)}` : ""}, and the base has moved the first to ${now}: this would drop that delete. changeset_unstage ${JSON.stringify({ changes: ids.map((elementId) => ({ elementId })) })}, and delete it there if that is still meant`;
+    const does = `the plan deletes ${it}${taker ? ` and gives its id to ${called(taker)}` : ""}, and the base has moved the first to ${now}`;
+    if (after.includes(change)) {
+      if (goesTo && movedFrom(goesTo)) return `${does}: this would move it to ${goesTo.elementId}, and the plan would do both. ${clears(change.elementId, "move it if that is meant now")}`;
+      // The plan can take it away where it is now, unless the same write puts it somewhere.
+    } else if (goesTo || !isTaken) {
+      return `${does}: this would drop that delete. ${clears(change.elementId, "delete it there if that is still meant")}`;
+    }
+  }
+  for (const { change, from } of moves) {
+    const now = after.includes(change) ? placeOf(change, from.id) : undefined;
+    if (!now || now === from.path || now === change.elementId || !put.some((other) => other.type === "delete" && other.before?.id === from.id)) continue;
+    // One that the write moves again is where that leaves it.
+    if (put.some((other) => movedFrom(other)?.id === from.id)) continue;
+    const replaced = takerOf(change) ? ` in place of ${called(change.before)}` : "";
+    return `the plan moves ${called(from)} to ${change.elementId}${replaced}, and the base has moved it to ${now}: this would delete it there, and the plan would do both. ${clears(change.elementId, "delete it if that is meant now, with what else of the plan is")}`;
   }
   return undefined;
 }
@@ -999,7 +1049,8 @@ export const isUnclear = (merge: FieldMerge): boolean => !!merge.unclear;
 
 /** How to settle one of those: staged again, the plan has each element as the base has it now. */
 export const UNCLEAR_HINT =
-  "read the elements named as the base has them now (model_show with base: true). Then changeset_unstage the plan's changes to those ids, " +
+  "read the elements named as the base has them now (model_show with base: true). Then changeset_unstage the plan's changes to those ids " +
+  '(both elements of an exchange in one call, {"changes":[{"elementId":…},{"elementId":…}]}: one alone leaves half of it), ' +
   "and stage again what is still to do: " +
   "the delete or the rename (model_delete, model_update with newId), an edit of the element there now (model_update), or a link " +
   "(changeset_unstage takes one by source and target, and relationship_add or relationship_delete stages it). " +

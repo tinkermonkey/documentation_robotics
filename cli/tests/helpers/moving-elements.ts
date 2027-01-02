@@ -113,7 +113,8 @@ const sizeOf = (element: { id?: string; attributes?: { size?: string } } | undef
 /** Which of the first elements a plan's changes make again: they are others by then, under the same id. */
 export const madeAgainBy = (changes: any[]): string[] =>
   changes.flatMap((change) => {
-    const who = sizeOf(change.madeOn ?? change.after);
+    // The record of an element that is where it was made is its stored id alone.
+    const who = sizeOf(change.madeOn) ?? sizeOf(change.after);
     // Moved since, the new one's record says so: its stored id is another than the deleted one's.
     const isNew = change.madeOn?.id ? changes.some(({ type, before }) => type === "delete" && sizeOf(before) === who && before.id !== change.madeOn.id) : change.type === "add";
     return (isNew && who) || [];

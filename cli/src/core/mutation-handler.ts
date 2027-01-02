@@ -12,7 +12,8 @@ import { LayerFileConflictError, Model } from "./model.js";
 import { Element, stampUpdatedMetadata } from "./element.js";
 import { elementIdentifiers } from "./relationships.js";
 import { StagingAreaManager } from "./staging-area.js";
-import { CLIError } from "../utils/errors.js";
+import { CLIError, ErrorCategory } from "../utils/errors.js";
+import { sameStoredId } from "../utils/id-generator.js";
 import { ChangesetOnlyError } from "./changeset-only-guard.js";
 import { RunningCodeChangedError } from "../utils/running-code.js";
 import { trackModelWrite } from "./model-write-tracker.js";
@@ -214,6 +215,15 @@ export class MutationHandler {
     const usable = asItLands(withUsableBefore(first, base, rest), base);
     if (!usable.before) return [];
     const found = usable.before;
+    // The call is on the element there now, and the edit would be the other one's: folded into it, this would follow it about.
+    const place = base && !takerOf(usable) && !sameStoredId(String(found.id), base.id, this.context.elementId) ? layer!.getElement(String(found.id))?.path : undefined;
+    if (place && place !== this.context.elementId) {
+      throw new CLIError(
+        `Nothing was staged: the plan edits "${found.name}" at ${this.context.elementId}, and the base has moved it to ${place} and has "${base!.name}" there now. ` +
+          `changeset_unstage ${JSON.stringify({ changes: [{ elementId: this.context.elementId }] })}, then edit each where it is now, as far as it is meant`,
+        ErrorCategory.USER
+      );
+    }
     // Made again in the base since: the plan now edits the one there, and the time of this edit no longer says so (#2775).
     if (base && !takerOf(usable) && base.id !== found.id && !layer!.getElement(String(found.id)) && madeAgain(usable, found, base)) {
       return [{ ...usable, before: { ...found, id: base.id }, after: { ...usable.after!, id: base.id }, ...(usable.madeOn ? { madeOn: { id: base.id } } : {}) }, ...rest] as Array<StagedChange & SnapshotUpdate>;
