@@ -507,4 +507,88 @@ describe("what both branches did to one element (#2935)", () => {
     expect((await (await Model.load(w.rootPath)).getBaseLayer("product"))!.getElement(OTHER)!.references).toHaveLength(1);
     expect(await listed()).toEqual([]);
   });
+
+  const CAPABILITY = "product.softwarecapability.third";
+  const retype = (id = THIRD) => w.ok("model_update", { id, type: "softwarecapability", attributes: { status: "planned" } });
+
+  it("one given another type there stays where this branch linked it, and follows once the links the entry names are removed", async () => {
+    await merge([() => retype(), () => edit(THING, "edited there")], [() => link(THIRD, SELLER)]);
+    await land();
+    const [entry, ...rest] = await overlaps();
+    expect([entry!.kind, entry!.id, rest]).toEqual(["moved-there-changed-here", CAPABILITY, []]);
+    expect(entry!.detail).toContain(`relationship_delete: ${THIRD} --serves--> ${SELLER}`);
+    await landed(() => w.ok("relationship_delete", { source: THIRD, predicate: "serves", target: SELLER }));
+    commit();
+    await again();
+    expect(await says(CAPABILITY)).toBe("start-third");
+    expect(await listed()).toEqual([]);
+  });
+
+  it("a link made there to one that has another type on the other branch is listed, and not staged", async () => {
+    await merge([() => link(THIRD, SELLER), () => edit(THING, "edited there")], [() => retype()]);
+    await land();
+    expect(await says(THING)).toBe("edited there");
+    expect(await listed()).toEqual([`endpoint-missing-here third --serves--> ${SELLER}`]);
+  });
+
+  it("a link made there to one given another type there waits for the move where it is edited here", async () => {
+    await merge([() => retype(), () => w.ok("relationship_add", { source: THING, predicate: "realizes", target: CAPABILITY }), () => edit(THING, "edited there")], [() => edit(THIRD, "edited here")]);
+    await land();
+    expect((await listed()).sort()).toEqual([`endpoint-missing-here thing --realizes--> ${CAPABILITY}`, `moved-there-changed-here ${CAPABILITY}`]);
+    await doAsSaid(CAPABILITY);
+    await again();
+    expect(await links()).toContain("thing third");
+    expect(await says(CAPABILITY)).toBe("edited here");
+  });
+
+  it("the call to free an id for a new element gives the type its holder has there", async () => {
+    await merge([() => retype(), () => add("third", "new there")], [() => edit(THIRD, "edited here")]);
+    await land().catch(() => {});
+    const entry = (await overlaps()).find(({ kind }) => kind === "id-taken-here")!;
+    await doAsSaid(entry.id);
+    await again();
+    expect([await says(CAPABILITY), await says(THIRD)]).toEqual(["edited here", "new there"]);
+  });
+
+  it("one without a stored id, moved and given another type there, is listed where this branch deleted it", async () => {
+    await dropId(THIRD);
+    await merge([() => rename(THIRD, EXTRA), () => edit(THING, "edited there")], [() => remove(THIRD)], undefined, async () => landed(() => retype(EXTRA)));
+    await land();
+    expect(await listed()).toEqual(["changed-there-removed-here product.softwarecapability.extra"]);
+  });
+
+  const SOURCE = { sourceFile: "src/o.ts", sourceSymbol: "one", sourceProvenance: "manual" };
+  const addAt = (name: string) => w.ok("model_add", { layer: "product", type: "feature", name, description: `new ${name}`, attributes: { priority: "low", status: "planned" }, ...SOURCE });
+
+  it("a pairing that isn't accepted says how to add the element where its id is another's here", async () => {
+    await landed(() => w.ok("model_update", { id: OTHER, ...SOURCE }));
+    await merge([() => addAt("extra"), () => link(EXTRA, SELLER), () => edit(THIRD, "edited there")], [() => rename(THING, EXTRA), () => edit(EXTRA, "edited here")]);
+    await land();
+    const held = (await overlaps()).find(({ id }) => id.startsWith(EXTRA) && id.includes("--serves-->"))!;
+    await doAsSaid(held.id);
+    await again({ takeTheirs: [EXTRA] });
+    expect([await says(EXTRA), await says("product.feature.extra-2")]).toEqual(["new extra", "edited here"]);
+    expect(await links()).toContain("extra seller");
+  });
+
+  it("two pairings accepted onto one element give it the links and gaps of both, and no link to itself", async () => {
+    await landed(() => w.ok("model_update", { id: OTHER, ...SOURCE }));
+    await merge([
+      () => addAt("extra"), () => gap(EXTRA, NEEDS_NONE),
+      () => addAt("spare"), () => link(SPARE, SELLER),
+      () => w.ok("relationship_add", { source: SPARE, predicate: "depends-on", target: OTHER }),
+    ]);
+    await again({ acceptPairings: true });
+    expect(Object.keys(await places())).toEqual(["other", "thing", "third"]);
+    expect(await gapsOf(OTHER)).toEqual(["depends-on"]);
+    expect(await links()).toEqual(["other buyer", "other seller", "shop other", "thing buyer"]);
+    expect(await listed({ acceptPairings: true })).toEqual(["endpoint-missing-here spare --depends-on--> other"]);
+  });
+
+  it("an accepted pairing's gaps come where the element has another type there, and one reopened here doesn't", async () => {
+    await landed(() => w.ok("model_update", { id: THIRD, ...SOURCE }), () => gap(THIRD, SERVES_NONE));
+    await merge([() => retype(), () => addAt("extra"), () => gap(EXTRA, NEEDS_NONE), () => gap(EXTRA, SERVES_NONE)], [() => edit(THIRD, "edited here"), () => w.ok("gap_reopen", { element: THIRD, ...SERVES_NONE })]);
+    await again({ acceptPairings: true });
+    expect(await gapsOf(THIRD)).toEqual(["depends-on"]);
+  });
 });

@@ -34,6 +34,8 @@ interface Overlap { kind: string; id: string; detail: string }
 interface Pairings { accepted: Array<{ theirs: string; ours: string }>; open: string[] }
 
 const CALL = /(model_update|model_delete|relationship_delete) (\{\S*\})/;
+/** The other call an entry gives: changeset_merge again with this, which adds the other branch's element. */
+const TAKE = /takeTheirs: (\["(\S*?)"\])(?:, which)? adds/;
 
 let w: MovingElements | undefined;
 afterEach(async () => { await w?.remove(); w = undefined; });
@@ -78,7 +80,9 @@ async function change(world: MovingElements, by: string, gapped: { id: string; g
     const have = [...held.values()].map((el) => el.id);
     const free = IDS.filter((id) => !have.includes(id));
     if (have.length === 0) return;
-    const [a, b] = [some(have), some(have)];
+    const its = which?.endsWith(" its") ? have.find((id) => id === gapped.id) : undefined;
+    if (which?.endsWith(" its") && !its) return;
+    const [a, b] = [its ?? some(have), some(have)];
     const call = async (name: string, args: Record<string, unknown>) => {
       const result = await world.call(name, args);
       world.order.push(`${by}: ${name} ${JSON.stringify(args).replaceAll(PREFIX, "")}${result.isError ? " (refused)" : ""}`);
@@ -125,7 +129,8 @@ async function change(world: MovingElements, by: string, gapped: { id: string; g
       "reopen its": () => call("gap_reopen", { element: gapped.id, ...gapped.gap }),
       "accept its": () => call("gap_accept", { element: gapped.id, ...GAPS.find((gap) => gap !== gapped.gap), reason: "none" }),
     };
-    await acts[which ?? some(["move", "move", "move", "take", "swap", "remove", "remove", "edit", "edit", "name", "link", "link", "unlink", "unlink", "make", "make", "remake", "accept", "accept", "reopen", "reopen", "retype", "twin"])]();
+    const act = { "retype its": "retype", "link its": "link" }[which ?? ""] ?? which;
+    await acts[act ?? some(["move", "move", "move", "take", "swap", "remove", "remove", "edit", "edit", "name", "link", "link", "unlink", "unlink", "make", "make", "remake", "accept", "accept", "reopen", "reopen", "retype", "twin"])]();
   };
   const count = 1 + Math.floor(world.next() * 4);
   const isOneLanding = world.next() < 0.5;
@@ -199,12 +204,14 @@ function wrongs(sides: { was: Side; ours: Side; theirs: Side; merged: Side }, ov
     const [b, o, t, m] = [was, ours, theirs, merged].map((side) => side.held.get(who));
     // Such an entry has the element's id. Where it says what the element may be, it names each: one that leaves out where either branch has it is none.
     // One that lost its creation time too (#2939) is listed with the pairings.
-    const unclear = (!!t && pairings.open.includes(t.id)) || overlaps.some(({ kind, id, detail }) => {
-      if (kind !== "unclear-which-element" || id.includes(" ")) return false;
+    const ofMoves = (detail: string) => /^The other branch (moved|removed) .* landing that can put/.test(detail);
+    const isUnclear = (isOfFields: boolean) => (!!t && pairings.open.includes(t.id)) || overlaps.some(({ kind, id, detail }) => {
+      if (kind !== "unclear-which-element" || id.includes(" ") || (isOfFields && ofMoves(detail))) return false;
       if (!detail.includes("may be")) return [b, o, t].some((el) => el?.id === id);
       const named = `${id} ${detail}`.match(/product\.\w+\.[\w-]+/g)!;
       return [b, o, t].some((el) => el && named.includes(el.id)) && [o, t].every((el) => !el || named.includes(el.id));
     });
+    const [unclear, isUnstaged] = [isUnclear(false), isUnclear(true)];
     const isSame = (x: Held, y: Held) => x.id === y.id && x.name === y.name && x.says === y.says && x.gaps === y.gaps;
     const waits = !!o && lists([o.id], "waits-on-pairing");
     const isAt = (x: Held | undefined) => !!m && !!x && isSame(m, x);
@@ -233,14 +240,14 @@ function wrongs(sides: { was: Side; ours: Side; theirs: Side; merged: Side }, ov
         if (o[field] === t[field] || t[field] === from[field]) { if (m[field] !== o[field]) wrong.push(`${who}: its ${field} is ${m[field]}, not ${o[field]}`); return; }
         if (o[field] === from[field] && m[field] === t[field]) return;
         if (m[field] !== o[field]) wrong.push(`${who}: its ${field} is ${m[field]}: ${o[field]} here, ${t[field]} there`);
-        else if (!unclear && !lists([field === "id" ? t.id : o.id], ...kinds) && !(isRetyped && lists([t.id], "moved-there-changed-here"))) wrong.push(`${who}: its ${field} stays ${o[field]}, ${t[field]} there, and not listed`);
+        else if (!(field === "id" ? unclear : isUnstaged) && !lists([field === "id" ? t.id : o.id], ...kinds) && !(isRetyped && lists([t.id], "moved-there-changed-here"))) wrong.push(`${who}: its ${field} stays ${o[field]}, ${t[field]} there, and not listed`);
       };
       settle("id", "moved-there-changed-here");
       for (const field of ["name", "says"] as const) settle(field, "changed-on-both-sides", "added-on-both-sides");
       for (const gap of GAPS.map(({ predicate }) => predicate)) {
         const [before, here, there, is, paired] = [from.gaps, o.gaps, t.gaps, m.gaps, gains.get(who) ?? ""].map((gaps) => gaps.split(" ").includes(gap));
         const want = paired || (here === before ? there : here);
-        if (is !== want && !unclear && !(isRetyped && is === here)) wrong.push(`${who}: its gap ${gap} is ${is ? "there" : "not there"}: ${before} in the base, ${here} here, ${there} there`);
+        if (is !== want && !isUnstaged && !(isRetyped && is === here)) wrong.push(`${who}: its gap ${gap} is ${is ? "there" : "not there"}: ${before} in the base, ${here} here, ${there} there`);
       }
     } else if (m) wrong.push(`${who}: removed on both, and is at ${m.id}`);
   }
@@ -286,7 +293,7 @@ describe("a merge settles or lists what two branches did (#2935)", () => {
     };
     /** Which element has no stored id. Either branch can move it by way of an id that none of the models has. */
     let without: string | undefined;
-    const wander = async (by: string) => {
+    const wander = async (by: string): Promise<string | undefined> => {
       const [path, free] = [without, IDS.filter((id) => !FIRST.includes(id))];
       if (!path || world.next() < 0.4) return;
       const to = world.pick(free);
@@ -297,24 +304,25 @@ describe("a merge settles or lists what two branches did (#2935)", () => {
         await world.ok("changeset_commit", { changeset: `way-${by}-${newId === to}` });
         clearModelCache();
       }
+      return to;
     };
     /** In some orders both branches make an element at one id, or change the gaps of one. */
     const both = kind >= 0.3 ? world.next() : 1;
-    const [firstThere, firstHere] = both < 0.3 ? ["spare", "spare"] : both < 0.4 ? ["reopen its", "accept its"] : both < 0.5 ? ["accept its", "reopen its"] : [];
+    const [firstThere, firstHere] = both < 0.3 ? ["spare", "spare"] : both < 0.4 ? ["reopen its", "accept its"] : both < 0.5 ? ["accept its", "reopen its"] : both < 0.58 ? ["retype its", "link its"] : both < 0.66 ? ["link its", "retype its"] : [];
     if (kind < 0.3) { const path = (without = world.pick(FIRST)); world.order.push(`${path.slice(PREFIX.length)} has no stored id`); await writeId(world, path); }
     git("init", "-q", "-b", "main");
     commit();
     const was = await sideOf(world);
     git("checkout", "-q", "-b", "theirs");
-    await wander("there");
-    await change(world, "there", gapped, firstThere);
+    const went = await wander("there");
+    await change(world, "there", went ? { ...gapped, id: went } : gapped, went && world.next() < 0.3 ? "retype its" : firstThere);
     const theirs = await sideOf(world);
     if (kind >= 0.3 && kind < 0.4) await copied("there");
     commit();
     git("checkout", "-q", "main");
     clearModelCache();
-    await wander("here");
-    await change(world, "here", gapped, firstHere);
+    const gone = await wander("here");
+    await change(world, "here", gone ? { ...gapped, id: gone } : gapped, gone && world.next() < 0.3 ? "retype its" : firstHere);
     const ours = await sideOf(world);
     if (kind >= 0.4 && kind < 0.6) await copied("here");
     commit();
@@ -340,15 +348,26 @@ describe("a merge settles or lists what two branches did (#2935)", () => {
     const wrong = wrongs({ was, ours, theirs, merged }, overlaps, pairings);
 
     // The calls it gives are taken, once the merge has landed: of one entry, as another's can change the same element.
-    const withCall = overlaps.filter(({ detail }) => CALL.test(detail));
+    const withCall = overlaps.filter(({ detail }) => CALL.test(detail) || TAKE.test(detail));
     if (wrong.length === 0 && withCall.length > 0) {
       const { detail } = world.pick(withCall);
-      const [, name, args] = CALL.exec(detail)!;
-      await world.ok("changeset_create", { name: "settled", description: "As an entry says" });
-      const said = await world.call(name, JSON.parse(args));
-      const answer = said.content[0].text as string;
-      if (said.isError || /"invalid":\s*[1-9]/.test(answer)) wrong.push(`the call of "${detail}" is refused: ${answer.slice(0, 400)}`);
-      else { const landed = await world.call("changeset_commit", { changeset: "settled" }); if (landed.isError) wrong.push(`the call of "${detail}" doesn't land: ${landed.content[0].text.slice(0, 600)}`); }
+      const land = async (changeset: string, said: any) => {
+        if (said.isError || /"invalid":\s*[1-9]/.test(said.content[0].text)) { wrong.push(`the call of "${detail}" is refused: ${said.content[0].text.slice(0, 400)}`); return; }
+        const landed = await world.call("changeset_commit", { changeset });
+        if (landed.isError) wrong.push(`the call of "${detail}" doesn't land: ${landed.content[0].text.slice(0, 600)}`);
+      };
+      const [call, take] = [CALL.exec(detail), TAKE.exec(detail)];
+      // Where the entry has both, the call is what makes room for what is taken, or is the other way to settle it.
+      if (call && (!take || call.index < take.index)) {
+        await world.ok("changeset_create", { name: "settled", description: "As an entry says" });
+        await land("settled", await world.call(call[1], JSON.parse(call[2])));
+      } else {
+        commit();
+        await land("taken", await world.call("changeset_merge", { ...decided, takeTheirs: JSON.parse(take![1]), stage: true, changeset: "taken" }));
+        clearModelCache();
+        const who = [...theirs.held].find(([, el]) => el.id === take![2])![0];
+        if (wrong.length === 0 && !(await sideOf(world)).held.has(who)) wrong.push(`"${detail}" doesn't add ${who}`);
+      }
     }
     await note({ seed, order, paired: pairings.accepted.length, did: wrong.length > 0 ? "wrong" : overlaps.length > 0 ? "listed" : "settled", kinds: overlaps.map(({ kind: of }) => of), detail: wrong });
     expect({ order, overlaps: overlaps.map(({ kind: of, id }) => `${of} ${id}`), wrong }).toEqual({ order, overlaps: expect.any(Array), wrong: [] });

@@ -117,9 +117,10 @@ function matchSide(base: ModelSide, side: ModelSide, places: ReadonlySet<string>
   const copied = [...left].filter((el) => sharedThere.has(el.record.id));
   for (const was of gone) {
     if (!isUntold(was) && !idsLeft.has(was.record.id) && copied.length === 0) continue;
-    const like = [...(isUntold(was) || idsLeft.has(was.record.id) ? left : copied)].filter(
-      (el) => isOneType(was, el) && (el.record.id === was.record.id || ((isUntold(was) || sharedThere.has(el.record.id)) && (isMadeWith(was, el) || isOneName(was, el))))
-    );
+    const open = [...(isUntold(was) || idsLeft.has(was.record.id) ? left : copied)].filter((el) => el.record.id === was.record.id || isUntold(was) || sharedThere.has(el.record.id));
+    let like = open.filter((el) => isOneType(was, el) && (el.record.id === was.record.id || isMadeWith(was, el) || isOneName(was, el)));
+    // Given another type too, it has only its creation time.
+    if (like.length === 0) like = open.filter((el) => was.layer === el.layer && isMadeWith(was, el));
     // One of its name that was made at another time is not it where one made with it is there.
     const made = like.filter((el) => el.record.id === was.record.id || isMadeWith(was, el));
     if (like.length > 0) maybe.set(was, made.length > 0 ? made : like);

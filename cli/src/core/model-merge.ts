@@ -315,8 +315,8 @@ function layerOf(id: string): string {
 type Step = "stays" | "moves" | "goes" | "comes" | "none";
 
 interface Merged extends MatchedElement {
-  /** The element `theirs` has under another id, by an accepted pairing. */
-  paired?: MergeElement;
+  /** What `theirs` has under other ids, by accepted pairings. */
+  paired?: MergeElement[];
   step: Step;
   /** This branch has made links to it since the base. */
   isLinkedHere?: boolean;
@@ -377,7 +377,7 @@ export function computeModelMerge(base: ModelSide, theirs: ModelSide, ours: Mode
     const there = el.theirs;
     if (!there || el.base || el.ours || mayBe.has(there) || takes(el)) continue;
     const keys = sourceKeys(there.record);
-    const candidates = [...new Set(keys.flatMap((key) => bySource.get(`${there.type}|${key}`) ?? []))].filter((one) => !one.paired);
+    const candidates = [...new Set(keys.flatMap((key) => bySource.get(`${there.type}|${key}`) ?? []))];
     if (candidates.length === 0) continue;
     if (candidates.length > 1) {
       severalHere.set(there.path, candidates.map((one) => one.ours!.path));
@@ -393,7 +393,7 @@ export function computeModelMerge(base: ModelSide, theirs: ModelSide, ours: Mode
         differs: differingFields(mine.record, there.record),
       });
       if (accepted) {
-        candidates[0].paired = there;
+        candidates[0].paired = [...(candidates[0].paired ?? []), there];
         isPaired.add(el);
         continue;
       }
@@ -407,7 +407,7 @@ export function computeModelMerge(base: ModelSide, theirs: ModelSide, ours: Mode
   const at = { base: new Map<string, Merged>(), theirs: new Map<string, Merged>(), ours: new Map<string, Merged>() };
   for (const el of known) {
     for (const side of ["base", "theirs", "ours"] as const) if (el[side]) at[side].set(el[side].path, el);
-    if (el.paired) at.theirs.set(el.paired.path, el);
+    for (const one of el.paired ?? []) at.theirs.set(one.path, el);
   }
   const numbers = new Map(known.map((el, index) => [el, index]));
   const keyOf = (source: Merged | string, predicate: string, target: Merged | string): string => {
@@ -446,6 +446,7 @@ export function computeModelMerge(base: ModelSide, theirs: ModelSide, ours: Mode
   const isMovedHere = (el: Merged): boolean => !!el.base && !!el.ours && el.base.path !== el.ours.path;
   const isMovedThere = (el: Merged): boolean => !!el.theirs && el.theirs.path !== (el.base ?? el.ours)?.path;
   const isChangedThere = (el: Merged): boolean => isMovedThere(el) || (!!el.base && !!el.theirs && !sameContent(el.base.record, el.theirs.record));
+  const isRetyped = ({ theirs: there, ours: mine }: Merged) => !!there && !!mine && there.type !== mine.type;
   const stepOf = (el: Merged): Step => {
     if (!el.ours) {
       if (!el.theirs) return "none";
@@ -457,7 +458,8 @@ export function computeModelMerge(base: ModelSide, theirs: ModelSide, ours: Mode
       const isKept = !el.base || el.paired || el.maybeTheirs || asked.has(el) || isEditedHere(el) || isMovedHere(el) || el.isLinkedHere;
       return isKept ? "stays" : "goes";
     }
-    const isFollowed = isMovedThere(el) && el.theirs.path !== el.ours.path && el.base && !isEditedHere(el) && !isMovedHere(el);
+    // A link made here can be one that the type it has there can't have.
+    const isFollowed = isMovedThere(el) && el.theirs.path !== el.ours.path && el.base && !isEditedHere(el) && !isMovedHere(el) && !(isRetyped(el) && el.isLinkedHere);
     return isFollowed ? "moves" : "stays";
   };
   const tied = new Map<Merged, Merged>();
@@ -506,6 +508,7 @@ export function computeModelMerge(base: ModelSide, theirs: ModelSide, ours: Mode
     return held.has(to) ? callOn([from, to], `model_update ${JSON.stringify({ updates: [{ id: to, newId: spare(to) }, move] })}`, then) : callOn([from], `model_update ${JSON.stringify(move)}`, then);
   };
   const deleteCall = (id: string): string => callOn([id], `model_delete ${JSON.stringify({ id, force: true })}`);
+  const TIED = "landing that can put a link of an element that shares its stored id on the other.";
   const AGAIN = ", land and commit that, and run changeset_merge again";
   /** How takeTheirs brings in an element there, once its id is free here. */
   const takeCall = (id: string): string => {
@@ -513,26 +516,30 @@ export function computeModelMerge(base: ModelSide, theirs: ModelSide, ours: Mode
     if (!ours.elements.has(id)) return take;
     return held.has(id) ? `this branch has another element at that id ("${held.get(id)!.ours!.record.name}"): give that one another, ${moveCall(id, spare(id), AGAIN)} with ${take}, which` : `once this merge has landed and is committed, ${take}`;
   };
-  const isRetyped = ({ theirs: there, ours: mine }: Merged) => !!there && !!mine && there.type !== mine.type;
 
   const withPaired = (el: Merged, record: Record<string, unknown>): Record<string, unknown> => {
     if (!el.paired) return record;
-    const gaps = unionGaps(record.accepted_gaps, el.paired.record.accepted_gaps);
+    // A gap that this branch reopened stays reopened.
+    const keysOf = (gaps: unknown) => readAcceptedGaps(gaps).map(acceptedGapKey);
+    const reopened = new Set(keysOf(el.base?.record.accepted_gaps).filter((key) => !keysOf(el.ours!.record.accepted_gaps).includes(key)));
+    const gaps = unionGaps(record.accepted_gaps, el.paired.flatMap((one) => readAcceptedGaps(one.record.accepted_gaps).filter((gap) => !reopened.has(acceptedGapKey(gap)))));
     return gaps.length > readAcceptedGaps(record.accepted_gaps).length ? withField(record, "accepted_gaps", gaps) : record;
   };
+
+  const labelOf = (rel: MergeRelationship) => `${rel.source} --${rel.predicate}--> ${rel.target}`;
 
   // --- What is listed of each
   const list = (kind: OverlapKind, id: string, detail: string, fields: string[] = []) => void overlaps.push({ kind, id, ...(fields.length > 0 ? { fields } : {}), detail });
   for (const el of known) {
     const { base: was, theirs: there, ours: mine } = el;
     if (el.paired && isShared(el) && !sameContent(withPaired(el, mine!.record), mine!.record)) {
-      list("unclear-which-element", mine!.path, `The accepted gaps of ${el.paired.path}, paired with it, are not staged: ${ownId(el)}.`);
+      list("unclear-which-element", mine!.path, `The accepted gaps of ${el.paired.map((one) => one.path).join(" and ")}, paired with it, are not staged: ${ownId(el)}.`);
     }
     if (there && !mine && !was) {
       if (!shutOut.has(el)) {
         const one = mayBe.get(there);
         if (el.step === "none" && one && !one.ours && !one.maybeOurs) {
-          list("changed-there-removed-here", there.path, `The other branch has ${there.path}, which may be ${one.base!.path} under another id, and this branch removed that. Nothing is added back. ${capital(takeCall(there.path))} adds it, with its links.`);
+          list("changed-there-removed-here", there.path, `The other branch has ${there.path}, which may be ${one.base!.path} under another id, and this branch removed that. Nothing is added back. If it stands, ${takeCall(there.path)} adds it, with its links.`);
         }
         continue;
       }
@@ -542,7 +549,7 @@ export function computeModelMerge(base: ModelSide, theirs: ModelSide, ours: Mode
       list(
         "id-taken-here",
         there.path,
-        `The other branch has a new element at ${there.path} ("${there.record.name}"), and this one has another there ("${holder.ours!.record.name}"), which stays. The new one and its links are not staged. To bring it in, give the one here another id: ${moveCall(there.path, free, AGAIN)}.`
+        `The other branch has a new element at ${there.path} ("${there.record.name}"), and this one has another there ("${holder.ours!.record.name}"), which stays. The new one and its links are not staged. To bring it in, give the one here another id: ${moveCall(there.path, free, AGAIN, free === holder.theirs?.path ? holder.theirs : undefined)}.`
       );
       continue;
     }
@@ -550,7 +557,7 @@ export function computeModelMerge(base: ModelSide, theirs: ModelSide, ours: Mode
       if (there && mine && isShared(el) && (there.path !== mine.path || !sameContent(there.record, mine.record))) {
         list("unclear-which-element", mine.path, `Both branches have it, and the other's ${there.path !== mine.path ? `at ${there.path}` : `has another ${differingFields(mine.record, there.record).join(", ")}`}, which is not staged: ${ownId(el)}.`);
       } else if (there && mine && there.path !== mine.path) {
-        list("moved-there-changed-here", there.path, `Both branches have this element, by its stored id: the other at ${there.path}, this one at ${mine.path}. It stays there. If the other's id stands, ${moveCall(mine.path, there.path, "", there)}.`);
+        list("moved-there-changed-here", there.path, `Both branches have this element, by its stored id: the other at ${there.path}, this one at ${mine.path}. It stays there. If the other's id stands, once this merge has landed, ${moveCall(mine.path, there.path, "", there)}.`);
       }
       continue;
     }
@@ -560,7 +567,7 @@ export function computeModelMerge(base: ModelSide, theirs: ModelSide, ours: Mode
       continue;
     }
     if (mine && tied.has(el)) {
-      list("unclear-which-element", mine.path, `The other branch ${there ? `moved ${mine.path} to ${there.path}` : "removed it"}, which is not staged: landing that can put a link of an element that shares its stored id on the other. ${ownId(tied.get(el)!)}.`);
+      list("unclear-which-element", mine.path, `The other branch ${there ? `moved ${mine.path} to ${there.path}` : "removed it"}, which is not staged: ${TIED} ${ownId(tied.get(el)!)}.`);
       continue;
     }
     if (mine && el.maybeTheirs) {
@@ -568,7 +575,7 @@ export function computeModelMerge(base: ModelSide, theirs: ModelSide, ours: Mode
       list(
         "unclear-which-element",
         mine.path,
-        `The other branch no longer has ${was.path} at that id, and has ${ids.join(" and ")}, which may be the same element moved: no stored id tells. Neither is staged. If it is the same, ${moveCall(mine.path, ids[0], AGAIN)}. If it is another, ${ids.map(takeCall).join(" and ")} adds it as one.`
+        `The other branch no longer has ${was.path} at that id, and has ${ids.join(" and ")}, which may be the same element moved: no stored id tells. Neither is staged. If it is the same, ${moveCall(mine.path, ids[0], AGAIN, el.maybeTheirs[0])}. If it is another, ${ids.map(takeCall).join(" and ")} adds it as one.`
       );
       continue;
     }
@@ -579,7 +586,7 @@ export function computeModelMerge(base: ModelSide, theirs: ModelSide, ours: Mode
         list(
           "unclear-which-element",
           id,
-          `Neither branch has ${was.path} at that id any more. The other has ${el.maybeTheirs.map((one) => one.path).join(" and ")}, and this one ${ids.join(" and ")}, which may be the same element moved twice: no stored id tells. Nothing is staged. If it is the same and the other's id stands, ${moveCall(ids[0], id, AGAIN)}. If the two are different elements, ${el.maybeTheirs.map((one) => takeCall(one.path)).join(" and ")} adds the other branch's.`
+          `Neither branch has ${was.path} at that id any more. The other has ${el.maybeTheirs.map((one) => one.path).join(" and ")}, and this one ${ids.join(" and ")}, which may be the same element moved twice: no stored id tells. Nothing is staged. If it is the same and the other's id stands, ${moveCall(ids[0], id, AGAIN, el.maybeTheirs[0])}. If the two are different elements, ${el.maybeTheirs.map((one) => takeCall(one.path)).join(" and ")} adds the other branch's.`
         );
         continue;
       }
@@ -595,7 +602,7 @@ export function computeModelMerge(base: ModelSide, theirs: ModelSide, ours: Mode
       list(
         "changed-there-removed-here",
         there.path,
-        `The other branch ${[isMovedThere(el) ? `moved ${was.path} to ${there.path}` : "", fields.length > 0 ? `changed ${fields.join(", ")} on ${there.path}` : ""].filter(Boolean).join(" and ")}, which this branch removed. Nothing is added back. ${capital(takeCall(there.path))} adds it as the other branch has it, with its links.`,
+        `The other branch ${[isMovedThere(el) ? `moved ${was.path} to ${there.path}` : "", fields.length > 0 ? `changed ${fields.join(", ")} on ${there.path}` : ""].filter(Boolean).join(" and ")}, which this branch removed. Nothing is added back. If it stands, ${takeCall(there.path)} adds it as the other branch has it, with its links.`,
         fields
       );
       continue;
@@ -604,7 +611,7 @@ export function computeModelMerge(base: ModelSide, theirs: ModelSide, ours: Mode
       if (asked.has(el) && !isEditedHere(el) && !isMovedHere(el) && !el.isLinkedHere) {
         const several = severalHere.get(asked.get(el)!);
         if (several) {
-          list("waits-on-pairing", mine.path, `The other branch removed it, and added ${asked.get(el)} with the same source, which several here have (${several.join(", ")}): no pairing of it can be accepted. Nothing is removed until it is decided which it is. If it is none of them, takeTheirs: ["${asked.get(el)}"] adds it and lets this one go. If it is another of them, ${deleteCall(mine.path)}.`);
+          list("waits-on-pairing", mine.path, `The other branch removed it, and added ${asked.get(el)} with the same source, which several here have (${several.join(", ")}): no pairing of it can be accepted. Nothing is removed until it is decided which it is. If it is none of them, ${takeCall(asked.get(el)!)} adds it and lets this one go. If it is another of them, ${deleteCall(mine.path)}.`);
           continue;
         }
         list("waits-on-pairing", mine.path, `The other branch removed it, and added ${asked.get(el)} with the same source. Nothing is removed until that is decided: accept the pairing if they are one element; if they are two, ${deleteCall(mine.path)}.`);
@@ -616,11 +623,13 @@ export function computeModelMerge(base: ModelSide, theirs: ModelSide, ours: Mode
       continue;
     }
     if (mine && there && el.step === "stays" && isMovedThere(el) && there.path !== mine.path) {
-      const why = isMovedHere(el) ? "moved it too" : isEditedHere(el) ? "changed it" : "keeps another element at that id";
+      const why = isMovedHere(el) ? "moved it too" : isEditedHere(el) ? "changed it" : held.get(there.path) ? "keeps another element at that id" : "made links to or from it";
+      const madeHere = [...links.ours].filter(([key, { source, target }]) => !links.base.has(key) && (source === el || target === el)).map(([, { rel }]) => labelOf(rel));
+      const asAnother = ` It is a ${there.type} there, so nothing else the other branch changed on it, and no link it made to it, is staged before that: run changeset_merge again then.${madeHere.length > 0 ? ` Remove the links made here that a ${there.type} can't have first, with relationship_delete: ${madeHere.join(", ")}.` : ""}`;
       list(
         "moved-there-changed-here",
         there.path,
-        `The other branch moved ${was.path} to ${there.path}; this one has it at ${mine.path}, and ${why}. It stays there, and the other branch's new links to it are staged at ${mine.path}. If the move stands, once this merge has landed, ${moveCall(mine.path, there.path, "", there)}.${isRetyped(el) ? " It is another type there, so nothing else the other branch changed on it is staged before that: run changeset_merge again then." : ""} takeTheirs doesn't do it.`
+        `The other branch moved ${was.path} to ${there.path}; this one has it at ${mine.path}, and ${why}. It stays there${isRetyped(el) ? "" : `, and the other branch's new links to it are staged at ${mine.path}`}. If the move stands, once this merge has landed, ${moveCall(mine.path, there.path, "", there)}.${isRetyped(el) ? asAnother : ""} takeTheirs doesn't do it.`
       );
     }
   }
@@ -674,18 +683,19 @@ export function computeModelMerge(base: ModelSide, theirs: ModelSide, ours: Mode
     if (el.step !== "stays" || isShared(el)) continue;
 
     let next = mine!.record;
-    if (there && (!was || !sameContent(was.record, there.record))) {
+    if (there && isRetyped(el)) {
+      // Its fields are those of another type.
+      if (was && there.path === was.path && !sameContent(was.record, there.record)) {
+        const fields = differingFields(was.record, there.record);
+        list("changed-on-both-sides", mine!.path, `The other branch changed ${fields.join(", ")} on ${was.path}, which is a ${mine!.type} here (${mine!.path}). Nothing of that is staged: make the change that still holds with model_update.`, fields);
+      }
+    } else if (there && (!was || !sameContent(was.record, there.record))) {
       const theirFields = differingFields(was?.record ?? mine!.record, there.record);
       const ourFields = new Set(was ? differingFields(was.record, mine!.record) : theirFields);
       const take = takes(el);
       const gaps = mergeGaps(was?.record.accepted_gaps, mine!.record.accepted_gaps, there.record.accepted_gaps, take);
       const conflicts = theirFields.filter((f) => (f !== "accepted_gaps" || gaps.isConflict) && ourFields.has(f) && canonical(getField(mine!.record, f)) !== canonical(getField(there.record, f)));
       if (theirFields.every((f) => canonical(getField(mine!.record, f)) === canonical(getField(there.record, f)))) counts.alreadyAgreed++;
-      if (isRetyped(el)) {
-        // Its fields are those of another type.
-        if (there.path === was?.path) list("changed-on-both-sides", mine!.path, `The other branch changed ${theirFields.join(", ")} on ${was.path}, which is another type here (${mine!.path}). Nothing of that is staged: make the change that still holds with model_update.`, theirFields);
-        continue;
-      }
       for (const field of theirFields) {
         if (field === "accepted_gaps") next = withField(next, field, gaps.gaps.length > 0 ? gaps.gaps : undefined);
         else if (take || !conflicts.includes(field)) next = withField(next, field, getField(there.record, field));
@@ -705,6 +715,11 @@ export function computeModelMerge(base: ModelSide, theirs: ModelSide, ours: Mode
     }
     next = withPaired(el, next);
     if (sameContent(next, mine!.record)) continue;
+    if (el.tiedTo) {
+      const fields = differingFields(next, mine!.record);
+      list("unclear-which-element", mine!.path, `The other branch's ${fields.join(", ")} of it ${fields.length > 1 ? "are" : "is"} not staged: ${TIED} ${ownId(el.tiedTo)}.`, fields);
+      continue;
+    }
     // Made again there, it is another by its stored id: the change has the key, with nothing in it, so that landing doesn't ask which it is.
     updates.push({ ...updateOf(mine!, next), ...(el.isRemadeThere ? { madeOn: undefined } : {}) });
     counts.elementsUpdated++;
@@ -718,7 +733,6 @@ export function computeModelMerge(base: ModelSide, theirs: ModelSide, ours: Mode
   const deletedAlong: MergeChange[] = [];
   const planned = new Set<string>();
   const layerNameOf = (rel: MergeRelationship, source: string) => (rel.record.layer as string | undefined) ?? layerOf(source);
-  const labelOf = (rel: MergeRelationship) => `${rel.source} --${rel.predicate}--> ${rel.target}`;
   const isBack = (end: Merged | string) => typeof end !== "string" && !!end.base && end.step === "comes";
 
   for (const [key, { rel, source, target }] of links.theirs) {
@@ -738,10 +752,10 @@ export function computeModelMerge(base: ModelSide, theirs: ModelSide, ours: Mode
       if (holds.length > 0) {
         const several = holds.filter((id) => severalHere.has(id));
         if (several.length > 0) {
-          list("waits-on-pairing", labelOf(rel), `Held: several here have the source of ${several.join(" and ")} (see ambiguous), and no pairing of it can be accepted. If it is one of them, add the link there with relationship_add; if none, takeTheirs: ${JSON.stringify(several)} adds it, with its links.`);
+          list("waits-on-pairing", labelOf(rel), `Held: several here have the source of ${several.join(" and ")} (see ambiguous), and no pairing of it can be accepted. If it is one of them, add the link there with relationship_add; if none, ${several.map(takeCall).join(" and ")} adds it, with its links.`);
           continue;
         }
-        list("waits-on-pairing", labelOf(rel), `Held until ${holds.join(" and ")} ${holds.length > 1 ? "are" : "is"} paired with an element of this branch (acceptPairings) or added (it is listed with the pairings).`);
+        list("waits-on-pairing", labelOf(rel), `Held until ${holds.join(" and ")} ${holds.length > 1 ? "are" : "is"} paired with an element of this branch (acceptPairings). If it is another element, ${holds.map(takeCall).join(" and ")} adds it, with its links.`);
         continue;
       }
       const reasons = without.map(({ id, end }) => {
@@ -759,10 +773,19 @@ export function computeModelMerge(base: ModelSide, theirs: ModelSide, ours: Mode
     }
     const tie = ends.map(({ end }) => (end as Merged).tiedTo).find((one) => one);
     if (tie) {
-      list("unclear-which-element", labelOf(rel), `The other branch added this link, which is not staged: landing that can put a link of an element that shares its stored id on the other. ${ownId(tie)}.`);
+      list("unclear-which-element", labelOf(rel), `The other branch added this link, which is not staged: ${TIED} ${ownId(tie)}.`);
       continue;
     }
     const [from, to] = ends.map(({ place }) => place!);
+    const others = ends.flatMap(({ id, end }) => {
+      const [there, here] = [theirs.elements.get(id)?.type, typeof end === "string" ? undefined : (end.step === "stays" ? end.ours : end.theirs)?.type];
+      return there && here && there !== here ? [`${id} is a ${here} here`] : [];
+    });
+    if (others.length > 0 || (from === to && rel.source !== rel.target)) {
+      const call = `relationship_add ${JSON.stringify({ source: from, predicate: rel.predicate, target: to })}`;
+      list("endpoint-missing-here", labelOf(rel), `The link is not staged: ${from === to ? "a pairing makes its two ends one element" : `${others.join(" and ")}. If it holds for that type, once this merge has landed, ${call}`}.`);
+      continue;
+    }
     const placed = relationshipKey({ source: from, predicate: rel.predicate, target: to });
     if (planned.has(placed)) continue;
     planned.add(placed);
@@ -841,8 +864,6 @@ function apartWhereRemade(el: MatchedElement): MatchedElement[] {
   if (sameContent(base.record, theirs.record) || (ours.path === base.path && sameContent(base.record, ours.record))) return [el];
   return [{ theirs }, { ...el, theirs: undefined, isRemadeThere: false }];
 }
-
-const capital = (text: string): string => text[0].toUpperCase() + text.slice(1);
 
 function updateOf(here: MergeElement, after: Record<string, unknown>): MergeChange {
   return { type: "update", elementId: here.path, layerName: here.layer, before: here.record, after };
