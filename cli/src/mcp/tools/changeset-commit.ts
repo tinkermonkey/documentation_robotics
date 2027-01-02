@@ -962,7 +962,7 @@ export async function landOne(
   };
 }
 
-/** One line of the summary of a call that landed several changesets, or of the preview of one. */
+/** Said when a landing removes no earlier record of its name, because two changesets have it. */
 export function keptLandingsWarning(name: string, kept: string[]): string {
   return (
     `Another changeset is also named '${name}', so no landing record was removed: a record holds a name and no id. ` +
@@ -970,6 +970,7 @@ export function keptLandingsWarning(name: string, kept: string[]): string {
   );
 }
 
+/** One line of the summary of a call that landed several changesets, or of the preview of one. */
 export function landedLine(landed: LandedChangeset): string {
   if (landed.status === "committed" || landed.status === "ready-to-commit") {
     const preview = landed.status === "ready-to-commit";

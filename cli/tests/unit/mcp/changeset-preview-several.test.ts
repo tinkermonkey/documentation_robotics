@@ -5,6 +5,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, spyOn } from "bun:test";
 import { createHash } from "node:crypto";
+import { existsSync } from "node:fs";
 import { chmod, mkdir, readdir, readFile, rename, rm, symlink, utimes, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
@@ -350,6 +351,26 @@ describe("the copy the preview of several rehearses on (#2686)", () => {
 
     expect(failed).toBe(1);
     expect(shown.status).toBe("ready-to-commit");
+  });
+
+  it("removes the copy of a server that ended during a preview, and no other", async () => {
+    await plan("first", () => add("one"));
+    await plan("second", () => add("two"));
+    const ended = Bun.spawn(["true"]);
+    await ended.exited;
+    const left = join(tmpdir(), `dr-preview-${ended.pid}-left`);
+    const running = join(tmpdir(), `dr-preview-${process.ppid}-running`);
+    await mkdir(join(left, "documentation-robotics"), { recursive: true });
+    await mkdir(running, { recursive: true });
+    try {
+      await preview({ changesets: ["first", "second"] });
+
+      expect(existsSync(left)).toBe(false);
+      expect(existsSync(running)).toBe(true);
+    } finally {
+      await rm(left, { recursive: true, force: true });
+      await rm(running, { recursive: true, force: true });
+    }
   });
 
   it("removes the copy when it can't be taken", async () => {

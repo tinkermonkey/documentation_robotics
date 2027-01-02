@@ -19,6 +19,7 @@ import { withRunningCodeGuardSuspended } from "../../utils/running-code.js";
 import { getCliVersion } from "../../utils/spec-version.js";
 import { CLIError, ErrorCategory, getErrorMessage } from "../../utils/errors.js";
 import { TEMP_FILE } from "../../utils/file-io.js";
+import { isProcessAlive } from "../../utils/process-liveness.js";
 import { landingFileNamePattern, removeLandingsOf } from "../../core/landings.js";
 import { modelWriteGeneration, modelWritesInFlight, whenModelWritesSettled } from "../../core/model-write-tracker.js";
 import { changesetsNamed } from "../../core/changeset-lookup.js";
@@ -146,6 +147,20 @@ async function assertCanRehearse(names: string[], args: PreviewSeveralArgs): Pro
   );
 }
 
+// The copy's folder names the process that made it, so a later preview can tell one nobody will remove.
+const COPY_PREFIX = "dr-preview-";
+
+/** Removes the copies of processes that have ended: a server stopped during a preview leaves its copy behind. */
+async function removeAbandonedCopies(): Promise<void> {
+  const left = (await readdir(os.tmpdir()).catch(() => [] as string[])).filter((name) => {
+    const pid = Number(name.match(new RegExp(`^${COPY_PREFIX}(\\d+)-`))?.[1]);
+    return pid > 0 && !isProcessAlive(pid);
+  });
+  for (const name of left) {
+    await rm(path.join(os.tmpdir(), name), { recursive: true, force: true }).catch((error) => console.error(`[mcp] could not remove an abandoned preview copy ${name}: ${getErrorMessage(error)}`));
+  }
+}
+
 export async function previewSeveral(names: string[], args: PreviewSeveralArgs): Promise<CallToolResult> {
   await assertCanRehearse(names, args);
   const project = await loadModel(args.rootPath);
@@ -153,7 +168,8 @@ export async function previewSeveral(names: string[], args: PreviewSeveralArgs):
   await assertDependenciesInOrder(manager, names);
   const overlapsBefore = await overlapsForLanding(manager, names, project, { preview: true });
   const ids = await Promise.all(names.map((name) => manager.resolve(name).then((found) => found?.id).catch(() => undefined)));
-  const copy = await mkdtemp(path.join(os.tmpdir(), "dr-preview-"));
+  await removeAbandonedCopies();
+  const copy = await mkdtemp(path.join(os.tmpdir(), `${COPY_PREFIX}${process.pid}-`));
   try {
     await takeCopy(args.rootPath, project.rootPath, copy, new Set(ids.filter((id): id is string => !!id)));
     const found: AfterCall = { leftBehind: [], testRanges: [] };
