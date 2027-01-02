@@ -500,8 +500,9 @@ export function computeModelMerge(base: ModelSide, theirs: ModelSide, ours: Mode
     return unclear ? `first: ${ownId(unclear)}` : `${call}${then}`;
   };
   /** The call that gives an element another id, with what makes room for it there. */
-  const moveCall = (from: string, to: string, then = "", type?: string): string => {
-    const move = { id: from, newId: to, ...(type && type !== at.ours.get(from)?.ours?.type ? { type } : {}) };
+  const moveCall = (from: string, to: string, then = "", there?: MergeElement): string => {
+    // Another type has other attributes, and its id comes with it.
+    const move = there && there.type !== at.ours.get(from)?.ours?.type ? { id: from, newId: to, type: there.type, attributes: there.record.attributes ?? {} } : { id: from, newId: to };
     return held.has(to) ? callOn([from, to], `model_update ${JSON.stringify({ updates: [{ id: to, newId: spare(to) }, move] })}`, then) : callOn([from], `model_update ${JSON.stringify(move)}`, then);
   };
   const deleteCall = (id: string): string => callOn([id], `model_delete ${JSON.stringify({ id, force: true })}`);
@@ -549,7 +550,7 @@ export function computeModelMerge(base: ModelSide, theirs: ModelSide, ours: Mode
       if (there && mine && isShared(el) && (there.path !== mine.path || !sameContent(there.record, mine.record))) {
         list("unclear-which-element", mine.path, `Both branches have it, and the other's ${there.path !== mine.path ? `at ${there.path}` : `has another ${differingFields(mine.record, there.record).join(", ")}`}, which is not staged: ${ownId(el)}.`);
       } else if (there && mine && there.path !== mine.path) {
-        list("moved-there-changed-here", there.path, `Both branches have this element, by its stored id: the other at ${there.path}, this one at ${mine.path}. It stays there. If the other's id stands, ${moveCall(mine.path, there.path, "", there.type)}.`);
+        list("moved-there-changed-here", there.path, `Both branches have this element, by its stored id: the other at ${there.path}, this one at ${mine.path}. It stays there. If the other's id stands, ${moveCall(mine.path, there.path, "", there)}.`);
       }
       continue;
     }
@@ -619,7 +620,7 @@ export function computeModelMerge(base: ModelSide, theirs: ModelSide, ours: Mode
       list(
         "moved-there-changed-here",
         there.path,
-        `The other branch moved ${was.path} to ${there.path}; this one has it at ${mine.path}, and ${why}. It stays there, and the other branch's new links to it are staged at ${mine.path}. If the move stands, once this merge has landed, ${moveCall(mine.path, there.path, "", there.type)}. takeTheirs doesn't do it.`
+        `The other branch moved ${was.path} to ${there.path}; this one has it at ${mine.path}, and ${why}. It stays there, and the other branch's new links to it are staged at ${mine.path}. If the move stands, once this merge has landed, ${moveCall(mine.path, there.path, "", there)}.${isRetyped(el) ? " It is another type there, so nothing else the other branch changed on it is staged before that: run changeset_merge again then." : ""} takeTheirs doesn't do it.`
       );
     }
   }
