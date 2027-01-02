@@ -8,7 +8,7 @@ import { spawnSync } from "node:child_process";
 import { mkdir, mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { StagedChange } from "../../../src/core/changeset.js";
+import { renumberDuplicateSequences, type StagedChange } from "../../../src/core/changeset.js";
 import { lineMergeFaults, type Outcome } from "../../../src/core/line-merged-plans.js";
 import { stringifyEntries } from "../../../src/core/staged-changeset-storage.js";
 
@@ -56,7 +56,7 @@ async function mergeByLine(ours: StagedChange, theirs: StagedChange, ...flags: s
   }
   git(root, "checkout", "-q", "ours");
   git(root, "merge", "-q", "--no-edit", ...flags, "theirs");
-  return [ours, theirs];
+  return renumberDuplicateSequences([ours, theirs]);
 }
 
 beforeEach(async () => {
@@ -103,6 +103,34 @@ describe("what merges by line did to a plan", () => {
     const ours = change("delete", "third", 0);
     await mergeByLine(ours, change("update", "third", 0), "-s", "ours");
     expect(await faults([ours])).toEqual([]);
+  });
+});
+
+describe("what settles a clash", () => {
+  /** A tombstone: `row` was taken out, or folded into a later change, at revision 9. */
+  const gone = (row: StagedChange, rewritten?: true) => ({ sequence: row.sequenceNumber, removedAt: 9, change: row, ...(rewritten ? { rewritten } : {}) });
+  const after = (changes: StagedChange[], unstaged: ReturnType<typeof gone>[]) => lineMergeFaults(root, { id: ID, changes, unstaged }, outcomeOf);
+  let ours: StagedChange;
+  let theirs: StagedChange;
+  beforeEach(async () => {
+    [ours, theirs] = await mergeByLine(change("update", "third", 0, "ours"), change("update", "third", 0, "theirs"));
+  });
+
+  it("is one branch's change unstaged", async () => {
+    expect(await after([ours], [gone(theirs)])).toEqual([]);
+  });
+
+  it("is both unstaged and the element changed again", async () => {
+    expect(await after([change("update", "third", 10, "again")], [gone(ours), gone(theirs)])).toEqual([]);
+  });
+
+  it("is not an edit of something else", async () => {
+    expect(await after([ours, theirs, change("update", "other", 10)], [])).toHaveLength(1);
+  });
+
+  it("is not a later edit that both are folded into", async () => {
+    const folded = { ...change("update", "third", ours.sequenceNumber, "later"), timestamp: theirs.timestamp };
+    expect(await after([folded], [gone(ours, true), gone(theirs)])).toHaveLength(1);
   });
 });
 

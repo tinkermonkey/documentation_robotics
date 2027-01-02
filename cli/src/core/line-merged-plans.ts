@@ -10,14 +10,14 @@
  * Git is read only for merge commits that touched this plan's file with a version of their own on each side, and a merge under way. Where
  * git can't answer (no git, a shallow clone, a commit that is gone), nothing is refused for it.
  *
- * Only while it is so: once something at the ids a message names has been unstaged since, the two are taken as settled. Not seen is a merge that left no
+ * Only while it is so: once what one of the two branches did at the ids a message names is unstaged, it is taken as settled. Not seen is a merge that left no
  * merge commit (a squash, a rebase), and one in history the clone doesn't have.
  */
 
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { mergeChanges, readChanges, readLines, readUnstaged, rowKey, sameRows } from "./changeset-file-merge.js";
-import { type Change, type Changeset, dropUnstagedChanges, isLinkChange, renumberDuplicateSequences, type StagedChange, type UnstagedChange } from "./changeset.js";
+import { type Change, type Changeset, dropUnstagedChanges, isLinkChange, renumberDuplicateSequences, type StagedChange } from "./changeset.js";
 import { stable } from "./field-values.js";
 import { gitBytes, readBlobsAtCommit } from "./git-batch.js";
 import { getErrorMessage } from "../utils/errors.js";
@@ -47,7 +47,15 @@ const asked = (root: string, args: string[]): string | undefined => gitBytes(roo
 function mergesOf(top: string, file: string): Merge[] {
   const merges = (asked(top, ["log", "--merges", "--full-history", "--format=%H %P", "HEAD", "--", file]) ?? "").split("\n").filter(Boolean).map((line) => line.split(" "));
   const underWay = asked(top, ["rev-parse", "--verify", "--quiet", "MERGE_HEAD"]);
-  return [...(underWay ? [{ parents: ["HEAD", underWay] }] : []), ...merges.filter((ids) => ids.length === 3).map(([commit, ...parents]) => ({ commit, parents }))];
+  const both = [...(underWay ? [{ parents: ["HEAD", underWay] }] : []), ...merges.filter((ids) => ids.length === 3).map(([commit, ...parents]) => ({ commit, parents }))];
+  if (both.length === 0) return [];
+  // One call for them all: a plan made on one branch is merged many times over, and only one side has it.
+  const held = gitBytes(top, ["cat-file", "--batch-check=%(objectname) %(objecttype)"], both.flatMap(({ parents }) => parents.map((parent) => `${parent}:${file}\n`)).join(""));
+  const versions = (held?.toString("utf-8") ?? "").split("\n");
+  return both.filter((_, index) => {
+    const [ours, theirs] = versions.slice(index * 2, index * 2 + 2);
+    return !!ours?.endsWith(" blob") && !!theirs?.endsWith(" blob") && ours !== theirs;
+  });
 }
 
 /** One of a changeset's files at a commit: empty where the commit has none. Throws where git can't say, so that it isn't read as empty. */
@@ -65,9 +73,6 @@ function startOf(top: string, parents: string[], file: string): string {
   return [...texts][0];
 }
 
-/** What tells one unstaging from another. */
-const tombstoneKey = ({ sequence, removedAt, change }: UnstagedChange) => `${sequence}\u0000${removedAt}\u0000${rowKey(change)}`;
-
 /** The rows a version has that the one before it hasn't. */
 const addedIn = (rows: StagedChange[], before: StagedChange[]) => {
   const had = new Set(before.map(rowKey));
@@ -80,10 +85,33 @@ function isAbout(change: Change, { ids, links }: Fault): boolean {
   return !!row && links.some((link) => Object.entries(link).every(([key, value]) => row[key as "source"] === value));
 }
 
-/** The ids at the ends of a link's change. */
-function endsOf(change: Change): string[] {
+/** Whether a change is at an id a fault names, a link's change at either end included. */
+function touches(change: Change, fault: Fault): boolean {
   const row = isLinkChange(change) ? rowOf(change) : undefined;
-  return row ? [row.source, row.target] : [];
+  return isAbout(change, fault) || (!!row && (fault.ids.includes(row.source) || fault.ids.includes(row.target)));
+}
+
+/**
+ * Whether what one branch did where a fault is still stands: one of its changes there is staged, or none was after the merge. A
+ * change keeps its number when a later one is folded into it, and the others folded with it are tombstones of that
+ * revision. Unstaged and staged again, it has a new number.
+ */
+function stillStands(side: StagedChange[], other: StagedChange[], lines: StagedChange[], { changes, unstaged = [] }: Pick<Changeset, "changes" | "unstaged">, fault: Fault): boolean {
+  const others = other.filter((row) => touches(row, fault));
+  // What only follows from a move is worked out again by every write: that it is gone says nothing.
+  const its = side.filter((row) => !row.implied && touches(row, fault));
+  // The other branch only moved the element at a link's other end: what clashes with that is what this one did to the link.
+  const followed = others.every(({ implied }) => implied) ? its.filter(({ elementId }) => others.some((row) => row.elementId === elementId)) : [];
+  const keys = new Set((followed.length > 0 ? followed : its).map(rowKey));
+  const numbers = new Set(lines.filter((row) => keys.has(rowKey(row))).map(({ sequenceNumber }) => sequenceNumber));
+  // Nothing there, or the merge itself lost it: a load drops a change whose number the other branch took back.
+  if (numbers.size === 0) return true;
+  const folds = new Map(unstaged.filter(({ rewritten }) => rewritten).map(({ removedAt, sequence }) => [removedAt, sequence]));
+  for (const { sequence, removedAt } of unstaged) {
+    const into = folds.get(removedAt);
+    if (numbers.has(sequence) && into !== undefined) numbers.add(into);
+  }
+  return changes.some((change) => numbers.has((change as StagedChange).sequenceNumber));
 }
 
 /** Where two outcomes differ. */
@@ -148,10 +176,8 @@ export async function lineMergeFaults(projectRoot: string, plan: Pick<Changeset,
       const result = readLines(read(commit, file), file);
       // As a load reads them: a row an older version of dr rewrote is a line of its own, beside the one it was.
       const lines = renumberDuplicateSequences(dropUnstagedChanges(result, readUnstaged(read(commit, unstagedFile), file)));
-      const before = new Set(parents.flatMap((parent) => readUnstaged(read(parent, unstagedFile), file)).map(tombstoneKey));
-      const since = (plan.unstaged ?? []).filter((entry) => !entry.rewritten && !before.has(tombstoneKey(entry))).map(({ change }) => change);
       const own = [addedIn(versions.ours, versions.base), addedIn(versions.theirs, versions.base)];
-      const isOpen = (fault: Fault) => changes.some((change) => isAbout(change, fault)) && !since.some((change) => isAbout(change, fault) || endsOf(change).some((id) => fault.ids.includes(id)));
+      const isOpen = (fault: Fault) => changes.some((change) => isAbout(change, fault)) && own.every((side, index) => stillStands(side, own[1 - index], lines, plan, fault));
       // A line merge keeps every line of both, numbers and all. What the driver stopped on and a person settled has other numbers.
       const there = new Set(result.map((row) => `${row.sequenceNumber}\u0000${rowKey(row)}`));
       if (!own.flat().every((row) => there.has(`${row.sequenceNumber}\u0000${rowKey(row)}`))) continue;
