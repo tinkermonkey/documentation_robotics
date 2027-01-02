@@ -240,6 +240,21 @@ testing.testcoveragetarget.planned-elements-in-files-extraction-does-not-read:
     created_at: 2026-12-29T17:23:45.904Z
     updated_at: 2026-12-29T17:23:45.904Z
     version: 1
+testing.testcoveragetarget.previewing-landing-and-unstaging-say-and-do-the-same:
+  id: 4ca4db65-d37f-42cf-a66c-e74254b23d91
+  path: testing.testcoveragetarget.previewing-landing-and-unstaging-say-and-do-the-same
+  spec_node_id: testing.testcoveragetarget
+  type: testcoveragetarget
+  layer_id: testing
+  name: Previewing, landing and unstaging say and do the same
+  description: "Covers that a preview of several changesets answers what landing them then does, that a landing is never of a changeset nobody named (#2528, #2686), and that dr changeset unstage takes what changeset_unstage takes (#2899)."
+  attributes:
+    targetType: application-component
+    priority: high
+  metadata:
+    created_at: 2027-01-02T14:29:34.798Z
+    updated_at: 2027-01-02T14:29:34.798Z
+    version: 1
 testing.testcoveragetarget.project-naming:
   id: a0095df5-935f-4c01-ad9b-58a94026a08f
   path: testing.testcoveragetarget.project-naming

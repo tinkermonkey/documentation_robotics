@@ -1,0 +1,14 @@
+id: changeset-1798905587597-jsgfz04tv
+name: extract-b7b6c03..bd22d18
+description: As-built record of the merged build of previewing several plans and the shared unstage (verifies 2528-commit-preview-and-unstage).
+created: 2027-01-02T15:59:47.702Z
+modified: 2027-01-02T16:02:30.426Z
+status: recorded
+baseSnapshot: v2:sha256:204463da92b2f9d7ecd98550045e0678d960af90f59b97096eecc17b90791188
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798896841099-k0ks3cz17
+scope:
+  since: origin/main
+  codeCommit: bd22d18a72e9d0ce69ce7c8d547bb323151108ac

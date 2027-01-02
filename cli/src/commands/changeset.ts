@@ -7,11 +7,12 @@ import { Model } from "../core/model.js";
 import { StagingAreaManager } from "../core/staging-area.js";
 import { conflictMessage, conflictsOfOverlaps, isUnclear, keptHint, mergedFields, mergeSummary, ON_CONFLICT, type OnConflict } from "../core/landing-merge.js";
 import { landsEmpty } from "../core/reconciliation.js";
+import { notStagedMessage, unstageChanges, type UnstageCalls, type UnstageSpec } from "../core/changeset-unstage.js";
 import { landingLeftBehind } from "../core/landing-left-behind.js";
 import { landingTestsWithoutSketch } from "../core/landing-tests-without-sketch.js";
 import { landingVerifyWarnings } from "../core/verify-note.js";
 import { overlapKinds, type OverlapKind } from "../core/changeset-base-index.js";
-import { type Changeset, isLinkChange } from "../core/changeset.js";
+import { type Changeset } from "../core/changeset.js";
 import { VerificationRecordLandingError, allowedActions, type RecordLandingError } from "../core/changeset-purpose.js";
 import { changeLine, countStagedChanges, summarizeChangeset } from "../core/changeset-summary.js";
 import { changesetShowView } from "../core/changeset-show-view.js";
@@ -1295,14 +1296,43 @@ export async function changesetStagedCommand(
   }
 }
 
-/** Whether every staged change of this key is a link's that follows from a staged delete or rename: unstaged alone, it is staged again. */
-function followsAnother(changeset: Changeset, key: string): boolean {
-  const own = changeset.changes.filter((change) => change.elementId === key);
-  return own.length > 0 && own.every((change) => isLinkChange(change) && change.implied);
+/** How an unstage's notes name the commands that finish it. */
+const COMMAND_CALLS: UnstageCalls = {
+  elements: (_changeset, ids) => `run: dr changeset unstage ${ids.join(" ")}`,
+  element: "dr changeset unstage <element-id>",
+  links: "unstage each by its key (dr changeset unstage <source::predicate::target>)",
+  removeLinks: "run dr relationship delete <source> <target> --predicate <predicate> for those that should stay removed",
+};
+
+/** `source::predicate::target` is a link's key, as `dr changeset show` lists it; anything else names an element. */
+function unstageSpecOf(key: string): UnstageSpec {
+  const [source, predicate, target, ...rest] = key.split("::");
+  return source && predicate && target && rest.length === 0 ? { source, predicate, target } : { elementId: key };
 }
 
-const followsNote = (key: string): string =>
-  `'${key}' follows from a staged delete or rename of one of its elements, so it was kept: unstage that element's change to take it back`;
+/**
+ * Takes these keys out of a changeset, as changeset_unstage takes them (#2899), and says what it did of each that
+ * has something to say. Returns how many changes went.
+ */
+async function unstageKeys(
+  model: Model,
+  manager: StagingAreaManager,
+  changeset: Changeset,
+  keys: string[]
+): Promise<{ removed: number; remaining: number; took: string[] }> {
+  const specs = keys.map(unstageSpecOf);
+  const outcome = await unstageChanges(manager, model, changeset, specs, COMMAND_CALLS);
+  outcome.items.forEach((item, index) => {
+    if ("error" in item) throw item.error;
+    if (item.takes.length === 0) handleWarning(notStagedMessage(specs[index], changeset.name));
+    for (const note of item.notes) handleWarning(note);
+  });
+  const took = keys.filter((_key, index) => {
+    const item = outcome.items[index];
+    return !("error" in item) && item.takes.length > 0;
+  });
+  return { removed: outcome.removed.length, remaining: outcome.remaining, took };
+}
 
 /**
  * Remove specific element from staging area
@@ -1399,7 +1429,9 @@ export async function changesetExplicitStageCommand(elementId: string, options: 
   }
 }
 
-export async function changesetUnstageCommand(elementId: string, options: { model?: string } = {}): Promise<void> {
+export async function changesetUnstageCommand(elementIds: string | string[], options: { model?: string } = {}): Promise<void> {
+  const keys = [elementIds].flat();
+  const elementId = keys.join(" ");
   const span = isTelemetryEnabled
     ? startSpan("changeset.unstage", {
         "unstage.elementId": elementId,
@@ -1407,7 +1439,7 @@ export async function changesetUnstageCommand(elementId: string, options: { mode
     : null;
 
   try {
-    const model = await Model.load(options.model, { lazyLoad: true });
+    const model = await Model.load(options.model, { lazyLoad: false });
     const manager = new StagingAreaManager(model.rootPath, model);
     const activeChangesetId = await manager.getActiveId();
 
@@ -1435,41 +1467,22 @@ export async function changesetUnstageCommand(elementId: string, options: { mode
       process.exit(1);
     }
 
-    if (followsAnother(changeset, elementId)) {
-      handleWarning(followsNote(elementId));
-      endSpan(span);
-      return;
-    }
-
-    // Check if element exists in changes
-    const initialCount = changeset.changes.length;
-
-    // Use the manager's unstage method
-    await manager.unstage(activeChangesetId, elementId);
-
-    // Reload to get updated count
-    const updated = await manager.load(activeChangesetId);
-
-    if (updated && updated.changes.length === initialCount) {
-      handleWarning(`Element '${elementId}' not found in staged changes`);
-      if (isTelemetryEnabled && span) {
-        (span as any).setAttribute("unstage.found", false);
-        (span as any).setStatus({ code: 0 });
-      }
-      endSpan(span);
-      return;
-    }
+    const { removed, remaining, took } = await unstageKeys(model, manager, changeset, keys);
 
     if (isTelemetryEnabled && span) {
-      (span as any).setAttribute("unstage.found", true);
-      (span as any).setAttribute("unstage.remainingChanges", countedChanges(updated?.changes ?? []).total);
+      (span as any).setAttribute("unstage.found", removed > 0);
+      (span as any).setAttribute("unstage.remainingChanges", remaining);
     }
 
-    handleSuccess(`Unstaged element: ${elementId}`, {
-      changesetId: activeChangesetId,
-      elementId,
-      remainingChanges: countedChanges(updated?.changes ?? []).total,
-    }, { verbose: true });
+    if (removed > 0) {
+      // Only what had something staged: a key that had none is warned of above.
+      handleSuccess(`Unstaged: ${took.join(" ")}`, {
+        changesetId: activeChangesetId,
+        elementId: took.join(" "),
+        removedChanges: removed,
+        remainingChanges: remaining,
+      }, { verbose: true });
+    }
 
     if (isTelemetryEnabled && span) {
       (span as any).setStatus({ code: 0 });
@@ -1506,7 +1519,8 @@ export async function changesetDiscardCommand(elementId?: string, options: { mod
     : null;
 
   try {
-    const model = await Model.load(options.model, { lazyLoad: true });
+    // An unstage of one element reads the whole model, as changeset_unstage does.
+    const model = await Model.load(options.model, { lazyLoad: !elementId });
     const manager = new StagingAreaManager(model.rootPath, model);
     const activeChangesetId = await manager.getActiveId();
 
@@ -1543,37 +1557,18 @@ export async function changesetDiscardCommand(elementId?: string, options: { mod
     }
 
     if (elementId) {
-      // Discard single element
-      if (followsAnother(changeset, elementId)) {
-        handleWarning(followsNote(elementId));
-        endSpan(span);
-        return;
-      }
-      const initialCount = changeset.changes.length;
-
-      // Use the manager's unstage method for single element
-      await manager.unstage(activeChangesetId, elementId);
-
-      // Reload to verify
-      const updated = await manager.load(activeChangesetId);
-
-      if (updated && updated.changes.length === initialCount) {
-        handleWarning(`Element '${elementId}' not found in staged changes`);
-        if (isTelemetryEnabled && span) {
-          (span as any).setAttribute("discard.found", false);
-          (span as any).setStatus({ code: 0 });
-        }
-        endSpan(span);
-        return;
-      }
+      // Discard single element: an unstage of it
+      const { removed } = await unstageKeys(model, manager, changeset, [elementId]);
 
       if (isTelemetryEnabled && span) {
-        (span as any).setAttribute("discard.found", true);
+        (span as any).setAttribute("discard.found", removed > 0);
       }
 
-      handleSuccess(`Discarded changes for element: ${elementId}`, {
-        elementId,
-      }, { verbose: true });
+      if (removed > 0) {
+        handleSuccess(`Discarded changes for element: ${elementId}`, {
+          elementId,
+        }, { verbose: true });
+      }
     } else {
       // Discard all changes with confirmation
       const isInteractive = process.stdin.isTTY && process.stdout.isTTY;
@@ -2594,17 +2589,19 @@ Examples:
     });
 
   changesetGroup
-    .command("unstage <element-id>")
-    .description("Remove specific element from staging area")
+    .command("unstage <element-id...>")
+    .description("Remove staged changes to elements or links from the active changeset, as changeset_unstage does")
     .option("--model <path>", "Path to model root (contains model/manifest.yaml)")
     .addHelpText(
       "after",
       `
 Examples:
-  $ dr changeset unstage api-endpoint-create-customer`
+  $ dr changeset unstage api.endpoint.create-customer
+  $ dr changeset unstage product.feature.export::serves::product.persona.buyer
+  $ dr changeset unstage product.feature.old-name product.feature.new-name   # both halves of a rename, in one write`
     )
-    .action(async (elementId, options) => {
-      await changesetUnstageCommand(elementId, options);
+    .action(async (elementIds, options) => {
+      await changesetUnstageCommand(elementIds, options);
     });
 
   changesetGroup

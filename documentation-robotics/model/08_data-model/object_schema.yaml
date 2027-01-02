@@ -14273,7 +14273,7 @@ data-model.objectschema.left-behind:
   type: objectschema
   layer_id: data-model
   name: Left Behind
-  description: "What one landing leaves to rename or link, as read before it: the changeset, the misnamed elements with the id each name gives, and the loose sketches."
+  description: "What one landing leaves to rename or link, as read before it: the changeset, the misnamed elements with the id each name gives, the loose sketches, and whether the landing is only previewed (preview), which is worded as not yet run."
   attributes:
     type: object
   source_reference:
@@ -14283,8 +14283,8 @@ data-model.objectschema.left-behind:
         symbol: LeftBehind
   metadata:
     created_at: 2026-12-28T23:47:15.576Z
-    updated_at: 2026-12-28T23:47:15.576Z
-    version: 1
+    updated_at: 2027-01-02T16:02:17.146Z
+    version: 2
 data-model.objectschema.left-out-by-layers:
   id: 431f57f3-7334-4cf7-8ce9-8b2ca2a67278
   path: data-model.objectschema.left-out-by-layers
@@ -27751,12 +27751,12 @@ data-model.objectschema.unstage-spec:
   source_reference:
     provenance: extracted
     locations:
-      - file: cli/src/mcp/tools/changeset-editing.ts
+      - file: cli/src/core/changeset-unstage.ts
         symbol: UnstageSpec
   metadata:
     created_at: 2026-11-20T15:05:14.135Z
-    updated_at: 2026-11-20T15:05:14.135Z
-    version: 1
+    updated_at: 2027-01-02T16:02:17.137Z
+    version: 2
 data-model.objectschema.unstaged-change:
   id: 417a081b-d08b-458e-a75e-9adfc1756594
   path: data-model.objectschema.unstaged-change

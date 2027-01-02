@@ -56,12 +56,12 @@ import {
   type ChangesetDrift,
   type OverlapKind,
 } from "../../core/changeset-base-index.js";
-import { purposeOf, RECONCILING_PURPOSES } from "../../core/changeset-purpose.js";
+import { purposeOf, RECONCILING_PURPOSES, VerificationRecordLandingError } from "../../core/changeset-purpose.js";
 import { builtFromBase, extractionRecordBehind } from "../../core/changeset-verify.js";
 import { readExtractionSummary } from "../../core/extraction-summary.js";
 import { landingVerifyWarnings, verifiedWith } from "../../core/verify-note.js";
 import { recordBehindText } from "../../core/extraction-staleness.js";
-import { StagingAreaManager, type DriftReport } from "../../core/staging-area.js";
+import { StagingAreaManager, type CommitResult, type DriftReport } from "../../core/staging-area.js";
 import { checkUncommitted, emptyLandingHold, extractionOrigin, landsEmpty, reconciliationStamp } from "../../core/reconciliation.js";
 import { createCommitProgressReporter } from "../../core/commit-progress.js";
 import { isChangesetOnly, CHANGESET_ONLY_ENV } from "../../core/changeset-only-guard.js";
@@ -86,6 +86,7 @@ import { assertDependenciesInOrder, overlapsForLanding } from "./changeset-landi
 import { alreadyLandedResult, changesMissingFromBase, filesToCommit, notInBaseResult, previewFilesToCommit } from "./changeset-landed.js";
 import { isExtractionChangeset } from "./codebase-extract.js";
 import { choosesPart, landPart, partFields, previewPart, type PartArgs } from "./changeset-commit-part.js";
+import { previewSeveral } from "./changeset-preview-several.js";
 import { mergeConflictRefusal } from "../../core/model-merge-conflicts.js";
 import { baseConflictsWarning, planConflictsWithBase } from "../../core/branch-model-changes.js";
 import { removeLandingsOf } from "../../core/landings.js";
@@ -254,14 +255,16 @@ async function madeByExtraction(rootPath: string, changeset: Changeset): Promise
 export async function asBuiltFirstWarning(
   manager: StagingAreaManager,
   rootPath: string,
-  changeset: Changeset
+  changeset: Changeset,
+  /** Plans the same call lands before this one: not staged by the time it lands. */
+  landedEarlier: ReadonlySet<string> = new Set()
 ): Promise<string | undefined> {
   if (!(await madeByExtraction(rootPath, changeset))) return undefined;
   // A reconcile or a bootstrap has no plan to land first (#2452): the model catches up with the code, whatever else is staged.
   if (RECONCILING_PURPOSES.includes((await purposeOf(rootPath, changeset)).purpose)) return undefined;
   const plans: Changeset[] = [];
   for (const other of await manager.list()) {
-    if (other.id === changeset.id || other.status !== "staged" || other.changes.length === 0) continue;
+    if (other.id === changeset.id || landedEarlier.has(other.id!) || other.status !== "staged" || other.changes.length === 0) continue;
     if (await madeByExtraction(rootPath, other)) continue;
     // Only a plan: a record (a verification or an upgrade record) is never landed, so it is not a plan to land first.
     if ((await purposeOf(rootPath, other)).purpose === "plan") plans.push(other);
@@ -350,7 +353,7 @@ export function refusal(message: string, suggestions: string[]): CLIError {
  * Wraps a StagingAreaManager error (plain Error) so the agent sees what blocked the commit. `name` is the
  * changeset the caller asked for: of a part, the plan's, since the part's changeset goes with the refusal.
  */
-function commitError(error: unknown, name: string, part = false): CLIError {
+export function commitError(error: unknown, name: string, part = false): CLIError {
   if (error instanceof CLIError) return error;
   if (error instanceof LandingConflictError) {
     return new CLIError(`Changeset '${name}' was not committed. ${error.message}`, ErrorCategory.USER, error.conflicts.every(isUnclear) ? [] : [
@@ -390,13 +393,13 @@ async function landingLink(args: { changeset: string; rootPath?: string }): Prom
 }
 
 /** What a call that lands several changesets checks once they are all in. */
-interface AfterCall {
+export interface AfterCall {
   leftBehind: LeftBehind[];
   testRanges: Array<{ id: string; range: LandingTestRange }>;
 }
 
 /** A staged changeset with something to land, and whether its base drifted. */
-interface LandingTarget {
+export interface LandingTarget {
   rootPath: string;
   model: Model;
   manager: StagingAreaManager;
@@ -458,17 +461,31 @@ async function emptyReconcileLine(target: LandingTarget): Promise<string | undef
  * staged (the plan should land instead), evidence that something is still writing into it, and what
  * the landing leaves for them to link or rename ({@link landingLeftBehind}).
  */
-async function landingWarnings(target: LandingTarget, options: { preview?: boolean; planOfPart?: Changeset; afterCall?: AfterCall } = {}): Promise<string[]> {
+export async function landingWarnings(
+  target: LandingTarget,
+  options: {
+    preview?: boolean;
+    planOfPart?: Changeset;
+    afterCall?: AfterCall;
+    /**
+     * The model the changeset lands on, and the changeset as it stands there, where that isn't the project's own: a
+     * preview of several lands on a copy. What git says is still read of the project (`target`).
+     */
+    on?: { model: Model; changeset: Changeset };
+    landedEarlier?: ReadonlySet<string>;
+  } = {}
+): Promise<string[]> {
+  const on = options.on ?? target;
   const uncommitted = await uncommittedCodeWarning(target);
-  const asBuiltFirst = await asBuiltFirstWarning(target.manager, target.rootPath, target.changeset);
+  const asBuiltFirst = await asBuiltFirstWarning(target.manager, target.rootPath, target.changeset, options.landedEarlier);
   const stillWriting = await target.manager.writeActivityWarning(target.changeset);
   const recordsBehind = await verificationRecordBehindWarnings(target);
   // With keep-base, what lands leaves out the fields the base already changed, so those can't conflict.
-  const lands = target.onConflict === "keep-base" ? await readChangesKeepingBase(target.model, target.changeset) : target.changeset;
+  const lands = target.onConflict === "keep-base" ? await readChangesKeepingBase(on.model, on.changeset) : target.changeset;
   const conflicts = planConflictsWithBase(target.rootPath, lands);
   const unverified = await landingVerifyWarnings({ ...target, codebaseRoot: target.model.codebaseRoot ?? target.rootPath });
   // Several landings in one call: found here, said once they are all in (changesetCommitHandler).
-  const args = { model: target.model, changeset: target.changeset, preview: options.preview, planOfPart: options.planOfPart };
+  const args = { model: on.model, changeset: on.changeset, preview: options.preview, planOfPart: options.planOfPart };
   const leftBehind = options.afterCall
     ? await findLeftBehind(args).then(
         (found) => (options.afterCall!.leftBehind.push(found), []),
@@ -709,6 +726,75 @@ function requestedNames(args: { changeset?: string; changesets?: string[] }): st
 /** What landing one changeset gives, in the shape changeset_commit returns for a single changeset. */
 export type LandedChangeset = Record<string, unknown> & { status: string; name: string; filesToCommit?: string[]; warnings?: string[] };
 
+/**
+ * What a landing wrote and what it met, from its result: what changeset_commit answers, and what the preview of
+ * several foretells of each by landing it on a copy (`preview`, whose words say "would").
+ */
+export function landedFields(result: CommitResult, current: Changeset, options: { preview?: boolean } = {}) {
+  const { byOperation, total, stagedEntries, layers } = summarizeChangeset(current);
+  const would = options.preview;
+  // What the base overlapped when this landed, read by the commit before it applied the changes.
+  // Every overlap is named once it has landed, as no other call can list them then.
+  const landedOver = result.driftDetail ? overlapKinds(result.driftDetail) : [];
+  // The updates that met an element the base had edited (#2072): which fields landed, which stayed the base's.
+  const merged = (result.merged ?? []).map(mergedFields);
+  const kept = keptHint(result.merged ?? [], would ? "before" : "after");
+  const keptOverPlan = merged.some((one) => one.kept?.some((entry) => entry.bothChanged));
+  const overlapTotal = landedOver.reduce((n, kind) => n + kind.items.length, 0);
+  return {
+    counts: {
+      changes: total,
+      // An older version stacked updates of one element: `committed` counts each entry it applied.
+      ...(stagedEntries > total ? { stagedEntries } : {}),
+      byOperation,
+      layers,
+      committed: result.committed,
+      skipped: result.skipped ?? 0,
+      // Every one: a landed changeset's skips can't be read again anywhere else.
+      ...(result.skippedDetails?.length ? { skippedDetails: result.skippedDetails } : {}),
+      failed: result.failed,
+      preExistingErrors: result.validation.preExistingErrors ?? 0,
+    },
+    overlapped: {
+      ...(result.driftWarning
+        ? {
+            drift: {
+              landedOver:
+                overlapTotal > 0
+                  ? `The base ${would ? "overlaps" : "overlapped"} ${overlapTotal} staged change(s); the changeset ${would ? "would land, and do" : "landed, and did"} this about each kind.`
+                  : `The base had changed under this changeset and what it overlapped could not be listed; the changeset ${would ? "would land" : "landed"} all the same.`,
+              total: overlapTotal,
+              ...(result.driftDetail?.notChecked ? { notChecked: result.driftDetail.notChecked.sentence } : {}),
+              ...(overlapTotal > 0
+                ? {
+                    kinds: landedOver.map((kind) => ({
+                      reason: kind.reason,
+                      of: kind.of,
+                      count: kind.items.length,
+                      consequence: kind.consequence,
+                      // A preview names the first of a kind, as the preview of one does.
+                      items: would ? kind.items.slice(0, OVERLAPS_NAMED_PER_KIND) : kind.items,
+                    })),
+                  }
+                : {}),
+            },
+          }
+        : {}),
+      ...(merged.length > 0
+        ? {
+            merged: {
+              note:
+                `The base edited these elements after the plan was staged: only the fields the plan changed ${would ? "would land" : "landed"}, and the base's other fields ${would ? "would stay" : "stayed"}.` +
+                (keptOverPlan ? ` So ${would ? "would" : "did"} each field both changed, as onConflict: "keep-base" asks: kept marks them bothChanged.` : "") +
+                (kept ? ` ${kept}` : ""),
+              elements: merged,
+            },
+          }
+        : {}),
+    },
+  };
+}
+
 /** Lands one changeset: its answer when there is nothing to land, else the landing's result. Throws a refusal. */
 export async function landOne(
   name: string,
@@ -787,15 +873,12 @@ export async function landOne(
   if ("already" in locked) return locked.already as unknown as LandedChangeset;
   const { result, model, current, reloadError, replacedLandings, replaceError, keptLandings } = locked;
   if (keptLandings.length > 0) {
-    warnings.push(
-      `Another changeset is also named '${current.name}', so no landing record was removed: a record holds a name and no id. ` +
-        `If one of these is an earlier landing of this changeset, remove it by hand: ${keptLandings.join(", ")}.`
-    );
+    warnings.push(keptLandingsWarning(current.name, keptLandings));
   }
   if (replaceError) {
     warnings.push(`The changeset landed, but its earlier landing records could not be removed (${replaceError}): remove them from documentation-robotics/model/landings/ by hand.`);
   }
-  const { byOperation, total, stagedEntries, layers } = summarizeChangeset(current);
+  const fields = landedFields(result, current);
   const verified = await verifiedWith(rootPath, changeset.id!);
   if (reloadError) {
     warnings.push(`The changeset landed, but the server's cached model could not be reloaded (${reloadError}); model_reload re-reads it.`);
@@ -810,60 +893,16 @@ export async function landOne(
   if (forceIgnored) {
     warnings.push("force is deprecated and was ignored: drift does not refuse a landing, so there is nothing to force.");
   }
-  // What the base overlapped when this landed, read by the commit before it applied the changes.
-  // Every overlap is named: once it has landed, no other call can list them.
-  const landedOver = result.driftDetail ? overlapKinds(result.driftDetail) : [];
-  // The updates that met an element the base had edited (#2072): which fields landed, which stayed the base's.
-  const merged = (result.merged ?? []).map(mergedFields);
-  const kept = keptHint(result.merged ?? [], "after");
-  const keptOverPlan = merged.some((one) => one.kept?.some((entry) => entry.bothChanged));
-  const overlapTotal = landedOver.reduce((n, kind) => n + kind.items.length, 0);
-
   return {
     id: changeset.id,
     name: changeset.name,
     status: "committed",
     intent: changeset.description?.trim() || undefined,
     ...(verified ? { verifiedWith: verified } : {}),
-    changes: total,
-    // An older version stacked updates of one element: `committed` counts each entry it applied.
-    ...(stagedEntries > total ? { stagedEntries } : {}),
-    byOperation,
-    layers,
-    committed: result.committed,
-    skipped: result.skipped ?? 0,
-    // Every one: a landed changeset's skips can't be read again anywhere else.
-    ...(result.skippedDetails?.length ? { skippedDetails: result.skippedDetails } : {}),
-    failed: result.failed,
-    preExistingErrors: result.validation.preExistingErrors ?? 0,
+    ...fields.counts,
     deactivated: result.deactivated,
     ...(result.annotationsLanded ? { annotationsLanded: result.annotationsLanded } : {}),
-    ...(result.driftWarning
-      ? {
-          drift: {
-            landedOver:
-              overlapTotal > 0
-                ? `The base overlapped ${overlapTotal} staged change(s); the changeset landed, and did this about each kind.`
-                : "The base had changed under this changeset and what it overlapped could not be listed; the changeset landed all the same.",
-            total: overlapTotal,
-            ...(result.driftDetail?.notChecked ? { notChecked: result.driftDetail.notChecked.sentence } : {}),
-            ...(overlapTotal > 0
-              ? { kinds: landedOver.map((kind) => ({ reason: kind.reason, of: kind.of, count: kind.items.length, consequence: kind.consequence, items: kind.items })) }
-              : {}),
-          },
-        }
-      : {}),
-    ...(merged.length > 0
-      ? {
-          merged: {
-            note:
-              "The base edited these elements after the plan was staged: only the fields the plan changed landed, and the base's other fields stayed." +
-              (keptOverPlan ? ' So did each field both changed, as onConflict: "keep-base" asks: kept marks them bothChanged.' : "") +
-              (kept ? ` ${kept}` : ""),
-            elements: merged,
-          },
-        }
-      : {}),
+    ...fields.overlapped,
     ...(warnings.length > 0 ? { warnings } : {}),
     ...(result.annotationsWarning ? { annotationsWarning: result.annotationsWarning } : {}),
     // The landing's own writes (the record, the annotations, the as-built records it marked recorded) are
@@ -923,17 +962,127 @@ export async function landOne(
   };
 }
 
-/** One line of the summary of a call that landed several changesets. */
-function landedLine(landed: LandedChangeset): string {
-  if (landed.status === "committed") {
+/** Said when a landing removes no earlier record of its name, because two changesets have it. */
+export function keptLandingsWarning(name: string, kept: string[]): string {
+  return (
+    `Another changeset is also named '${name}', so no landing record was removed: a record holds a name and no id. ` +
+    `If one of these is an earlier landing of this changeset, remove it by hand: ${kept.join(", ")}.`
+  );
+}
+
+/** One line of the summary of a call that landed several changesets, or of the preview of one. */
+export function landedLine(landed: LandedChangeset): string {
+  if (landed.status === "committed" || landed.status === "ready-to-commit") {
+    const preview = landed.status === "ready-to-commit";
     const counts = Object.entries((landed.byOperation as Record<string, number>) ?? {})
       .map(([type, n]) => `${n} ${OPERATION_LABELS[type] ?? type}`)
       .join(", ");
     const drift = landed.drift as { total?: number } | undefined;
-    const overlaps = drift?.total ? `; the base overlapped ${drift.total} staged change(s)` : "";
-    return `${landed.name}: landed, ${landed.changes} change(s)${counts ? ` (${counts})` : ""}${overlaps}.`;
+    const overlaps = drift?.total ? `; the base ${preview ? "overlaps" : "overlapped"} ${drift.total} staged change(s)` : "";
+    return `${landed.name}: ${preview ? "would land" : "landed"}, ${landed.changes} change(s)${counts ? ` (${counts})` : ""}${overlaps}.`;
   }
   return `${landed.name}: ${landed.status}.`;
+}
+
+/** Where a call landing several stopped: the refused changeset, and what its refusal says. */
+export interface StoppedAt {
+  changeset: string;
+  error: string;
+  suggestions: string[];
+}
+
+/**
+ * Lands each of `names` in order with `one`, stopping at the first refusal: the first's is the call's
+ * error, and a later one leaves the earlier ones reported. The preview of several runs the same.
+ */
+export async function inOrder(
+  names: string[],
+  one: (name: string, before: readonly LandedChangeset[]) => Promise<LandedChangeset>
+): Promise<{ landed: LandedChangeset[]; stopped?: StoppedAt }> {
+  const landed: LandedChangeset[] = [];
+  for (const name of names) {
+    try {
+      landed.push(await one(name, landed));
+    } catch (error) {
+      if (landed.length === 0) throw error;
+      const cli = error instanceof CLIError ? error : undefined;
+      return { landed, stopped: { changeset: name, error: getErrorMessage(error), suggestions: cli?.suggestions ?? [] } };
+    }
+  }
+  return { landed };
+}
+
+/**
+ * The warnings that wait until every landing of a call is in `after`, put on the changesets they are
+ * of. `paths` is the project whose files and git are read, where `after` is a copy of its model.
+ */
+export async function sayAfterCall(after: Model, found: AfterCall, landed: LandedChangeset[], status: string, paths: Model = after): Promise<void> {
+  // Later landings first: what two of them introduced is said by the last.
+  const said = new Set<string>();
+  for (const each of [...found.leftBehind].reverse()) {
+    const one = landed.find((l) => l.id === each.changeset.id && l.status === status);
+    if (!one) continue;
+    const warnings = await stillLeftBehind(after, each, said);
+    if (warnings.length > 0) one.warnings = [...(one.warnings ?? []), ...warnings];
+  }
+  // The tests of the branch, once: any of the landings may hold a case's sketch.
+  const last = [...landed].reverse().find((l) => l.status === status);
+  const ranges = found.testRanges.filter(({ id }) => landed.some((l) => l.id === id && l.status === status)).map((r) => r.range);
+  if (last && ranges.length > 0) {
+    const warnings = await builtFromBase(after)
+      .then((base) => testsWithoutSketchWarnings(paths, ranges, base.elements))
+      .catch((error) => [testsNotChecked(error)]);
+    if (warnings.length > 0) last.warnings = [...(last.warnings ?? []), ...warnings];
+  }
+}
+
+/** What a call that chooses a part of more than one changeset is refused with. */
+export function assertPartOfOne(args: PartArgs, names: string[]): void {
+  if (!choosesPart(args)) return refusePartOnly(args);
+  if (names.length === 1) return;
+  throw refusal("A part of a plan lands from one changeset: give changeset (and no other), with ids, milestone or withSourceReference.", [
+    "Land the whole of several changesets with changesets, or one part at a time",
+  ]);
+}
+
+/**
+ * changeset_commit given no changeset (#2528). It lands none by default, since landing writes the
+ * model and no other call takes it back: the refusal names the active changeset and the call that
+ * lands it, or for a record, which never lands, the call that lands its plan.
+ */
+async function unnamedLandingRefusal(args: ChangesetCommitArgs): Promise<CLIError> {
+  const head = "Name the changeset to land (changeset, or changesets for several): none is landed by default, since no other call takes a landing back.";
+  const list = 'Use "changeset_list" to find a staged changeset';
+  // The arguments that mean something to the call as sent again, the changeset named in front.
+  const { changeset: _changeset, changesets: _changesets, force: _force, relayout: _relayout, ...rest } = args;
+  try {
+    const model = await loadModel(args.rootPath);
+    const manager = new StagingAreaManager(model.rootPath, model);
+    const activeId = await manager.getActiveId();
+    const active = activeId ? await manager.load(activeId) : null;
+    if (!active) return refusal(`${head} No changeset is active.`, [list]);
+    const metadata = await manager.listMetadata();
+    const named = (changeset: { id?: string; name: string }) => (changesetsNamed(metadata, changeset.name).length > 1 ? changeset.id! : changeset.name);
+    const call = (tool: string, changeset: string, given: Record<string, unknown> = rest) => `${tool} ${JSON.stringify({ changeset, ...given })}`;
+    const record = await manager.landingRefusal(active);
+    if (record) {
+      const plan = record instanceof VerificationRecordLandingError && record.plan ? await manager.load(record.plan.id) : null;
+      return refusal(
+        `${head} The active changeset, "${active.name}", is a record, which is never landed.`,
+        plan?.status === "staged" ? [`To land the plan it verifies, "${plan.name}": ${call("changeset_commit", named(plan))}`, list] : [list]
+      );
+    }
+    const { reland: _reland, ...read } = rest;
+    return refusal(`${head} The active changeset is "${active.name}".`, [
+      `To land it: ${call("changeset_commit", named(active))}`,
+      `To check it first: ${call("changeset_commit_preview", named(active), read)}`,
+      list,
+    ]);
+  } catch (error) {
+    // A model that doesn't load (merge conflict markers, say) leaves the active one unnamed.
+    console.error(`[mcp] changeset_commit could not read the active changeset: ${getErrorMessage(error)}`);
+    return refusal(head, [list]);
+  }
 }
 
 export async function changesetCommitHandler(
@@ -949,16 +1098,9 @@ export async function changesetCommitHandler(
       );
     }
     const names = requestedNames(args);
-    if (names.length === 0) {
-      throw refusal("Name the changeset to land: changeset, or changesets for several.", ['Use "changeset_list" to find a staged changeset']);
-    }
+    if (names.length === 0) throw await unnamedLandingRefusal(args);
+    assertPartOfOne(args, names);
     const part = choosesPart(args);
-    if (part && names.length !== 1) {
-      throw refusal("A part of a plan lands from one changeset: give changeset (and no other), with ids, milestone or withSourceReference.", [
-        "Land the whole of several changesets with changesets, or one part at a time",
-      ]);
-    }
-    if (!part) refusePartOnly(args);
     const forceIgnored = args.force !== undefined;
     let forceWarned = false;
     await refuseWhileMergeConflicts(args.rootPath, names.join(", "));
@@ -970,43 +1112,17 @@ export async function changesetCommitHandler(
     const preManager = new StagingAreaManager(preModel.rootPath);
     if (!part) await assertDependenciesInOrder(preManager, names);
     const overlapsBefore = names.length > 1 ? await overlapsForLanding(preManager, names, preModel) : undefined;
-    const landed: LandedChangeset[] = [];
     const found: AfterCall = { leftBehind: [], testRanges: [] };
-    let stopped: { changeset: string; error: string; suggestions: string[] } | undefined;
-    for (const name of names) {
-      try {
-        const one = part
-          ? await landPart({ ...args, changeset: name }, forceIgnored && !forceWarned)
-          : await landOne(name, args.rootPath, forceIgnored && !forceWarned, { relayout: args.relayout, reland: args.reland, afterCall: names.length > 1 ? found : undefined, onConflict: args.onConflict });
-        if (one.status === "committed") forceWarned = true;
-        landed.push(one);
-      } catch (error) {
-        // The first refusal is the call's error; a later one leaves the earlier landings reported.
-        if (landed.length === 0) throw error;
-        const cli = error instanceof CLIError ? error : undefined;
-        stopped = { changeset: name, error: getErrorMessage(error), suggestions: cli?.suggestions ?? [] };
-        break;
-      }
-    }
+    const { landed, stopped } = await inOrder(names, async (name) => {
+      const one = part
+        ? await landPart({ ...args, changeset: name }, forceIgnored && !forceWarned)
+        : await landOne(name, args.rootPath, forceIgnored && !forceWarned, { relayout: args.relayout, reland: args.reland, afterCall: names.length > 1 ? found : undefined, onConflict: args.onConflict });
+      if (one.status === "committed") forceWarned = true;
+      return one;
+    });
 
     const after = await loadModel(args.rootPath);
-    // Later landings first: what two of them introduced is said by the last.
-    const said = new Set<string>();
-    for (const each of [...found.leftBehind].reverse()) {
-      const one = landed.find((l) => l.id === each.changeset.id && l.status === "committed");
-      if (!one) continue;
-      const warnings = await stillLeftBehind(after, each, said);
-      if (warnings.length > 0) one.warnings = [...(one.warnings ?? []), ...warnings];
-    }
-    // The tests of the branch, once: any of the landings may hold a case's sketch.
-    const last = [...landed].reverse().find((l) => l.status === "committed");
-    const ranges = found.testRanges.filter(({ id }) => landed.some((l) => l.id === id && l.status === "committed")).map((r) => r.range);
-    if (last && ranges.length > 0) {
-      const warnings = await builtFromBase(after)
-        .then((base) => testsWithoutSketchWarnings(after, ranges, base.elements))
-        .catch((error) => [testsNotChecked(error)]);
-      if (warnings.length > 0) last.warnings = [...(last.warnings ?? []), ...warnings];
-    }
+    await sayAfterCall(after, found, landed, "committed");
 
     const landedOn = await landsOnSentence(after.rootPath);
     const files = [...new Set(landed.flatMap((one) => one.filesToCommit ?? []))].sort();
@@ -1048,7 +1164,7 @@ export const changesetCommitTool: McpToolDefinition<typeof inputSchema> = {
     "entries it touches in each model file, in id order in a sorted file and in place in one not yet sorted; it never re-lays out a whole " +
     "file dr can read entry by entry (relayout is ignored). A changeset marked landed whose changes are not in the base answers landed-not-in-base and offers reland: true, whose landing replaces the earlier landing record. Model files a git merge left with conflict markers refuse it, with the steps that finish the merge. Call it " +
     "when the user asks to land the change; git and the pull request are the gate, not a dialog or a token. Give " +
-    "changeset, or changesets to land several in order (stopping at the first refusal; the ones before it stay " +
+    "changeset (never defaulted), or changesets to land several in order (stopping at the first refusal; the ones before it stay " +
     "landed). Validation errors the changeset introduces refuse it, as do changeset-only sessions (DrBot) and " +
     "verification and upgrade records. Drift does not, with one exception: a drifted changeset lands, and the result says what the base " +
     "overlapped and what landing did about it (force is ignored). An update to an element the base edited after the plan was " +
@@ -1071,7 +1187,8 @@ export const changesetCommitTool: McpToolDefinition<typeof inputSchema> = {
 };
 
 const previewInputSchema = {
-  changeset: changesetArgument("Changeset ID or name to land. Defaults to the active changeset (changeset_commit itself always names the one it lands).", { minLength: 1 }),
+  changeset: changesetArgument("Changeset ID or name to land. Defaults to the active changeset, unless changesets names some.", { minLength: 1 }),
+  changesets: z.array(z.string().min(1)).min(1).optional().describe("Several, previewed as changeset_commit would land them in this order."),
   ...partFields,
   onConflict: onConflictField,
   force: z.boolean().optional().describe("Deprecated and ignored: drift does not refuse a commit, and force does not land a field both the plan and the base changed."),
@@ -1085,11 +1202,13 @@ export async function changesetCommitPreviewHandler(
   _context?: McpToolContext
 ): Promise<CallToolResult> {
   return runTool(async () => {
+    const names = requestedNames(rawArgs);
     // The preview defaults to the active changeset (#2071); landing stays explicit in changeset_commit.
-    const args = { ...rawArgs, changeset: await namedOrActiveChangeset(rawArgs.rootPath, rawArgs.changeset, "changeset_commit_preview") };
-    await refuseWhileMergeConflicts(args.rootPath, args.changeset);
+    const args = { ...rawArgs, changeset: names[0] ?? (await namedOrActiveChangeset(rawArgs.rootPath, undefined, "changeset_commit_preview")) };
+    await refuseWhileMergeConflicts(args.rootPath, names.length > 0 ? names.join(", ") : args.changeset);
+    assertPartOfOne(args, names.length > 0 ? names : [args.changeset]);
+    if (names.length > 1) return previewSeveral(names, args);
     if (choosesPart(args)) return previewPart(args);
-    refusePartOnly(args);
     const prepared = await prepareLanding(args);
     if ("answer" in prepared) return jsonResult(prepared.answer);
     const { changeset, hash } = prepared.landing;
@@ -1132,7 +1251,7 @@ export async function changesetCommitPreviewHandler(
 export const changesetCommitPreviewTool: McpToolDefinition<typeof previewInputSchema> = {
   name: "changeset_commit_preview",
   description:
-    "Check a staged changeset for landing without writing anything (changeset, its id or name; default the active changeset: changeset_commit never defaults, it lands the one it names): validation and the landing summary (intent, " +
+    "Check a staged changeset for landing without writing anything (changeset, its id or name; default the active changeset: changeset_commit never defaults, it lands the one it names; changesets: [...] answers for several landed in that order, as changeset_commit would, by landing them on a copy): validation and the landing summary (intent, " +
     "counts, layers, and drift: the true count of staged changes the base overlaps, and for every kind of overlap " +
     "what landing does about it; when a kind has many it names the first and says where the rest are), and the " +
     "files the landing would put in the commit. Drift does not stop a landing, except a field both the plan and the base changed (the preview is refused, naming it with both values; onConflict: \"keep-base\" previews and lands keeping the base's value for it); an update to an element the base edited lands only the fields the plan changed. A read-only dry run: it returns no " +

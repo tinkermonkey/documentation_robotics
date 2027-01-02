@@ -1,0 +1,19 @@
+id: changeset-1798896841099-k0ks3cz17
+name: 2528-commit-preview-and-unstage
+description: |-
+  Landing, previewing and unstaging say and do the same thing (#2528, #2686, #2878, #2899).
+
+  **In scope:**
+  - `changeset_commit` given no changeset refuses, names the active one and prints the call to make; it never lands one by default (#2528). The preview keeps defaulting to the active changeset.
+  - `changeset_commit_preview` takes `changesets` and answers for the plans landed in order, by running the real landing on a throwaway copy of the model (#2686).
+  - `dr changeset unstage` and `dr changeset discard <element-id>` select through the same function as `changeset_unstage` (#2899).
+  - A verification record a newer record supersedes is not warned about (#2878, already so on main; covered for the landing too).
+
+  **Done when:** a test previews several plans, lands them and compares; the printed call of the refusal runs; the CLI and the tool take the same changes out of the same plan.
+created: 2027-01-02T13:34:01.203Z
+modified: 2027-01-02T16:02:30.017Z
+status: committed
+baseSnapshot: v2:sha256:b0c530e6ea3c860f96b4945a536a18d3fe7b14d2e7e7328cd49e83f8b24188b9
+origin:
+  kind: plan
+purpose: plan

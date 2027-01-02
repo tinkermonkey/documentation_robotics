@@ -1,0 +1,335 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798905587597-jsgfz04tv",
+  "changesetName": "extract-b7b6c03..bd22d18",
+  "gitHead": "bd22d18a72e9d0ce69ce7c8d547bb323151108ac",
+  "since": "origin/main",
+  "base": "b7b6c034f48f50ee19ed374286b8807d95b2029d",
+  "layers": null,
+  "writtenAt": "2027-01-02T15:59:50.847Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.unstage-changes",
+      "file": "cli/src/core/changeset-unstage.ts",
+      "symbol": "unstageChanges",
+      "name": "unstage changes",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.rehearse-landings",
+      "file": "cli/src/mcp/tools/changeset-preview-several.ts",
+      "symbol": "previewSeveral",
+      "name": "rehearse landings",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-commit-given-no-changeset-2528-for-an-active-record-which-never-lands-prints-the-call-94042798",
+      "file": "cli/tests/unit/mcp/changeset-preview-several.test.ts",
+      "symbol": "changeset_commit given no changeset (#2528) > for an active record, which never lands, prints the call that lands its plan",
+      "name": "changeset_commit given no changeset (#2528) > for an active record, which never lands, prints the call that lands its plan",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-commit-given-no-changeset-2528-names-the-active-one-and-the-call-that-lands-it-with-the-5e8fca86",
+      "file": "cli/tests/unit/mcp/changeset-preview-several.test.ts",
+      "symbol": "changeset_commit given no changeset (#2528) > names the active one and the call that lands it, with the arguments given, and lands nothing",
+      "name": "changeset_commit given no changeset (#2528) > names the active one and the call that lands it, with the arguments given, and lands nothing",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-commit-given-no-changeset-2528-says-when-none-is-active",
+      "file": "cli/tests/unit/mcp/changeset-preview-several.test.ts",
+      "symbol": "changeset_commit given no changeset (#2528) > says when none is active",
+      "name": "changeset_commit given no changeset (#2528) > says when none is active",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-commit-preview-of-several-changesets-2686-follows-a-linked-model-folder-and-leaves-the-13f95c32",
+      "file": "cli/tests/unit/mcp/changeset-preview-several.test.ts",
+      "symbol": "changeset_commit_preview of several changesets (#2686) > follows a linked model folder, and leaves the folder it points to alone",
+      "name": "changeset_commit_preview of several changesets (#2686) > follows a linked model folder, and leaves the folder it points to alone",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-commit-preview-of-several-changesets-2686-lands-them-on-a-copy-with-on-conflict-keep-base-9d7ba107",
+      "file": "cli/tests/unit/mcp/changeset-preview-several.test.ts",
+      "symbol": "changeset_commit_preview of several changesets (#2686) > lands them on a copy with onConflict keep-base as the landing does",
+      "name": "changeset_commit_preview of several changesets (#2686) > lands them on a copy with onConflict keep-base as the landing does",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-commit-preview-of-several-changesets-2686-names-a-sketch-no-target-composes-only-when-no-3dfb306d",
+      "file": "cli/tests/unit/mcp/changeset-preview-several.test.ts",
+      "symbol": "changeset_commit_preview of several changesets (#2686) > names a sketch no target composes only when no later plan of the list composes it, as the landing does",
+      "name": "changeset_commit_preview of several changesets (#2686) > names a sketch no target composes only when no later plan of the list composes it, as the landing does",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-commit-preview-of-several-changesets-2686-refuses-as-the-landing-does-when-the-first-of-b6a0f572",
+      "file": "cli/tests/unit/mcp/changeset-preview-several.test.ts",
+      "symbol": "changeset_commit_preview of several changesets (#2686) > refuses as the landing does when the first of the list can't land",
+      "name": "changeset_commit_preview of several changesets (#2686) > refuses as the landing does when the first of the list can't land",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-commit-preview-of-several-changesets-2686-says-of-each-what-landing-the-same-list-then-878f1f13",
+      "file": "cli/tests/unit/mcp/changeset-preview-several.test.ts",
+      "symbol": "changeset_commit_preview of several changesets (#2686) > says of each what landing the same list then does, and writes nothing",
+      "name": "changeset_commit_preview of several changesets (#2686) > says of each what landing the same list then does, and writes nothing",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-commit-preview-of-several-changesets-2686-stops-where-the-landing-stops-with-its-words-ccc43d85",
+      "file": "cli/tests/unit/mcp/changeset-preview-several.test.ts",
+      "symbol": "changeset_commit_preview of several changesets (#2686) > stops where the landing stops, with its words, when a later plan can't land after an earlier one",
+      "name": "changeset_commit_preview of several changesets (#2686) > stops where the landing stops, with its words, when a later plan can't land after an earlier one",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-commit-preview-of-several-changesets-2686-takes-one-name-in-changesets-as-changeset-does-095b0721",
+      "file": "cli/tests/unit/mcp/changeset-preview-several.test.ts",
+      "symbol": "changeset_commit_preview of several changesets (#2686) > takes one name in changesets as changeset does, and no part of several",
+      "name": "changeset_commit_preview of several changesets (#2686) > takes one name in changesets as changeset does, and no part of several",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-commit-preview-of-several-changesets-2686-validates-them-together-a-link-to-what-an-c5437420",
+      "file": "cli/tests/unit/mcp/changeset-preview-several.test.ts",
+      "symbol": "changeset_commit_preview of several changesets (#2686) > validates them together: a link to what an earlier plan deletes",
+      "name": "changeset_commit_preview of several changesets (#2686) > validates them together: a link to what an earlier plan deletes",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-copy-the-preview-of-several-rehearses-on-2686-asks-of-the-model-the-earlier-ones-leave-whether-5fbce58f",
+      "file": "cli/tests/unit/mcp/changeset-preview-several.test.ts",
+      "symbol": "the copy the preview of several rehearses on (#2686) > asks of the model the earlier ones leave whether a landed plan is in the base, as the landing does",
+      "name": "the copy the preview of several rehearses on (#2686) > asks of the model the earlier ones leave whether a landed plan is in the base, as the landing does",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-copy-the-preview-of-several-rehearses-on-2686-follows-the-single-preview-in-a-changeset-only-afe4f46b",
+      "file": "cli/tests/unit/mcp/changeset-preview-several.test.ts",
+      "symbol": "the copy the preview of several rehearses on (#2686) > follows the single preview, in a changeset-only session, for what was discarded and what has landed",
+      "name": "the copy the preview of several rehearses on (#2686) > follows the single preview, in a changeset-only session, for what was discarded and what has landed",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-copy-the-preview-of-several-rehearses-on-2686-for-one-that-builds-on-a-plan-that-hasnt-landed-9b619b4b",
+      "file": "cli/tests/unit/mcp/changeset-preview-several.test.ts",
+      "symbol": "the copy the preview of several rehearses on (#2686) > for one that builds on a plan that hasn't landed, prints no preview call, which would be refused",
+      "name": "the copy the preview of several rehearses on (#2686) > for one that builds on a plan that hasn't landed, prints no preview call, which would be refused",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-copy-the-preview-of-several-rehearses-on-2686-holds-a-dependency-that-has-landed-whole-and-says-9a9206b2",
+      "file": "cli/tests/unit/mcp/changeset-preview-several.test.ts",
+      "symbol": "the copy the preview of several rehearses on (#2686) > holds a dependency that has landed, whole, and says nothing of other staged changesets",
+      "name": "the copy the preview of several rehearses on (#2686) > holds a dependency that has landed, whole, and says nothing of other staged changesets",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-copy-the-preview-of-several-rehearses-on-2686-is-refused-in-a-changeset-only-session-which-cant-041c828e",
+      "file": "cli/tests/unit/mcp/changeset-preview-several.test.ts",
+      "symbol": "the copy the preview of several rehearses on (#2686) > is refused in a changeset-only session, which can't write the copy, with the calls that preview each",
+      "name": "the copy the preview of several rehearses on (#2686) > is refused in a changeset-only session, which can't write the copy, with the calls that preview each",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-copy-the-preview-of-several-rehearses-on-2686-leaves-out-a-lock-a-crash-left-which-the-landing-753799ae",
+      "file": "cli/tests/unit/mcp/changeset-preview-several.test.ts",
+      "symbol": "the copy the preview of several rehearses on (#2686) > leaves out a lock a crash left, which the landing clears",
+      "name": "the copy the preview of several rehearses on (#2686) > leaves out a lock a crash left, which the landing clears",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-copy-the-preview-of-several-rehearses-on-2686-names-by-its-pattern-a-record-of-that-name-that-27737876",
+      "file": "cli/tests/unit/mcp/changeset-preview-several.test.ts",
+      "symbol": "the copy the preview of several rehearses on (#2686) > names by its pattern a record of that name that only an earlier plan of the list makes",
+      "name": "the copy the preview of several rehearses on (#2686) > names by its pattern a record of that name that only an earlier plan of the list makes",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-copy-the-preview-of-several-rehearses-on-2686-prints-no-preview-call-in-a-changeset-only-9c2a1a4a",
+      "file": "cli/tests/unit/mcp/changeset-preview-several.test.ts",
+      "symbol": "the copy the preview of several rehearses on (#2686) > prints no preview call, in a changeset-only session, for a name that none would answer",
+      "name": "the copy the preview of several rehearses on (#2686) > prints no preview call, in a changeset-only session, for a name that none would answer",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-copy-the-preview-of-several-rehearses-on-2686-removes-the-copy-when-it-cant-be-taken",
+      "file": "cli/tests/unit/mcp/changeset-preview-several.test.ts",
+      "symbol": "the copy the preview of several rehearses on (#2686) > removes the copy when it can't be taken",
+      "name": "the copy the preview of several rehearses on (#2686) > removes the copy when it can't be taken",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-copy-the-preview-of-several-rehearses-on-2686-removes-the-old-copy-of-a-server-that-ended-5d40f95a",
+      "file": "cli/tests/unit/mcp/changeset-preview-several.test.ts",
+      "symbol": "the copy the preview of several rehearses on (#2686) > removes the old copy of a server that ended during a preview, and nothing else",
+      "name": "the copy the preview of several rehearses on (#2686) > removes the old copy of a server that ended during a preview, and nothing else",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-copy-the-preview-of-several-rehearses-on-2686-says-as-the-landing-does-that-no-earlier-record-97eca3ce",
+      "file": "cli/tests/unit/mcp/changeset-preview-several.test.ts",
+      "symbol": "the copy the preview of several rehearses on (#2686) > says, as the landing does, that no earlier record goes while two changesets share the name",
+      "name": "the copy the preview of several rehearses on (#2686) > says, as the landing does, that no earlier record goes while two changesets share the name",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-copy-the-preview-of-several-rehearses-on-2686-takes-the-copy-again-when-a-write-takes-a-file-31f33c45",
+      "file": "cli/tests/unit/mcp/changeset-preview-several.test.ts",
+      "symbol": "the copy the preview of several rehearses on (#2686) > takes the copy again when a write takes a file from under it",
+      "name": "the copy the preview of several rehearses on (#2686) > takes the copy again when a write takes a file from under it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-copy-the-preview-of-several-rehearses-on-2686-takes-the-copy-only-once-a-write-under-way-has-a854ebce",
+      "file": "cli/tests/unit/mcp/changeset-preview-several.test.ts",
+      "symbol": "the copy the preview of several rehearses on (#2686) > takes the copy only once a write under way has ended, the viewer's Apply among them",
+      "name": "the copy the preview of several rehearses on (#2686) > takes the copy only once a write under way has ended, the viewer's Apply among them",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-changeset-unstage-and-discard-of-a-link-that-only-follows-from-a-delete-name-keeps-it-and-says-3f4fa61d",
+      "file": "cli/tests/unit/mcp/one-id-two-elements.test.ts",
+      "symbol": "dr changeset unstage and discard of a link that only follows from a delete > ${name} keeps it, and says what to unstage",
+      "name": "dr changeset unstage and discard of a link that only follows from a delete > ${name} keeps it, and says what to unstage",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-changeset-unstage-takes-what-changeset-unstage-takes-2899-a-link-at-an-id-a-rename-has-given-to-c9d4cb3e",
+      "file": "cli/tests/unit/mcp/unstage-command-and-tool.test.ts",
+      "symbol": "dr changeset unstage takes what changeset_unstage takes (#2899) > a link at an id a rename has given to another element: only the change made to the link there now",
+      "name": "dr changeset unstage takes what changeset_unstage takes (#2899) > a link at an id a rename has given to another element: only the change made to the link there now",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-changeset-unstage-takes-what-changeset-unstage-takes-2899-an-added-element-with-the-links-that-a75d114e",
+      "file": "cli/tests/unit/mcp/unstage-command-and-tool.test.ts",
+      "symbol": "dr changeset unstage takes what changeset_unstage takes (#2899) > an added element, with the links that would dangle",
+      "name": "dr changeset unstage takes what changeset_unstage takes (#2899) > an added element, with the links that would dangle",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-changeset-unstage-takes-what-changeset-unstage-takes-2899-both-halves-of-a-rename-named-in-one-5b3d69d4",
+      "file": "cli/tests/unit/mcp/unstage-command-and-tool.test.ts",
+      "symbol": "dr changeset unstage takes what changeset_unstage takes (#2899) > both halves of a rename named in one call, as changes: [...] does",
+      "name": "dr changeset unstage takes what changeset_unstage takes (#2899) > both halves of a rename named in one call, as changes: [...] does",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-changeset-unstage-takes-what-changeset-unstage-takes-2899-dr-changeset-discard-of-one-element-is-27302022",
+      "file": "cli/tests/unit/mcp/unstage-command-and-tool.test.ts",
+      "symbol": "dr changeset unstage takes what changeset_unstage takes (#2899) > dr changeset discard of one element is the same unstage",
+      "name": "dr changeset unstage takes what changeset_unstage takes (#2899) > dr changeset discard of one element is the same unstage",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-changeset-unstage-takes-what-changeset-unstage-takes-2899-of-several-keys-says-it-unstaged-only-707c0db8",
+      "file": "cli/tests/unit/mcp/unstage-command-and-tool.test.ts",
+      "symbol": "dr changeset unstage takes what changeset_unstage takes (#2899) > of several keys, says it unstaged only those that had something staged",
+      "name": "dr changeset unstage takes what changeset_unstage takes (#2899) > of several keys, says it unstaged only those that had something staged",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-changeset-unstage-takes-what-changeset-unstage-takes-2899-one-half-of-a-rename-naming-the-0c25bfe8",
+      "file": "cli/tests/unit/mcp/unstage-command-and-tool.test.ts",
+      "symbol": "dr changeset unstage takes what changeset_unstage takes (#2899) > one half of a rename, naming the command that takes the whole rename back, which does",
+      "name": "dr changeset unstage takes what changeset_unstage takes (#2899) > one half of a rename, naming the command that takes the whole rename back, which does",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-changeset-unstage-takes-what-changeset-unstage-takes-2899-says-there-is-nothing-staged-as-the-7051e000",
+      "file": "cli/tests/unit/mcp/unstage-command-and-tool.test.ts",
+      "symbol": "dr changeset unstage takes what changeset_unstage takes (#2899) > says there is nothing staged as the tool does",
+      "name": "dr changeset unstage takes what changeset_unstage takes (#2899) > says there is nothing staged as the tool does",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [
+    "data-model.objectschema.unstage-spec"
+  ],
+  "suggestedLinks": [
+    "application.applicationfunction.json-result::realizes::application.applicationservice.changeset-commit-preview-handler",
+    "application.applicationfunction.rehearse-landings::realizes::application.applicationservice.changeset-commit-preview-handler",
+    "application.applicationfunction.requested-names::realizes::application.applicationservice.changeset-commit-preview-handler",
+    "application.applicationfunction.resolve-changeset::realizes::application.applicationservice.changeset-commit-handler",
+    "application.applicationfunction.run-tool::realizes::application.applicationservice.changeset-commit-preview-handler",
+    "application.applicationfunction.staging-area-manager-landing-refusal::realizes::application.applicationservice.changeset-commit-handler",
+    "application.applicationfunction.unstage-changes::realizes::application.applicationservice.changeset-discard-command",
+    "application.applicationfunction.unstage-changes::realizes::application.applicationservice.changeset-unstage-command"
+  ],
+  "suggestedDeletes": [
+    "data-model.objectschema.unstage-spec"
+  ]
+}
