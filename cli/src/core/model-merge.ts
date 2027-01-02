@@ -384,13 +384,16 @@ export function computeModelMerge(base: ModelSide, theirs: ModelSide, ours: Mode
     if (el.paired) at.theirs.set(el.paired.path, el);
   }
   const numbers = new Map(known.map((el, index) => [el, index]));
+  const keyOf = (source: Merged | string, predicate: string, target: Merged | string): string => {
+    const nameOf = (one: Merged | string) => (typeof one === "string" ? one : String(numbers.get(one)));
+    return `${nameOf(source)}::${predicate}::${nameOf(target)}`;
+  };
   const linksOf = (side: "base" | "theirs" | "ours"): Map<string, LinkOf> => {
     const end = (id: string): Merged | string => at[side].get(id) ?? at.ours.get(id) ?? id;
-    const nameOf = (one: Merged | string) => (typeof one === "string" ? one : String(numbers.get(one)));
     return new Map(
       [...{ base, theirs, ours }[side].relationships.values()].map((rel) => {
         const [source, target] = [end(rel.source), end(rel.target)];
-        return [`${nameOf(source)}::${rel.predicate}::${nameOf(target)}`, { rel, source, target }];
+        return [keyOf(source, rel.predicate, target), { rel, source, target }];
       })
     );
   };
@@ -679,10 +682,18 @@ export function computeModelMerge(base: ModelSide, theirs: ModelSide, ours: Mode
     counts.relationshipsAdded++;
   }
 
-  for (const [key, { source, target }] of links.base) {
+  /** What an end of a link may be here: itself, or the elements that may be the one this branch no longer has at its id. */
+  const mayBeHere = (end: Merged | string) => (typeof end !== "string" && !end.ours && end.maybeOurs ? end.maybeOurs.map((one) => at.ours.get(one.path)!) : [end]);
+  for (const [key, { rel, source, target }] of links.base) {
     if (links.theirs.has(key)) continue;
     const mine = links.ours.get(key)?.rel;
     if (!mine) {
+      const like = mayBeHere(source).flatMap((from) => mayBeHere(target).map((to) => links.ours.get(keyOf(from, rel.predicate, to)))).find((one) => one);
+      if (like) {
+        const { rel: here } = like;
+        list("unclear-which-element", labelOf(here), `The other branch removed ${labelOf(rel)}, which may be this link: no stored id tells. It is not removed. If it is the same and the removal stands, ${callOn([here.source, here.target], `relationship_delete ${JSON.stringify({ source: here.source, predicate: here.predicate, target: here.target })}`)}.`);
+        continue;
+      }
       counts.alreadyAgreed++;
       continue;
     }

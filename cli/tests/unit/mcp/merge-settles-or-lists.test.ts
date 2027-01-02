@@ -23,6 +23,8 @@ interface Held { id: string; name: string; says: string }
 interface Side { held: Map<string, Held>; links: Set<string> }
 interface Overlap { kind: string; id: string; detail: string }
 
+const CALL = /(model_update|model_delete|relationship_delete) (\{\S*\})/;
+
 let w: MovingElements | undefined;
 afterEach(async () => { await w?.remove(); w = undefined; });
 
@@ -247,10 +249,10 @@ describe("a merge settles or lists what two branches did (#2935)", () => {
     const wrong = wrongs({ was, ours, theirs, merged }, overlaps);
 
     // The calls it gives are taken, once the merge has landed: of one entry, as another's can change the same element.
-    const withCall = overlaps.filter(({ detail }) => /model_(update|delete) \{/.test(detail));
+    const withCall = overlaps.filter(({ detail }) => CALL.test(detail));
     if (wrong.length === 0 && withCall.length > 0) {
       const { detail } = world.pick(withCall);
-      const [, name, args] = /(model_update|model_delete) (\{\S*\})/.exec(detail)!;
+      const [, name, args] = CALL.exec(detail)!;
       await world.ok("changeset_create", { name: "settled", description: "As an entry says" });
       const said = await world.call(name, JSON.parse(args));
       const answer = said.content[0].text as string;

@@ -55,7 +55,7 @@ const land = async () => { await w.ok("changeset_commit", { changeset: "merged" 
 /** Makes the call the entry for `id` gives, lands it and commits. */
 const doAsSaid = async (id: string) => {
   const { detail } = (await overlaps()).find((entry) => entry.id === id)!;
-  const [, name, args] = /(model_update|model_delete) (\{\S*\})/.exec(detail)!;
+  const [, name, args] = /(model_update|model_delete|relationship_delete) (\{\S*\})/.exec(detail)!;
   await landed(() => w.ok(name!, JSON.parse(args!)));
   commit();
 };
@@ -342,6 +342,17 @@ describe("what both branches did to one element (#2935)", () => {
     await doAsSaid(OTHER);
     expect(await listed()).toEqual([]);
     expect(await links()).toEqual(["shop spare", "spare buyer", "thing buyer"]);
+  });
+
+  it("a link the other branch removed from one this branch can't tell is listed, and goes by the call given", async () => {
+    await dropId(OTHER);
+    const unlink = () => w.ok("relationship_delete", { source: OTHER, predicate: "serves", target: "product.persona.buyer" });
+    await merge([unlink, () => edit(THIRD, "edited there")], [() => rename(OTHER, EXTRA)], async () => { await landed(() => rename(EXTRA, SPARE)); commit(); });
+    await land();
+    expect(await listed()).toEqual(["unclear-which-element spare --serves--> product.persona.buyer"]);
+    await doAsSaid((await overlaps())[0]!.id);
+    expect(await links()).toEqual(["shop spare", "thing buyer"]);
+    expect(await listed()).toEqual([]);
   });
 
   it("one that can't be told is added as another by takeTheirs", async () => {
