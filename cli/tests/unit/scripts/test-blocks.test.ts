@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from "bun:test";
 import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
+import { parse } from "yaml";
 // @ts-ignore - plain ESM script outside src/ (no type declarations)
 import * as testBlocks from "../../../scripts/test-blocks.mjs";
 
@@ -9,16 +10,25 @@ interface Block {
   name: string;
   paths: string[];
   flags?: string[];
+  shards?: number;
 }
-const { UNIT_BLOCKS, ALL_BLOCKS, coverageProblems, blockArgs } = testBlocks as {
-  UNIT_BLOCKS: Block[];
-  ALL_BLOCKS: Block[];
-  coverageProblems: (
-    cliDir: string,
-    blocks?: Block[]
-  ) => { uncovered: string[]; missing: string[] };
-  blockArgs: (cliDir: string, blocks: Block[]) => string[];
-};
+interface Job {
+  name: string;
+  block: string;
+  shard?: string;
+}
+const { UNIT_BLOCKS, ALL_BLOCKS, ciJobs, coverageProblems, blockArgs } =
+  testBlocks as {
+    UNIT_BLOCKS: Block[];
+    ALL_BLOCKS: Block[];
+    ciJobs: () => Job[];
+    coverageProblems: (
+      cliDir: string,
+      blocks?: Block[],
+      allBlocks?: Block[]
+    ) => { uncovered: string[]; duplicated: string[]; missing: string[] };
+    blockArgs: (cliDir: string, blocks: Block[]) => string[];
+  };
 
 const cliDir = path.resolve(import.meta.dir, "..", "..", "..");
 const repoDir = path.resolve(cliDir, "..");
@@ -29,19 +39,31 @@ afterEach(() => {
     fs.rmSync(tree, { recursive: true, force: true });
 });
 
-/** A cli/ with the two runner scripts and one passing test file for every entry of every block. */
+/**
+ * A cli/ with the two runner scripts and one passing test file for every entry of every block. Each
+ * test file notes in ran.log that it ran.
+ */
 function scratchCli(): {
   dir: string;
-  add: (file: string, passes?: boolean) => void;
+  add: (file: string, passes?: boolean, ms?: number) => void;
 } {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "dr-test-blocks-"));
   trees.push(dir);
-  const add = (file: string, passes = true) => {
+  const add = (file: string, passes = true, ms = 0) => {
     const full = path.join(dir, file);
     fs.mkdirSync(path.dirname(full), { recursive: true });
     fs.writeFileSync(
       full,
-      `import { expect, it } from "bun:test";\nit(${JSON.stringify(file)}, () => expect(${passes}).toBe(true));\n`
+      [
+        `import { appendFileSync } from "fs";`,
+        `import { expect, it } from "bun:test";`,
+        `it(${JSON.stringify(file)}, async () => {`,
+        `  appendFileSync("ran.log", ${JSON.stringify(`${file}\n`)});`,
+        `  await Bun.sleep(${ms});`,
+        `  expect(${passes}).toBe(true);`,
+        `});`,
+        ""
+      ].join("\n")
     );
   };
   fs.mkdirSync(path.join(dir, "scripts"));
@@ -76,9 +98,41 @@ function run(
   };
 }
 
+/** The test files that ran since the last call, as they noted themselves. */
+function ran(dir: string): string[] {
+  const log = path.join(dir, "ran.log");
+  const files = fs.readFileSync(log, "utf-8").split("\n").filter(Boolean);
+  fs.rmSync(log);
+  return files.sort();
+}
+
 describe("the unit suite's blocks", () => {
-  it("run every test file under tests/, and name none that is gone", () => {
-    expect(coverageProblems(cliDir)).toEqual({ uncovered: [], missing: [] });
+  it("run every test file under tests/ once, and name none that is gone", () => {
+    expect(coverageProblems(cliDir)).toEqual({
+      uncovered: [],
+      duplicated: [],
+      missing: []
+    });
+  });
+
+  it("give CI one job for each block, and one for each shard of a block", () => {
+    const jobs = ciJobs();
+    expect([...new Set(jobs.map((job) => job.block))]).toEqual(
+      UNIT_BLOCKS.map((block) => block.name)
+    );
+    expect(new Set(jobs.map((job) => job.name)).size).toBe(jobs.length);
+    for (const { name, shards } of UNIT_BLOCKS) {
+      expect(
+        jobs.filter((job) => job.block === name).map((job) => job.shard)
+      ).toEqual(
+        shards
+          ? Array.from({ length: shards }, (_, i) => `${i + 1}/${shards}`)
+          : [undefined]
+      );
+    }
+    expect(
+      UNIT_BLOCKS.find((block) => block.name === "mcp")!.shards
+    ).toBeGreaterThan(1);
   });
 
   it("are what npm test runs too, with the compatibility and integration tests", () => {
@@ -114,9 +168,42 @@ describe("the unit suite's blocks", () => {
       path.join(repoDir, ".github/workflows/cli-tests.yml"),
       "utf-8"
     );
-    expect(workflow).toContain("fromJSON(needs.unit-blocks.outputs.blocks)");
-    expect(workflow).toContain("npm run test:unit -- ${{ matrix.block }}");
+    expect(workflow).toContain("fromJSON(needs.unit-blocks.outputs.jobs)");
+    expect(workflow).toContain(
+      "npm run test:unit -- ${{ matrix.block }} ${{ matrix.shard }}"
+    );
     expect(workflow).not.toContain("tests/unit/");
+  });
+
+  it("have every shard of a CI run cut by the one set of times the listing picked", () => {
+    interface Step {
+      uses?: string;
+      with?: Record<string, unknown>;
+    }
+    const { jobs } = parse(
+      fs.readFileSync(
+        path.join(repoDir, ".github/workflows/cli-tests.yml"),
+        "utf-8"
+      )
+    );
+    const restore = (job: string): Step["with"] =>
+      jobs[job].steps.find((step: Step) =>
+        step.uses?.startsWith("actions/cache/restore@")
+      ).with;
+
+    expect(jobs["unit-blocks"].outputs.timings).toBe(
+      "${{ steps.timings.outputs.cache-matched-key }}"
+    );
+    expect(restore("unit-blocks")!["lookup-only"]).toBe(true);
+    // By that exact key, and failing without it: a shard that read other times would leave files out.
+    expect(restore("unit-block")).toEqual({
+      path: "cli/.test-timings",
+      key: "${{ needs.unit-blocks.outputs.timings }}",
+      "fail-on-cache-miss": true
+    });
+    expect(restore("unit-blocks")!.path).toBe("cli/.test-timings");
+    // The gate doesn't wait on the times being saved.
+    expect(jobs["unit-tests"].needs).toEqual(["unit-blocks", "unit-block"]);
   });
 
   it("CI installs the codebase-memory-mcp version the release gate does", () => {
@@ -164,6 +251,39 @@ describe("test-blocks.mjs", () => {
     expect(output).not.toContain("performance");
   });
 
+  it("stops on a test file that two blocks run, and names it", () => {
+    const { dir } = scratchCli();
+    const script = path.join(dir, "scripts/test-blocks.mjs");
+    fs.writeFileSync(
+      script,
+      fs
+        .readFileSync(script, "utf-8")
+        .replace(
+          'paths: ["tests/unit/analyzers/"]',
+          'paths: ["tests/unit/analyzers/", "tests/unit/mcp/sample.test.ts"]'
+        )
+    );
+
+    const { status, output } = run(dir, "list");
+
+    expect(status).toBe(1);
+    expect(output).toContain(
+      "more than one block runs tests/unit/mcp/sample.test.ts"
+    );
+  });
+
+  it("counts a file run twice by npm test's blocks too", () => {
+    const { dir } = scratchCli();
+    const twice = [
+      ...ALL_BLOCKS,
+      { name: "again", paths: ["tests/integration/"] }
+    ];
+
+    expect(coverageProblems(dir, UNIT_BLOCKS, twice).duplicated).toEqual([
+      "tests/integration/sample.test.ts"
+    ]);
+  });
+
   it("names a block entry with no test file behind it, the folder gone or emptied", () => {
     const { dir } = scratchCli();
     fs.rmSync(path.join(dir, "tests/unit/mcp"), { recursive: true });
@@ -192,11 +312,60 @@ describe("test-blocks.mjs", () => {
     expect(run(dir, "unit", "core").status).toBe(1);
   }, 60000);
 
-  it("lists the block names as JSON for the CI matrix", () => {
+  it("lists the CI jobs as JSON for the matrix", () => {
     const { status, output } = run(scratchCli().dir, "list");
 
     expect(status).toBe(0);
-    expect(JSON.parse(output)).toEqual(UNIT_BLOCKS.map((block) => block.name));
+    expect(JSON.parse(output)).toEqual(ciJobs());
+  });
+
+  it("runs every file of a sharded block in exactly one shard, and evens the shards by earlier times", () => {
+    const { dir, add } = scratchCli();
+    const { shards } = UNIT_BLOCKS.find((block) => block.name === "mcp")!;
+    const file = (name: string) => `tests/unit/mcp/${name}.test.ts`;
+    const names = Array.from({ length: 2 * shards! }, (_, i) => `a${i}`);
+    // Two slow files that a split by count alone puts in one shard.
+    for (const [i, name] of names.entries())
+      add(file(name), true, i % shards! === 0 ? 400 : 0);
+    const files = [...names, "sample"].map(file).sort();
+
+    const runShards = () =>
+      Array.from({ length: shards! }, (_, i) => {
+        expect(run(dir, "unit", "mcp", `${i + 1}/${shards}`).status).toBe(0);
+        return ran(dir);
+      });
+    const slowShards = (ranIn: string[][]) =>
+      [file("a0"), file(`a${shards}`)].map((slow) =>
+        ranIn.findIndex((shard) => shard.includes(slow))
+      );
+
+    const first = runShards();
+    expect(first.flat().sort()).toEqual(files);
+    expect(new Set(slowShards(first)).size).toBe(1);
+
+    // What the workflow does between runs: the times written become the times read.
+    fs.renameSync(
+      path.join(dir, ".test-timings-new"),
+      path.join(dir, ".test-timings")
+    );
+    // A file with no time yet, and a time whose file is gone.
+    add(file("new"));
+    fs.rmSync(path.join(dir, file("a1")));
+    const second = runShards();
+
+    expect(second.flat().sort()).toEqual(
+      [...files.filter((f) => f !== file("a1")), file("new")].sort()
+    );
+    expect(new Set(slowShards(second)).size).toBe(2);
+  }, 60000);
+
+  it("refuses a shard it can't read, rather than run the whole block", () => {
+    const { dir } = scratchCli();
+    for (const shard of ["", "0/4", "5/4", "1", "1/4x"]) {
+      const { status, output } = run(dir, "unit", "mcp", shard);
+      expect(status).toBe(2);
+      expect(output).toContain(`no shard '${shard}'`);
+    }
   });
 
   it("fails the block with a failing test, and passes the others", () => {

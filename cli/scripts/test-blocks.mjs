@@ -3,15 +3,21 @@
  * The blocks of the test suite, defined here and nowhere else: `npm run test:unit`, `npm test`
  * (the release gate) and the CI matrix in .github/workflows/cli-tests.yml all read this file.
  *
- * Every test file under tests/unit must belong to a unit block, and every other one under tests/ to a
- * block of `npm test` or to NOT_RUN. One that doesn't (a new folder, say) stops every command here
- * and names it, so it is never left out in silence.
+ * Every test file under tests/unit must belong to one unit block, and every other one under tests/ to
+ * one block of `npm test` or to NOT_RUN. One that is in none (a new folder, say) or in two stops every
+ * command here and names it, so it is never left out or run twice in silence.
+ *
+ * A block with `shards` runs in CI as that many jobs side by side. bun cuts the block's files between
+ * them (`--shard`), balanced by how long each file took in an earlier run (`--timings`, which the
+ * workflow keeps in the Actions cache, so nothing here needs upkeep). The jobs of one run must read the
+ * same times to add up to the whole block. Without any times bun still gives every file to one job.
  *
  * Usage (from cli/):
  *   node scripts/test-blocks.mjs unit           npm run test:unit
- *   node scripts/test-blocks.mjs unit <block>   npm run test:unit -- <block>   (one CI job)
+ *   node scripts/test-blocks.mjs unit <block>   npm run test:unit -- <block>
+ *   node scripts/test-blocks.mjs unit <block> <i>/<n>    the i-th of n shards of it (one CI job)
  *   node scripts/test-blocks.mjs all            npm test
- *   node scripts/test-blocks.mjs list           the unit block names as JSON, for the CI matrix
+ *   node scripts/test-blocks.mjs list           the unit suite's CI jobs as JSON, for the matrix
  *
  * No dependencies: the CI job that lists the blocks runs it before anything is installed.
  */
@@ -22,6 +28,10 @@ import path from "path";
 import { fileURLToPath } from "url";
 
 const TEST_ROOT = "tests/";
+// The files' times, from cli/: what a shard reads, and what it writes for the next run. The workflow
+// names both folders too.
+const TIMINGS_READ = ".test-timings";
+const TIMINGS_WRITTEN = ".test-timings-new";
 const UNIT_ROOT = "tests/unit/";
 
 // What `npm test` leaves out on purpose: the benchmarks (`npm run test:perf`), and the sample files
@@ -59,7 +69,8 @@ export const UNIT_BLOCKS = [
     except: [BASE_MANAGER_TEST]
   },
   { name: "analyzers", paths: ["tests/unit/analyzers/"] },
-  { name: "mcp", paths: ["tests/unit/mcp/"] },
+  // The slowest block by far (about 23 minutes in one job).
+  { name: "mcp", paths: ["tests/unit/mcp/"], shards: 4 },
   {
     name: "serial",
     paths: [
@@ -131,8 +142,9 @@ function blockPaths(cliDir, block) {
 }
 
 /**
- * What keeps the blocks from covering tests/: the test files no block runs (a unit test must be in a
- * unit block), and the entries with no test file behind them (a folder since renamed or emptied).
+ * What keeps the blocks from covering tests/ exactly once: the test files no block runs (a unit test
+ * must be in a unit block), those run more than once, and the entries with no test file behind them
+ * (a folder since renamed or emptied).
  */
 export function coverageProblems(
   cliDir,
@@ -140,18 +152,23 @@ export function coverageProblems(
   allBlocks = ALL_BLOCKS
 ) {
   const run = (blocks) => blocks.flatMap((block) => blockPaths(cliDir, block));
-  const runs = (names, file) =>
-    names.some((name) =>
-      name.endsWith("/") ? file.startsWith(name) : file === name
-    );
+  const matches = (name, file) =>
+    name.endsWith("/") ? file.startsWith(name) : file === name;
+  const runs = (names, file) => names.some((name) => matches(name, file));
   const unit = run(unitBlocks);
   const all = run(allBlocks);
-  const uncovered = testFiles(cliDir, TEST_ROOT).filter(
+  const files = testFiles(cliDir, TEST_ROOT);
+  const uncovered = files.filter(
     (file) =>
       !runs(NOT_RUN, file) &&
       // bun walks past a dot-folder, so a folder entry doesn't run what is in one.
       (file.includes("/.") ||
         !runs(file.startsWith(UNIT_ROOT) ? unit : all, file))
+  );
+  const duplicated = files.filter((file) =>
+    [unit, all].some(
+      (names) => names.filter((name) => matches(name, file)).length > 1
+    )
   );
   const entries = new Set(
     [...unitBlocks, ...allBlocks].flatMap((block) => block.paths)
@@ -159,26 +176,65 @@ export function coverageProblems(
   const missing = [...entries].filter(
     (entry) => expand(cliDir, entry).length === 0
   );
-  return { uncovered, missing };
+  return { uncovered, duplicated, missing };
+}
+
+/** The unit suite as CI runs it: one job for each block, or for each shard of a block that has them. */
+export function ciJobs(blocks = UNIT_BLOCKS) {
+  return blocks.flatMap(({ name, shards }) =>
+    shards
+      ? Array.from({ length: shards }, (_, index) => {
+          const shard = `${index + 1}/${shards}`;
+          return { name: `${name} ${shard}`, block: name, shard };
+        })
+      : [{ name, block: name }]
+  );
+}
+
+/**
+ * bun's arguments for one shard of `block`: it writes its files' times first (bun writes to the first
+ * `--timings` file), and cuts the shards by the times earlier runs left.
+ */
+export function shardArgs(cliDir, block, shard) {
+  const read = path.join(cliDir, TIMINGS_READ);
+  const earlier = existsSync(read)
+    ? readdirSync(read)
+        .filter((file) => file.endsWith(".json"))
+        .sort()
+    : [];
+  const written = `${TIMINGS_WRITTEN}/${block}-${shard.split("/")[0]}.json`;
+  return [
+    `--shard=${shard}`,
+    `--timings=${written}`,
+    "--update-timings",
+    ...earlier.map((file) => `--timings=${TIMINGS_READ}/${file}`)
+  ];
 }
 
 /** The arguments of scripts/run-test-blocks.sh, which runs every block and fails if any did. */
-export function blockArgs(cliDir, blocks) {
+export function blockArgs(cliDir, blocks, shard) {
   return blocks.flatMap((block, index) => [
     ...(index === 0 ? [] : ["::"]),
     "bun",
     "test",
     "--timeout=30000",
     ...(block.flags ?? []),
+    ...(shard ? shardArgs(cliDir, block.name, shard) : []),
     // `./` makes bun read a path as a path; without it, it is a substring filter on file names.
     ...blockPaths(cliDir, block).map((name) => `./${name}`),
     ...(block.namePattern ? ["--test-name-pattern", block.namePattern] : [])
   ]);
 }
 
-function main(cliDir, [command, only, ...rest]) {
+/** Whether `shard` is `<i>/<n>` with 1 <= i <= n. */
+function isShard(shard) {
+  const [, index, count] = /^([1-9]\d*)\/([1-9]\d*)$/.exec(shard) ?? [];
+  return index !== undefined && Number(index) <= Number(count);
+}
+
+function main(cliDir, [command, only, shard, ...rest]) {
   const names = UNIT_BLOCKS.map((block) => block.name);
-  const usage = `usage: test-blocks.mjs unit [${names.join("|")}] | all | list`;
+  const usage = `usage: test-blocks.mjs unit [${names.join("|")} [<i>/<n>]] | all | list`;
   if (
     !["unit", "all", "list"].includes(command) ||
     rest.length > 0 ||
@@ -191,11 +247,18 @@ function main(cliDir, [command, only, ...rest]) {
     console.error(`test-blocks: no unit block named '${only}'\n${usage}`);
     return 2;
   }
+  // A shard read as no shard would run the whole block.
+  if (shard !== undefined && !isShard(shard)) {
+    console.error(`test-blocks: no shard '${shard}'\n${usage}`);
+    return 2;
+  }
 
-  const { uncovered, missing } = coverageProblems(cliDir);
-  if (uncovered.length > 0 || missing.length > 0) {
+  const { uncovered, duplicated, missing } = coverageProblems(cliDir);
+  if (uncovered.length + duplicated.length + missing.length > 0) {
     for (const file of uncovered)
       console.error(`test-blocks: no block runs ${file}`);
+    for (const file of duplicated)
+      console.error(`test-blocks: more than one block runs ${file}`);
     for (const entry of missing)
       console.error(`test-blocks: no test file at ${entry}`);
     console.error("test-blocks: fix the blocks in cli/scripts/test-blocks.mjs");
@@ -203,7 +266,7 @@ function main(cliDir, [command, only, ...rest]) {
   }
 
   if (command === "list") {
-    console.log(JSON.stringify(names));
+    console.log(JSON.stringify(ciJobs()));
     return 0;
   }
   const blocks =
@@ -212,7 +275,7 @@ function main(cliDir, [command, only, ...rest]) {
       : UNIT_BLOCKS.filter((b) => only === undefined || b.name === only);
   const run = spawnSync(
     "bash",
-    ["scripts/run-test-blocks.sh", ...blockArgs(cliDir, blocks)],
+    ["scripts/run-test-blocks.sh", ...blockArgs(cliDir, blocks, shard)],
     {
       cwd: cliDir,
       stdio: "inherit"
