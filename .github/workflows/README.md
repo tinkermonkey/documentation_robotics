@@ -14,9 +14,12 @@ to a pull request cancels the run in progress.
 
 - **Unit Tests (`<block>`)**: the whole unit suite, one job per block, side by side. The blocks
   are defined in `cli/scripts/test-blocks.mjs`, which **List Unit Test Blocks** reads; it fails on a
-  test file under `cli/tests` that no block runs (`performance/` and `fixtures/` apart). Each job installs `codebase-memory-mcp` at
-  `release.yml`'s version.
-- **Unit Tests**: green only when every block's job passed. The one check to require or look for.
+  test file under `cli/tests` that no block runs (`performance/` and `fixtures/` apart), or that two
+  do. A block with `shards` there gets that many jobs, each running a part of its files, cut by
+  count: `mcp`, the slowest, runs as `Unit Tests (mcp 1/4)` to `(mcp 4/4)`. Each job installs
+  `codebase-memory-mcp` at `release.yml`'s version.
+- **Unit Tests**: green only when every one of those jobs passed. The one check to require or look
+  for.
 - **Build & Smoke Tests**: installs the CLI, builds it, runs lint and the curated smoke suite
   (`cli/tests/ci-smoke.manifest.ts`, what `npm run test:smoke` runs locally).
 - **Validate Specification and Schemas**: JSON Schema syntax for every node and relationship

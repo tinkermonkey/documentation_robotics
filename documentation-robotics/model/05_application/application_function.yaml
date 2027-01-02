@@ -39658,7 +39658,7 @@ application.applicationfunction.run-test-blocks:
   type: applicationfunction
   layer_id: application
   name: runTestBlocks
-  description: "The runner of the CLI's test blocks (scripts/test-blocks.mjs), the one list that npm run test:unit, npm test and the CI matrix read: runs one unit block or the whole set, each path given to bun as a path, lists the unit block names for the matrix, and stops every command, naming it, on a test file under tests/ that no block runs (the benchmarks and fixtures apart) or a block entry with no test file behind it, so a new test folder is never skipped in silence."
+  description: "The runner of the CLI's test blocks (scripts/test-blocks.mjs), the one list that npm run test:unit, npm test and the CI matrix read: runs one unit block, one shard of it or the whole set, each path given to bun as a path, and lists the unit suite's CI jobs for the matrix (one per block, several for a block with shards). A shard is bun's own cut of the block's files by count (--shard), so nothing is kept by hand or between runs. It stops every command, naming it, on a test file under tests/ that no block runs (the benchmarks and fixtures apart) or that two run, and on a block entry with no test file behind it, so a new test folder is never skipped or run twice in silence."
   source_reference:
     provenance: extracted
     locations:
@@ -39668,10 +39668,12 @@ application.applicationfunction.run-test-blocks:
         symbol: coverageProblems
       - file: cli/scripts/test-blocks.mjs
         symbol: blockArgs
+      - file: cli/scripts/test-blocks.mjs
+        symbol: ciJobs
   metadata:
     created_at: 2026-12-28T19:35:07.108Z
-    updated_at: 2026-12-28T19:35:07.108Z
-    version: 1
+    updated_at: 2027-01-02T14:28:12.036Z
+    version: 2
 application.applicationfunction.run-tool:
   id: ec57a56d-d233-4ab1-9822-2a8e47c5eab4
   path: application.applicationfunction.run-tool
