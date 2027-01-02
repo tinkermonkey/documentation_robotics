@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798898128652-icfb0lmv1",
+  "changesetName": "extract-6bcbfc1..188fd35",
+  "gitHead": "6e2df8e9ab0aad21339eb617a13a1ad513f5560a",
+  "since": "origin/main",
+  "base": "6bcbfc125fb9966410ae158d1055570655e1607b",
+  "layers": null,
+  "writtenAt": "2027-01-02T14:19:25.449Z",
+  "staged": [
+    {
+      "id": "testing.testcasesketch.test-blocks-mjs-counts-a-file-run-twice-by-npm-tests-blocks-too",
+      "file": "cli/tests/unit/scripts/test-blocks.test.ts",
+      "symbol": "test-blocks.mjs > counts a file run twice by npm test's blocks too",
+      "name": "test-blocks.mjs > counts a file run twice by npm test's blocks too",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.test-blocks-mjs-refuses-a-shard-it-cant-read-rather-than-run-the-whole-block",
+      "file": "cli/tests/unit/scripts/test-blocks.test.ts",
+      "symbol": "test-blocks.mjs > refuses a shard it can't read, rather than run the whole block",
+      "name": "test-blocks.mjs > refuses a shard it can't read, rather than run the whole block",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.test-blocks-mjs-stops-on-a-test-file-that-two-blocks-run-and-names-it",
+      "file": "cli/tests/unit/scripts/test-blocks.test.ts",
+      "symbol": "test-blocks.mjs > stops on a test file that two blocks run, and names it",
+      "name": "test-blocks.mjs > stops on a test file that two blocks run, and names it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-unit-suites-blocks-give-ci-one-job-for-each-block-and-one-for-each-shard-of-a-block",
+      "file": "cli/tests/unit/scripts/test-blocks.test.ts",
+      "symbol": "the unit suite's blocks > give CI one job for each block, and one for each shard of a block",
+      "name": "the unit suite's blocks > give CI one job for each block, and one for each shard of a block",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.test-blocks-mjs-lists-the-ci-jobs-as-json-for-the-matrix",
+      "file": "cli/tests/unit/scripts/test-blocks.test.ts",
+      "symbol": "test-blocks.mjs > lists the CI jobs as JSON for the matrix",
+      "name": "test-blocks.mjs > lists the CI jobs as JSON for the matrix",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-unit-suites-blocks-run-every-test-file-under-tests-once-and-name-none-that-is-gone",
+      "file": "cli/tests/unit/scripts/test-blocks.test.ts",
+      "symbol": "the unit suite's blocks > run every test file under tests/ once, and name none that is gone",
+      "name": "the unit suite's blocks > run every test file under tests/ once, and name none that is gone",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.test-blocks-mjs-runs-every-file-of-a-sharded-block-in-exactly-one-shard",
+      "file": "cli/tests/unit/scripts/test-blocks.test.ts",
+      "symbol": "test-blocks.mjs > runs every file of a sharded block in exactly one shard",
+      "name": "test-blocks.mjs > runs every file of a sharded block in exactly one shard",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [
+    "testing.testcasesketch.test-blocks-mjs-lists-the-block-names-as-json-for-the-ci-matrix",
+    "testing.testcasesketch.the-unit-suites-blocks-run-every-test-file-under-tests-and-name-none-that-is-gone"
+  ],
+  "suggestedLinks": [],
+  "suggestedDeletes": []
+}
