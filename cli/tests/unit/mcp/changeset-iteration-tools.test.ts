@@ -315,10 +315,10 @@ describe("changeset_brief deltas", () => {
   it("names what was unstaged since the revision, which an unstage moves forward", async () => {
     await planExportOrders();
     const first = await brief();
-    // Unstaging the operation drops its add and the relationship to it; each unstage is a revision.
+    // Unstaging the operation drops its add and the relationship to it; the write is one revision.
     parse(await changesetUnstageHandler({ elementId: OPERATION, rootPath }));
     const after = await brief({ since: first.revision });
-    expect(after.revision).toBe(5);
+    expect(after.revision).toBe(4);
     expect(after.delta.warnings).toBeUndefined();
     expect(after.delta.elements).toEqual({ added: [], removed: [OPERATION], updated: [] });
     expect(after.delta.unstaged.map((u: any) => [u.sequence, u.operation])).toEqual([
@@ -371,13 +371,13 @@ describe("changeset_brief deltas", () => {
   it("never brings the revision back to the same number by unstaging and restaging", async () => {
     await planExportOrders();
     const first = await brief(); // revision 3
-    // Unstage the operation (its add and its relationship go: revisions 4 and 5), then stage two
-    // unconnected object schemas (revisions 6 and 7).
+    // Unstage the operation (its add and its relationship go: revision 4), then stage two
+    // unconnected object schemas (revisions 5 and 6).
     parse(await changesetUnstageHandler({ elementId: OPERATION, rootPath }));
     await add({ layer: "data-model", type: "objectschema", name: "order-export-row", attributes: { type: "object" } });
     await add({ layer: "data-model", type: "objectschema", name: "order-export-total", attributes: { type: "object" } });
     const after = await brief({ since: first.revisionToken });
-    expect(after.revision).toBe(7);
+    expect(after.revision).toBe(6);
     expect(after.delta.warnings).toBeUndefined();
     expect(after.delta.elements.removed).toEqual([OPERATION]);
     expect(after.delta.elements.added.sort()).toEqual([SCHEMA, "data-model.objectschema.order-export-total"].sort());

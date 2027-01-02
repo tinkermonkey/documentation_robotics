@@ -15,11 +15,14 @@ import { createHash } from "node:crypto";
 import type { Model } from "./model.js";
 import type { Changeset, StagedChange, UnstagedChange } from "./changeset.js";
 import { compactChange, nextSequenceNumber, sequenceOf } from "./changeset.js";
+import type { EffectiveChanges } from "./virtual-projection.js";
 import type { SourceReference } from "../types/source-reference.js";
 import { readStagedSourceReference, stagedSourceReference } from "./staged-source-reference.js";
 import { readAcceptedGaps, type AcceptedGap } from "./accepted-gaps.js";
-import { fieldsOf, mergeStagedChange, takeFields, takerOf } from "./landing-merge.js";
+import { sameField } from "./field-values.js";
+import { fieldsOf, mergeStagedChange, movedFrom, stagedPlan, takeFields, takerOf } from "./landing-merge.js";
 import { foldStackedUpdates } from "./staged-snapshot-fold.js";
+import { planLinks } from "./link-plan.js";
 import { loadDependencyChain, type MissingDependency } from "./changeset-dependencies.js";
 import { StagedChangesetStorage } from "./staged-changeset-storage.js";
 
@@ -168,6 +171,7 @@ export function changesetRevisionToken(changeset: Changeset, throughSequence?: n
         compact.after ?? null,
         // Only when there is one, so the token of a changeset without it is what it was.
         ...(compact.madeOn ? [compact.madeOn] : []),
+        ...(compact.implied ? ["implied"] : []),
       ])
     );
     hash.update("\n");
@@ -194,6 +198,8 @@ export class ChangesetGraph {
   /** UUID → dotted path, so relationship rows that name elements by UUID still resolve. */
   private readonly uuidToPath = new Map<string, string>();
   private adjacency: Map<string, Neighbor[]> | null = null;
+  /** The ids the changeset moves an element to, whichever had them before. */
+  private readonly movedTo = new Set<string>();
   /** The staged changes this projection applied, in sequence order. */
   private appliedChanges: StagedChange[] = [];
   /** Elements the changeset adds and then deletes (see `netZeroElements`). */
@@ -265,8 +271,9 @@ export class ChangesetGraph {
     if (changeset.dependsOn?.length && changeset.status === "staged") {
       const { chain, missing } = await loadDependencyChain(new StagedChangesetStorage(model.rootPath), changeset);
       graph.missingDependencies = missing;
+      const known: EffectiveChanges = new Map();
       for (const dependency of chain) {
-        const plan = foldStackedUpdates(sequencedChanges(dependency).map((s) => s.change));
+        const plan = foldStackedUpdates(await model.getVirtualProjectionEngine().effectiveChanges(model, dependency, known));
         for (const change of plan) graph.apply(change);
         // Each lands before the next, which then skips an add of an element that is there.
         graph.settleDependencies();
@@ -279,7 +286,11 @@ export class ChangesetGraph {
     graph.appliedChanges = applied.map(({ change }) => change);
     const current = changesetRevision(changeset);
     graph._revision = through === undefined ? current : Math.min(through, current);
-    for (const change of foldStackedUpdates(graph.appliedChanges)) {
+    const comesTo =
+      changeset.status === "staged" && typeof model.getVirtualProjectionEngine === "function" && typeof model.getBaseRelationships === "function"
+        ? ((await planLinks(await model.getVirtualProjectionEngine().landingBase(model, changeset), stagedPlan(model.rootPath, { ...changeset, changes: graph.appliedChanges }))).effective as StagedChange[])
+        : graph.appliedChanges;
+    for (const change of foldStackedUpdates(comesTo)) {
       graph.apply(change);
     }
 
@@ -308,6 +319,7 @@ export class ChangesetGraph {
     }
     // A pair a dependency staged is the dependency's, not this changeset's to unstage (#2278).
     this.addedThenDeleted.clear();
+    this.movedTo.clear();
   }
 
   /** Maps a UUID to its dotted path; returns any other identifier unchanged. */
@@ -322,6 +334,11 @@ export class ChangesetGraph {
   /** An element's stored record as the changeset leaves it (the shape of its `toJSON`). */
   getRecord(id: string): Record<string, unknown> | undefined {
     return this.records.get(this.resolve(id));
+  }
+
+  /** Whether the changeset moves an element to this id: what the base has there is another's (#2866). */
+  isMovedTo(id: string): boolean {
+    return this.movedTo.has(this.resolve(id));
   }
 
   /** Every relationship in the projection, including the ones the changeset deletes. */
@@ -426,6 +443,7 @@ export class ChangesetGraph {
   }
 
   private apply(change: StagedChange): void {
+    if (change.type === "add" ? !!movedFrom(change) : change.type === "update" && !!takerOf(change)) this.movedTo.add(this.resolve(change.elementId));
     switch (change.type) {
       case "add": {
         if (!change.after) return;
@@ -491,15 +509,16 @@ export class ChangesetGraph {
           existing.alreadyInBase = true;
           return;
         }
+        // A staged one made where another was deleted is of another element, or has other properties (link-plan.ts). A
+        // committed changeset can hold a deletion and the add that restored it, as an older version left them.
+        const isRestored = existing?.status === "deleted" && this.isCommitted() && sameField(data.properties, existing.properties);
         this.relationshipsByKey.set(key, {
           ...rel,
           layer: data.layer ?? change.layerName,
           ...(data.targetLayer ? { targetLayer: data.targetLayer } : {}),
           ...(data.properties ? { properties: data.properties } : {}),
-          // Re-adding a relationship this changeset deleted restores it. A committed changeset's add
-          // is in the base because the changeset landed it, so it stays an add.
-          status: existing?.status === "deleted" ? "unchanged" : "added",
-          ...(existing?.raw ? { raw: existing.raw } : {}),
+          status: isRestored ? "unchanged" : "added",
+          ...(existing?.raw && isRestored ? { raw: existing.raw } : {}),
         });
         return;
       }

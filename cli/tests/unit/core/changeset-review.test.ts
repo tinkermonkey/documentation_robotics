@@ -10,7 +10,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import yaml from "yaml";
 import { Changeset, type Change } from "../../../src/core/changeset.js";
-import { StagedChangesetStorage } from "../../../src/core/staged-changeset-storage.js";
+import { StagedChangesetStorage, type StagedWrite } from "../../../src/core/staged-changeset-storage.js";
 import {
   CHANGESET_ORIGIN_ENV,
   cancelPairMembers,
@@ -26,6 +26,7 @@ import {
   reviewRevision,
 } from "../../../src/core/changeset-review.js";
 import { ChangesetGraph } from "../../../src/core/changeset-graph.js";
+import { unseenLinks } from "../../../src/core/link-plan.js";
 
 const TS = "2026-11-13T00:00:00.000Z";
 
@@ -219,7 +220,7 @@ describe("StagedChangesetStorage review and origin", () => {
   it("writes decisions to review.yaml under the lock and removes it when the last is cleared", () =>
     withStorage(async (storage) => {
       await storage.create("cs-3", "three", undefined, "base");
-      await storage.addChange("cs-3", { type: "add", elementId: "motivation.goal.a", layerName: "motivation", after: { id: "a" } });
+      await storage.addChanges("cs-3", [{ type: "add", elementId: "motivation.goal.a", layerName: "motivation", after: { id: "a" } }]);
       const reviewPath = join(storage.getChangesetPath("cs-3"), "review.yaml");
 
       const review = await storage.updateReview("cs-3", (_changeset, decisions) => ({
@@ -243,14 +244,14 @@ describe("StagedChangesetStorage review and origin", () => {
     withStorage(async (storage) => {
       await storage.create("cs-7", "seven", undefined, "base");
       for (const id of ["a", "b"]) {
-        await storage.addChange("cs-7", { type: "add", elementId: `motivation.goal.${id}`, layerName: "motivation", after: { id } });
+        await storage.addChanges("cs-7", [{ type: "add", elementId: `motivation.goal.${id}`, layerName: "motivation", after: { id } }]);
       }
-      await storage.addChange("cs-7", {
+      await storage.addChanges("cs-7", [{
         type: "relationship-add",
         elementId: "motivation.goal.a::influences::motivation.goal.b",
         layerName: "motivation",
         after: { source: "motivation.goal.a", predicate: "influences", target: "motivation.goal.b" },
-      });
+      }]);
       const before = (await storage.load("cs-7"))!;
       expect(reviewRevision(before)).toBe(3);
 
@@ -265,12 +266,9 @@ describe("StagedChangesetStorage review and origin", () => {
       expect(reviewCounts(reviewed, reviewed.review)).toEqual({ decided: 3, total: 3, asked: 0 });
 
       // An update folded into add A rewrites it in place.
-      await storage.updateChange("cs-7", "motivation.goal.a", {
-        type: "add",
-        elementId: "motivation.goal.a",
-        layerName: "motivation",
-        after: { id: "a", description: "changed" },
-      });
+      await storage.addChanges("cs-7", [], [
+        { elementId: "motivation.goal.a", change: { type: "add", elementId: "motivation.goal.a", layerName: "motivation", after: { id: "a", description: "changed" } } },
+      ]);
       const rewritten = (await storage.load("cs-7"))!;
       expect(rewritten.unstaged).toEqual([
         expect.objectContaining({ sequence: 0, removedAt: 4, rewritten: true }),
@@ -280,18 +278,60 @@ describe("StagedChangesetStorage review and origin", () => {
       expect(reviewCounts(rewritten, rewritten.review)).toEqual({ decided: 2, total: 3, asked: 0 });
     }));
 
-  it("restores dropped changes from their tombstones, keeping what was staged meanwhile", () =>
+  it.each([
+    ["the element", { type: "update", elementId: "motivation.goal.a", before: { id: "a" }, after: { id: "a", description: "since" } }],
+    ["a link of it", { type: "relationship-add", elementId: "motivation.goal.a::supports::motivation.goal.b", after: { source: "motivation.goal.a", predicate: "supports", target: "motivation.goal.b" } }],
+  ] as const)("undoes nothing of a write where %s has been staged since", (_what, since) =>
+    withStorage(async (storage) => {
+      await storage.create("cs-9", "nine", undefined, "base");
+      await storage.addChanges("cs-9", [{ type: "delete", elementId: "motivation.goal.a", layerName: "motivation", before: { id: "a" } }]);
+      const write: Partial<StagedWrite> = {};
+      await storage.addChanges("cs-9", [], [], ["motivation.goal.a"], undefined, write);
+      await storage.addChanges("cs-9", [{ ...since, layerName: "motivation" }]);
+
+      await expect(storage.undoWrite("cs-9", write as StagedWrite)).rejects.toThrow(`${since.elementId} has changed in the plan since`);
+      const loaded = (await storage.load("cs-9"))!;
+      expect(loaded.changes.map(({ type }) => type)).toEqual([since.type]);
+      expect(loaded.unstaged.map(({ change }) => change.type)).toEqual(["delete"]);
+    }));
+
+  it("undoes nothing of a write where a change of the element it left has been unstaged since", () =>
+    withStorage(async (storage) => {
+      await storage.create("cs-10", "ten", undefined, "base");
+      const moved = { type: "update", elementId: "motivation.goal.a", layerName: "motivation", before: { id: "a" }, after: { id: "b" }, madeOn: { id: "b", path: "motivation.goal.b" } } as const;
+      await storage.addChanges("cs-10", [moved]);
+      await storage.addChanges("cs-10", [{ type: "delete", elementId: "motivation.goal.a", layerName: "motivation", before: { id: "b" } }]);
+      const write: Partial<StagedWrite> = {};
+      await storage.addChanges("cs-10", [], [], [{ elementId: "motivation.goal.a", type: "delete" }], undefined, write);
+      await storage.addChanges("cs-10", [], [], [{ elementId: "motivation.goal.a", type: "update" }]);
+
+      await expect(storage.undoWrite("cs-10", write as StagedWrite)).rejects.toThrow("motivation.goal.a has changed in the plan since");
+    }));
+
+  it("undoes an edit where a link of the element was made since", () =>
+    withStorage(async (storage) => {
+      await storage.create("cs-11", "eleven", undefined, "base");
+      await storage.addChanges("cs-11", [{ type: "update", elementId: "motivation.goal.a", layerName: "motivation", before: { id: "a" }, after: { id: "a", description: "edited" } }]);
+      const write: Partial<StagedWrite> = {};
+      await storage.addChanges("cs-11", [], [], ["motivation.goal.a"], undefined, write);
+      await storage.addChanges("cs-11", [{ type: "relationship-add", elementId: "motivation.goal.a::supports::motivation.goal.b", layerName: "motivation", after: { source: "motivation.goal.a", predicate: "supports", target: "motivation.goal.b" } }]);
+
+      expect(await storage.undoWrite("cs-11", write as StagedWrite)).toEqual([0]);
+      expect((await storage.load("cs-11"))!.changes.map(({ type }) => type)).toEqual(["update", "relationship-add"]);
+    }));
+
+  it("undoes a write, keeping what was staged meanwhile", () =>
     withStorage(async (storage) => {
       await storage.create("cs-8", "eight", undefined, "base");
       for (const id of ["a", "b", "c"]) {
-        await storage.addChange("cs-8", { type: "add", elementId: `motivation.goal.${id}`, layerName: "motivation", after: { id } });
+        await storage.addChanges("cs-8", [{ type: "add", elementId: `motivation.goal.${id}`, layerName: "motivation", after: { id } }]);
       }
-      const removedAt = await storage.removeChangesBySequence("cs-8", [0, 2]);
-      expect(removedAt).toBe(3);
+      const write: Partial<StagedWrite> = {};
+      await storage.addChanges("cs-8", [], [], ["motivation.goal.a", "motivation.goal.c"], undefined, write);
       // Staged by another process while the commit ran
-      await storage.addChange("cs-8", { type: "add", elementId: "motivation.goal.d", layerName: "motivation", after: { id: "d" } });
+      await storage.addChanges("cs-8", [{ type: "add", elementId: "motivation.goal.d", layerName: "motivation", after: { id: "d" } }]);
 
-      expect(await storage.restoreUnstaged("cs-8", [0, 2], removedAt!)).toEqual([0, 2]);
+      expect(await storage.undoWrite("cs-8", write as StagedWrite)).toEqual([0, 2]);
 
       const loaded = (await storage.load("cs-8"))!;
       expect(loaded.changes.map((c) => [(c as any).sequenceNumber, c.elementId])).toEqual([
@@ -331,11 +371,14 @@ describe("StagedChangesetStorage review and origin", () => {
   it("removes changes by sequence number as one revision, keeping other changes to the same element", () =>
     withStorage(async (storage) => {
       await storage.create("cs-6", "six", undefined, "base");
-      await storage.addChange("cs-6", { type: "add", elementId: "motivation.goal.a", layerName: "motivation", after: { id: "a" } });
-      await storage.addChange("cs-6", { type: "update", elementId: "motivation.goal.a", layerName: "motivation", after: { id: "a", name: "A" } });
-      await storage.addChange("cs-6", { type: "add", elementId: "motivation.goal.b", layerName: "motivation", after: { id: "b" } });
+      await storage.addChanges("cs-6", [{ type: "add", elementId: "motivation.goal.a", layerName: "motivation", after: { id: "a" } }]);
+      await storage.addChanges("cs-6", [{ type: "update", elementId: "motivation.goal.a", layerName: "motivation", after: { id: "a", name: "A" } }]);
+      await storage.addChanges("cs-6", [{ type: "add", elementId: "motivation.goal.b", layerName: "motivation", after: { id: "b" } }]);
 
-      await storage.removeChangesBySequence("cs-6", [1, 2]);
+      await storage.addChanges("cs-6", [], [], [
+        { type: "update", elementId: "motivation.goal.a", sequenceNumber: 1 },
+        { type: "add", elementId: "motivation.goal.b", sequenceNumber: 2 },
+      ]);
 
       const loaded = (await storage.load("cs-6"))!;
       expect(loaded.changes.map((c) => [c.type, c.elementId])).toEqual([["add", "motivation.goal.a"]]);
@@ -360,6 +403,7 @@ describe("deleteBlockers", () => {
       getBaseLayer: async (name: string) => ({
         listElements: () =>
           (byLayer.get(name) ?? []).map((e) => ({
+            ...e,
             toJSON: () => ({ id: e.id, path: e.path, type: e.path.split(".")[1], name: e.path.split(".")[2] }),
           })),
       }),
@@ -408,7 +452,7 @@ describe("deleteBlockers", () => {
       } as Change,
     ]);
 
-    const blockers = deleteBlockers(await ChangesetGraph.build(model, changeset), changeset);
+    const blockers = deleteBlockers(await unseenLinks(model, changeset));
 
     expect(blockers.get(0)).toEqual([
       {
@@ -444,7 +488,7 @@ describe("deleteBlockers", () => {
     ]);
     const graph = await ChangesetGraph.build(model, changeset);
 
-    expect(deleteBlockers(graph, changeset).size).toBe(0);
+    expect(deleteBlockers(await unseenLinks(model, changeset)).size).toBe(0);
     expect(danglingRelationshipAdds(graph, changeset)).toEqual([
       { sequence: 2, relationshipId: "application.component.c::uses::application.component.a", deletedElementId: "application.component.a" },
     ]);

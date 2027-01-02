@@ -8,12 +8,12 @@
 
 import { VirtualProjectionEngine, type ProjectedModel } from "./virtual-projection.js";
 import { StagedChangesetStorage } from "./staged-changeset-storage.js";
-import type { Changeset } from "./changeset.js";
+import { type Changeset, isLinkChange } from "./changeset.js";
 import { Validator } from "../validators/validator.js";
 import { ValidationResult, type ValidationIssue } from "../validators/types.js";
 import type { Model } from "./model.js";
 import type { Layer } from "./layer.js";
-import type { StagedChange } from "./changeset.js";
+import { elementsTwice, withoutEnd } from "./landing-result.js";
 import { Relationships, elementIdentifiers, type Relationship } from "./relationships.js";
 import { getErrorMessage } from "../utils/errors.js";
 
@@ -76,7 +76,8 @@ export class ChangesetValidator {
    * that keeps the base, #2337): it is what gets validated.
    */
   async validateChangesetReport(baseModel: Model, changesetId: string, asLanding?: Changeset): Promise<ChangesetValidationReport> {
-    const changeset = asLanding ?? (await this.storage.load(changesetId));
+    const staged = await this.storage.load(changesetId);
+    const changeset = asLanding ?? staged;
 
     // Project the model with staged changes applied
     const projectedModel = await this.projectionEngine.projectModel(baseModel, changesetId, asLanding);
@@ -85,11 +86,11 @@ export class ChangesetValidator {
     // Model.load() merges in, so the result does not depend on which changeset is active.
     const baseRelationships = baseModel.getBaseRelationships();
 
-    // Relationships as the changeset leaves them. Those naming an element this changeset
-    // deletes are removed at commit (by UUID or by path), so they are left out here too.
-    const projectedRelationships = Relationships.fromArray([...baseRelationships]);
-    const deletedIdentifiers = new Set<string>();
-    for (const change of (changeset?.changes ?? []) as StagedChange[]) {
+    // Relationships as the changeset leaves them, change by change as the landing applies them: a delete takes those
+    // that name its element (by UUID or by path), and one added after it that still names the element is an error.
+    let projectedRelationships = Relationships.fromArray([...baseRelationships]);
+    const comesTo = changeset ? await this.projectionEngine.effectiveChanges(baseModel, changeset) : [];
+    for (const change of comesTo) {
       if (change.type === "relationship-add" && change.after) {
         const rel = change.after as unknown as Relationship;
         if (projectedRelationships.find(rel.source, rel.target, rel.predicate).length === 0) {
@@ -100,20 +101,13 @@ export class ChangesetValidator {
         projectedRelationships.delete(rel.source, rel.target, rel.predicate);
       } else if (change.type === "delete") {
         const before = (change.before ?? {}) as { id?: unknown; path?: unknown };
-        for (const id of elementIdentifiers(before, change.elementId)) {
-          deletedIdentifiers.add(id);
-        }
+        const deleted = new Set(elementIdentifiers(before, change.elementId));
+        const left = projectedRelationships.getAll().filter((rel) => !deleted.has(rel.source) && !deleted.has(rel.target));
+        projectedRelationships = Relationships.fromArray(left);
       }
     }
     projectedRelationships.renameEnds(new Map([...projectedModel.layers.values()].flatMap((layer) => [...layer.givenUpIds])));
-    projectedModel.relationships =
-      deletedIdentifiers.size > 0
-        ? Relationships.fromArray(
-            projectedRelationships
-              .getAll()
-              .filter((rel) => !deletedIdentifiers.has(rel.source) && !deletedIdentifiers.has(rel.target))
-          )
-        : projectedRelationships;
+    projectedModel.relationships = projectedRelationships;
 
     const projectedResult = await this.validator.validateModel(projectedModel as unknown as Model);
 
@@ -156,8 +150,11 @@ export class ChangesetValidator {
         preExistingErrors.push(issue);
         result.warnings.push({ ...issue, severity: "warning", message: `(pre-existing) ${issue.message}` });
       } else {
-        result.errors.push(issue);
+        result.errors.push({ ...issue, message: withoutEnd(issue.message, projectedRelationships.getAll(), staged?.changes ?? comesTo) });
       }
+    }
+    for (const name of new Set(comesTo.filter((change) => !isLinkChange(change)).map((change) => change.layerName))) {
+      for (const message of elementsTwice(await baseModel.getBaseLayer(name), projectedModel.layers.get(name), staged?.changes ?? comesTo)) result.addError({ layer: name, message });
     }
     result.warnings.push(...projectedResult.warnings);
 

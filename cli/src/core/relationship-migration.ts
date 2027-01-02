@@ -14,6 +14,7 @@ import { readdir } from "fs/promises";
 import type { Model } from "./model.js";
 import type { Relationship } from "./relationships.js";
 import type { Change, StagedChange } from "./changeset.js";
+import type { LinkEnds } from "./link-ends.js";
 import { nextSequenceNumber } from "./changeset.js";
 import { CANONICAL_LAYER_NAMES } from "./layers.js";
 import { isChangesetFolder, StagedChangesetStorage } from "./staged-changeset-storage.js";
@@ -381,8 +382,13 @@ function isRelationship(value: unknown): value is Relationship {
 
 /** A staged relationship change carrying a rewritten relationship, re-keyed to match it */
 function withRelationship(change: Change, field: "before" | "after", rel: Relationship): Change {
+  const was = change[field] as { source?: string; target?: string } | undefined;
+  const { source, target } = (change.madeOn ?? {}) as LinkEnds;
+  const turned = rel.source !== was?.source && rel.source === was?.target && rel.target === was?.source;
   return {
     ...change,
+    // The elements it was made on go with its ends (#2866).
+    ...(change.madeOn && turned ? { madeOn: { ...(target ? { source: target } : {}), ...(source ? { target: source } : {}) } } : {}),
     elementId: `${rel.source}::${rel.predicate}::${rel.target}`,
     layerName: rel.layer || change.layerName,
     [field]: rel as unknown as Record<string, unknown>,

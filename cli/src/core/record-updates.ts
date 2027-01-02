@@ -10,7 +10,8 @@
 
 import type { StagedChange } from "./changeset.js";
 import type { ChangesetGraph, GraphElement } from "./changeset-graph.js";
-import { fieldsOf, sameField } from "./landing-merge.js";
+import { sameField } from "./field-values.js";
+import { fieldsOf } from "./landing-merge.js";
 import { readStagedSourceReference } from "./staged-source-reference.js";
 import { acceptedGapKey, readAcceptedGaps, type AcceptedGap } from "./accepted-gaps.js";
 import type { SourceReference } from "../types/source-reference.js";

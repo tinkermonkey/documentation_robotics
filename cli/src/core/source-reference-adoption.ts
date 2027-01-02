@@ -33,7 +33,8 @@
 
 import type { Changeset, StagedChange } from "./changeset.js";
 import { ChangesetGraph } from "./changeset-graph.js";
-import { asItLands, sameField, takerOf } from "./landing-merge.js";
+import { sameField } from "./field-values.js";
+import { asItLands, takerOf } from "./landing-merge.js";
 import type { Model } from "./model.js";
 import { StagingAreaManager } from "./staging-area.js";
 import { JS_SOURCE } from "../analyzers/cards/js-tests.js";

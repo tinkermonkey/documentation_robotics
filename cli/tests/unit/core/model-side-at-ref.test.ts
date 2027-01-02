@@ -66,7 +66,7 @@ describe("the model as a git ref holds it (#2748)", () => {
     const spawned = spyOn(childProcess, "spawn");
     try {
       await modelSideAtRef(project, first);
-      const archive = spawned.mock.calls.map((call) => (call as unknown as [string, string[]])[1]).find((args) => args.includes("archive"));
+      const archive = spawned.mock.calls.map((call) => (call as unknown as [string, string[]])[1]).find((args) => args.includes("archive") && args.includes(first));
       expect(archive?.slice(-3)).toEqual([first, "--", "app/documentation-robotics/model"]);
     } finally {
       spawned.mockRestore();

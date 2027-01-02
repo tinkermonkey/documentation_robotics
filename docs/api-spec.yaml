@@ -265,8 +265,9 @@ components:
                       update or recreate of one the base removed;
                       linked-in-base: a staged delete of one the base has since
                       linked, whose new relationship the delete would remove, or
-                      a staged update that gives the element's id to another,
-                      which then keeps that relationship"
+                      an update that gives the element's id to another: that
+                      relationship stays with the element it was made on, and
+                      goes if the plan deletes it"
                   consequence:
                     type: string
                     description:
@@ -354,10 +355,10 @@ components:
                         type: string
                         description:
                           "Only when elements were moved or replaced and landing would put an
-                          edit on one it was not made to, or lose one: which, in
-                          words. A commit is refused (409), with onConflict:
-                          keep-base too, until the changes to them are unstaged
-                          and staged again"
+                          edit or a link on one it was not made on, or lose one:
+                          which, in words. A commit is refused (409), with
+                          onConflict: keep-base too, until the changes to them
+                          are unstaged and staged again"
                     required:
                       - plan
                       - base
@@ -4691,13 +4692,26 @@ paths:
                               type: object
                               additionalProperties: {}
                               description:
-                                "The element the change was made on, as the plan found it, where
-                                before does not say it: on the add or update a
-                                rename stages, the element whose content it
-                                carries. On an update where it is another
-                                element than before (another stored id), that
-                                element takes the id and replaces the one there.
-                                Absent in older changesets"
+                                "The element the change was made on. On an add, an edit or a
+                                delete, its stored id alone: the name it had is
+                                in before, or in after on an add. On the add or
+                                update a rename stages, the whole element as the
+                                plan found it, with the path it had; on an
+                                update that element takes the id and replaces
+                                the one in before. On a relationship change, the
+                                elements at its ends (source, target): the
+                                stored id and name of each, its path at another
+                                id, and added where the base had none such and
+                                this changeset, or one it depends on, adds it.
+                                Absent on changes an older version of dr staged"
+                            implied:
+                              type: boolean
+                              enum:
+                                - true
+                              description:
+                                "On a relationship change: it only follows from a delete or a
+                                rename of an element, and is no change someone
+                                made. Absent in older changesets"
                           required:
                             - type
                             - elementId
@@ -4776,12 +4790,26 @@ paths:
                           type: object
                           additionalProperties: {}
                           description:
-                            "The element the change was made on, as the plan found it, where
-                            before does not say it: on the add or update a
-                            rename stages, the element whose content it carries.
-                            On an update where it is another element than before
-                            (another stored id), that element takes the id and
-                            replaces the one there. Absent in older changesets"
+                            "The element the change was made on. On an add, an edit or a
+                            delete, its stored id alone: the name it had is in
+                            before, or in after on an add. On the add or update
+                            a rename stages, the whole element as the plan found
+                            it, with the path it had; on an update that element
+                            takes the id and replaces the one in before. On a
+                            relationship change, the elements at its ends
+                            (source, target): the stored id and name of each,
+                            its path at another id, and added where the base had
+                            none such and this changeset, or one it depends on,
+                            adds it. Absent on changes an older version of dr
+                            staged"
+                        implied:
+                          type: boolean
+                          enum:
+                            - true
+                          description:
+                            "On a relationship change: it only follows from a delete or a
+                            rename of an element, and is no change someone made.
+                            Absent in older changesets"
                         blockers:
                           type: array
                           items:
@@ -5843,7 +5871,9 @@ paths:
         drifted), it lands all the same, and the result's drift lists each
         overlap with what landing did about it. An update to an element the base
         edited lands only the fields the plan changed; it is refused (409,
-        drift.blocksCommit true) only when both changed the same field. Show GET
+        drift.blocksCommit true) when both changed the same field, when the base
+        has removed an element the plan edits, or when an edit or a link would
+        land on another element than it was made on. Show GET
         /api/changesets/:id's drift.overlapping, with each consequence, before
         calling this. Refused (409) for a verification record or an upgrade
         record (whose actions do not include commit): it is never landed., in
@@ -5977,9 +6007,11 @@ paths:
                                     recreate of one the base removed;
                                     linked-in-base: a staged delete of one the
                                     base has since linked, whose new
-                                    relationship the delete would remove, or a
-                                    staged update that gives the element's id to
-                                    another, which then keeps that relationship"
+                                    relationship the delete would remove, or an
+                                    update that gives the element's id to
+                                    another: that relationship stays with the
+                                    element it was made on, and goes if the plan
+                                    deletes it"
                                 consequence:
                                   type: string
                                   description:
@@ -6069,11 +6101,12 @@ paths:
                                       type: string
                                       description:
                                         "Only when elements were moved or replaced and landing would put an
-                                        edit on one it was not made to, or lose
-                                        one: which, in words. A commit is
-                                        refused (409), with onConflict:
-                                        keep-base too, until the changes to them
-                                        are unstaged and staged again"
+                                        edit or a link on one it was not made
+                                        on, or lose one: which, in words. A
+                                        commit is refused (409), with
+                                        onConflict: keep-base too, until the
+                                        changes to them are unstaged and staged
+                                        again"
                                   required:
                                     - plan
                                     - base
@@ -6445,9 +6478,11 @@ paths:
                                     recreate of one the base removed;
                                     linked-in-base: a staged delete of one the
                                     base has since linked, whose new
-                                    relationship the delete would remove, or a
-                                    staged update that gives the element's id to
-                                    another, which then keeps that relationship"
+                                    relationship the delete would remove, or an
+                                    update that gives the element's id to
+                                    another: that relationship stays with the
+                                    element it was made on, and goes if the plan
+                                    deletes it"
                                 consequence:
                                   type: string
                                   description:
@@ -6537,11 +6572,12 @@ paths:
                                       type: string
                                       description:
                                         "Only when elements were moved or replaced and landing would put an
-                                        edit on one it was not made to, or lose
-                                        one: which, in words. A commit is
-                                        refused (409), with onConflict:
-                                        keep-base too, until the changes to them
-                                        are unstaged and staged again"
+                                        edit or a link on one it was not made
+                                        on, or lose one: which, in words. A
+                                        commit is refused (409), with
+                                        onConflict: keep-base too, until the
+                                        changes to them are unstaged and staged
+                                        again"
                                   required:
                                     - plan
                                     - base

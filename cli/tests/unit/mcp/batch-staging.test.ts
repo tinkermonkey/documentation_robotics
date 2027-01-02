@@ -306,9 +306,10 @@ describe("model_add with a list (D3)", () => {
       })
     );
     expect(result.relationships.results[0].status).toBe("restored");
-    const key = `${FUNCTION}::realizes::${SERVICE}`;
-    const forKey = (await activeChangeset()).changes.filter((c) => c.elementId === key);
-    expect(forKey).toEqual([]);
+    // The link of the deleted element and that of the new one are two: the plan holds both changes, and leaves one link.
+    await new StagingAreaManager(rootPath, await Model.load(rootPath)).commit(await Model.load(rootPath, { lazyLoad: false }), (await activeChangeset()).id!);
+    clearModelCache();
+    expect((await Model.load(rootPath, { lazyLoad: false })).relationships.find(FUNCTION, SERVICE, "realizes")).toHaveLength(1);
   });
 
   it("refuses single-form fields beside elements instead of dropping them", async () => {

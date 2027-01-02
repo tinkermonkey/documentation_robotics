@@ -979,6 +979,25 @@ application.applicationcomponent.duplicate-detector:
     created_at: 2026-11-20T15:04:11.737Z
     updated_at: 2026-11-20T15:04:11.737Z
     version: 1
+application.applicationcomponent.elements-by-id:
+  id: 7091fb0d-70d5-4dbe-8c79-c7f1ff3c94ec
+  path: application.applicationcomponent.elements-by-id
+  spec_node_id: application.applicationcomponent
+  type: applicationcomponent
+  layer_id: application
+  name: ElementsById
+  description: "Which element is at each dotted id: in the base, and as staged changes applied to it leave it. Link planning reads a link's ends through it."
+  attributes:
+    type: internal
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/link-ends.ts
+        symbol: ElementsById
+  metadata:
+    created_at: 2027-01-01T02:21:00.724Z
+    updated_at: 2027-01-01T02:21:00.724Z
+    version: 1
 application.applicationcomponent.export-manager:
   id: 60a722c4-2a0d-4e98-821d-be26f73412d2
   path: application.applicationcomponent.export-manager

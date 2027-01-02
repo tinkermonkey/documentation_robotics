@@ -66,11 +66,7 @@ describe("model_delete of an element the changeset adds", () => {
     const result = parse(await modelDeleteHandler({ id: BASE, force: true, rootPath } as any));
 
     expect(result.unstagedAdd).toBeUndefined();
-    expect(await staged()).toEqual([
-      `add ${NEW}`,
-      `relationship-add ${NEW}::aggregates::${BASE}`,
-      `delete ${BASE}`,
-      `relationship-delete ${NEW}::aggregates::${BASE}`,
-    ]);
+    // The link the plan had made to it was never in the model: it goes with the element.
+    expect(await staged()).toEqual([`add ${NEW}`, `delete ${BASE}`]);
   });
 });

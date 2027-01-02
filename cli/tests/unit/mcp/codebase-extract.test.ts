@@ -1678,7 +1678,7 @@ describe("codebase_extract validation fixes (2026-11-10)", () => {
       const storage = new StagedChangesetStorage(rootPath);
       await storage.create("landed", "landed", undefined, "snapshot");
       const source_reference = { provenance: "extracted", locations: [{ file: app, symbol: "GET /api/items/{id}" }] };
-      await storage.addChange("landed", { type: "add", elementId: "api.operation.read-item", layerName: "api", timestamp: META.timestamp, after: { source_reference } });
+      await storage.addChanges("landed", [{ type: "add", elementId: "api.operation.read-item", layerName: "api", timestamp: META.timestamp, after: { source_reference } }]);
       const record = (await storage.load("landed"))!;
       record.status = "recorded";
       await storage.save(record);
@@ -1700,7 +1700,7 @@ describe("codebase_extract validation fixes (2026-11-10)", () => {
       const storage = new StagedChangesetStorage(rootPath);
       await storage.create("landed", "landed", undefined, "snapshot");
       const source_reference = { provenance: "extracted", locations: [{ file: app, symbol: "GET /tags/" }] };
-      await storage.addChange("landed", { type: "add", elementId: "api.operation.list-tags", layerName: "api", timestamp: META.timestamp, after: { source_reference } });
+      await storage.addChanges("landed", [{ type: "add", elementId: "api.operation.list-tags", layerName: "api", timestamp: META.timestamp, after: { source_reference } }]);
       const record = (await storage.load("landed"))!;
       record.status = "recorded";
       await storage.save(record);

@@ -2022,6 +2022,11 @@
   layer: application
   category: structural
 - source: application.applicationcomponent.changeset-graph
+  target: application.applicationfunction.changeset-graph-is-moved-to
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.changeset-graph
   target: application.applicationfunction.changeset-graph-neighbors
   predicate: assigned-to
   layer: application
@@ -3970,6 +3975,37 @@
   predicate: assigned-to
   layer: application
   category: structural
+- source: application.applicationcomponent.elements-by-id
+  target: data-model.objectschema.change
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationcomponent.elements-by-id
+  target: application.applicationfunction.elements-by-id-after
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.elements-by-id
+  target: application.applicationfunction.elements-by-id-at
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.elements-by-id
+  target: application.applicationfunction.elements-by-id-last-at
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.elements-by-id
+  target: application.applicationfunction.elements-by-id-path-of
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.elements-by-id
+  target: application.applicationfunction.elements-by-id-wherever
+  predicate: assigned-to
+  layer: application
+  category: structural
 - source: application.applicationcomponent.export-manager
   target: data-model.objectschema.export-format-info
   predicate: accesses
@@ -4946,6 +4982,11 @@
   category: structural
 - source: application.applicationcomponent.model
   target: application.applicationcomponent.staged-changeset-storage
+  predicate: uses
+  layer: application
+  category: structural
+- source: application.applicationcomponent.model
+  target: application.applicationcomponent.virtual-projection-engine
   predicate: uses
   layer: application
   category: structural
@@ -6626,11 +6667,6 @@
   layer: application
   category: structural
 - source: application.applicationcomponent.staged-changeset-storage
-  target: application.applicationfunction.staged-changeset-storage-add-change
-  predicate: assigned-to
-  layer: application
-  category: structural
-- source: application.applicationcomponent.staged-changeset-storage
   target: application.applicationfunction.staged-changeset-storage-add-changes
   predicate: assigned-to
   layer: application
@@ -6691,32 +6727,12 @@
   layer: application
   category: structural
 - source: application.applicationcomponent.staged-changeset-storage
-  target: application.applicationfunction.staged-changeset-storage-remove-change
-  predicate: assigned-to
-  layer: application
-  category: structural
-- source: application.applicationcomponent.staged-changeset-storage
-  target: application.applicationfunction.staged-changeset-storage-remove-changes
-  predicate: assigned-to
-  layer: application
-  category: structural
-- source: application.applicationcomponent.staged-changeset-storage
-  target: application.applicationfunction.staged-changeset-storage-remove-changes-by-sequence
-  predicate: assigned-to
-  layer: application
-  category: structural
-- source: application.applicationcomponent.staged-changeset-storage
   target: application.applicationfunction.staged-changeset-storage-remove-landed
   predicate: assigned-to
   layer: application
   category: structural
 - source: application.applicationcomponent.staged-changeset-storage
   target: application.applicationfunction.staged-changeset-storage-remove-side-files
-  predicate: assigned-to
-  layer: application
-  category: structural
-- source: application.applicationcomponent.staged-changeset-storage
-  target: application.applicationfunction.staged-changeset-storage-restore-unstaged
   predicate: assigned-to
   layer: application
   category: structural
@@ -6731,7 +6747,7 @@
   layer: application
   category: structural
 - source: application.applicationcomponent.staged-changeset-storage
-  target: application.applicationfunction.staged-changeset-storage-update-change
+  target: application.applicationfunction.staged-changeset-storage-undo-write
   predicate: assigned-to
   layer: application
   category: structural
@@ -6757,11 +6773,6 @@
   category: structural
 - source: application.applicationcomponent.staged-changeset-storage
   target: application.applicationservice.repair-attribute-collision-command
-  predicate: realizes
-  layer: application
-  category: structural
-- source: application.applicationcomponent.staged-changeset-storage
-  target: application.applicationservice.update-command
   predicate: realizes
   layer: application
   category: structural
@@ -6865,7 +6876,19 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationcomponent.staging-area-manager
+  target: data-model.objectschema.staged-rewrite
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationcomponent.staging-area-manager
   target: data-model.schemadefinition.error-category
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationcomponent.staging-area-manager
+  target: data-model.schemadefinition.staged-key
   predicate: accesses
   layer: application
   targetLayer: data-model
@@ -6957,6 +6980,11 @@
   category: structural
 - source: application.applicationcomponent.staging-area-manager
   target: application.applicationfunction.staging-area-manager-landing-refusal
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.staging-area-manager
+  target: application.applicationfunction.staging-area-manager-link-edits
   predicate: assigned-to
   layer: application
   category: structural
@@ -7081,6 +7109,11 @@
   layer: application
   category: structural
 - source: application.applicationcomponent.staging-area-manager
+  target: application.applicationservice.changeset-adopt-source-references-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationcomponent.staging-area-manager
   target: application.applicationservice.changeset-adopt-unplanned-handler
   predicate: realizes
   layer: application
@@ -7146,6 +7179,11 @@
   layer: application
   category: structural
 - source: application.applicationcomponent.staging-area-manager
+  target: application.applicationservice.changeset-import-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationcomponent.staging-area-manager
   target: application.applicationservice.changeset-list-command
   predicate: realizes
   layer: application
@@ -7201,12 +7239,22 @@
   layer: application
   category: structural
 - source: application.applicationcomponent.staging-area-manager
+  target: application.applicationservice.changeset-update-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationcomponent.staging-area-manager
   target: application.applicationservice.changeset-verify-command
   predicate: realizes
   layer: application
   category: structural
 - source: application.applicationcomponent.staging-area-manager
   target: application.applicationservice.codebase-tests-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationcomponent.staging-area-manager
+  target: application.applicationservice.create-codebase-extract-handler
   predicate: realizes
   layer: application
   category: structural
@@ -7242,6 +7290,11 @@
   category: structural
 - source: application.applicationcomponent.staging-area-manager
   target: application.applicationservice.prune-relationships-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationcomponent.staging-area-manager
+  target: application.applicationservice.relationship-add-handler
   predicate: realizes
   layer: application
   category: structural
@@ -7653,6 +7706,12 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationcomponent.virtual-projection-engine
+  target: data-model.objectschema.change
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationcomponent.virtual-projection-engine
   target: data-model.objectschema.element-metadata
   predicate: accesses
   layer: application
@@ -7670,6 +7729,11 @@
   layer: application
   category: structural
 - source: application.applicationcomponent.virtual-projection-engine
+  target: application.applicationfunction.virtual-projection-engine-effective-changes
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.virtual-projection-engine
   target: application.applicationfunction.virtual-projection-engine-invalidate-on-discard
   predicate: assigned-to
   layer: application
@@ -7681,6 +7745,11 @@
   category: structural
 - source: application.applicationcomponent.virtual-projection-engine
   target: application.applicationfunction.virtual-projection-engine-invalidate-on-unstage
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.virtual-projection-engine
+  target: application.applicationfunction.virtual-projection-engine-landing-base
   predicate: assigned-to
   layer: application
   category: structural
@@ -7702,6 +7771,11 @@
 - source: application.applicationcomponent.virtual-projection-engine
   target: application.applicationfunction.virtual-projection-engine-project-model
   predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.virtual-projection-engine
+  target: application.applicationcomponent.model
+  predicate: uses
   layer: application
   category: structural
 - source: application.applicationcomponent.virtual-projection-engine
@@ -7818,6 +7892,12 @@
   category: structural
 - source: application.applicationcomponent.visualization-server
   target: data-model.objectschema.simple-wsmessage
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationcomponent.visualization-server
+  target: data-model.objectschema.staged-write
   predicate: accesses
   layer: application
   targetLayer: data-model
@@ -8695,11 +8775,6 @@
   layer: application
   category: structural
 - source: application.applicationfunction.add-relationship
-  target: application.applicationfunction.staging-area-manager-unstage
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.add-relationship
   target: application.applicationfunction.validate-relationship-combination
   predicate: depends-on
   layer: application
@@ -8924,6 +8999,11 @@
   category: structural
 - source: application.applicationfunction.adopt-source-references
   target: application.applicationfunction.reference-amendment
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.adopt-source-references
+  target: application.applicationfunction.same-field
   predicate: depends-on
   layer: application
   category: structural
@@ -10179,6 +10259,34 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.apply-link-changes
+  target: data-model.objectschema.change
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.apply-link-changes
+  target: data-model.objectschema.row
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.apply-link-changes
+  target: data-model.schemadefinition.end-reader
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.apply-link-changes
+  target: application.applicationfunction.is-link-change
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.apply-link-changes
+  target: application.applicationfunction.row-of
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.apply-link-evidence
   target: data-model.objectschema.built-relationship
   predicate: accesses
@@ -10436,11 +10544,6 @@
   layer: application
   category: structural
 - source: application.applicationfunction.apply-relationship-plan
-  target: application.applicationfunction.staging-area-manager-unstage
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.apply-relationship-plan
   target: application.applicationservice.model-add-handler
   predicate: realizes
   layer: application
@@ -10653,6 +10756,12 @@
   target: application.applicationservice.create-codebase-extract-handler
   predicate: realizes
   layer: application
+  category: structural
+- source: application.applicationfunction.as-end
+  target: data-model.objectschema.link-end
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
   category: structural
 - source: application.applicationfunction.as-it-lands
   target: data-model.objectschema.change
@@ -11598,7 +11707,27 @@
   layer: application
   category: structural
 - source: application.applicationfunction.base-elements
+  target: application.dataobject.changeset
+  predicate: accesses
+  layer: application
+  category: structural
+- source: application.applicationfunction.base-elements
+  target: application.applicationfunction.is-link-change
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.base-elements
+  target: application.applicationfunction.is-other-models
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.base-elements
   target: application.applicationfunction.recorded-before
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.base-elements
+  target: application.applicationfunction.row-of
   predicate: depends-on
   layer: application
   category: structural
@@ -15352,6 +15481,12 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.changes-keeping-base
+  target: data-model.objectschema.staged-plan
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.changes-keeping-base
   target: application.applicationfunction.as-it-lands
   predicate: depends-on
   layer: application
@@ -15432,17 +15567,6 @@
 - source: application.applicationfunction.changes-of
   target: application.applicationservice.create-codebase-extract-handler
   predicate: realizes
-  layer: application
-  category: structural
-- source: application.applicationfunction.changes-with-dependencies
-  target: data-model.objectschema.staged-change
-  predicate: accesses
-  layer: application
-  targetLayer: data-model
-  category: structural
-- source: application.applicationfunction.changes-with-dependencies
-  target: application.applicationfunction.sequence-of
-  predicate: depends-on
   layer: application
   category: structural
 - source: application.applicationfunction.changeset-arg
@@ -15695,6 +15819,12 @@
   layer: application
   category: structural
 - source: application.applicationfunction.changeset-graph-build
+  target: data-model.objectschema.staged-change
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.changeset-graph-build
   target: application.applicationfunction.changes-at-revision
   predicate: depends-on
   layer: application
@@ -15745,12 +15875,22 @@
   layer: application
   category: structural
 - source: application.applicationfunction.changeset-graph-build
+  target: application.applicationfunction.model-get-virtual-projection-engine
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.changeset-graph-build
+  target: application.applicationfunction.plan-links
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.changeset-graph-build
   target: application.applicationfunction.relationship-key
   predicate: depends-on
   layer: application
   category: structural
 - source: application.applicationfunction.changeset-graph-build
-  target: application.applicationfunction.sequenced-changes
+  target: application.applicationfunction.staged-plan
   predicate: depends-on
   layer: application
   category: structural
@@ -15780,6 +15920,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.changeset-graph-build
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.changeset-graph-build
   target: application.applicationservice.gap-accept-handler
   predicate: realizes
   layer: application
@@ -15800,7 +15945,17 @@
   layer: application
   category: structural
 - source: application.applicationfunction.changeset-graph-build
+  target: application.applicationservice.model-trace-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.changeset-graph-build
   target: application.applicationservice.model-validate-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.changeset-graph-build
+  target: application.applicationservice.relationship-add-handler
   predicate: realizes
   layer: application
   category: structural
@@ -15854,6 +16009,11 @@
   category: structural
 - source: application.applicationfunction.changeset-graph-has-live-relationship
   target: application.applicationfunction.relationship-key
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.changeset-graph-is-moved-to
+  target: application.applicationfunction.changeset-graph-resolve
   predicate: depends-on
   layer: application
   category: structural
@@ -16285,7 +16445,17 @@
   layer: application
   category: structural
 - source: application.applicationfunction.changeset-validator-validate-changeset-report
+  target: application.applicationfunction.elements-twice
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.changeset-validator-validate-changeset-report
   target: application.applicationfunction.get-error-message
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.changeset-validator-validate-changeset-report
+  target: application.applicationfunction.is-link-change
   predicate: depends-on
   layer: application
   category: structural
@@ -16315,7 +16485,17 @@
   layer: application
   category: structural
 - source: application.applicationfunction.changeset-validator-validate-changeset-report
+  target: application.applicationfunction.virtual-projection-engine-effective-changes
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.changeset-validator-validate-changeset-report
   target: application.applicationfunction.virtual-projection-engine-project-model
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.changeset-validator-validate-changeset-report
+  target: application.applicationfunction.without-end
   predicate: depends-on
   layer: application
   category: structural
@@ -20108,6 +20288,29 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.compare-link
+  target: data-model.objectschema.link-comparison-link-edit
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.compare-link
+  target: data-model.schemadefinition.link-state
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.compare-link
+  target: application.applicationfunction.same-link-state
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.compare-link
+  target: motivation.requirement.a-plans-edits-and-links-reach-their-own-elements
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.compare-snapshots
   target: data-model.objectschema.drift-entry
   predicate: accesses
@@ -20144,6 +20347,11 @@
   category: structural
 - source: application.applicationfunction.compare-with-base
   target: application.applicationfunction.model-get-element-by-id
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.compare-with-base
+  target: application.applicationfunction.same-field
   predicate: depends-on
   layer: application
   category: structural
@@ -20543,10 +20751,56 @@
   layer: application
   category: structural
 - source: application.applicationfunction.compute-model-merge
+  target: data-model.objectschema.merge-decisions
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.compute-model-merge
+  target: data-model.objectschema.merge-element
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.compute-model-merge
+  target: data-model.objectschema.merge-overlap
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.compute-model-merge
+  target: data-model.objectschema.merge-pairing
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.compute-model-merge
+  target: data-model.objectschema.merge-result
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.compute-model-merge
+  target: data-model.objectschema.model-side
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.compute-model-merge
   target: data-model.schemadefinition.overlap-kind
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.compute-model-merge
+  target: application.applicationfunction.accepted-gap-key
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.compute-model-merge
+  target: application.applicationfunction.generate-uuid
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.compute-model-merge
   target: application.applicationfunction.model-merge-relationship-key
@@ -22672,22 +22926,13 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.delete-blockers
-  target: application.applicationfunction.changeset-graph-neighbors
-  predicate: depends-on
+  target: data-model.objectschema.unseen-link
+  predicate: accesses
   layer: application
-  category: structural
-- source: application.applicationfunction.delete-blockers
-  target: application.applicationfunction.changeset-graph-resolve
-  predicate: depends-on
-  layer: application
+  targetLayer: data-model
   category: structural
 - source: application.applicationfunction.delete-blockers
   target: application.applicationfunction.relationship-key
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.delete-blockers
-  target: application.applicationfunction.sequence-of
   predicate: depends-on
   layer: application
   category: structural
@@ -22822,11 +23067,6 @@
   category: structural
 - source: application.applicationfunction.delete-relationship-batch
   target: application.applicationfunction.reload-model
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.delete-relationship-batch
-  target: application.applicationfunction.staged-relationship-keys
   predicate: depends-on
   layer: application
   category: structural
@@ -23234,6 +23474,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.describe-drift
+  target: application.applicationfunction.linked-base
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.describe-drift
   target: application.applicationfunction.merge-consequence
   predicate: depends-on
   layer: application
@@ -23259,6 +23504,16 @@
   layer: application
   category: structural
 - source: application.applicationfunction.describe-drift
+  target: application.applicationfunction.same-field
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.describe-drift
+  target: application.applicationfunction.staged-plan
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.describe-drift
   target: application.applicationfunction.taker-of
   predicate: depends-on
   layer: application
@@ -23270,6 +23525,11 @@
   category: structural
 - source: application.applicationfunction.describe-drift
   target: application.applicationfunction.unhashed-merges
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.describe-drift
+  target: application.applicationfunction.unseen-links
   predicate: depends-on
   layer: application
   category: structural
@@ -24621,6 +24881,42 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.dropped-delete
+  target: application.applicationfunction.is-link-change
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.dropped-delete
+  target: application.applicationfunction.moved-together
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.dropped-delete
+  target: application.applicationfunction.moves-named
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.dropped-delete
+  target: application.applicationfunction.planned-moves
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.dropped-delete
+  target: application.applicationfunction.recorded-before
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.dropped-delete
+  target: application.applicationfunction.taker-of
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.dropped-delete
+  target: motivation.requirement.a-plans-edits-and-links-reach-their-own-elements
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.dropped-relationships-of
   target: data-model.objectschema.catalog-migration-result
   predicate: accesses
@@ -24795,7 +25091,7 @@
   layer: application
   category: structural
 - source: application.applicationfunction.element-at
-  target: application.applicationfunction.stand-in-id
+  target: application.applicationfunction.same-stored-id
   predicate: depends-on
   layer: application
   category: structural
@@ -24948,6 +25244,37 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.elements-by-id-after
+  target: data-model.objectschema.change
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.elements-by-id-after
+  target: application.applicationfunction.moves-named
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.elements-by-id-at
+  target: application.applicationfunction.elements-by-id-path-of
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.elements-by-id-at
+  target: application.applicationfunction.elements-by-id-wherever
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.elements-by-id-last-at
+  target: application.applicationfunction.elements-by-id-at
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.elements-by-id-last-at
+  target: application.applicationfunction.elements-by-id-path-of
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.elements-naming
   target: application.applicationfunction.standing
   predicate: depends-on
@@ -25015,6 +25342,43 @@
   category: structural
 - source: application.applicationfunction.elements-not-in-model
   target: motivation.requirement.a-plan-is-credited-only-for-what-reached-the-model
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
+- source: application.applicationfunction.elements-twice
+  target: data-model.objectschema.change
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.elements-twice
+  target: application.applicationfunction.is-link-change
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.elements-twice
+  target: application.applicationfunction.moves-named
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.elements-twice
+  target: application.applicationfunction.replaces-unnamed
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.elements-twice
+  target: application.applicationfunction.same-stored-id
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.elements-twice
+  target: application.applicationfunction.stable
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.elements-twice
+  target: motivation.requirement.a-plans-edits-and-links-reach-their-own-elements
   predicate: satisfies
   layer: application
   targetLayer: motivation
@@ -25122,6 +25486,29 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.end-reader
+  target: data-model.objectschema.layer-source
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.end-reader
+  target: data-model.objectschema.row
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.end-reader
+  target: data-model.schemadefinition.end-reader
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.end-reader
+  target: application.applicationfunction.lookup-for
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.end-span
   target: application.applicationservice.changeset-activate-command
@@ -26441,6 +26828,11 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.fields-of
+  target: application.applicationfunction.is-plain-object
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.fields-of
   target: application.applicationfunction.read-staged-source-reference
@@ -27879,6 +28271,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.fold-stacked-updates
+  target: application.applicationfunction.taker-of
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.fold-stacked-updates
   target: motivation.requirement.a-staged-edit-reads-back-as-written
   predicate: satisfies
   layer: application
@@ -27907,6 +28304,11 @@
   category: structural
 - source: application.applicationfunction.fold-update
   target: application.applicationfunction.landing-over
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.fold-update
+  target: application.applicationfunction.same-field
   predicate: depends-on
   layer: application
   category: structural
@@ -30839,11 +31241,6 @@
   layer: application
   category: structural
 - source: application.applicationfunction.insert-workflow-step
-  target: application.applicationfunction.staged-relationship-keys
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.insert-workflow-step
   target: application.applicationfunction.staging-area-manager-get-write-target
   predicate: depends-on
   layer: application
@@ -31128,6 +31525,11 @@
   category: structural
 - source: application.applicationfunction.invoke-claude-streaming
   target: application.applicationfunction.claude-code-client-send-message
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.is-absent
+  target: application.applicationfunction.is-plain-object
   predicate: depends-on
   layer: application
   category: structural
@@ -31440,10 +31842,22 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.is-link-change
+  target: data-model.objectschema.change
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
 - source: application.applicationfunction.is-member
   target: application.applicationservice.create-codebase-extract-handler
   predicate: realizes
   layer: application
+  category: structural
+- source: application.applicationfunction.is-moved-already
+  target: data-model.objectschema.change
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
   category: structural
 - source: application.applicationfunction.is-older-viewer
   target: application.applicationfunction.spec-version-get-cli-version
@@ -31518,6 +31932,12 @@
   target: application.applicationservice.create-codebase-extract-handler
   predicate: realizes
   layer: application
+  category: structural
+- source: application.applicationfunction.is-unrecorded
+  target: data-model.objectschema.change
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
   category: structural
 - source: application.applicationfunction.is-valid-layer-name
   target: data-model.schemadefinition.canonical-layer-name
@@ -32616,6 +33036,12 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.landing-merges
+  target: data-model.objectschema.staged-plan
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.landing-merges
   target: data-model.schemadefinition.on-conflict
   predicate: accesses
   layer: application
@@ -32688,6 +33114,16 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.landing-over
+  target: application.applicationfunction.same-field
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.landing-over
+  target: application.applicationfunction.stable
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.landing-summary-text
   target: data-model.objectschema.changeset-drift
@@ -33750,6 +34186,53 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.link-edits
+  target: data-model.objectschema.link-edit
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.link-edits
+  target: data-model.objectschema.staged-change
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.link-edits
+  target: data-model.objectschema.staged-plan
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.link-edits
+  target: data-model.schemadefinition.linked-model
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.link-edits
+  target: application.applicationfunction.row-of
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.link-edits
+  target: motivation.requirement.a-plans-edits-and-links-reach-their-own-elements
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
+- source: application.applicationfunction.link-ends
+  target: data-model.objectschema.change
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.link-ends
+  target: data-model.objectschema.link-ends
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
 - source: application.applicationfunction.link-filter-given
   target: data-model.objectschema.suggestions-link-filter
   predicate: accesses
@@ -33777,6 +34260,12 @@
   target: application.applicationservice.create-codebase-extract-handler
   predicate: realizes
   layer: application
+  category: structural
+- source: application.applicationfunction.linked-base
+  target: data-model.schemadefinition.linked-model
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
   category: structural
 - source: application.applicationfunction.links-against-accepted-gaps
   target: data-model.objectschema.graph-relationship
@@ -33811,6 +34300,24 @@
   predicate: satisfies
   layer: application
   targetLayer: motivation
+  category: structural
+- source: application.applicationfunction.links-in-parts
+  target: data-model.objectschema.staged-change
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.links-in-parts
+  target: data-model.objectschema.staged-plan
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.links-in-parts
+  target: data-model.schemadefinition.linked-model
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
   category: structural
 - source: application.applicationfunction.links-to-check
   target: data-model.objectschema.link-check-input
@@ -34661,6 +35168,24 @@
   targetLayer: motivation
   category: structural
 - source: application.applicationfunction.load-model-side
+  target: data-model.objectschema.merge-element
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.load-model-side
+  target: data-model.objectschema.merge-relationship
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.load-model-side
+  target: data-model.objectschema.model-side
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.load-model-side
   target: application.applicationfunction.model-load
   predicate: depends-on
   layer: application
@@ -34871,6 +35396,29 @@
   category: structural
 - source: application.applicationfunction.looks-like-viewer
   target: application.applicationfunction.has-visualize-argument
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.lookup-for
+  target: data-model.objectschema.change
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.lookup-for
+  target: data-model.objectschema.layer-source
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.lookup-for
+  target: data-model.objectschema.row
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.lookup-for
+  target: application.applicationfunction.is-link-change
   predicate: depends-on
   layer: application
   category: structural
@@ -35780,6 +36328,11 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.merge-fields
+  target: application.applicationfunction.same-field
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.merge-model-command
   target: application.applicationfunction.get-error-message
   predicate: depends-on
@@ -35867,6 +36420,11 @@
   category: structural
 - source: application.applicationfunction.merge-staged-change
   target: application.applicationfunction.recorded-before
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.merge-staged-change
+  target: application.applicationfunction.replaces-unnamed
   predicate: depends-on
   layer: application
   category: structural
@@ -36633,12 +37191,38 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.misplaced-edits
+  target: data-model.objectschema.staged-plan
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.misplaced-edits
   target: application.applicationfunction.as-it-lands
   predicate: depends-on
   layer: application
   category: structural
 - source: application.applicationfunction.misplaced-edits
+  target: application.applicationfunction.element-at
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.misplaced-edits
   target: application.applicationfunction.fields-of
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.misplaced-edits
+  target: application.applicationfunction.first-changes
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.misplaced-edits
+  target: application.applicationfunction.is-link-change
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.misplaced-edits
+  target: application.applicationfunction.is-moved-already
   predicate: depends-on
   layer: application
   category: structural
@@ -36653,12 +37237,47 @@
   layer: application
   category: structural
 - source: application.applicationfunction.misplaced-edits
+  target: application.applicationfunction.moved-together
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.misplaced-edits
+  target: application.applicationfunction.moves-named
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.misplaced-edits
+  target: application.applicationfunction.name-fits-id
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.misplaced-edits
   target: application.applicationfunction.planned-moves
   predicate: depends-on
   layer: application
   category: structural
 - source: application.applicationfunction.misplaced-edits
   target: application.applicationfunction.recorded-before
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.misplaced-edits
+  target: application.applicationfunction.replaces-unnamed
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.misplaced-edits
+  target: application.applicationfunction.row-of
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.misplaced-edits
+  target: application.applicationfunction.same-field
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.misplaced-edits
+  target: application.applicationfunction.same-stored-id
   predicate: depends-on
   layer: application
   category: structural
@@ -36671,6 +37290,17 @@
   target: application.applicationfunction.taker-of
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.misplaced-edits
+  target: application.applicationfunction.unclear-moves
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.misplaced-edits
+  target: motivation.requirement.a-plans-edits-and-links-reach-their-own-elements
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.misplaced-edits
   target: motivation.requirement.a-staged-edit-reads-back-as-written
@@ -36766,11 +37396,6 @@
 - source: application.applicationfunction.model-as-changeset
   target: application.dataobject.relationships
   predicate: accesses
-  layer: application
-  category: structural
-- source: application.applicationfunction.model-as-changeset
-  target: application.applicationfunction.changes-with-dependencies
-  predicate: depends-on
   layer: application
   category: structural
 - source: application.applicationfunction.model-as-changeset
@@ -37135,11 +37760,6 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
-  category: structural
-- source: application.applicationfunction.model-load
-  target: application.applicationfunction.changes-with-dependencies
-  predicate: depends-on
-  layer: application
   category: structural
 - source: application.applicationfunction.model-load
   target: application.applicationfunction.get-codebase-path
@@ -37945,6 +38565,22 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.moved-together
+  target: data-model.objectschema.planned-move
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.moves-named
+  target: application.applicationfunction.fold-stacked-updates
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.moves-named
+  target: application.applicationfunction.is-link-change
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.mutation-handler-add-step
   target: data-model.objectschema.mutation-step
   predicate: accesses
@@ -38012,7 +38648,18 @@
   layer: application
   category: structural
 - source: application.applicationfunction.mutation-handler-execute-delete
+  target: data-model.objectschema.staged-change
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.mutation-handler-execute-delete
   target: application.applicationfunction.element-identifiers
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.mutation-handler-execute-delete
+  target: application.applicationfunction.is-link-change
   predicate: depends-on
   layer: application
   category: structural
@@ -38022,7 +38669,7 @@
   layer: application
   category: structural
 - source: application.applicationfunction.mutation-handler-execute-delete
-  target: application.applicationfunction.staged-add-keys-of
+  target: application.applicationfunction.replaces-unnamed
   predicate: depends-on
   layer: application
   category: structural
@@ -38037,12 +38684,17 @@
   layer: application
   category: structural
 - source: application.applicationfunction.mutation-handler-execute-delete
-  target: application.applicationfunction.staging-area-manager-stage
+  target: application.applicationfunction.staging-area-manager-stage-many
   predicate: depends-on
   layer: application
   category: structural
 - source: application.applicationfunction.mutation-handler-execute-delete
-  target: application.applicationfunction.staging-area-manager-stage-many
+  target: application.applicationfunction.staging-area-manager-unstage-many
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.mutation-handler-execute-delete
+  target: application.applicationfunction.taker-of
   predicate: depends-on
   layer: application
   category: structural
@@ -38214,6 +38866,11 @@
 - source: application.applicationfunction.mutation-handler-was-unstaged-add
   target: application.applicationservice.model-delete-handler
   predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.name-fits-id
+  target: application.applicationfunction.names-share-an-id
+  predicate: depends-on
   layer: application
   category: structural
 - source: application.applicationfunction.name-of
@@ -41977,6 +42634,82 @@
   layer: application
   targetLayer: motivation
   category: structural
+- source: application.applicationfunction.plan-links
+  target: data-model.objectschema.link-ends
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.plan-links
+  target: data-model.objectschema.planned-links
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.plan-links
+  target: data-model.objectschema.staged-plan
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.plan-links
+  target: data-model.schemadefinition.linked-model
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.plan-links
+  target: application.applicationfunction.compare-link
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.plan-links
+  target: application.applicationfunction.is-other-models
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.plan-links
+  target: application.applicationfunction.is-unrecorded
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.plan-links
+  target: application.applicationfunction.lookup-for
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.plan-links
+  target: application.applicationfunction.moves-named
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.plan-links
+  target: application.applicationfunction.never-updated
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.plan-links
+  target: application.applicationfunction.same-end
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.plan-links
+  target: application.applicationfunction.since-made
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.plan-links
+  target: motivation.requirement.a-plans-edits-and-links-reach-their-own-elements
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
+- source: application.applicationfunction.plan-partial-landing
+  target: data-model.objectschema.change
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
 - source: application.applicationfunction.plan-partial-landing
   target: data-model.objectschema.part-link
   predicate: accesses
@@ -42014,6 +42747,11 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.plan-partial-landing
+  target: application.applicationfunction.as-it-lands
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.plan-partial-landing
   target: application.applicationfunction.changeset-graph-build
   predicate: depends-on
   layer: application
@@ -42029,12 +42767,52 @@
   layer: application
   category: structural
 - source: application.applicationfunction.plan-partial-landing
+  target: application.applicationfunction.link-ends
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.plan-partial-landing
+  target: application.applicationfunction.linked-base
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.plan-partial-landing
+  target: application.applicationfunction.links-in-parts
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.plan-partial-landing
   target: application.applicationfunction.milestone-scope
   predicate: depends-on
   layer: application
   category: structural
 - source: application.applicationfunction.plan-partial-landing
+  target: application.applicationfunction.model-get-base-layer
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.plan-partial-landing
+  target: application.applicationfunction.moves-named
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.plan-partial-landing
   target: application.applicationfunction.planned-moves
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.plan-partial-landing
+  target: application.applicationfunction.staged-plan
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.plan-partial-landing
+  target: application.applicationfunction.taker-of
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.plan-partial-landing
+  target: application.applicationfunction.unclear-moves
   predicate: depends-on
   layer: application
   category: structural
@@ -42087,7 +42865,7 @@
   layer: application
   category: structural
 - source: application.applicationfunction.plan-relationship-add
-  target: application.applicationfunction.staged-relationship-keys
+  target: application.applicationfunction.changeset-graph-is-moved-to
   predicate: depends-on
   layer: application
   category: structural
@@ -42514,7 +43292,17 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.planned-moves
+  target: application.applicationfunction.first-changes
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.planned-moves
   target: application.applicationfunction.fold-stacked-updates
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.planned-moves
+  target: application.applicationfunction.replaces-unnamed
   predicate: depends-on
   layer: application
   category: structural
@@ -42574,6 +43362,11 @@
   category: structural
 - source: application.applicationfunction.planned-references
   target: application.applicationfunction.read-staged-source-reference
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.planned-references
+  target: application.applicationfunction.same-field
   predicate: depends-on
   layer: application
   category: structural
@@ -45154,6 +45947,21 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.read-landing-merges
+  target: application.applicationfunction.linked-base
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.read-landing-merges
+  target: application.applicationfunction.plan-links
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.read-landing-merges
+  target: application.applicationfunction.staged-plan
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.read-landings
   target: data-model.objectschema.landing-record
   predicate: accesses
@@ -46045,6 +46853,11 @@
   category: structural
 - source: application.applicationfunction.record-updates
   target: application.applicationfunction.read-staged-source-reference
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.record-updates
+  target: application.applicationfunction.same-field
   predicate: depends-on
   layer: application
   category: structural
@@ -47652,6 +48465,12 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.rename-element-id
+  target: data-model.schemadefinition.staged-key
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.rename-element-id
   target: application.applicationfunction.as-it-lands
   predicate: depends-on
   layer: application
@@ -47727,6 +48546,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.rename-element-id
+  target: application.applicationfunction.moves-named
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.rename-element-id
   target: application.applicationfunction.mutation-handler-execute-add
   predicate: depends-on
   layer: application
@@ -47757,11 +48581,6 @@
   layer: application
   category: structural
 - source: application.applicationfunction.rename-element-id
-  target: application.applicationfunction.staged-relationship-keys
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.rename-element-id
   target: application.applicationfunction.staging-area-manager-get-write-target
   predicate: depends-on
   layer: application
@@ -47782,7 +48601,7 @@
   layer: application
   category: structural
 - source: application.applicationfunction.rename-element-id
-  target: application.applicationfunction.virtual-projection-engine-project-dependencies
+  target: application.applicationfunction.virtual-projection-engine-landing-base
   predicate: depends-on
   layer: application
   category: structural
@@ -47790,6 +48609,12 @@
   target: application.applicationservice.model-update-handler
   predicate: realizes
   layer: application
+  category: structural
+- source: application.applicationfunction.rename-element-id
+  target: motivation.requirement.a-plans-edits-and-links-reach-their-own-elements
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.rename-element-id
   target: motivation.requirement.a-staged-edit-reads-back-as-written
@@ -48102,6 +48927,22 @@
   predicate: satisfies
   layer: application
   targetLayer: motivation
+  category: structural
+- source: application.applicationfunction.replaces-unnamed
+  target: data-model.objectschema.change
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.replaces-unnamed
+  target: application.applicationfunction.recorded-before
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.replaces-unnamed
+  target: application.applicationfunction.taker-of
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.repo-root
   target: application.applicationfunction.tools-dir
@@ -49652,6 +50493,30 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.row-of
+  target: data-model.objectschema.change
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.row-of
+  target: data-model.objectschema.row
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.rows-of-link
+  target: data-model.objectschema.row
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.rows-of-link
+  target: data-model.schemadefinition.end-reader
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
 - source: application.applicationfunction.rule-name-for
   target: data-model.objectschema.project-rule
   predicate: accesses
@@ -50934,6 +51799,17 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.same-end
+  target: data-model.objectschema.link-end
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.same-end
+  target: application.applicationfunction.same-stored-id
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.same-experiment
   target: data-model.objectschema.experiment-entry
   predicate: accesses
@@ -50942,6 +51818,16 @@
   category: structural
 - source: application.applicationfunction.same-fact
   target: application.applicationfunction.norm-path
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.same-field
+  target: application.applicationfunction.is-absent
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.same-field
+  target: application.applicationfunction.stable
   predicate: depends-on
   layer: application
   category: structural
@@ -51033,6 +51919,17 @@
   layer: application
   targetLayer: motivation
   category: structural
+- source: application.applicationfunction.same-link-state
+  target: data-model.schemadefinition.link-state
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.same-link-state
+  target: application.applicationfunction.same-field
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.same-model
   target: data-model.objectschema.decision-model
   predicate: accesses
@@ -51092,6 +51989,11 @@
   predicate: satisfies
   layer: application
   targetLayer: motivation
+  category: structural
+- source: application.applicationfunction.same-stored-id
+  target: application.applicationfunction.stand-in-id
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.same-yaml-data
   target: motivation.requirement.an-upgrade-changes-only-what-it-says
@@ -52025,6 +52927,11 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.set-back-fields
+  target: application.applicationfunction.same-field
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.set-back-to-staged
   target: application.dataobject.changeset
   predicate: accesses
@@ -52297,6 +53204,57 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.settle-links
+  target: data-model.objectschema.staged-change
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.settle-links
+  target: data-model.objectschema.staged-plan
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.settle-links
+  target: data-model.objectschema.staged-rewrite
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.settle-links
+  target: data-model.schemadefinition.error-category
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.settle-links
+  target: data-model.schemadefinition.linked-model
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.settle-links
+  target: application.applicationfunction.is-link-change
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.settle-links
+  target: application.applicationfunction.is-unrecorded
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.settle-links
+  target: application.applicationfunction.taker-of
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.settle-links
+  target: motivation.requirement.a-plans-edits-and-links-reach-their-own-elements
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.settle-removed-links
   target: data-model.objectschema.built-side
@@ -53083,6 +54041,29 @@
 - source: application.applicationfunction.since-argument
   target: application.applicationservice.create-codebase-verify-handler
   predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.since-made
+  target: data-model.objectschema.base-index
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.since-made
+  target: data-model.objectschema.layer-source
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.since-made
+  target: data-model.objectschema.since-made
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.since-made
+  target: application.applicationfunction.names-share-an-id
+  predicate: depends-on
   layer: application
   category: structural
 - source: application.applicationfunction.since-warning
@@ -54170,6 +55151,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.stage-fills
+  target: application.applicationfunction.with-record
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.stage-fills
   target: motivation.requirement.derived-values-are-reviewed-before-they-reach-the-model
   predicate: satisfies
   layer: application
@@ -54193,17 +55179,7 @@
   layer: application
   category: structural
 - source: application.applicationfunction.stage-relationship-deletes
-  target: application.applicationfunction.staged-relationship-keys
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.stage-relationship-deletes
-  target: application.applicationfunction.staging-area-manager-stage
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.stage-relationship-deletes
-  target: application.applicationfunction.staging-area-manager-unstage
+  target: application.applicationfunction.staging-area-manager-stage-many
   predicate: depends-on
   layer: application
   category: structural
@@ -54239,88 +55215,23 @@
   predicate: realizes
   layer: application
   category: structural
-- source: application.applicationfunction.staged-add-keys-of
-  target: data-model.objectschema.staged-change
+- source: application.applicationfunction.staged-after
+  target: data-model.objectschema.change
   predicate: accesses
   layer: application
   targetLayer: data-model
   category: structural
-- source: application.applicationfunction.staged-add-keys-of
-  target: application.applicationfunction.staged-relationship-triple
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.staged-add-keys-of
-  target: application.applicationservice.delete-command
-  predicate: realizes
-  layer: application
-  category: structural
-- source: application.applicationfunction.staged-add-keys-of
-  target: application.applicationservice.model-delete-handler
-  predicate: realizes
-  layer: application
-  category: structural
-- source: application.applicationfunction.staged-changeset-storage-add-change
-  target: application.dataobject.changeset
-  predicate: accesses
-  layer: application
-  category: structural
-- source: application.applicationfunction.staged-changeset-storage-add-change
-  target: data-model.objectschema.landing-base
+- source: application.applicationfunction.staged-after
+  target: data-model.objectschema.staged-rewrite
   predicate: accesses
   layer: application
   targetLayer: data-model
   category: structural
-- source: application.applicationfunction.staged-changeset-storage-add-change
-  target: data-model.objectschema.staged-change
+- source: application.applicationfunction.staged-after
+  target: data-model.schemadefinition.staged-key
   predicate: accesses
   layer: application
   targetLayer: data-model
-  category: structural
-- source: application.applicationfunction.staged-changeset-storage-add-change
-  target: application.applicationfunction.file-lock-with-lock
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.staged-changeset-storage-add-change
-  target: application.applicationfunction.fold-into-staged-update
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.staged-changeset-storage-add-change
-  target: application.applicationfunction.get-error-message
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.staged-changeset-storage-add-change
-  target: application.applicationfunction.next-sequence-number
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.staged-changeset-storage-add-change
-  target: application.applicationfunction.record-changeset-write
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.staged-changeset-storage-add-change
-  target: application.applicationfunction.staged-changeset-storage-get-changeset-path
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.staged-changeset-storage-add-change
-  target: application.applicationfunction.staged-changeset-storage-load
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.staged-changeset-storage-add-change
-  target: application.applicationfunction.staged-changeset-storage-save
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.staged-changeset-storage-add-change
-  target: application.applicationfunction.with-sequence-numbers
-  predicate: depends-on
-  layer: application
   category: structural
 - source: application.applicationfunction.staged-changeset-storage-add-changes
   target: application.dataobject.changeset
@@ -54335,6 +55246,24 @@
   category: structural
 - source: application.applicationfunction.staged-changeset-storage-add-changes
   target: data-model.objectschema.staged-change
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.staged-changeset-storage-add-changes
+  target: data-model.objectschema.staged-rewrite
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.staged-changeset-storage-add-changes
+  target: data-model.objectschema.staged-write
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.staged-changeset-storage-add-changes
+  target: data-model.schemadefinition.staged-key
   predicate: accesses
   layer: application
   targetLayer: data-model
@@ -54707,11 +55636,6 @@
   layer: application
   category: structural
 - source: application.applicationfunction.staged-changeset-storage-load
-  target: application.applicationservice.update-command
-  predicate: realizes
-  layer: application
-  category: structural
-- source: application.applicationfunction.staged-changeset-storage-load
   target: application.applicationservice.validate-command
   predicate: realizes
   layer: application
@@ -54721,11 +55645,6 @@
   predicate: satisfies
   layer: application
   targetLayer: motivation
-  category: structural
-- source: application.applicationfunction.staged-changeset-storage-remove-change
-  target: application.applicationfunction.staged-changeset-storage-remove-changes
-  predicate: depends-on
-  layer: application
   category: structural
 - source: application.applicationfunction.staged-changeset-storage-remove-landed
   target: data-model.objectschema.landed-part
@@ -54784,47 +55703,6 @@
   predicate: depends-on
   layer: application
   category: structural
-- source: application.applicationfunction.staged-changeset-storage-restore-unstaged
-  target: application.dataobject.changeset
-  predicate: accesses
-  layer: application
-  category: structural
-- source: application.applicationfunction.staged-changeset-storage-restore-unstaged
-  target: data-model.objectschema.staged-change
-  predicate: accesses
-  layer: application
-  targetLayer: data-model
-  category: structural
-- source: application.applicationfunction.staged-changeset-storage-restore-unstaged
-  target: application.applicationfunction.file-lock-with-lock
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.staged-changeset-storage-restore-unstaged
-  target: application.applicationfunction.next-sequence-number
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.staged-changeset-storage-restore-unstaged
-  target: application.applicationfunction.staged-changeset-storage-get-changeset-path
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.staged-changeset-storage-restore-unstaged
-  target: application.applicationfunction.staged-changeset-storage-load
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.staged-changeset-storage-restore-unstaged
-  target: application.applicationfunction.staged-changeset-storage-save
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.staged-changeset-storage-restore-unstaged
-  target: application.applicationfunction.with-sequence-numbers
-  predicate: depends-on
-  layer: application
-  category: structural
 - source: application.applicationfunction.staged-changeset-storage-save
   target: application.applicationfunction.atomic-write
   predicate: depends-on
@@ -54855,65 +55733,56 @@
   predicate: depends-on
   layer: application
   category: structural
-- source: application.applicationfunction.staged-changeset-storage-update-change
+- source: application.applicationfunction.staged-changeset-storage-undo-write
   target: application.dataobject.changeset
   predicate: accesses
   layer: application
   category: structural
-- source: application.applicationfunction.staged-changeset-storage-update-change
+- source: application.applicationfunction.staged-changeset-storage-undo-write
   target: data-model.objectschema.staged-change
   predicate: accesses
   layer: application
   targetLayer: data-model
   category: structural
-- source: application.applicationfunction.staged-changeset-storage-update-change
-  target: application.applicationfunction.compact-change
-  predicate: depends-on
+- source: application.applicationfunction.staged-changeset-storage-undo-write
+  target: data-model.objectschema.staged-write
+  predicate: accesses
   layer: application
+  targetLayer: data-model
   category: structural
-- source: application.applicationfunction.staged-changeset-storage-update-change
+- source: application.applicationfunction.staged-changeset-storage-undo-write
   target: application.applicationfunction.file-lock-with-lock
   predicate: depends-on
   layer: application
   category: structural
-- source: application.applicationfunction.staged-changeset-storage-update-change
-  target: application.applicationfunction.get-error-message
+- source: application.applicationfunction.staged-changeset-storage-undo-write
+  target: application.applicationfunction.is-link-change
   predicate: depends-on
   layer: application
   category: structural
-- source: application.applicationfunction.staged-changeset-storage-update-change
+- source: application.applicationfunction.staged-changeset-storage-undo-write
   target: application.applicationfunction.next-sequence-number
   predicate: depends-on
   layer: application
   category: structural
-- source: application.applicationfunction.staged-changeset-storage-update-change
-  target: application.applicationfunction.record-changeset-write
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.staged-changeset-storage-update-change
+- source: application.applicationfunction.staged-changeset-storage-undo-write
   target: application.applicationfunction.staged-changeset-storage-get-changeset-path
   predicate: depends-on
   layer: application
   category: structural
-- source: application.applicationfunction.staged-changeset-storage-update-change
+- source: application.applicationfunction.staged-changeset-storage-undo-write
   target: application.applicationfunction.staged-changeset-storage-load
   predicate: depends-on
   layer: application
   category: structural
-- source: application.applicationfunction.staged-changeset-storage-update-change
+- source: application.applicationfunction.staged-changeset-storage-undo-write
   target: application.applicationfunction.staged-changeset-storage-save
   predicate: depends-on
   layer: application
   category: structural
-- source: application.applicationfunction.staged-changeset-storage-update-change
+- source: application.applicationfunction.staged-changeset-storage-undo-write
   target: application.applicationfunction.with-sequence-numbers
   predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.staged-changeset-storage-update-change
-  target: application.applicationservice.update-command
-  predicate: realizes
   layer: application
   category: structural
 - source: application.applicationfunction.staged-changeset-storage-update-metadata
@@ -55041,6 +55910,17 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.staged-plan
+  target: data-model.objectschema.staged-plan
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.staged-plan
+  target: application.applicationfunction.load-dependency-chain
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.staged-referenced-source-files
   target: application.applicationfunction.model-view
   predicate: depends-on
@@ -55079,28 +55959,6 @@
   layer: application
   category: structural
 - source: application.applicationfunction.staged-relationship-changes-at-ends
-  target: application.applicationfunction.staged-relationship-triple
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.staged-relationship-keys
-  target: data-model.objectschema.staged-change
-  predicate: accesses
-  layer: application
-  targetLayer: data-model
-  category: structural
-- source: application.applicationfunction.staged-relationship-keys
-  target: data-model.schemadefinition.relationship-change-type
-  predicate: accesses
-  layer: application
-  targetLayer: data-model
-  category: structural
-- source: application.applicationfunction.staged-relationship-keys
-  target: application.applicationfunction.changeset-graph-resolve
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.staged-relationship-keys
   target: application.applicationfunction.staged-relationship-triple
   predicate: depends-on
   layer: application
@@ -55259,6 +56117,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.staging-area-manager-commit
+  target: application.applicationfunction.end-reader
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.staging-area-manager-commit
   target: application.applicationfunction.file-lock-with-lock
   predicate: depends-on
   layer: application
@@ -55289,6 +56152,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.staging-area-manager-commit
+  target: application.applicationfunction.linked-base
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.staging-area-manager-commit
   target: application.applicationfunction.merge-conflict-refusal
   predicate: depends-on
   layer: application
@@ -55304,7 +56172,22 @@
   layer: application
   category: structural
 - source: application.applicationfunction.staging-area-manager-commit
+  target: application.applicationfunction.plan-links
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.staging-area-manager-commit
   target: application.applicationfunction.relationships-rename-ends
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.staging-area-manager-commit
+  target: application.applicationfunction.rows-of-link
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.staging-area-manager-commit
+  target: application.applicationfunction.staged-plan
   predicate: depends-on
   layer: application
   category: structural
@@ -55804,6 +56687,32 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.staging-area-manager-link-edits
+  target: data-model.objectschema.link-edit
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.staging-area-manager-link-edits
+  target: application.applicationfunction.link-edits
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.staging-area-manager-link-edits
+  target: application.applicationfunction.staged-plan
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.staging-area-manager-link-edits
+  target: application.applicationfunction.virtual-projection-engine-landing-base
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.staging-area-manager-link-edits
+  target: application.applicationservice.changeset-unstage-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.staging-area-manager-list
   target: application.applicationfunction.staged-changeset-storage-list
   predicate: depends-on
@@ -56211,23 +57120,13 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.staging-area-manager-restage
-  target: application.applicationfunction.assert-running-code-installed
+  target: application.applicationfunction.staging-area-manager-stage-many
   predicate: depends-on
   layer: application
   category: structural
 - source: application.applicationfunction.staging-area-manager-restage
-  target: application.applicationfunction.staged-changeset-storage-update-change
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.staging-area-manager-restage
-  target: application.applicationfunction.staging-area-manager-resolve
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.staging-area-manager-restage
-  target: application.applicationfunction.virtual-projection-engine-invalidate-on-stage
-  predicate: depends-on
+  target: application.applicationservice.update-command
+  predicate: realizes
   layer: application
   category: structural
 - source: application.applicationfunction.staging-area-manager-revert
@@ -56283,32 +57182,7 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.staging-area-manager-stage
-  target: application.applicationfunction.assert-running-code-installed
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.staging-area-manager-stage
-  target: application.applicationfunction.model-note-staged-layer
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.staging-area-manager-stage
-  target: application.applicationfunction.staged-changeset-storage-add-change
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.staging-area-manager-stage
-  target: application.applicationfunction.staging-area-manager-landing-base
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.staging-area-manager-stage
-  target: application.applicationfunction.staging-area-manager-resolve
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.staging-area-manager-stage
-  target: application.applicationfunction.virtual-projection-engine-invalidate-on-stage
+  target: application.applicationfunction.staging-area-manager-stage-many
   predicate: depends-on
   layer: application
   category: structural
@@ -56329,7 +57203,30 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.staging-area-manager-stage-many
+  target: data-model.objectschema.staged-rewrite
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.staging-area-manager-stage-many
+  target: data-model.objectschema.staged-write
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.staging-area-manager-stage-many
+  target: data-model.schemadefinition.staged-key
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.staging-area-manager-stage-many
   target: application.applicationfunction.assert-running-code-installed
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.staging-area-manager-stage-many
+  target: application.applicationfunction.dropped-delete
   predicate: depends-on
   layer: application
   category: structural
@@ -56339,7 +57236,22 @@
   layer: application
   category: structural
 - source: application.applicationfunction.staging-area-manager-stage-many
+  target: application.applicationfunction.settle-links
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.staging-area-manager-stage-many
+  target: application.applicationfunction.staged-after
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.staging-area-manager-stage-many
   target: application.applicationfunction.staged-changeset-storage-add-changes
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.staging-area-manager-stage-many
+  target: application.applicationfunction.staged-plan
   predicate: depends-on
   layer: application
   category: structural
@@ -56354,6 +57266,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.staging-area-manager-stage-many
+  target: application.applicationfunction.stamp-link-ends
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.staging-area-manager-stage-many
   target: application.applicationfunction.virtual-projection-engine-invalidate-on-stage
   predicate: depends-on
   layer: application
@@ -56361,6 +57278,21 @@
 - source: application.applicationfunction.staging-area-manager-stage-many
   target: application.applicationfunction.virtual-projection-engine-invalidate-on-unstage
   predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.staging-area-manager-stage-many
+  target: application.applicationfunction.virtual-projection-engine-landing-base
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.staging-area-manager-stage-many
+  target: application.applicationfunction.with-record
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.staging-area-manager-stage-many
+  target: application.applicationservice.changeset-unstage-handler
+  predicate: realizes
   layer: application
   category: structural
 - source: application.applicationfunction.staging-area-manager-stale-active-marker
@@ -56384,17 +57316,13 @@
   layer: application
   category: structural
 - source: application.applicationfunction.staging-area-manager-unstage
-  target: application.applicationfunction.staged-changeset-storage-remove-change
-  predicate: depends-on
+  target: data-model.schemadefinition.staged-key
+  predicate: accesses
   layer: application
+  targetLayer: data-model
   category: structural
 - source: application.applicationfunction.staging-area-manager-unstage
-  target: application.applicationfunction.staging-area-manager-resolve
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.staging-area-manager-unstage
-  target: application.applicationfunction.virtual-projection-engine-invalidate-on-unstage
+  target: application.applicationfunction.staging-area-manager-unstage-many
   predicate: depends-on
   layer: application
   category: structural
@@ -56408,18 +57336,14 @@
   predicate: realizes
   layer: application
   category: structural
-- source: application.applicationfunction.staging-area-manager-unstage
-  target: application.applicationservice.changeset-unstage-handler
-  predicate: realizes
+- source: application.applicationfunction.staging-area-manager-unstage-many
+  target: data-model.schemadefinition.staged-key
+  predicate: accesses
   layer: application
+  targetLayer: data-model
   category: structural
 - source: application.applicationfunction.staging-area-manager-unstage-many
-  target: application.applicationfunction.staged-changeset-storage-remove-changes
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.staging-area-manager-unstage-many
-  target: application.applicationfunction.staging-area-manager-resolve
+  target: application.applicationfunction.staging-area-manager-stage-many
   predicate: depends-on
   layer: application
   category: structural
@@ -56428,13 +57352,14 @@
   predicate: depends-on
   layer: application
   category: structural
-- source: application.applicationfunction.staging-area-manager-unstage-many
-  target: application.applicationfunction.virtual-projection-engine-invalidate-on-unstage
-  predicate: depends-on
+- source: application.applicationfunction.staging-area-manager-unstage-sequences
+  target: data-model.objectschema.staged-write
+  predicate: accesses
   layer: application
+  targetLayer: data-model
   category: structural
 - source: application.applicationfunction.staging-area-manager-unstage-sequences
-  target: application.applicationfunction.staged-changeset-storage-remove-changes-by-sequence
+  target: application.applicationfunction.next-sequence-number
   predicate: depends-on
   layer: application
   category: structural
@@ -56444,7 +57369,12 @@
   layer: application
   category: structural
 - source: application.applicationfunction.staging-area-manager-unstage-sequences
-  target: application.applicationfunction.virtual-projection-engine-invalidate-on-unstage
+  target: application.applicationfunction.staging-area-manager-unstage-many
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.staging-area-manager-unstage-sequences
+  target: application.applicationfunction.with-sequence-numbers
   predicate: depends-on
   layer: application
   category: structural
@@ -56682,6 +57612,66 @@
   target: application.applicationfunction.stamp-commits
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.stamp-link-ends
+  target: data-model.objectschema.change
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.stamp-link-ends
+  target: data-model.objectschema.layer-source
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.stamp-link-ends
+  target: data-model.objectschema.link-end
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.stamp-link-ends
+  target: data-model.objectschema.link-ends
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.stamp-link-ends
+  target: application.applicationfunction.as-end
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.stamp-link-ends
+  target: application.applicationfunction.elements-by-id-after
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.stamp-link-ends
+  target: application.applicationfunction.is-link-change
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.stamp-link-ends
+  target: application.applicationfunction.link-ends
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.stamp-link-ends
+  target: application.applicationfunction.lookup-for
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.stamp-link-ends
+  target: application.applicationfunction.row-of
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.stamp-link-ends
+  target: motivation.requirement.a-plans-edits-and-links-reach-their-own-elements
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.stamp-updated-metadata
   target: application.dataobject.element
@@ -59478,6 +60468,27 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.unclear-moves
+  target: application.applicationfunction.first-changes
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.unclear-moves
+  target: application.applicationfunction.moves-named
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.unclear-moves
+  target: application.applicationfunction.same-field
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.unclear-moves
+  target: motivation.requirement.a-plans-edits-and-links-reach-their-own-elements
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.uncommitted-file-hashes
   target: application.applicationfunction.run-git
   predicate: depends-on
@@ -59818,6 +60829,24 @@
   category: structural
 - source: application.applicationfunction.unreferenced-planned-adds
   target: data-model.objectschema.verify-element
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.unseen-links
+  target: data-model.objectschema.staged-plan
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.unseen-links
+  target: data-model.objectschema.unseen-link
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.unseen-links
+  target: data-model.schemadefinition.linked-model
   predicate: accesses
   layer: application
   targetLayer: data-model
@@ -62396,6 +63425,69 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.virtual-projection-engine-effective-changes
+  target: data-model.objectschema.staged-change
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.virtual-projection-engine-effective-changes
+  target: application.applicationfunction.plan-links
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.virtual-projection-engine-effective-changes
+  target: application.applicationfunction.staged-plan
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.virtual-projection-engine-effective-changes
+  target: application.applicationfunction.virtual-projection-engine-landing-base
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.virtual-projection-engine-effective-changes
+  target: application.applicationfunction.with-sequence-numbers
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.virtual-projection-engine-landing-base
+  target: data-model.objectschema.change
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.virtual-projection-engine-landing-base
+  target: data-model.schemadefinition.linked-model
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.virtual-projection-engine-landing-base
+  target: application.applicationfunction.apply-link-changes
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.virtual-projection-engine-landing-base
+  target: application.applicationfunction.end-reader
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.virtual-projection-engine-landing-base
+  target: application.applicationfunction.load-dependency-chain
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.virtual-projection-engine-landing-base
+  target: application.applicationfunction.virtual-projection-engine-effective-changes
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.virtual-projection-engine-landing-base
+  target: application.applicationfunction.virtual-projection-engine-project-dependencies
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.virtual-projection-engine-project-dependencies
   target: application.applicationfunction.fold-stacked-updates
   predicate: depends-on
@@ -63086,6 +64178,45 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.with-moves-recorded
+  target: data-model.objectschema.change
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.with-moves-recorded
+  target: data-model.objectschema.staged-change
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.with-moves-recorded
+  target: data-model.objectschema.staged-rewrite
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.with-moves-recorded
+  target: application.applicationfunction.is-link-change
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.with-moves-recorded
+  target: application.applicationfunction.moves-named
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.with-moves-recorded
+  target: application.applicationfunction.unclear-moves
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.with-moves-recorded
+  target: motivation.requirement.a-plans-edits-and-links-reach-their-own-elements
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.with-named-changeset
   target: application.applicationservice.model-delete-handler
   predicate: realizes
@@ -63184,6 +64315,43 @@
   target: application.applicationservice.relationship-delete-handler
   predicate: realizes
   layer: application
+  category: structural
+- source: application.applicationfunction.with-record
+  target: data-model.objectschema.change
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.with-record
+  target: application.applicationfunction.is-link-change
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.with-record
+  target: application.applicationfunction.moves-named
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.with-record
+  target: application.applicationfunction.recorded-before
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.with-record
+  target: application.applicationfunction.taker-of
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.with-record
+  target: application.applicationfunction.unclear-moves
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.with-record
+  target: motivation.requirement.a-plans-edits-and-links-reach-their-own-elements
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.with-record-named-for-its-range
   target: application.applicationfunction.rename-record
@@ -63399,6 +64567,24 @@
   target: application.applicationfunction.script-kind
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.without-end
+  target: data-model.objectschema.change
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.without-end
+  target: data-model.objectschema.relationships-relationship
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.without-end
+  target: motivation.requirement.a-plans-edits-and-links-reach-their-own-elements
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.without-merge-rule-writes
   target: application.applicationservice.upgrade-command
@@ -68119,6 +69305,11 @@
   predicate: realizes
   layer: motivation
   category: structural
+- source: motivation.requirement.a-plans-edits-and-links-reach-their-own-elements
+  target: motivation.outcome.changesets-land-with-the-code
+  predicate: realizes
+  layer: motivation
+  category: structural
 - source: motivation.requirement.a-refused-landing-says-why
   target: motivation.outcome.changesets-land-with-the-code
   predicate: realizes
@@ -68805,6 +69996,12 @@
   category: structural
 - source: product.feature.changeset-commit
   target: motivation.requirement.a-plan-landing-after-its-slices-keeps-what-they-landed
+  predicate: satisfies
+  layer: product
+  targetLayer: motivation
+  category: structural
+- source: product.feature.changeset-commit
+  target: motivation.requirement.a-plans-edits-and-links-reach-their-own-elements
   predicate: satisfies
   layer: product
   targetLayer: motivation
@@ -72157,25 +73354,25 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.a-base-change-that-overlaps-a-staged-change-warns-and-the-changeset-still-lands-the-removal-of-the-3c22106e
+- source: testing.testcasesketch.a-base-change-that-overlaps-a-staged-change-warns-and-the-changeset-still-lands-the-removal-of-the-44078987
   target: application.applicationcomponent.staging-area-manager
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.a-base-change-that-overlaps-a-staged-change-warns-and-the-changeset-still-lands-the-removal-of-the-3c22106e
+- source: testing.testcasesketch.a-base-change-that-overlaps-a-staged-change-warns-and-the-changeset-still-lands-the-removal-of-the-44078987
   target: application.applicationfunction.changeset-graph-build
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.a-base-change-that-overlaps-a-staged-change-warns-and-the-changeset-still-lands-the-removal-of-the-3c22106e
+- source: testing.testcasesketch.a-base-change-that-overlaps-a-staged-change-warns-and-the-changeset-still-lands-the-removal-of-the-44078987
   target: application.applicationfunction.describe-drift
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.a-base-change-that-overlaps-a-staged-change-warns-and-the-changeset-still-lands-the-removal-of-the-3c22106e
+- source: testing.testcasesketch.a-base-change-that-overlaps-a-staged-change-warns-and-the-changeset-still-lands-the-removal-of-the-44078987
   target: application.applicationfunction.model-load
   predicate: tests
   layer: testing
@@ -72307,13 +73504,19 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-a-link-the-base-gave-the-cd6611ca
+  target: application.applicationfunction.merge-staged-change
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-an-elements-own-stored-id-055ab1c9
   target: application.applicationfunction.layer-settle-stored-ids
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-an-elements-own-stored-id-2c7a548b
+- source: testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-an-elements-own-stored-id-06de00a9
   target: application.applicationfunction.layer-settle-stored-ids
   predicate: tests
   layer: testing
@@ -72349,13 +73552,13 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-an-elements-own-stored-id-ef7d7cc3
+- source: testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-an-elements-own-stored-id-is-789a8fb3
   target: application.applicationfunction.layer-settle-stored-ids
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-an-elements-own-stored-id-is-789a8fb3
+- source: testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-an-elements-own-stored-id-is-a042c6a3
   target: application.applicationfunction.layer-settle-stored-ids
   predicate: tests
   layer: testing
@@ -72433,7 +73636,7 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-is-read-as-before-in-a-e11e5f94
+- source: testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-is-refused-in-a-changeset-2d153b33
   target: application.applicationfunction.merge-staged-change
   predicate: tests
   layer: testing
@@ -72457,13 +73660,13 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-is-still-one-to-the-element-e5675b1f
+- source: testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-is-refused-where-the-element-42bb3d5e
   target: application.applicationfunction.merge-staged-change
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-knows-the-element-that-took-a3d70e7a
+- source: testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-is-still-one-to-the-element-e5675b1f
   target: application.applicationfunction.merge-staged-change
   predicate: tests
   layer: testing
@@ -72507,12 +73710,6 @@
   category: structural
 - source: testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-leaves-the-relationships-a0d546e6
   target: application.applicationfunction.layer-settle-stored-ids
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-names-a-link-the-base-gave-61b90bb6
-  target: application.applicationfunction.merge-staged-change
   predicate: tests
   layer: testing
   targetLayer: application
@@ -72703,12 +73900,6 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-where-a-move-and-the-bases-559aa370
-  target: application.applicationfunction.misplaced-edits
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
 - source: testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-where-a-move-and-the-bases-5626c4b0
   target: application.applicationfunction.misplaced-edits
   predicate: tests
@@ -72728,6 +73919,12 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-where-a-move-and-the-bases-78dc243e
+  target: application.applicationfunction.misplaced-edits
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-where-a-move-and-the-bases-9b55d199
   target: application.applicationfunction.misplaced-edits
   predicate: tests
   layer: testing
@@ -73029,6 +74226,18 @@
   category: structural
 - source: testing.testcasesketch.a-bulk-decide-is-held-only-for-cards-no-answer-of-the-run-listed-and-says-the-rule-and-the-call-448cb86e
   target: application.applicationfunction.held-message
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-call-at-an-id-takes-nothing-of-another-element-that-had-it
+  target: application.applicationfunction.dropped-delete
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-call-at-an-id-takes-nothing-of-another-element-that-had-it
+  target: application.applicationservice.changeset-unstage-handler
   predicate: tests
   layer: testing
   targetLayer: application
@@ -74749,6 +75958,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.a-landing-keeps-each-elements-values-its-own-in-any-order-of-moves-and-edits-2775-order-i
+  target: application.applicationfunction.plan-links
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.a-landing-on-a-manifest-an-older-dr-wrote-2324-writes-only-its-own-landing-record-and-leaves-the-d2014d4e
   target: application.applicationfunction.model-save-manifest
   predicate: tests
@@ -75267,6 +76482,18 @@
   category: structural
 - source: testing.testcasesketch.a-merge-that-brings-model-changes-in-after-a-plan-landed-2634-does-not-call-a-merge-the-last-model-a6a65191
   target: application.applicationfunction.project-status
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-merge-that-brings-model-changes-in-after-a-plan-landed-2634-does-not-call-a-merge-the-last-model-a6a65191
+  target: application.applicationservice.changeset-activate-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-merge-that-brings-model-changes-in-after-a-plan-landed-2634-does-not-call-a-merge-the-last-model-a6a65191
+  target: application.applicationservice.changeset-commit-handler
   predicate: tests
   layer: testing
   targetLayer: application
@@ -75913,6 +77140,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.a-plan-an-older-dr-has-written-to-since-is-read-as-it-was-made
+  target: application.applicationfunction.plan-links
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.a-plan-applied-before-its-build-1307-does-not-match-a-planned-add-with-itself-in-the-base-it-is-5f690dbb
   target: application.applicationfunction.confidence-of
   predicate: tests
@@ -76068,6 +77301,30 @@
   predicate: tests
   layer: testing
   targetLayer: product
+  category: structural
+- source: testing.testcasesketch.a-plan-with-more-unstaged-and-rewritten-changes-than-it-keeps-keeps-no-more-than-it-reads-of-them-2521beed
+  target: application.applicationfunction.staged-changeset-storage-add-changes
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-plan-with-more-unstaged-and-rewritten-changes-than-it-keeps-still-knows-an-element-it-made-and-557ab93f
+  target: application.applicationfunction.staged-changeset-storage-add-changes
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-plan-with-more-unstaged-and-rewritten-changes-than-it-keeps-still-knows-an-element-it-took-from-96b02889
+  target: application.applicationfunction.staged-changeset-storage-add-changes
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-plan-with-more-unstaged-and-rewritten-changes-than-it-keeps-still-knows-it-after-a-change-of-its-5cedc298
+  target: application.applicationfunction.staged-changeset-storage-add-changes
+  predicate: tests
+  layer: testing
+  targetLayer: application
   category: structural
 - source: testing.testcasesketch.a-planned-add-whose-card-a-recorded-rejection-stopped-2684-counts-a-rule-on-a-members-full-name-0b02a0f1
   target: motivation.requirement.verification-says-what-it-could-not-check
@@ -77402,12 +78659,6 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.a-repeat-update-staged-outside-mutation-handler-is-one-staged-update-2238-staging-area-manager-aa61bd86
-  target: application.applicationfunction.staged-changeset-storage-add-change
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.a-repeat-update-staged-outside-mutation-handler-is-one-staged-update-2238-staging-area-manager-aa61bd86
   target: application.applicationservice.changeset-brief-handler
   predicate: tests
   layer: testing
@@ -77727,6 +78978,30 @@
   category: structural
 - source: testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-says-what-keep-tracked-loses-where-only-dr-5cc8913c
   target: application.applicationfunction.key-file-lines
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-reviewed-commit-that-fails-leaves-the-plan-and-the-model-as-they-were-whichever-file-cant-be-68691f1a
+  target: application.applicationfunction.staged-changeset-storage-undo-write
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-reviewed-commit-that-fails-leaves-them-as-they-were-in-a-plan-with-more-unstaged-changes-than-it-aadebec7
+  target: application.applicationfunction.staged-changeset-storage-undo-write
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-reviewed-commit-that-fails-leaves-them-as-they-were-where-s-fails
+  target: application.applicationfunction.staged-changeset-storage-undo-write
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-reviewed-commit-that-fails-says-so-where-the-dropped-changes-cant-be-put-back
+  target: application.applicationfunction.staged-changeset-storage-undo-write
   predicate: tests
   layer: testing
   targetLayer: application
@@ -79411,19 +80686,19 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.a-write-that-names-its-changeset-leaves-the-active-changeset-as-it-was-when-the-call-fails-partway
+- source: testing.testcasesketch.a-write-that-names-its-changeset-leaves-both-changesets-as-they-were-when-the-calls-write-fails
   target: motivation.requirement.a-write-can-name-its-changeset
   predicate: satisfies
   layer: testing
   targetLayer: motivation
   category: structural
-- source: testing.testcasesketch.a-write-that-names-its-changeset-leaves-the-active-changeset-as-it-was-when-the-call-fails-partway
+- source: testing.testcasesketch.a-write-that-names-its-changeset-leaves-both-changesets-as-they-were-when-the-calls-write-fails
   target: application.applicationfunction.model-as-changeset
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.a-write-that-names-its-changeset-leaves-the-active-changeset-as-it-was-when-the-call-fails-partway
+- source: testing.testcasesketch.a-write-that-names-its-changeset-leaves-both-changesets-as-they-were-when-the-calls-write-fails
   target: application.applicationservice.model-delete-handler
   predicate: tests
   layer: testing
@@ -80461,12 +81736,6 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.an-element-that-takes-a-deleted-elements-id-2771-says-which-values-are-the-bases-when-an-older-fbd8edea
-  target: application.applicationfunction.merge-staged-change
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
 - source: testing.testcasesketch.an-element-the-plan-adds-and-updates-2732-lands-an-update-of-an-element-the-plan-deletes-and-adds-1ef94254
   target: motivation.requirement.a-staged-edit-reads-back-as-written
   predicate: satisfies
@@ -80487,6 +81756,12 @@
   category: structural
 - source: testing.testcasesketch.an-element-the-plan-adds-and-updates-2732-shows-the-bases-element-when-the-base-gained-it-first-4093c1d9
   target: application.applicationfunction.virtual-projection-engine-project-layer
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-element-the-plan-moves-where-the-base-may-have-given-its-own-the-same-name-is-refused-where-both-955c6fec
+  target: application.applicationfunction.unclear-moves
   predicate: tests
   layer: testing
   targetLayer: application
@@ -82117,13 +83392,13 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.base-drift-on-the-changeset-endpoints-an-update-of-an-element-the-base-removed-reads-drifted-with-9588ae99
+- source: testing.testcasesketch.base-drift-on-the-changeset-endpoints-an-update-of-an-element-the-base-removed-reads-drifted-with-c95fa720
   target: application.applicationcomponent.staging-area-manager
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.base-drift-on-the-changeset-endpoints-an-update-of-an-element-the-base-removed-reads-drifted-with-9588ae99
+- source: testing.testcasesketch.base-drift-on-the-changeset-endpoints-an-update-of-an-element-the-base-removed-reads-drifted-with-c95fa720
   target: application.applicationfunction.model-load
   predicate: tests
   layer: testing
@@ -82520,13 +83795,13 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.branches-that-unstage-from-one-plan-1929-keeps-one-tombstone-when-two-branches-unstage-the-same-21ddf0e1
-  target: application.applicationfunction.staged-changeset-storage-remove-changes
+  target: application.applicationfunction.staged-changeset-storage-add-changes
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.branches-that-unstage-from-one-plan-1929-merge-without-corrupting-changes-yaml-or-unstaged-yaml-and-7b971485
-  target: application.applicationfunction.staged-changeset-storage-remove-changes
+  target: application.applicationfunction.staged-changeset-storage-add-changes
   predicate: tests
   layer: testing
   targetLayer: application
@@ -107995,7 +109270,7 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.drop-unstaged-changes-and-dedupe-tombstones-drops-a-change-its-tombstone-matches-by-sequence-52f7ea96
+- source: testing.testcasesketch.drop-unstaged-changes-and-dedupe-tombstones-drops-a-change-its-tombstone-matches-by-sequence-ddcf4a96
   target: application.applicationfunction.drop-unstaged-changes
   predicate: tests
   layer: testing
@@ -112807,6 +114082,18 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.generated-orders-end-as-their-calls-mean
+  target: application.applicationfunction.plan-links
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.generated-orders-land-each-link-and-value-on-its-own-element-or-refuse-and-name-both
+  target: application.applicationfunction.plan-links
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.get-api-tier1-a-cap-of-0-capped-from-the-start-percent-used-null-never-near-cap
   target: application.applicationfunction.git-with-timeout
   predicate: tests
@@ -113319,6 +114606,12 @@
   category: structural
 - source: testing.testcasesketch.group-content-changes-says-code-names-a-changed-file-only-when-what-it-names-takes-the-file-in-2726
   target: application.applicationfunction.group-content-changes
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.half-of-a-rename-unstaged-by-the-old-id-where-it-goes-to-how-the-answer-says-what-stays-and-the-89f78bec
+  target: application.applicationservice.changeset-unstage-handler
   predicate: tests
   layer: testing
   targetLayer: application
@@ -115207,13 +116500,13 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.landing-merges-reports-only-the-updates-that-met-an-edited-element-and-nothing-for-an-element-it-3a8f6da9
+- source: testing.testcasesketch.landing-merges-reports-only-the-updates-that-met-an-edited-element-or-one-the-base-no-longer-has
   target: application.applicationfunction.landing-conflicts
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.landing-merges-reports-only-the-updates-that-met-an-edited-element-and-nothing-for-an-element-it-3a8f6da9
+- source: testing.testcasesketch.landing-merges-reports-only-the-updates-that-met-an-edited-element-or-one-the-base-no-longer-has
   target: application.applicationfunction.landing-merges
   predicate: tests
   layer: testing
@@ -129019,7 +130312,7 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.renumber-duplicate-sequences-gives-a-later-duplicate-the-next-unused-number-by-file-order
+- source: testing.testcasesketch.renumber-duplicate-sequences-gives-a-later-duplicate-the-next-unused-number-by-file-order-and-what-84e6a896
   target: application.applicationfunction.renumber-duplicate-sequences
   predicate: tests
   layer: testing
@@ -131461,6 +132754,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.skips-an-add-the-base-has-made-too-as-before-once-the-plan-is-re-baselined
+  target: application.applicationfunction.read-landing-merges
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.snapshot-built-side-extraction-shaped-input-counts-nothing-planned-for-a-plan-with-no-changes
   target: application.applicationfunction.built-from-snapshot
   predicate: tests
@@ -132021,6 +133320,36 @@
   category: structural
 - source: testing.testcasesketch.staged-changeset-storage-id-sanitization-edge-cases-should-sanitize-ids-with-special-characters
   target: application.applicationcomponent.staged-changeset-storage
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.staged-changeset-storage-review-and-origin-undoes-a-write-keeping-what-was-staged-meanwhile
+  target: application.applicationfunction.review-revision
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.staged-changeset-storage-review-and-origin-undoes-a-write-keeping-what-was-staged-meanwhile
+  target: application.applicationfunction.staged-changeset-storage-undo-write
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.staged-changeset-storage-review-and-origin-undoes-an-edit-where-a-link-of-the-element-was-made-since
+  target: application.applicationfunction.staged-changeset-storage-undo-write
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.staged-changeset-storage-review-and-origin-undoes-nothing-of-a-write-where-a-change-of-the-element-5a7d0ce1
+  target: application.applicationfunction.staged-changeset-storage-undo-write
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.staged-changeset-storage-review-and-origin-undoes-nothing-of-a-write-where-s-has-been-staged-since
+  target: application.applicationfunction.staged-changeset-storage-undo-write
   predicate: tests
   layer: testing
   targetLayer: application
@@ -135481,6 +136810,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.the-elements-a-staged-link-was-made-on-are-those-at-its-ends-an-end-that-is-no-element-left-out-and-edf30dce
+  target: application.applicationfunction.stamp-link-ends
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.the-elements-own-symbol-is-asked-about-not-a-companions
   target: application.applicationfunction.match-planned-elements
   predicate: tests
@@ -135963,6 +137298,12 @@
   category: structural
 - source: testing.testcasesketch.the-model-as-a-git-ref-holds-it-2748-takes-only-the-model-folder-out-of-git
   target: application.applicationfunction.model-side-at-ref
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-moves-of-the-branch-that-changeset-merge-brings-in-a-rename-is-staged-as-the-move-it-is-and-f7dceca5
+  target: application.applicationfunction.compute-model-merge
   predicate: tests
   layer: testing
   targetLayer: application
@@ -137397,6 +138738,12 @@
   category: structural
 - source: testing.testcasesketch.two-branches-adding-elements-to-a-sorted-layer-file-merge-in-git-2286-merges-without-a-conflict-0f494a25
   target: application.applicationfunction.layer-keys-in-order
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.two-sides-of-one-link-are-compared-with-what-each-found
+  target: application.applicationfunction.compare-link
   predicate: tests
   layer: testing
   targetLayer: application
@@ -143137,6 +144484,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.what-a-write-says-of-its-element-a-new-element-an-edit-and-a-delete-have-its-stored-id-alone-and-a-ae7ab63e
+  target: application.applicationfunction.with-record
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.what-adoption-writes-lands-on-a-base-that-moved-2440-leaves-a-reference-the-base-has-since-repaired
   target: application.applicationservice.changeset-adopt-source-references-handler
   predicate: tests
@@ -144111,6 +145464,12 @@
   category: structural
 - source: testing.testcasesketch.workflow-prompts-strips-frontmatter-and-the-generated-file-note-from-a-skill
   target: application.applicationfunction.skill-body
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.works-out-each-plan-of-a-chain-of-dependent-ones-once-for-a-read
+  target: application.applicationfunction.virtual-projection-engine-effective-changes
   predicate: tests
   layer: testing
   targetLayer: application
@@ -145172,6 +146531,156 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcoveragetarget.links-that-stay-with-their-own-elements
+  target: testing.testcasesketch.a-call-at-an-id-takes-nothing-of-another-element-that-had-it
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.links-that-stay-with-their-own-elements
+  target: testing.testcasesketch.a-plan-an-older-dr-has-written-to-since-is-read-as-it-was-made
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.links-that-stay-with-their-own-elements
+  target: testing.testcasesketch.a-plan-with-more-unstaged-and-rewritten-changes-than-it-keeps-keeps-no-more-than-it-reads-of-them-2521beed
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.links-that-stay-with-their-own-elements
+  target: testing.testcasesketch.a-plan-with-more-unstaged-and-rewritten-changes-than-it-keeps-still-knows-an-element-it-made-and-557ab93f
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.links-that-stay-with-their-own-elements
+  target: testing.testcasesketch.a-plan-with-more-unstaged-and-rewritten-changes-than-it-keeps-still-knows-an-element-it-took-from-96b02889
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.links-that-stay-with-their-own-elements
+  target: testing.testcasesketch.a-plan-with-more-unstaged-and-rewritten-changes-than-it-keeps-still-knows-it-after-a-change-of-its-5cedc298
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.links-that-stay-with-their-own-elements
+  target: testing.testcasesketch.a-reviewed-commit-that-fails-leaves-the-plan-and-the-model-as-they-were-whichever-file-cant-be-68691f1a
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.links-that-stay-with-their-own-elements
+  target: testing.testcasesketch.a-reviewed-commit-that-fails-leaves-them-as-they-were-in-a-plan-with-more-unstaged-changes-than-it-aadebec7
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.links-that-stay-with-their-own-elements
+  target: testing.testcasesketch.a-reviewed-commit-that-fails-leaves-them-as-they-were-where-s-fails
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.links-that-stay-with-their-own-elements
+  target: testing.testcasesketch.a-reviewed-commit-that-fails-says-so-where-the-dropped-changes-cant-be-put-back
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.links-that-stay-with-their-own-elements
+  target: testing.testcasesketch.an-element-the-plan-moves-where-the-base-may-have-given-its-own-the-same-name-is-refused-where-both-955c6fec
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.links-that-stay-with-their-own-elements
+  target: testing.testcasesketch.generated-orders-end-as-their-calls-mean
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.links-that-stay-with-their-own-elements
+  target: testing.testcasesketch.generated-orders-land-each-link-and-value-on-its-own-element-or-refuse-and-name-both
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.links-that-stay-with-their-own-elements
+  target: testing.testcasesketch.half-of-a-rename-unstaged-by-the-old-id-where-it-goes-to-how-the-answer-says-what-stays-and-the-89f78bec
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.links-that-stay-with-their-own-elements
+  target: testing.testcasesketch.skips-an-add-the-base-has-made-too-as-before-once-the-plan-is-re-baselined
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.links-that-stay-with-their-own-elements
+  target: testing.testcasesketch.staged-changeset-storage-review-and-origin-undoes-a-write-keeping-what-was-staged-meanwhile
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.links-that-stay-with-their-own-elements
+  target: testing.testcasesketch.staged-changeset-storage-review-and-origin-undoes-an-edit-where-a-link-of-the-element-was-made-since
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.links-that-stay-with-their-own-elements
+  target: testing.testcasesketch.staged-changeset-storage-review-and-origin-undoes-nothing-of-a-write-where-a-change-of-the-element-5a7d0ce1
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.links-that-stay-with-their-own-elements
+  target: testing.testcasesketch.staged-changeset-storage-review-and-origin-undoes-nothing-of-a-write-where-s-has-been-staged-since
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.links-that-stay-with-their-own-elements
+  target: testing.testcasesketch.the-elements-a-staged-link-was-made-on-are-those-at-its-ends-an-end-that-is-no-element-left-out-and-edf30dce
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.links-that-stay-with-their-own-elements
+  target: testing.testcasesketch.the-moves-of-the-branch-that-changeset-merge-brings-in-a-rename-is-staged-as-the-move-it-is-and-f7dceca5
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.links-that-stay-with-their-own-elements
+  target: testing.testcasesketch.two-sides-of-one-link-are-compared-with-what-each-found
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.links-that-stay-with-their-own-elements
+  target: testing.testcasesketch.what-a-write-says-of-its-element-a-new-element-an-edit-and-a-delete-have-its-stored-id-alone-and-a-ae7ab63e
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.links-that-stay-with-their-own-elements
+  target: testing.testcasesketch.works-out-each-plan-of-a-chain-of-dependent-ones-once-for-a-read
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.links-that-stay-with-their-own-elements
+  target: application.applicationfunction.compare-link
+  predicate: covers
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcoveragetarget.links-that-stay-with-their-own-elements
+  target: application.applicationfunction.dropped-delete
+  predicate: covers
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcoveragetarget.links-that-stay-with-their-own-elements
+  target: application.applicationfunction.plan-links
+  predicate: covers
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcoveragetarget.links-that-stay-with-their-own-elements
+  target: application.applicationfunction.settle-links
+  predicate: covers
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcoveragetarget.links-that-stay-with-their-own-elements
+  target: application.applicationfunction.stamp-link-ends
+  predicate: covers
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcoveragetarget.moved-and-deleted-code
   target: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-does-not-count-a-call-made-in-a-helper-the-model-holds-as-49a57469
   predicate: composes
@@ -146194,12 +147703,17 @@
   layer: testing
   category: structural
 - source: testing.testcoveragetarget.taking-a-deleted-elements-id
+  target: testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-a-link-the-base-gave-the-cd6611ca
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.taking-a-deleted-elements-id
   target: testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-an-elements-own-stored-id-055ab1c9
   predicate: composes
   layer: testing
   category: structural
 - source: testing.testcoveragetarget.taking-a-deleted-elements-id
-  target: testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-an-elements-own-stored-id-2c7a548b
+  target: testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-an-elements-own-stored-id-06de00a9
   predicate: composes
   layer: testing
   category: structural
@@ -146224,12 +147738,12 @@
   layer: testing
   category: structural
 - source: testing.testcoveragetarget.taking-a-deleted-elements-id
-  target: testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-an-elements-own-stored-id-ef7d7cc3
+  target: testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-an-elements-own-stored-id-is-789a8fb3
   predicate: composes
   layer: testing
   category: structural
 - source: testing.testcoveragetarget.taking-a-deleted-elements-id
-  target: testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-an-elements-own-stored-id-is-789a8fb3
+  target: testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-an-elements-own-stored-id-is-a042c6a3
   predicate: composes
   layer: testing
   category: structural
@@ -146294,7 +147808,7 @@
   layer: testing
   category: structural
 - source: testing.testcoveragetarget.taking-a-deleted-elements-id
-  target: testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-is-read-as-before-in-a-e11e5f94
+  target: testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-is-refused-in-a-changeset-2d153b33
   predicate: composes
   layer: testing
   category: structural
@@ -146314,12 +147828,12 @@
   layer: testing
   category: structural
 - source: testing.testcoveragetarget.taking-a-deleted-elements-id
-  target: testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-is-still-one-to-the-element-e5675b1f
+  target: testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-is-refused-where-the-element-42bb3d5e
   predicate: composes
   layer: testing
   category: structural
 - source: testing.testcoveragetarget.taking-a-deleted-elements-id
-  target: testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-knows-the-element-that-took-a3d70e7a
+  target: testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-is-still-one-to-the-element-e5675b1f
   predicate: composes
   layer: testing
   category: structural
@@ -146355,11 +147869,6 @@
   category: structural
 - source: testing.testcoveragetarget.taking-a-deleted-elements-id
   target: testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-leaves-the-relationships-a0d546e6
-  predicate: composes
-  layer: testing
-  category: structural
-- source: testing.testcoveragetarget.taking-a-deleted-elements-id
-  target: testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-names-a-link-the-base-gave-61b90bb6
   predicate: composes
   layer: testing
   category: structural
@@ -146519,11 +148028,6 @@
   layer: testing
   category: structural
 - source: testing.testcoveragetarget.taking-a-deleted-elements-id
-  target: testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-where-a-move-and-the-bases-559aa370
-  predicate: composes
-  layer: testing
-  category: structural
-- source: testing.testcoveragetarget.taking-a-deleted-elements-id
   target: testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-where-a-move-and-the-bases-5626c4b0
   predicate: composes
   layer: testing
@@ -146540,6 +148044,11 @@
   category: structural
 - source: testing.testcoveragetarget.taking-a-deleted-elements-id
   target: testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-where-a-move-and-the-bases-78dc243e
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.taking-a-deleted-elements-id
+  target: testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-where-a-move-and-the-bases-9b55d199
   predicate: composes
   layer: testing
   category: structural
@@ -146585,11 +148094,6 @@
   category: structural
 - source: testing.testcoveragetarget.taking-a-deleted-elements-id
   target: testing.testcasesketch.an-element-that-takes-a-deleted-elements-id-2771-moved-on-and-onto-the-taken-id-again-keeps-its-own-f4e06728
-  predicate: composes
-  layer: testing
-  category: structural
-- source: testing.testcoveragetarget.taking-a-deleted-elements-id
-  target: testing.testcasesketch.an-element-that-takes-a-deleted-elements-id-2771-says-which-values-are-the-bases-when-an-older-fbd8edea
   predicate: composes
   layer: testing
   category: structural

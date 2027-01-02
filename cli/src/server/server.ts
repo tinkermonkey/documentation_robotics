@@ -24,6 +24,7 @@ import { Model } from "../core/model.js";
 import { buildLayerReport, LAYER_REPORT_DEFAULT_LIMIT, LAYER_REPORT_MAX_LIMIT } from "../reports/layer-report-api.js";
 import { Element } from "../core/element.js";
 import { Changeset as StagedChangeset } from "../core/changeset.js";
+import type { StagedWrite } from "../core/staged-changeset-storage.js";
 import { StagingAreaManager } from "../core/staging-area.js";
 import { countStagedChanges } from "../core/changeset-summary.js";
 import { landingVerifyWarnings } from "../core/verify-note.js";
@@ -31,7 +32,7 @@ import { landingLeftBehind } from "../core/landing-left-behind.js";
 import { landingTestsWithoutSketch } from "../core/landing-tests-without-sketch.js";
 import { getReportedCliVersion } from "../utils/spec-version.js";
 import { allowedActions, purposeOf, RecordLandingError } from "../core/changeset-purpose.js";
-import { LandingConflictError, mergedFields, type MergedFields } from "../core/landing-merge.js";
+import { LandingConflictError, linkedBase, mergedFields, type MergedFields, stagedPlan } from "../core/landing-merge.js";
 import { ChangesetRemovalRefusedError } from "../core/changeset-write-refusal.js";
 import { LockTimeoutError } from "../utils/file-lock.js";
 import { verifyChangesetInModel } from "../core/changeset-verify.js";
@@ -50,6 +51,7 @@ import {
   type ReviewVerdict,
 } from "../core/changeset-review.js";
 import { CANONICAL_LAYER_NAMES } from "../core/layers.js";
+import { unseenLinks } from "../core/link-plan.js";
 import { type Annotation as StoredAnnotation } from "../core/annotation-store.js";
 import {
   type CheckoutRef,
@@ -2072,8 +2074,9 @@ export class VisualizationServer {
         'applies every change atomically, marks it committed, and deactivates it if it was active. ' +
         'Drift does not refuse it: when the base overlaps what the changeset stages (its drift.state is drifted), ' +
         'it lands all the same, and the result\'s drift lists each overlap with what landing did about it. An update to an ' +
-        'element the base edited lands only the fields the plan changed; it is refused (409, drift.blocksCommit true) only ' +
-        'when both changed the same field. Show ' +
+        'element the base edited lands only the fields the plan changed; it is refused (409, drift.blocksCommit true) ' +
+        'when both changed the same field, when the base has removed an element the plan edits, or when an edit or a link ' +
+        'would land on another element than it was made on. Show ' +
         'GET /api/changesets/:id\'s drift.overlapping, with each consequence, before calling this. Refused (409) for a ' +
         'verification record or an upgrade record (whose actions do not include commit): it is never landed.',
       security: [{ bearerAuth: [] }],
@@ -3976,7 +3979,7 @@ export class VisualizationServer {
     // A commit with the reviewer's verdicts: leave the dropped changes (and what depends on them)
     // out, and refuse a delete that relationships still name unless the reviewer let them go too.
     let reviewResult: { dropped: number[]; linksDeleted: number } | undefined;
-    let restoreOnFailure: { sequences: number[]; removedAt: number } | undefined;
+    let restoreOnFailure: StagedWrite | undefined;
     if (action === "commit" && review) {
       const prepared = await this.prepareReviewedCommit(model, changeset, review);
       if ("refusal" in prepared) {
@@ -3986,8 +3989,7 @@ export class VisualizationServer {
       if (prepared.dropped.length > 0) {
         // The dropped changes are unstaged first, so the changeset's record (its tombstones)
         // shows what was left out; commit then lands what is still staged.
-        const removedAt = await manager.unstageSequences(changeset.id, prepared.dropped);
-        if (removedAt !== undefined) restoreOnFailure = { sequences: prepared.dropped, removedAt };
+        restoreOnFailure = await manager.unstageSequences(changeset.id, prepared.dropped);
       }
     }
 
@@ -4010,7 +4012,7 @@ export class VisualizationServer {
     // What the landing wrote, which nothing commits for them: the reviewer is told (#2324).
     let written: string[] | undefined;
     try {
-      if (restoreOnFailure) {
+      if (restoreOnFailure !== undefined) {
         // A fresh model without the dropped changes (inside the try, so a failure puts them back).
         model = await Model.load(this.context.rootPath, { lazyLoad: false });
         manager = new StagingAreaManager(model.rootPath, model);
@@ -4049,25 +4051,27 @@ export class VisualizationServer {
       }
     } catch (error) {
       progress?.fail();
-      if (restoreOnFailure) await this.restoreDroppedChanges(changeset.id, restoreOnFailure);
+      const notRestored = restoreOnFailure && (await this.restoreDroppedChanges(changeset.id, restoreOnFailure));
+      const withRest = (said: string) => (notRestored ? `${said} ${notRestored}` : said);
       if (error instanceof RecordLandingError) {
-        return c.json({ error: error.fullText }, 409);
+        return c.json({ error: withRest(error.fullText) }, 409);
       }
       // The plan and the base changed the same field of an element (#2072): nothing was written.
       if (error instanceof LandingConflictError) {
-        return c.json({ error: error.message }, 409);
+        return c.json({ error: withRest(error.message) }, 409);
       }
       // A discard while its landing, or a write that outlasted the wait, holds the changeset (#2791).
       if (error instanceof ChangesetRemovalRefusedError) {
         return c.json({ error: `${error.message} ${error.suggestions?.join(" ")}` }, 409);
       }
       if (error instanceof LockTimeoutError) {
-        return c.json({ error: error.message }, 409);
+        return c.json({ error: withRest(error.message) }, 409);
       }
       const message = getErrorMessage(error);
       if (message.startsWith("Validation failed")) {
-        return c.json({ error: message }, 422);
+        return c.json({ error: withRest(message) }, 422);
       }
+      if (notRestored) return c.json({ error: withRest(message) }, 500);
       throw error;
     }
 
@@ -4155,7 +4159,7 @@ export class VisualizationServer {
         },
       };
     }
-    const blockers = deleteBlockers(graph, remaining);
+    const blockers = deleteBlockers(await unseenLinks(await linkedBase(model, remaining), stagedPlan(model.rootPath, remaining)));
     const allowed = new Set(review.deleteBlockedLinks);
     const refused = [...blockers].filter(([sequence]) => !allowed.has(sequence));
     if (refused.length > 0) {
@@ -4182,22 +4186,26 @@ export class VisualizationServer {
 
   /**
    * Puts back the changes a reviewed commit unstaged when the commit then failed (validation, a
-   * write), under the changeset's file lock: re-stages them from their tombstones and removes those
-   * tombstones, so anything staged meanwhile (DrBot) is kept. Left alone if it is no longer staged.
+   * write), under the changeset's file lock: undoes the whole write that took them out, the links it
+   * changed with them too, so anything staged meanwhile (DrBot) is kept. Left alone if it is no longer staged.
+   *
+   * @returns What to tell the reviewer where they stay unstaged, else undefined.
    */
   private async restoreDroppedChanges(
     changesetId: string,
-    dropped: { sequences: number[]; removedAt: number }
-  ): Promise<void> {
+    write: StagedWrite
+  ): Promise<string | undefined> {
     try {
       const storage = this.context.changesetStorage;
-      if ((await storage.load(changesetId))?.status !== "staged") return;
-      await storage.restoreUnstaged(changesetId, dropped.sequences, dropped.removedAt);
+      if ((await storage.load(changesetId))?.status !== "staged") return undefined;
+      await storage.undoWrite(changesetId, write);
+      return undefined;
     } catch (error) {
       console.error(
         `[Changesets] Could not restore the changes dropped from '${changesetId}' after a failed commit: ` +
           getErrorMessage(error)
       );
+      return `The changes you dropped are still out of the plan, and could not be put back (${getErrorMessage(error)}): stage them again if they are meant.`;
     }
   }
 
@@ -4219,7 +4227,7 @@ export class VisualizationServer {
       return new Map();
     }
     try {
-      return deleteBlockers(await ChangesetGraph.build(this.model, changeset), changeset);
+      return deleteBlockers(await unseenLinks(await linkedBase(this.model, changeset), stagedPlan(this.model.rootPath, changeset)));
     } catch (error) {
       console.warn(`[Changesets] Could not compute delete blockers for '${changeset.id}': ${getErrorMessage(error)}`);
       return new Map();

@@ -21,7 +21,9 @@ import { countStagedChanges } from "./changeset-summary.js";
 import { sequenceOf } from "./changeset.js";
 import { contentHash, overlapConsequence, type BaseIndex, type ElementOverlapReason, type RelationshipOverlapReason } from "./changeset-base-index.js";
 import { elementFromRecord, relationshipKey, type GraphElement } from "./changeset-graph.js";
-import { fieldsOf as recordFields, mergeStagedUpdate, recordedBefore, sameField, type BaseElement, takerOf } from "./landing-merge.js";
+import { sameField } from "./field-values.js";
+import { fieldsOf as recordFields, mergeStagedUpdate, plannedMoves, recordedBefore, type BaseElement, takerOf } from "./landing-merge.js";
+import { stagedRelationshipTriple } from "./relationship-staging.js";
 
 export type OverlapReason = ElementOverlapReason | RelationshipOverlapReason | "endpoint-changed-elsewhere" | "endpoint-added-elsewhere";
 
@@ -107,8 +109,10 @@ interface ElementTouch {
   afterRecord?: Record<string, unknown>;
   /** The changeset deletes the element and adds it again: it lands whole, merged with nothing. */
   replaced?: boolean;
-  /** The element the changeset gives this one's id to, as it found that one (`takerOf`): it lands whole, and keeps the links on the id. */
+  /** The element the changeset gives this one's id to, as it found that one (`takerOf`): it lands whole. */
   taken?: Record<string, unknown>;
+  /** For a delete that is half of a rename: the element's new id. */
+  movedTo?: string;
 }
 
 interface Footprint {
@@ -116,15 +120,6 @@ interface Footprint {
   elements: Map<string, ElementTouch>;
   /** Net relationship operations by key `source::predicate::target`. */
   relationships: Map<string, "add" | "delete">;
-}
-
-function parseRelationship(change: StagedChange): { source: string; predicate: string; target: string } | undefined {
-  const data = (change.type === "relationship-delete" ? (change.before ?? change.after) : change.after) as
-    | { source?: string; predicate?: string; target?: string }
-    | undefined;
-  const [source, predicate, target] =
-    data?.source && data.predicate && data.target ? [data.source, data.predicate, data.target] : (change.elementId ?? "").split("::");
-  return source && predicate && target ? { source, predicate, target } : undefined;
 }
 
 /** What a changeset does to each element and relationship, in the order it staged it. */
@@ -136,7 +131,8 @@ function footprintOf(changeset: Changeset, resolve: (id: string) => string): Foo
     .sort((a, b) => a.sequence - b.sequence);
   for (const { change } of ordered) {
     if (change.type === "relationship-add" || change.type === "relationship-delete") {
-      const rel = parseRelationship(change);
+      // One that only follows from a delete or a rename is no change to the link (link-plan.ts).
+      const rel = change.implied ? null : stagedRelationshipTriple(change);
       if (rel) {
         const key = relationshipKey({ source: resolve(rel.source), predicate: rel.predicate, target: resolve(rel.target) });
         const adding = change.type === "relationship-add";
@@ -175,6 +171,10 @@ function footprintOf(changeset: Changeset, resolve: (id: string) => string): Foo
       if (known?.op === "add") elements.delete(id);
       else elements.set(id, { op: "delete", before: known?.before ?? record(change.before), beforeRecord: known?.beforeRecord ?? recordedBefore(change) });
     }
+  }
+  for (const { from, change } of plannedMoves(ordered.map(({ change }) => change))) {
+    const left = elements.get(resolve(String(from.path)));
+    if (left?.op === "delete") left.movedTo = resolve(change.elementId);
   }
   return { changeset, elements, relationships };
 }
@@ -301,11 +301,14 @@ interface RawOverlap {
     | "link-same-delete"
     | "link-add-delete"
     | "link-to-deleted"
+    | "link-to-moved"
     | "link-to-added"
     | "link-to-held"
     | "link-to-changed"
     | "link-to-replaced"
     | "link-to-taken";
+  /** The id the other changeset renames `endpoint` to. */
+  movedTo?: string;
   /** The changeset that must land before the other, when the pair has such a constraint. */
   before?: "a" | "b";
   /** The changeset that must land last (a delete), when it is not an ordering of necessity. */
@@ -429,7 +432,9 @@ function comparePair(fa: Footprint, fb: Footprint, held: (id: string) => boolean
           endpoint: end,
           kind:
             touched.op === "delete"
-              ? "link-to-deleted"
+              ? touched.movedTo
+                ? "link-to-moved"
+                : "link-to-deleted"
               : touched.op === "add"
                 ? held(end)
                   ? "link-to-held"
@@ -447,7 +452,8 @@ function comparePair(fa: Footprint, fb: Footprint, held: (id: string) => boolean
         const side = (name: string): "a" | "b" => (name === raw.a ? "a" : "b");
         // The delete of a replacement takes the element's links with it, so the link lands after it.
         if ((raw.kind === "link-to-added" && op === "add") || raw.kind === "link-to-replaced") raw.before = side(otherName);
-        if (touched.op === "delete" && op === "add") raw.last = side(otherName);
+        if (raw.kind === "link-to-deleted" && op === "add") raw.last = side(otherName);
+        if (touched.movedTo) raw.movedTo = touched.movedTo;
         // Both removing the link and its end: whichever lands second has nothing to remove.
         if (touched.op === "delete" && op === "delete") continue;
         out.push(raw);
@@ -745,6 +751,7 @@ function describe(raw: RawOverlap, earlier: "a" | "b", names: { earlier: string;
           }
         : { reason: "already-removed", severity: "conflict", ...ofDrift("relationship", "already-removed", "add") };
     case "link-to-deleted":
+    case "link-to-moved":
     case "link-to-added":
     case "link-to-held":
     case "link-to-changed":
@@ -784,13 +791,21 @@ function describeLink(
           resolve: `Land '${names.later}' first.`,
         };
   }
+  if (raw.kind === "link-to-moved") {
+    return {
+      reason: "endpoint-changed-elsewhere",
+      severity: "info",
+      consequence: `${prefix}The link ends on ${end}, which the other changeset renames to ${raw.movedTo}. The link goes with the element, whichever lands first.`,
+      resolve: "Nothing to do.",
+    };
+  }
   if (raw.kind === "link-to-taken") {
     const [linker, taker] = raw.opA.endsWith(" link") ? [raw.a, raw.b] : [raw.b, raw.a];
     return {
       reason: "endpoint-changed-elsewhere",
       severity: "conflict",
-      consequence: `${prefix}The link ends on ${end}, whose id '${taker}' gives to another element: whichever lands first, the link ends on that one.`,
-      resolve: `Nothing, if the link is right for the element that takes the id. Otherwise unstage it in '${linker}'.`,
+      consequence: `${prefix}The link ends on ${end}, whose id '${taker}' gives to another element. The link stays with the element it was made on: once '${taker}' has landed, '${linker}' lands only if that element still has a place, and is refused, naming it, if not.`,
+      resolve: `If the element that takes the id should have the link instead, unstage it in '${linker}' and add it again once '${taker}' has landed.`,
     };
   }
   if (raw.kind === "link-to-added") {

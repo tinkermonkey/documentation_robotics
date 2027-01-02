@@ -14,6 +14,7 @@ import type { Change, Changeset, StagedChange } from "./changeset.js";
 import { nextSequenceNumber, sequenceOf } from "./changeset.js";
 import type { ChangesetGraph } from "./changeset-graph.js";
 import { relationshipKey } from "./changeset-graph.js";
+import type { UnseenLink } from "./link-plan.js";
 import { sessionEnv } from "./session-env.js";
 
 /** The file the review is stored in, inside the changeset's directory. */
@@ -241,38 +242,23 @@ export function cascadeDrops(changeset: Changeset, drop: number[]): { dropped: n
 }
 
 /**
- * For each staged `delete`, the relationships in the projected model (base + changeset) that still
- * name the deleted element and that the changeset does not delete. Keyed by sequence number; a
- * delete with none is absent.
+ * For each staged change that takes an element away, a `delete` or an update that gives its id to another, the links that
+ * would go with it and that no staged change removes ({@link unseenLinks}): the reviewer hasn't seen that they do. Keyed by
+ * sequence number; a change with none is absent. Where both ends go, neither blocks the other.
  */
-export function deleteBlockers(graph: ChangesetGraph, changeset: Changeset): Map<number, DeleteBlocker[]> {
+export function deleteBlockers(unseen: ReadonlyArray<UnseenLink>): Map<number, DeleteBlocker[]> {
   const result = new Map<number, DeleteBlocker[]>();
-  const deleted = deletedElementIds(graph, changeset);
-  (changeset.changes as StagedChange[]).forEach((change, index) => {
-    if (change.type !== "delete") return;
-    const ids = new Set<string>([...elementIds(change)].map((id) => graph.resolve(id)));
-    const seen = new Set<string>();
-    const blockers: DeleteBlocker[] = [];
-    for (const id of ids) {
-      for (const neighbor of graph.neighbors(id)) {
-        const key = relationshipKey(neighbor.relationship);
-        if (seen.has(key)) continue;
-        // Not blockers: a relationship whose other end this changeset deletes too (the two deletes
-        // would otherwise block each other), and one the changeset itself adds (that is a conflict
-        // in the plan, see danglingRelationshipAdds: deleting it with the element would not stop
-        // the commit from adding it back).
-        if (deleted.has(neighbor.other) || neighbor.relationship.status === "added") continue;
-        seen.add(key);
-        blockers.push({
-          relationshipId: key,
-          direction: neighbor.direction,
-          otherElementId: neighbor.other,
-          predicate: neighbor.relationship.predicate,
-        });
-      }
-    }
-    if (blockers.length > 0) result.set(sequenceOf(change, index), blockers);
-  });
+  for (const { source, predicate, target, taken } of unseen) {
+    if (taken.length !== 1) continue;
+    const [{ side, change }] = taken;
+    const blocker: DeleteBlocker = {
+      relationshipId: relationshipKey({ source, predicate, target }),
+      direction: side === "source" ? "out" : "in",
+      otherElementId: side === "source" ? target : source,
+      predicate,
+    };
+    result.set(change.sequenceNumber, [...(result.get(change.sequenceNumber) ?? []), blocker]);
+  }
   return result;
 }
 

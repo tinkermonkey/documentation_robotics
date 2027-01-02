@@ -29,7 +29,6 @@ import {
   relationshipDeleteChange,
   resolveLooseReference,
   planRelationshipBatch,
-  stagedRelationshipKeys,
   stageRelationshipDeletes,
   unstagedRelationshipAdd,
   type RelationshipBatchItem,
@@ -238,20 +237,20 @@ export async function addRelationshipBatch(
   const active = await manager.getWriteTarget();
   const changeset = active ?? previewChangeset();
   const graph = await ChangesetGraph.build(model, changeset);
-  const plan = await planRelationshipBatch(graph, changeset, items, {
+  const plan = await planRelationshipBatch(graph, items, {
     addStatus: active ? "staged" : "added",
     specVersion: model.manifest,
   });
   await applyRelationshipPlan(model, manager, active, plan, []);
-  if (plan.changes.length > 0 || plan.unstageKeys.length > 0) {
+  if (plan.changes.length > 0) {
     await reloadModel(where.rootPath);
   }
   return { ...(active ? { changeset: active.name } : {}), ...relationshipBatchReport(plan.results, report) };
 }
 
 /**
- * Stages `elementChanges` and the plan's relationship adds in one write, then unstages the
- * deletions the plan restores. With no active changeset, writes the relationships to the model in
+ * Stages `elementChanges` and the plan's relationship adds, and unstages the deletions the plan
+ * restores, in one write. With no active changeset, writes the relationships to the model in
  * one save (the caller has already written any elements).
  */
 export async function applyRelationshipPlan(
@@ -263,9 +262,6 @@ export async function applyRelationshipPlan(
 ): Promise<void> {
   if (active) {
     await manager.stageMany(active.id!, [...elementChanges, ...plan.changes]);
-    for (const key of plan.unstageKeys) {
-      await manager.unstage(active.id!, key);
-    }
     return;
   }
   if (plan.changes.length === 0) return;
@@ -400,7 +396,7 @@ export async function relationshipDeleteHandler(args: RelationshipDeleteArgs): P
       ]);
     }
 
-    const results = await stageRelationshipDeletes(manager, graph, active, matches);
+    const results = await stageRelationshipDeletes(manager, active, matches);
     // Staged or unstaged, the cached model's merged relationships are now stale.
     await reloadModel(args.rootPath);
     return jsonResult({ changeset: active.name, source: from, target: to, relationships: results });
@@ -450,7 +446,6 @@ export async function deleteRelationshipBatch(
   if (active) {
     const graph = await ChangesetGraph.build(model, active);
     const toStage: Array<Omit<StagedChange, "sequenceNumber">> = [];
-    const toUnstage: string[] = [];
     for (const [index, item] of items.entries()) {
       const asSent = { index, source: item.source, target: item.target, ...(item.predicate ? { predicate: item.predicate } : {}) };
       const from = graph.resolve(item.source);
@@ -484,18 +479,14 @@ export async function deleteRelationshipBatch(
       let staged = 0;
       for (const rel of fresh) {
         handled.add(keyOf(rel));
-        if (rel.status === "added") {
-          toUnstage.push(...stagedRelationshipKeys(graph, active, "relationship-add", rel));
-        } else {
-          toStage.push(relationshipDeleteChange(rel));
-          staged++;
-        }
+        toStage.push(relationshipDeleteChange(rel));
+        if (rel.status !== "added") staged++;
       }
       results.push({ ...asSent, status: staged > 0 ? "staged" : "unstaged", removed: fresh.length });
     }
     // One write: the removals staged and this changeset's own adds unstaged together.
-    if (toStage.length > 0 || toUnstage.length > 0) {
-      await manager.stageMany(active.id!, toStage, [], [...new Set(toUnstage)]);
+    if (toStage.length > 0) {
+      await manager.stageMany(active.id!, toStage);
       await reloadModel(where.rootPath);
     }
   } else {

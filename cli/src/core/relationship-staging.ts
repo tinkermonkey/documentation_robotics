@@ -6,8 +6,8 @@
  *
  * - Adding a relationship the projected graph already holds (in the base model or staged by this
  *   changeset) is reported as a duplicate instead of staged twice.
- * - Re-adding a relationship this changeset staged for deletion unstages the deletion.
- * - Deleting a relationship this changeset added unstages the add instead of stacking a delete on it.
+ * - Re-adding a relationship this changeset staged for deletion puts it back as it was: nothing is left staged.
+ * - Deleting a relationship this changeset added leaves nothing staged either (link-plan.ts works out both).
  *
  * Every function here works on staged keys (`source::predicate::target`) however a relationship's
  * ends are spelled (UUID or dotted path), by resolving them through the graph.
@@ -56,34 +56,6 @@ export function stagedRelationshipTriple(change: StagedChange): RelationshipTrip
 }
 
 /**
- * Keys of the staged relationship changes of `type` that name `rel` (any predicate when
- * `rel.predicate` is omitted), however their ends are spelled.
- */
-export function stagedRelationshipKeys(
-  graph: ChangesetGraph,
-  changeset: Changeset,
-  type: RelationshipChangeType,
-  rel: { source: string; predicate?: string; target: string }
-): string[] {
-  const source = graph.resolve(rel.source);
-  const target = graph.resolve(rel.target);
-  const keys = new Set<string>();
-  for (const change of changeset.changes as StagedChange[]) {
-    if (change.type !== type) continue;
-    const triple = stagedRelationshipTriple(change);
-    if (
-      triple &&
-      (!rel.predicate || triple.predicate === rel.predicate) &&
-      graph.resolve(triple.source) === source &&
-      graph.resolve(triple.target) === target
-    ) {
-      keys.add(change.elementId);
-    }
-  }
-  return [...keys];
-}
-
-/**
  * The staged relationship changes (adds and deletes) with the given end: every one from `source`,
  * or every one to `target`, or between them when both are given; optionally one predicate.
  * Ends are compared through the graph, however they are spelled.
@@ -114,20 +86,20 @@ export function stagedRelationshipChangesAtEnds(
 export type RelationshipAddPlan =
   /** The projection already holds it, from the base model or this changeset. Stage nothing. */
   | { action: "duplicate" }
-  /** This changeset deletes it. Unstage the deletion (these keys) instead of staging an add. */
-  | { action: "restore"; keys: string[] }
-  /** Not in the projection. Stage the add. */
+  /** This changeset deletes it. Stage the add with the properties it had, and nothing is left of the deletion. */
+  | { action: "restore"; properties?: Record<string, unknown> }
+  /** Not in the projection, or deleted with other properties. Stage the add. */
   | { action: "stage" };
 
-export function planRelationshipAdd(
-  graph: ChangesetGraph,
-  changeset: Changeset,
-  triple: RelationshipTriple
-): RelationshipAddPlan {
+export function planRelationshipAdd(graph: ChangesetGraph, triple: RelationshipTriple, properties?: Record<string, unknown>): RelationshipAddPlan {
   const existing = graph.getRelationship(triple.source, triple.predicate, triple.target);
   if (!existing) return { action: "stage" };
   if (existing.status !== "deleted") return { action: "duplicate" };
-  return { action: "restore", keys: stagedRelationshipKeys(graph, changeset, "relationship-delete", existing) };
+  // Another element's, at an id it gave up: this one is new (#2866).
+  if (graph.isMovedTo(triple.source) || graph.isMovedTo(triple.target)) return { action: "stage" };
+  // Removed, then made with other properties: that is how a link's properties change.
+  if (properties !== undefined && stableJson(properties) !== stableJson(existing.properties ?? {})) return { action: "stage" };
+  return { action: "restore", ...(existing.properties ? { properties: existing.properties } : {}) };
 }
 
 /** Relationships in the projection from `source` to `target` (one predicate, or all) that are not deleted. */
@@ -176,28 +148,12 @@ export function relationshipDeleteChange(rel: GraphRelationship): Omit<StagedCha
 }
 
 /**
- * Removes `relationships` (live ones from the projection) within a changeset: unstages the ones
- * this changeset added and stages a deletion for the rest.
+ * Removes `relationships` (live ones from the projection) within a changeset. One this changeset added
+ * is only unstaged: nothing is left of it.
  */
-export async function stageRelationshipDeletes(
-  manager: StagingAreaManager,
-  graph: ChangesetGraph,
-  changeset: Changeset,
-  relationships: GraphRelationship[]
-): Promise<StagedRelationshipDeleteResult[]> {
-  const results: StagedRelationshipDeleteResult[] = [];
-  for (const rel of relationships) {
-    if (rel.status === "added") {
-      for (const key of stagedRelationshipKeys(graph, changeset, "relationship-add", rel)) {
-        await manager.unstage(changeset.id!, key);
-      }
-      results.push({ predicate: rel.predicate, status: "unstaged" });
-      continue;
-    }
-    await manager.stage(changeset.id!, relationshipDeleteChange(rel));
-    results.push({ predicate: rel.predicate, status: "staged" });
-  }
-  return results;
+export async function stageRelationshipDeletes(manager: StagingAreaManager, changeset: Changeset, relationships: GraphRelationship[]): Promise<StagedRelationshipDeleteResult[]> {
+  await manager.stageMany(changeset.id!, relationships.map(relationshipDeleteChange));
+  return relationships.map(({ predicate, status }) => ({ predicate, status: status === "added" ? "unstaged" : "staged" }));
 }
 
 /**
@@ -543,8 +499,6 @@ export interface RelationshipBatchResult {
 export interface RelationshipBatchPlan {
   /** The adds to stage (or write), in request order. */
   changes: Array<Omit<StagedChange, "sequenceNumber">>;
-  /** Keys of staged deletions to unstage: the batch re-adds what this changeset deleted. */
-  unstageKeys: string[];
   results: RelationshipBatchResult[];
 }
 
@@ -561,7 +515,6 @@ export interface RelationshipBatchPlan {
  */
 export async function planRelationshipBatch(
   graph: ChangesetGraph,
-  changeset: Changeset,
   items: RelationshipBatchItem[],
   options: {
     pending?: Map<string, PendingElement>;
@@ -591,7 +544,6 @@ export async function planRelationshipBatch(
   await catalog.load();
 
   const changes: RelationshipBatchPlan["changes"] = [];
-  const unstageKeys: string[] = [];
   const results: RelationshipBatchResult[] = [];
   const seen = new Set<string>();
 
@@ -807,7 +759,7 @@ export async function planRelationshipBatch(
 
     // Ends this batch adds are checked in the projection too: one the changeset deleted and the
     // batch re-adds may have relationships whose deletion is staged, which are restored.
-    const plan = planRelationshipAdd(graph, changeset, triple);
+    const plan = planRelationshipAdd(graph, triple, item.properties);
     if (plan.action === "duplicate") {
       // Already there: a no-op, unless it was sent with other properties, which an add never changes.
       const there = graph.getRelationship(triple.source, triple.predicate, triple.target);
@@ -824,7 +776,7 @@ export async function planRelationshipBatch(
       return;
     }
     if (plan.action === "restore") {
-      unstageKeys.push(...plan.keys);
+      changes.push(relationshipAddChange(triple, source.layer, target.layer, plan.properties));
       results.push({ ...resolved, status: "restored" });
       return;
     }
@@ -847,24 +799,11 @@ export async function planRelationshipBatch(
         return invalid(refusal.reason, refusal.suggestions);
       }
     }
-    changes.push({
-      type: "relationship-add",
-      elementId: key,
-      layerName: source.layer,
-      after: {
-        source: triple.source,
-        target: triple.target,
-        predicate: triple.predicate,
-        layer: source.layer,
-        ...(target.layer !== source.layer ? { targetLayer: target.layer } : {}),
-        category: "structural",
-        ...(item.properties ? { properties: item.properties } : {}),
-      },
-    });
+    changes.push(relationshipAddChange(triple, source.layer, target.layer, item.properties));
     results.push({ ...resolved, status: addStatus });
   });
 
-  return { changes, unstageKeys, results };
+  return { changes, results };
 }
 
 /**
@@ -899,25 +838,13 @@ export function unstagedElementAdd(graph: ChangesetGraph, changeset: Changeset, 
   );
 }
 
-/**
- * Keys of the staged changes that put an element in this changeset, to unstage when the element is
- * deleted: its add (and any update staged over it) and the relationship adds that name it. Empty
- * when this changeset does not add the element (a base element's delete is staged, not unstaged).
- * `identifiers` are every id the element goes by (its UUID and its path): a staged change names it
- * by either (#2046).
- */
-export function stagedAddKeysOf(changeset: Changeset, identifiers: Iterable<string>): string[] {
-  const ids = new Set(identifiers);
-  const changes = changeset.changes as StagedChange[];
-  const own = changes.filter((c) => !c.type.startsWith("relationship-") && ids.has(c.elementId));
-  if (!own.some((c) => c.type === "add")) return [];
-  const keys = new Set(own.map((c) => c.elementId));
-  for (const change of changes) {
-    if (change.type !== "relationship-add") continue;
-    const triple = stagedRelationshipTriple(change);
-    if (triple && (ids.has(triple.source) || ids.has(triple.target))) keys.add(change.elementId);
-  }
-  return [...keys];
+function relationshipAddChange(triple: RelationshipTriple, layer: string, targetLayer: string, properties?: Record<string, unknown>): Omit<StagedChange, "sequenceNumber"> {
+  return {
+    type: "relationship-add",
+    elementId: `${triple.source}::${triple.predicate}::${triple.target}`,
+    layerName: layer,
+    after: { ...triple, layer, ...(targetLayer !== layer ? { targetLayer } : {}), category: "structural", ...(properties ? { properties } : {}) },
+  };
 }
 
 /** JSON with object keys sorted, so two values compare equal whatever their key order. */

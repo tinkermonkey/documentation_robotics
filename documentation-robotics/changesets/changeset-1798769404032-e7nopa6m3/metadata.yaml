@@ -1,0 +1,14 @@
+id: changeset-1798769404032-e7nopa6m3
+name: as-built-2866-links-from-edits
+description: "As-built record of branch 2866-links-from-edits (#2866), read against the plan of the same name: a plan's edits and links reach the element they were made on when it lands, or the call refuses."
+created: 2027-01-01T02:10:04.146Z
+modified: 2027-01-02T13:01:15.269Z
+status: recorded
+baseSnapshot: v2:sha256:15a6d303566feb14fb0d20d23ecceeb6c39d75c9ac63a9752a43986434b8ec2f
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798658519135-1vpev7mf0
+scope:
+  since: origin/main
+  codeCommit: 9a834867295b0f0ec9a85fff354307aa84f3eb17

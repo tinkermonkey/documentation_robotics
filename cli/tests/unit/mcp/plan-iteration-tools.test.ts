@@ -434,7 +434,7 @@ describe("changeset_unstage by one relationship end", () => {
     // Every relationship to the deleted goal is the cascade, so nothing is dropped.
     const kept = parse(await changesetUnstageHandler({ target: GOAL, rootPath }));
     expect(kept.status).toBe("not-staged");
-    expect(kept.notes).toEqual([expect.stringContaining(`Kept 1 relationship removal(s) cascaded from the staged delete of ${GOAL}`)]);
+    expect(kept.notes).toEqual([expect.stringContaining("Kept 1 relationship change(s) that follow from a staged delete or rename")]);
     const fromService = parse(await changesetUnstageHandler({ source: SERVICE, rootPath }));
     expect(fromService.status).toBe("not-staged");
     expect(fromService.notes[0]).toContain(cascade.replace("relationship-delete ", ""));
@@ -448,11 +448,11 @@ describe("changeset_unstage by one relationship end", () => {
     expect(mixed.notes).toHaveLength(1);
     expect(await stagedKeys()).toContain(cascade);
 
-    // Naming both ends drops it anyway, with a warning that it now dangles.
+    // So does naming both ends: without it the link would name an element that is gone, and nothing would land.
     const pair = parse(await changesetUnstageHandler({ source: SERVICE, target: GOAL, detail: "full", rootPath }));
-    expect(pair.unstaged.map((c: any) => c.type)).toEqual(["relationship-delete"]);
-    expect(pair.notes[0]).toContain("now dangle");
-    expect(await stagedKeys()).not.toContain(cascade);
+    expect(pair.status).toBe("not-staged");
+    expect(pair.notes[0]).toContain("unstage that");
+    expect(await stagedKeys()).toContain(cascade);
   });
 
   it("still drops a removal staged before the element's delete", async () => {

@@ -30,7 +30,9 @@ import { BASE_INDEX_IGNORE, writeBaseIndexIgnore } from "./changeset-base-index-
 import { BaseSnapshotManager, CONTENT_SNAPSHOT_PREFIX, isContentSnapshot } from "./base-snapshot-manager.js";
 import { ChangesetGraph, elementFromRecord, relationshipKey, type GraphElement } from "./changeset-graph.js";
 import type { Model } from "./model.js";
-import { elementAt, isElementRecord, isUnclear, KEEP_BASE_HINT, keptHint, mergeSummary, readLandingMerges, unsentFields, type FieldMerge, type KeptField, type LandingMerge, type OnConflict, UNCLEAR_HINT, takerOf } from "./landing-merge.js";
+import { sameField } from "./field-values.js";
+import { elementAt, isElementRecord, isUnclear, KEEP_BASE_HINT, keptHint, linkedBase, mergeSummary, readLandingMerges, stagedPlan, unsentFields, type FieldMerge, type KeptField, type LandingMerge, type OnConflict, UNCLEAR_HINT, takerOf } from "./landing-merge.js";
+import { unseenLinks } from "./link-plan.js";
 
 export const BASE_INDEX_FILE = "base-index.json";
 
@@ -119,8 +121,8 @@ export function overlapConsequence(
       case "already-removed":
         return lastOp === "add"
           ? {
-              consequence: "The base removed this relationship; landing puts it back.",
-              resolve: "Unstage the staged changes to it if the base's removal should stand.",
+              consequence: "The base has no such relationship at these ids any more; landing puts it back, or is refused where the plan gives it other properties.",
+              resolve: "Unstage the staged changes to it if the base's removal should stand. If an element was renamed, stage them again on the ids it has now.",
             }
           : {
               consequence: "The base already removed this relationship; the staged delete has nothing to remove.",
@@ -163,21 +165,21 @@ export function overlapConsequence(
             resolve: "Unstage the staged changes to it if the base's removal should stand.",
           }
         : {
-            consequence: "The base removed this element; the staged update has nothing to apply to and is reported as failed.",
-            resolve: "Unstage the update, or restage the element as an add.",
+            consequence: "The base removed this element; the staged update has nothing to apply to, and landing is refused.",
+            resolve: "Unstage the update, or add the element again after that.",
           };
     case "linked-in-base":
       if (lastOp === "update") {
         return {
           consequence:
-            "The base linked this element after the plan gave its id to another; landing leaves that relationship on the element that took the id.",
-          resolve: "Stage the relationship's delete if it was for the element replaced, or leave it.",
+            "The base linked this element after the plan gave its id to another. The relationship stays with the element it was made on: landing moves it along where the plan moves that element, and deletes it where the plan deletes that element.",
+          resolve: "Nothing to do. If it should go too, or belongs to the element that has the id now, stage that (relationship_delete, relationship_add).",
         };
       }
       return {
         consequence:
           "The base has a relationship on this element that the plan stages no delete for; landing deletes the element and that relationship with it.",
-        resolve: "Stage the relationship's delete too if it should go, or unstage the element's delete.",
+        resolve: "Nothing, if it should go with the element. Otherwise unstage the element's delete.",
       };
     default:
       return lastOp === "delete"
@@ -198,7 +200,7 @@ export function mergeConsequence(merge: FieldMerge): { consequence: string; reso
   if (isUnclear(merge)) {
     return {
       consequence:
-        `Elements were moved or replaced: ${merge.unclear}. Landing would put an edit on an element it was not made to, or lose one, ` +
+        `Elements were moved or replaced: ${merge.unclear}. Landing would put an edit or a link on an element it was not made on, or lose one, ` +
         "so it is refused, and writes nothing.",
       resolve: `First ${UNCLEAR_HINT}.`,
     };
@@ -433,9 +435,9 @@ export interface ChangesetDrift {
    * - `linked-in-base`: a delete of an element the base has a relationship on that the plan stages
    *   no delete for (one the base gained after the delete was staged): landing the delete purges
    *   it. Read from the base as it is now, so a re-baseline does not clear it; staging the
-   *   relationship's delete, or unstaging the element's, does. Also an element whose id the plan
-   *   gives to another, when the base gained a relationship on it since the base index: landing
-   *   leaves it on the element that took the id. One listed for another reason says so there.
+   *   relationship's delete, or unstaging the element's, does. Also one whose id the plan gives to
+   *   another, when the base gained a relationship on it since the base index: the relationship stays
+   *   with the element it was made on, and goes where the plan moves or deletes that one (#2866).
    * - `endpoint-removed-in-base`: a relationship the plan adds or deletes with an end on a base
    *   element that was removed since (`endpoints` names those ends).
    *
@@ -676,6 +678,9 @@ export async function describeDrift(
   // `stagedOn` is the element as its first staged change found it (that change's `before`): what
   // the plan's change to the element was made on.
   const net = new Map<string, "add" | "delete">();
+  const linkProperties = new Map<string, unknown>();
+  /** Links removed in rows that don't say which elements they were made on. */
+  const unrecordedRemovals = new Set<string>();
   const elementOps = new Map<string, string>();
   const addedHere = new Set<string>();
   const staged = { adds: new Set<string>(), deletes: new Set<string>(), replaced: new Map<string, Changeset["changes"][number]>() };
@@ -693,6 +698,8 @@ export async function describeDrift(
       const key = relationshipKey({ source: graph.resolve(source), predicate, target: graph.resolve(target) });
       if (change.type === "relationship-add" && !net.has(key)) addedHere.add(key);
       net.set(key, change.type === "relationship-add" ? "add" : "delete");
+      if (change.type === "relationship-delete" && !change.madeOn && !change.implied) unrecordedRemovals.add(key);
+      if (change.type === "relationship-add" && change.after?.properties) linkProperties.set(key, change.after.properties);
     } else {
       const id = graph.resolve(change.elementId);
       if (!elementOps.has(id)) {
@@ -727,13 +734,29 @@ export async function describeDrift(
 
   const inBase = graph.alreadyInBase();
   for (const element of inBase.elements) flagElement(element.id, "already-in-base");
-  for (const rel of inBase.relationships) flagRelationship(relationshipKey(rel), "already-in-base");
+  for (const rel of inBase.relationships) {
+    const key = relationshipKey(rel);
+    flagRelationship(key, "already-in-base");
+    const own = linkProperties.get(key);
+    if (own && !sameField(own, rel.properties)) {
+      overlapping.relationships.at(-1)!.consequence += ` Its properties there are others than the plan's (${JSON.stringify(own)}), which don't land.`;
+    }
+  }
 
   // Staged deletes of what the base no longer has.
   for (const [key, op] of net) {
     if (op !== "delete" || addedHere.has(key)) continue;
     const ref = parseKey(key);
-    if (!graph.getRelationship(ref.source, ref.predicate, ref.target)) flagRelationship(key, "already-removed");
+    if (graph.getRelationship(ref.source, ref.predicate, ref.target)) continue;
+    flagRelationship(key, "already-removed");
+    if (!unrecordedRemovals.has(key)) continue;
+    // The base may have moved the element with its link: a row with no record can't follow it, but it can say so.
+    const called = [ref.source, ref.target].map((id) => (graph.getElement(id) ? `${id} is "${graph.getElement(id)!.name}" now` : `nothing has the id ${id} now`));
+    const flagged = overlapping.relationships.find((overlap) => overlap.source === ref.source && overlap.predicate === ref.predicate && overlap.target === ref.target)!;
+    flagged.consequence =
+      `The staged delete finds no link ${ref.source} ${ref.predicate} ${ref.target}, and nothing is removed: ${called.join(", and ")}. ` +
+      "An older version of dr staged it or has written to the plan since, so it no longer says which elements it was made on: if the base moved one of them, the link is still there.";
+    flagged.resolve = "Look for the link where the element is now (model_show), and relationship_delete it there if it should go. Otherwise nothing.";
   }
   for (const [id, op] of elementOps) {
     if (op === "delete" && !addedHere.has(id) && !graph.getElement(id)) flagElement(id, "already-removed");
@@ -761,11 +784,9 @@ export async function describeDrift(
   // the plan stages no delete for is one the plan never saw (staging a delete stages the removal of
   // the element's relationships as they were then), so landing would take it without a word. Read
   // from the base as it is now, not from the base index: a re-baseline must not clear it.
-  for (const key of now.relationships) {
-    if (net.get(key) === "delete") continue;
-    const ref = parseKey(key);
-    for (const id of new Set([ref.source, ref.target])) {
-      if (staged.deletes.has(id)) flagElement(id, "linked-in-base");
+  if (staged.deletes.size > 0 && typeof model.getBaseRelationships === "function") {
+    for (const { change } of (await unseenLinks(await linkedBase(model, changeset), stagedPlan(model.rootPath, changeset))).flatMap(({ taken }) => taken)) {
+      if (change.type === "delete") flagElement(graph.resolve(change.elementId), "linked-in-base");
     }
   }
 
@@ -928,7 +949,7 @@ export async function describeDrift(
     if (now && elementAt(change, now.toJSON() as unknown as Record<string, unknown>) === "took") continue;
     const listed = overlapping.elements.find((entry) => entry.id === id);
     if (!listed) flagElement(id, "linked-in-base");
-    else listed.consequence += ` The base also linked it (${links.join(", ")}): landing leaves that on the element that took the id.`;
+    else listed.consequence += ` The base also linked it (${links.join(", ")}): that stays with the element it was made on, wherever the plan moves it, and goes if the plan deletes it.`;
   }
 
   const baseChanged =

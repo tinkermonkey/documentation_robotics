@@ -703,7 +703,7 @@ const ChangesetOverlappingSchema = (description: string) => z.object({
   elements: z.array(z.object({
     id: z.string().describe('The element (dotted id)'),
     reason: z.enum(['already-in-base', 'already-removed', 'changed-in-base', 'removed-in-base', 'linked-in-base'] as const)
-      .describe('already-in-base: a staged add of an element the base now has; already-removed: a staged delete of one the base no longer has; changed-in-base: any staged change (an update, a delete, a delete then an add) of one whose base content is not what that change was staged on (an update restaged on the current base is not one); removed-in-base: a staged update or recreate of one the base removed; linked-in-base: a staged delete of one the base has since linked, whose new relationship the delete would remove, or a staged update that gives the element\'s id to another, which then keeps that relationship'),
+      .describe('already-in-base: a staged add of an element the base now has; already-removed: a staged delete of one the base no longer has; changed-in-base: any staged change (an update, a delete, a delete then an add) of one whose base content is not what that change was staged on (an update restaged on the current base is not one); removed-in-base: a staged update or recreate of one the base removed; linked-in-base: a staged delete of one the base has since linked, whose new relationship the delete would remove, or an update that gives the element\'s id to another: that relationship stays with the element it was made on, and goes if the plan deletes it'),
     ...overlapOutcomeShape,
     merge: z.object({
       plan: z.array(z.string()).describe('Fields only the plan changed: the plan\'s value lands on the base\'s element'),
@@ -716,7 +716,7 @@ const ChangesetOverlappingSchema = (description: string) => z.object({
         plan: z.string().nullable(),
       })).optional().describe('Each field of conflicts with both values, shortened, null when none'),
       unclear: z.string().optional()
-        .describe('Only when elements were moved or replaced and landing would put an edit on one it was not made to, or lose one: which, in words. A commit is refused (409), with onConflict: keep-base too, until the changes to them are unstaged and staged again'),
+        .describe('Only when elements were moved or replaced and landing would put an edit or a link on one it was not made on, or lose one: which, in words. A commit is refused (409), with onConflict: keep-base too, until the changes to them are unstaged and staged again'),
     }).optional().describe('On a changed-in-base update that recorded what it was made on: how a commit merges it onto the base\'s edit, by field'),
   })),
   relationships: z.array(z.object({
@@ -885,7 +885,10 @@ export const ChangeOriginSchema = z.object({
   .openapi('ChangeOrigin');
 
 const MadeOnSchema = z.record(z.string(), z.unknown()).optional()
-  .describe('The element the change was made on, as the plan found it, where before does not say it: on the add or update a rename stages, the element whose content it carries. On an update where it is another element than before (another stored id), that element takes the id and replaces the one there. Absent in older changesets');
+  .describe('The element the change was made on. On an add, an edit or a delete, its stored id alone: the name it had is in before, or in after on an add. On the add or update a rename stages, the whole element as the plan found it, with the path it had; on an update that element takes the id and replaces the one in before. On a relationship change, the elements at its ends (source, target): the stored id and name of each, its path at another id, and added where the base had none such and this changeset, or one it depends on, adds it. Absent on changes an older version of dr staged');
+
+const ImpliedSchema = z.literal(true).optional()
+  .describe('On a relationship change: it only follows from a delete or a rename of an element, and is no change someone made. Absent in older changesets');
 
 /** A change as stored in a tombstone (compact: no `before` on an add). */
 const CompactChangeSchema = z.object({
@@ -897,6 +900,7 @@ const CompactChangeSchema = z.object({
   after: z.unknown().optional(),
   origin: ChangeOriginSchema.optional(),
   madeOn: MadeOnSchema,
+  implied: ImpliedSchema,
 });
 
 export const UnstagedChangeSchema = z.object({
@@ -997,6 +1001,7 @@ export const ChangesetDetailSchema = z.object({
     after: z.unknown().optional().describe('New element state (for add/update operations)'),
     origin: ChangeOriginSchema.optional(),
     madeOn: MadeOnSchema,
+    implied: ImpliedSchema,
     blockers: z.array(DeleteBlockerSchema).optional()
       .describe('Delete changes of a staged changeset only: relationships in the projected model that still reference the deleted element and that the changeset does not delete'),
   })),

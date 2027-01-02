@@ -14,6 +14,7 @@
 import { Model } from "./model.js";
 import type { Element } from "./element.js";
 import type { Change } from "./changeset.js";
+import { withRecord } from "./landing-merge.js";
 import { StagingAreaManager } from "./staging-area.js";
 import { StagedChangesetStorage } from "./staged-changeset-storage.js";
 import { getNodeType, type SpecNodeId } from "../generated/node-types.js";
@@ -320,7 +321,7 @@ export async function stageFills(
       { kind: "upgrade", detail: `spec ${versions.fromVersion} -> ${versions.toVersion}` },
       { purpose: "plan" }
     );
-    await new StagedChangesetStorage(model.rootPath).addChanges(changeset.id!, changes);
+    await new StagedChangesetStorage(model.rootPath).addChanges(changeset.id!, changes.map((change) => withRecord(change)));
     // The upgrade is done writing into it: no write evidence, which would be an untracked file under .dr/ (#2445)
     await clearChangesetWrites(model.rootPath, changeset.id!);
     return { ...planned, id: changeset.id };

@@ -65,7 +65,7 @@ describe("changeset files are written atomically (#2132)", () => {
     const root = await newRoot();
     try {
       const storage = await newChangeset(root);
-      await storage.addChange("plan", goal("one"));
+      await storage.addChanges("plan", [goal("one")]);
       const folder = join(root, "documentation-robotics", "changesets", "plan");
       const before = {
         metadata: await inode(join(folder, "metadata.yaml")),

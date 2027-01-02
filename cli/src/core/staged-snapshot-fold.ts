@@ -3,7 +3,8 @@
 
 import type { Change } from "./changeset.js";
 // landing-merge.ts imports this module too: neither may use the other while it loads, only inside functions.
-import { fieldsOf, isElementRecord, landingOver, sameField, setBackFields, takeFields, withUsableBefore, type RebasedField, takerOf } from "./landing-merge.js";
+import { sameField } from "./field-values.js";
+import { fieldsOf, isElementRecord, landingOver, setBackFields, takeFields, withUsableBefore, type RebasedField, takerOf } from "./landing-merge.js";
 import { readStagedSourceReference, setStagedSourceReference } from "./staged-source-reference.js";
 
 type Snapshot = Record<string, unknown>;
@@ -97,7 +98,7 @@ export function foldStacked(updates: ReadonlyArray<SnapshotUpdate>): SnapshotUpd
  * they amount to ({@link foldStacked}), in the first one's place: what the next write of that element
  * makes of them in the file. The landing and the views read a plan through it, so they say the same before
  * and after that write (#2765). It leaves alone an element the plan also adds or deletes, as the write
- * does, and one whose first update has no usable `before`: that one lands whole, on the base the write
+ * does (but for a delete that says no more than an update beside it), and one whose first update has no usable `before`: that one lands whole, on the base the write
  * would give it as its `before`.
  * Returns the changes in the order given, and the same objects but for the ones it folds.
  */
@@ -110,6 +111,11 @@ export function foldStackedUpdates<T extends Change & { sequenceNumber?: number 
   }
   const folded = new Map<T, T | undefined>();
   for (const own of byElement.values()) {
+    // Another branch deleted or moved the element whose id an update gives away: that takes it out already (#2866).
+    const taker = own.find((c) => c.type === "update" && takerOf(c));
+    // Not a delete of the taker: an older version's has the stored id of the one that was there.
+    const isRepeat = ({ type, before }: T) => type === "delete" && before?.id === taker?.before?.id && before?.name !== taker?.after?.name;
+    for (const change of taker ? own.filter(isRepeat) : []) folded.set(change, undefined);
     if (own.length < 2 || own.some((c) => c.type !== "update" || !c.after)) continue;
     const [first, ...rest] = own
       .map((change, index) => ({ change, at: change.sequenceNumber ?? index }))

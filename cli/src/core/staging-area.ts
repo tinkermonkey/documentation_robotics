@@ -11,7 +11,7 @@
 import path from "path";
 import { rm } from "fs/promises";
 import ansis from "ansis";
-import { StagedChangesetStorage, type ElementRebase, type LandingBase } from "./staged-changeset-storage.js";
+import { StagedChangesetStorage, type ElementRebase, type LandingBase, type StagedKey, type StagedRewrite, type StagedWrite, stagedAfter } from "./staged-changeset-storage.js";
 import { resolveDependsOn, stagedDependentsOf, unlandedDependencies } from "./changeset-dependencies.js";
 import { landedPartName, partParentName } from "./landed-part-records.js";
 import { changesetsNamed, SharedChangesetNameError } from "./changeset-lookup.js";
@@ -28,7 +28,7 @@ import {
 import { changesetNotStagedError, LANDED_PLAN_NEXT_STEP, landedActiveChangesetError, landingLockOwner, refuseWhileLanding, ChangesetRemovalRefusedError } from "./changeset-write-refusal.js";
 import { BaseSnapshotManager } from "./base-snapshot-manager.js";
 import { assertRunningCodeInstalled } from "../utils/running-code.js";
-import { Changeset, StagedChange, withSequenceNumbers, type ChangesetStatus, type LandedPart } from "./changeset.js";
+import { Changeset, isLinkChange, nextSequenceNumber, StagedChange, withSequenceNumbers, type ChangesetStatus, type LandedPart } from "./changeset.js";
 import { ChangesetValidator } from "./changeset-validator.js";
 import { fileExists } from "../utils/file-io.js";
 import { AnnotationStore, STAGED_ANNOTATIONS_DIR } from "./annotation-store.js";
@@ -47,7 +47,7 @@ import { Layer } from "./layer.js";
 import type { CommitProgress } from "./commit-progress.js";
 import { canonicalStagedSnapshot } from "./staged-source-reference.js";
 import { stampUpdatedMetadata } from "./element.js";
-import { asItLands, landedId, landingConflicts, LandingConflictError, mergeStagedChange, readChangesKeepingBase, readLandingMerges, type LandingMerge, type OnConflict, takerOf } from "./landing-merge.js";
+import { asItLands, baseElements, droppedDelete, landedId, landingConflicts, LandingConflictError, linkedBase, mergeStagedChange, readChangesKeepingBase, readLandingMerges, type LandingMerge, movedFrom, type OnConflict, stagedPlan, takerOf, withRecord } from "./landing-merge.js";
 import { foldStackedUpdates } from "./staged-snapshot-fold.js";
 import { elementIdentifiers, Relationships } from "./relationships.js";
 import {
@@ -59,6 +59,8 @@ import {
   SeverityNumber,
 } from "../telemetry/index.js";
 import type { ChangesetOrigin } from "./changeset-review.js";
+import { endReader, rowsOfLink, stampLinkEnds } from "./link-ends.js";
+import { type LinkEdit, linkEdits, planLinks, settleLinks, withMovesRecorded } from "./link-plan.js";
 import { mergeConflictRefusal } from "./model-merge-conflicts.js";
 import {
   creationPurpose,
@@ -142,6 +144,9 @@ export interface RebaselineResult {
   after: ChangesetDrift;
 }
 
+/** The way out of a landing that can't make a change: said where one is refused for it. */
+const UNSTAGE_FAILED = "changeset_unstage the change (elementId, or source and target for a link), and stage again what is still to do";
+
 /**
  * Result of commit operation
  */
@@ -150,7 +155,8 @@ export interface CommitResult {
   committed: number;
   skipped?: number;
   skippedDetails?: string[];
-  failed: number;
+  /** Always 0, kept for who reads it: a landing with a change it can't make is refused and rolled back (#2866). */
+  failed: 0;
   validation: {
     passed: boolean;
     errors: string[];
@@ -704,35 +710,35 @@ export class StagingAreaManager {
    * @throws Error if changeset ID is invalid, changeset not found, or not in 'staged' status
    */
   async stage(changesetId: string, change: Omit<StagedChange, "sequenceNumber">): Promise<void> {
-    await assertRunningCodeInstalled();
-    this.validateChangesetId(changesetId);
+    await this.stageMany(changesetId, [change]);
+  }
 
-    const changeset = await this.resolve(changesetId);
-    if (!changeset) {
-      throw new Error(`Changeset '${changesetId}' not found`);
-    }
+  /**
+   * A write to the changeset with the link rows it comes to (link-plan.ts): a link staged says which elements it was
+   * made on (`stampLinkEnds`), and the rows that follow from a delete or a rename are as this write leaves them (#2866).
+   */
+  private async withLinks(changeset: Changeset, changes: Array<Omit<StagedChange, "sequenceNumber">>, rewrites: StagedRewrite[], removals: StagedKey[], deleted: ReadonlyArray<string>): Promise<{ changes: Array<Omit<StagedChange, "sequenceNumber">>; rewrites: StagedRewrite[]; removals: StagedKey[] }> {
+    const model = this.model;
+    if (!model || typeof model.getBaseLayer !== "function" || typeof model.getBaseRelationships !== "function") return { changes, rewrites, removals };
+    const base = await (await this.getProjectionEngine()).landingBase(model, changeset);
+    const staged = withSequenceNumbers(changeset.changes, nextSequenceNumber(changeset));
+    const moves = withMovesRecorded(staged, stagedAfter(staged, rewrites, removals) as StagedChange[], changes);
+    const isOf = ({ elementId: key }: StagedRewrite, { elementId, sequenceNumber }: StagedChange) => (typeof key === "string" ? key === elementId : key.elementId === elementId && key.sequenceNumber === sequenceNumber);
+    rewrites = [...rewrites.filter((rewrite) => !moves.some(({ elementId }) => isOf(rewrite, elementId as StagedChange))), ...moves];
+    const left = stagedAfter(staged, rewrites, removals) as StagedChange[];
+    // An unstage puts nothing in: it takes back what it names.
+    const puts = changes.some((change) => change.type === "add" || change.type === "update");
+    const elements = puts && removals.length > 0 ? await baseElements(base, staged) : undefined;
+    const dropped = elements && droppedDelete(staged, [...left, ...changes], elements);
+    if (dropped) throw new CLIError(`Nothing was staged: ${dropped}`, ErrorCategory.USER);
+    const settled = await settleLinks(base, { ...stagedPlan(this.rootPath, changeset), changes: staged }, left, await stampLinkEnds(changes, staged, left, base, model), deleted);
+    return { changes: settled.changes, rewrites: [...rewrites, ...settled.rewrites], removals: [...removals, ...settled.removals] };
+  }
 
-    // Only allow staging when status is 'staged' (not 'committed' or 'discarded')
-    if (changeset.status !== "staged") {
-      throw changesetNotStagedError(changeset);
-    }
-
-    const stagedChange: Omit<StagedChange, "sequenceNumber"> = {
-      ...change,
-      timestamp: change.timestamp || new Date().toISOString(),
-    };
-
-    await this.storage.addChange(changesetId, stagedChange, await this.landingBase(changeset, [change]));
-
-    // A model held across calls (the MCP server's) lists its layers from what was staged when it
-    // loaded: tell it about an element change in a layer it may not have, so lookups find it.
-    if (!change.type.startsWith("relationship-") && typeof this.model?.noteStagedLayer === "function") {
-      this.model.noteStagedLayer(changesetId, change.layerName);
-    }
-
-    // Invalidate projection cache for this layer
+  /** The links the changeset itself makes, removes or changes, without what a delete or a rename does to others. */
+  async linkEdits(changeset: Changeset): Promise<LinkEdit[]> {
     const engine = await this.getProjectionEngine();
-    engine.invalidateOnStage(changesetId, change.layerName);
+    return linkEdits(await engine.landingBase(this.model!, changeset), stagedPlan(this.rootPath, changeset));
   }
 
   /**
@@ -759,9 +765,13 @@ export class StagingAreaManager {
   async stageMany(
     changesetId: string,
     changes: Array<Omit<StagedChange, "sequenceNumber">>,
-    rewrites: Array<{ elementId: string; change: Omit<StagedChange, "sequenceNumber"> }> = [],
-    /** Element ids whose staged changes are unstaged in the same write (see StagedChangesetStorage.addChanges). */
-    removals: string[] = []
+    rewrites: StagedRewrite[] = [],
+    /** Staged changes, or element ids whose staged changes, are unstaged in the same write (see StagedChangesetStorage.addChanges). */
+    removals: StagedKey[] = [],
+    /** Stored ids of the elements the removals delete, rather than put back as the base has them (see {@link unstageMany}). */
+    deleted: ReadonlyArray<string> = [],
+    /** Filled with what the write changed, for StagedChangesetStorage.undoWrite. */
+    written?: Partial<StagedWrite>
   ): Promise<ElementRebase[]> {
     if (changes.length === 0 && rewrites.length === 0 && removals.length === 0) return [];
     await assertRunningCodeInstalled();
@@ -773,17 +783,21 @@ export class StagingAreaManager {
     if (changeset.status !== "staged") {
       throw changesetNotStagedError(changeset);
     }
-    const now = new Date().toISOString();
+    // Once an older version has dropped the records, only its time says that a link's removal came with a delete
+    // (link-plan.ts). So the write has one no other change of the plan has, and the links it is given ahead of its element
+    // changes, made on their own account, another.
+    const held = new Set([...changeset.changes, ...(changeset.unstaged ?? []).map(({ change }) => change)].map((change) => change.timestamp));
+    const free = (from: number): number => (held.has(new Date(from).toISOString()) ? free(from + 1) : from);
+    const linksAt = free(Date.now());
+    const now = new Date(free(linksAt + 1)).toISOString();
+    const timed = <T extends Omit<StagedChange, "sequenceNumber">>(change: T, at = now): T => ({ ...change, timestamp: change.timestamp || at });
+    const links = changes.findIndex((change) => !change.type.startsWith("relationship-"));
+    const rewritten = rewrites.map(({ elementId, change }) => ({ elementId, change: timed(change) }));
     const base = await this.landingBase(changeset, changes);
-    await this.storage.addChanges(
-      changesetId,
-      changes.map((change) => ({ ...change, timestamp: change.timestamp || now })),
-      rewrites.map((r) => ({ elementId: r.elementId, change: { ...r.change, timestamp: r.change.timestamp || now } })),
-      removals,
-      base
-    );
+    const write = await this.withLinks(changeset, changes.map((change, index) => withRecord(timed(change, index < links ? new Date(linksAt).toISOString() : now), changeset.changes)), rewritten, removals, deleted);
+    await this.storage.addChanges(changesetId, write.changes.map((change) => timed(change)), write.rewrites, write.removals, base, written);
     const engine = await this.getProjectionEngine();
-    if (removals.length > 0) await engine.invalidateOnUnstage(changesetId);
+    if (write.removals.length > 0) await engine.invalidateOnUnstage(changesetId);
     for (const layerName of new Set([...changes, ...rewrites.map((r) => r.change)].map((c) => c.layerName))) {
       engine.invalidateOnStage(changesetId, layerName);
     }
@@ -829,24 +843,7 @@ export class StagingAreaManager {
     elementId: string,
     change: Omit<StagedChange, "sequenceNumber">
   ): Promise<void> {
-    await assertRunningCodeInstalled();
-    this.validateChangesetId(changesetId);
-
-    const changeset = await this.resolve(changesetId);
-    if (!changeset) {
-      throw new Error(`Changeset '${changesetId}' not found`);
-    }
-    if (changeset.status !== "staged") {
-      throw changesetNotStagedError(changeset);
-    }
-
-    await this.storage.updateChange(changesetId, elementId, {
-      ...change,
-      timestamp: change.timestamp || new Date().toISOString(),
-    });
-
-    const engine = await this.getProjectionEngine();
-    engine.invalidateOnStage(changesetId, change.layerName);
+    await this.stageMany(changesetId, [], [{ elementId, change }]);
   }
 
   /**
@@ -858,24 +855,8 @@ export class StagingAreaManager {
    * @param elementId - ID of the element to remove all changes for
    * @throws Error if changeset ID is invalid, changeset not found, or not in 'staged' status
    */
-  async unstage(changesetId: string, elementId: string): Promise<void> {
-    this.validateChangesetId(changesetId);
-
-    const changeset = await this.resolve(changesetId);
-    if (!changeset) {
-      throw new Error(`Changeset '${changesetId}' not found`);
-    }
-
-    if (changeset.status !== "staged") {
-      throw changesetNotStagedError(changeset);
-    }
-
-    // Remove the element's changes and resequence remaining changes
-    await this.storage.removeChange(changesetId, elementId);
-
-    // Invalidate projection cache for the removed element's layers
-    const engine = await this.getProjectionEngine();
-    await engine.invalidateOnUnstage(changesetId, elementId);
+  async unstage(changesetId: string, elementId: StagedKey): Promise<void> {
+    await this.unstageMany(changesetId, [elementId]);
   }
 
   /**
@@ -884,26 +865,11 @@ export class StagingAreaManager {
    *
    * @param changesetId - ID of the changeset to unstage from
    * @param elementIds - change keys (element IDs, or relationship change keys) to remove
+   * @param deleted - stored ids of the elements that are deleted by it, not put back: the plan's links on them go too
    * @throws Error if changeset ID is invalid, changeset not found, or not in 'staged' status
    */
-  async unstageMany(changesetId: string, elementIds: string[]): Promise<void> {
-    if (elementIds.length === 0) return;
-    if (elementIds.length === 1) return this.unstage(changesetId, elementIds[0]);
-    this.validateChangesetId(changesetId);
-
-    const changeset = await this.resolve(changesetId);
-    if (!changeset) {
-      throw new Error(`Changeset '${changesetId}' not found`);
-    }
-    if (changeset.status !== "staged") {
-      throw changesetNotStagedError(changeset);
-    }
-
-    await this.storage.removeChanges(changesetId, elementIds);
-
-    // Several elements, possibly in several layers: drop every projection of this changeset.
-    const engine = await this.getProjectionEngine();
-    await engine.invalidateOnUnstage(changesetId);
+  async unstageMany(changesetId: string, elementIds: StagedKey[], deleted: ReadonlyArray<string> = []): Promise<void> {
+    await this.stageMany(changesetId, [], [], elementIds, deleted);
   }
 
   /**
@@ -911,9 +877,9 @@ export class StagingAreaManager {
    * changes to the same elements staged: e.g. the changes a reviewer dropped before a commit.
    * The changeset must be in 'staged' status.
    *
-   * @returns The revision the unstage took (its tombstones' `removedAt`), or undefined if nothing matched
+   * @returns What the write changed, for StagedChangesetStorage.undoWrite, or undefined if nothing matched
    */
-  async unstageSequences(changesetId: string, sequences: number[]): Promise<number | undefined> {
+  async unstageSequences(changesetId: string, sequences: number[]): Promise<StagedWrite | undefined> {
     if (sequences.length === 0) return undefined;
     this.validateChangesetId(changesetId);
     const changeset = await this.resolve(changesetId);
@@ -923,10 +889,12 @@ export class StagingAreaManager {
     if (changeset.status !== "staged") {
       throw changesetNotStagedError(changeset);
     }
-    const removedAt = await this.storage.removeChangesBySequence(changeset.id, sequences);
-    const engine = await this.getProjectionEngine();
-    await engine.invalidateOnUnstage(changeset.id);
-    return removedAt;
+    const wanted = new Set(sequences);
+    const keys = withSequenceNumbers(changeset.changes, nextSequenceNumber(changeset)).filter((change) => wanted.has(change.sequenceNumber));
+    if (keys.length === 0) return undefined;
+    const written: Partial<StagedWrite> = {};
+    await this.stageMany(changeset.id, [], [], keys, [], written);
+    return written as StagedWrite;
   }
 
   /**
@@ -1502,6 +1470,10 @@ export class StagingAreaManager {
         throw new LandingConflictError(conflicts);
       }
 
+      // What the plan comes to over this base. Its links follow from the plan as staged: with the base's values kept, an
+      // older version's rename no longer says by its name which element it moves.
+      const { effective } = await planLinks(await linkedBase(model, changeset), stagedPlan(this.rootPath, { ...changeset, changes: planned }));
+      changeset.changes = kept ? [...kept.changes.filter((change) => !isLinkChange(change)), ...effective.filter(isLinkChange)] : effective;
       let driftDetail: ChangesetDrift | undefined;
       if (drift.isDrifted) {
         (span as any).setAttribute("commit.driftDetected", true);
@@ -1639,7 +1611,7 @@ export class StagingAreaManager {
       );
       // The result counts staged entries: a folded update stands for each of the element's.
       const updatesOf = (changes: Changeset["changes"], one: Changeset["changes"][number]) =>
-        changes.filter((c) => c.type === "update" && c.elementId === one.elementId && c.layerName === one.layerName).length;
+        changes.filter((c) => (c.type === "update" || c.type === "delete") && c.elementId === one.elementId && c.layerName === one.layerName).length;
       const entriesOf =
         planned.length === sortedChanges.length
           ? () => 1
@@ -1656,6 +1628,9 @@ export class StagingAreaManager {
       if (model.getActiveChangesetId() !== null) {
         model.relationships = new Relationships(model.getBaseRelationships());
       }
+
+      // Read before anything is written: a link the base names by stored id is the one a change names by dotted ids (#2866).
+      const pathOf = await endReader(model, model.relationships.getAll());
 
       // What Step 6.5 and Step 7 did to the active marker, the landed note and the changeset's
       // status, for the rollback to undo.
@@ -1698,7 +1673,7 @@ export class StagingAreaManager {
                   category?: "structural" | "behavioral";
                   properties?: Record<string, unknown>;
                 };
-                const existing = model.relationships.find(rel.source, rel.target, rel.predicate);
+                const existing = rowsOfLink(model.relationships.getAll(), rel, pathOf);
                 if (existing.length === 0) {
                   model.relationships.add({
                     source: rel.source,
@@ -1722,7 +1697,7 @@ export class StagingAreaManager {
                   target: string;
                   predicate?: string;
                 };
-                model.relationships.delete(rel.source, rel.target, rel.predicate);
+                for (const row of rowsOfLink(model.relationships.getAll(), rel, pathOf)) model.relationships.delete(row.source, row.target, row.predicate);
                 result.committed++;
                 continue;
               }
@@ -1747,9 +1722,9 @@ export class StagingAreaManager {
                   const element = new Element(canonicalStagedSnapshot(elementData).data);
                   layer.addElement(element);
                   // An element the plan moved here keeps its own stored id (#2775).
-                  if (change.madeOn?.id) {
+                  if (movedFrom(change)?.id) {
                     if (!taken.has(layer)) taken.set(layer, new Map());
-                    taken.get(layer)!.set(element.path, [landedId(change.madeOn, element.path), element.id]);
+                    taken.get(layer)!.set(element.path, [landedId(movedFrom(change)!, element.path), element.id]);
                   }
                   result.committed++;
                 } else {
@@ -1807,12 +1782,12 @@ export class StagingAreaManager {
                     taken.get(layer)!.set(element.path || change.elementId, [String(record.id)]);
                   }
                   result.committed += entriesOf(change);
+                } else if (sortedChanges.some((other) => other.type === "delete" && other.elementId === change.elementId && other.layerName === change.layerName)) {
+                  // The base deleted it, as the plan does after this edit.
+                  result.skipped = (result.skipped ?? 0) + entriesOf(change);
+                  (result.skippedDetails ??= []).push(`'${change.elementId}' in '${change.layerName}' not found — the plan deletes it too`);
                 } else {
-                  result.failed += entriesOf(change);
-                  result.validation.passed = false;
-                  result.validation.errors.push(
-                    `Cannot update '${change.elementId}' in '${change.layerName}': element not found in base model`
-                  );
+                  throw new Error(`Cannot update '${change.elementId}' in '${change.layerName}': the model has no such element. ${UNSTAGE_FAILED}`);
                 }
               } else if (change.type === "delete") {
                 const element = layer.getElement(change.elementId);
@@ -1843,19 +1818,9 @@ export class StagingAreaManager {
               } else {
                 // Handles: unknown change types, and known types with missing payloads
                 // (e.g. "add" with no change.after, "relationship-add" with no change.after).
-                result.failed++;
-                result.validation.passed = false;
-                result.validation.errors.push(
-                  `Cannot apply change '${change.type}' for '${change.elementId}': missing payload or unrecognised type`
-                );
+                throw new Error(`Cannot apply change '${change.type}' for '${change.elementId}': missing payload or unrecognised type. ${UNSTAGE_FAILED}`);
               }
             } catch (error) {
-              result.failed++;
-              result.validation.passed = false;
-              result.validation.errors.push(
-                `Failed to apply change to ${change.elementId}: ${getErrorMessage(error)}`
-              );
-
               emitLog(SeverityNumber.ERROR, "Failed to apply change", {
                 "change.elementId": change.elementId,
                 "change.type": change.type,

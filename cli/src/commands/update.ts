@@ -8,7 +8,6 @@ import { MutationHandler } from "../core/mutation-handler.js";
 import { setStagedSourceReference, stagedSourceReference } from "../core/staged-source-reference.js";
 import { resolvedWarning, restatedFields } from "../core/landing-merge.js";
 import { StagingAreaManager } from "../core/staging-area.js";
-import { StagedChangesetStorage } from "../core/staged-changeset-storage.js";
 import { changedFields as snapshotChangedFields } from "../core/changeset-summary.js";
 import { findElementLayer } from "../utils/element-utils.js";
 import { CLIError, handleError, handleSuccess, handleInfo, handleWarning, findSimilar, formatValidOptions } from "../utils/errors.js";
@@ -187,11 +186,10 @@ export async function updateCommand(id: string, options: UpdateOptions): Promise
     if (!layerName) {
       // Not in committed model — check active changeset for a staged ADD
       const stagingManager = new StagingAreaManager(model.rootPath, model);
-      const storage = new StagedChangesetStorage(model.rootPath);
       const activeId = await stagingManager.getActiveId();
 
       if (activeId) {
-        const changeset = await storage.load(activeId);
+        const changeset = await stagingManager.load(activeId);
         if (changeset) {
           const addChange = changeset.changes.find(
             (c) => c.type === "add" && c.elementId === id
@@ -302,7 +300,7 @@ export async function updateCommand(id: string, options: UpdateOptions): Promise
               if (undefinedTypeHint) handleWarning(undefinedTypeHint.message, [undefinedTypeHint.hint]);
             }
 
-            await storage.updateChange(activeId, id, {
+            await stagingManager.restage(activeId, id, {
               type: addChange.type,
               elementId: addChange.elementId,
               layerName: addChange.layerName,

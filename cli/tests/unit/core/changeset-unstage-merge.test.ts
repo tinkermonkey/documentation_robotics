@@ -54,7 +54,7 @@ async function unstageOnBranch(root: string, planId: string, branch: string, ind
   git(root, "checkout", "-q", "main");
   git(root, "checkout", "-qb", branch);
   clearModelCache();
-  await new StagedChangesetStorage(root).removeChanges(planId, indexes.map(goal));
+  await new StagedChangesetStorage(root).addChanges(planId, [], [], indexes.map(goal));
   git(root, "add", "-A");
   expect(git(root, "commit", "-qm", branch).status).toBe(0);
 }
@@ -168,7 +168,7 @@ describe("dropUnstagedChanges and dedupeTombstones", () => {
   const tombstone = (elementId: string, sequence: number, removedAt = 9, extra: object = {}) =>
     ({ sequence, removedAt, change: { type: "add", elementId, layerName: "m" }, ...extra }) as any;
 
-  it("drops a change its tombstone matches by sequence, element and type", () => {
+  it("drops a change its tombstone matches by sequence, element, type and time", () => {
     const changes = [change("a", 0), change("b", 1), change("c", 2)];
     expect(dropUnstagedChanges(changes, [tombstone("b", 1)]).map((c) => c.elementId)).toEqual(["a", "c"]);
   });
@@ -176,6 +176,31 @@ describe("dropUnstagedChanges and dedupeTombstones", () => {
   it("keeps a change that only shares an element or a number with a tombstone", () => {
     const changes = [change("a", 0), change("b", 4), change("a", 5, "update")];
     expect(dropUnstagedChanges(changes, [tombstone("a", 3), tombstone("b", 1)])).toBe(changes);
+  });
+
+  it("keeps a change of another branch's to the same element with the same number (#2866)", () => {
+    const at = (made: any, timestamp: string) => ({ ...made, timestamp });
+    const [ours, theirs] = [at(change("a", 3, "update"), "2026-01-01T00:00:00.000Z"), at(change("a", 3, "update"), "2026-01-01T00:00:01.000Z")];
+    const gone = tombstone("a", 3);
+    expect(dropUnstagedChanges([ours, theirs], [{ ...gone, change: ours }])).toEqual([theirs]);
+  });
+
+  it("drops a change whatever time it has had since or before, by the versions its rewrites left (#2866)", () => {
+    const at = (second: number) => ({ ...change("a", 3, "update"), timestamp: `2026-01-01T00:00:0${second}.000Z` }) as any;
+    const [first, folded] = [at(0), at(1)];
+    const rewrite = { sequence: 3, removedAt: 5, change: first, rewritten: true } as any;
+    // Unstaged as it was at first, or as it came to be, where the other branch has it in the other form.
+    expect(dropUnstagedChanges([folded], [rewrite, { sequence: 3, removedAt: 6, change: first }])).toEqual([]);
+    expect(dropUnstagedChanges([first], [rewrite, { sequence: 3, removedAt: 6, change: folded }])).toEqual([]);
+    expect(dropUnstagedChanges([at(2)], [rewrite, { sequence: 3, removedAt: 6, change: folded }])).toHaveLength(1);
+  });
+
+  it("drops a link's row that has lost its mark, unless another removal shows that two branches differ (#2866)", () => {
+    const row = (sequenceNumber: number, second: number, extra: object = {}) => ({ type: "relationship-delete", elementId: "a::serves::b", layerName: "m", sequenceNumber, timestamp: `2026-01-01T00:00:0${second}.000Z`, ...extra }) as any;
+    const gone = { sequence: 2, removedAt: 6, change: row(2, 0, { implied: true }) } as any;
+    expect(dropUnstagedChanges([row(2, 0)], [gone])).toEqual([]);
+    expect(dropUnstagedChanges([row(2, 0), row(5, 1)], [gone])).toHaveLength(2);
+    expect(dropUnstagedChanges([row(2, 0, { implied: true })], [{ ...gone, change: row(2, 0) }])).toHaveLength(1);
   });
 
   it("ignores the tombstone of a change that was rewritten in place", () => {

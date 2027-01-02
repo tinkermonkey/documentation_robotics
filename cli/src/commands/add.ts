@@ -162,6 +162,7 @@ export async function addCommand(
 
     // Create element in spec-node format
     // id = UUIDv4 for schema compliance; path = slug for human-readable identifier
+    const now = new Date().toISOString();
     const element = new Element({
       id: elementUUID,          // UUIDv4
       path: elementPath,        // slug: {layer}.{resolvedType}.{kebab-name}
@@ -172,8 +173,8 @@ export async function addCommand(
       description: options.description,
       attributes: attributes,
       metadata: {
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
+        created_at: now,
+        updated_at: now,
         version: 1,
       },
       layer, // Set layer so setSourceReference can use it

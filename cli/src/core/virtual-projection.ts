@@ -8,12 +8,14 @@
  * Staging changes are applied in sequence order to compute accurate merged views.
  */
 
+import { applyLinkChanges, endReader, type LinkedModel } from "./link-ends.js";
+import { planLinks } from "./link-plan.js";
 import type { Model } from "./model.js";
 import type { Layer } from "./layer.js";
 import type { Element } from "./element.js";
 import type { ElementMetadata } from "../types/index.js";
 import { stagedSourceReference } from "./staged-source-reference.js";
-import { landedId, mergeStagedChange } from "./landing-merge.js";
+import { landedId, mergeStagedChange, movedFrom, stagedPlan } from "./landing-merge.js";
 import { foldStackedUpdates } from "./staged-snapshot-fold.js";
 import type { AcceptedGap } from "./accepted-gaps.js";
 import type { Manifest } from "./manifest.js";
@@ -87,6 +89,9 @@ export interface ModelDiff {
     data: Record<string, unknown>; // Element state before deletion (from change.before)
   }>;
 }
+
+/** What changesets come to, by their ids. */
+export type EffectiveChanges = Map<string, StagedChange[]>;
 
 /**
  * Single cached layer projection.
@@ -244,6 +249,35 @@ export class VirtualProjectionEngine {
     return layer;
   }
 
+  /**
+   * What a changeset comes to over the base its landing will meet, links included (link-plan.ts). `known` keeps what each
+   * comes to through one reading of a chain, where each depends on those before it.
+   */
+  async effectiveChanges(baseModel: Model, changeset: Changeset, known: EffectiveChanges = new Map()): Promise<StagedChange[]> {
+    const changes = withSequenceNumbers(changeset.changes).sort((a: StagedChange, b: StagedChange) => a.sequenceNumber - b.sequenceNumber);
+    if (changeset.status !== "staged" || typeof baseModel.getBaseRelationships !== "function") return changes;
+    const before = changeset.id ? known.get(changeset.id) : undefined;
+    if (before) return before;
+    const effective = (await planLinks(await this.landingBase(baseModel, changeset, known), stagedPlan(baseModel.rootPath, { ...changeset, changes }))).effective as StagedChange[];
+    if (changeset.id) known.set(changeset.id, effective);
+    return effective;
+  }
+
+  /** The base `changeset`'s landing will meet, links included: the model with the changesets it depends on landed. */
+  async landingBase(baseModel: Model, changeset: Changeset, known: EffectiveChanges = new Map()): Promise<Omit<LinkedModel, "getBaseLayer"> & { plannedBefore: Changeset["changes"][]; getBaseLayer(name: string): Promise<Layer | undefined> }> {
+    const { chain } = await loadDependencyChain(this.stagingAreaManager, changeset);
+    const inOrder: Change[] = [];
+    for (const c of chain) inOrder.push(...(await this.effectiveChanges(baseModel, c, known)));
+    const base = typeof baseModel.getBaseRelationships === "function" ? baseModel.getBaseRelationships() : baseModel.relationships.getAll();
+    const links = inOrder.length > 0 ? applyLinkChanges(base, inOrder, await endReader(baseModel, base)) : base;
+    return {
+      ...(typeof baseModel.getLayerNames === "function" ? { getLayerNames: () => [...new Set([...baseModel.getLayerNames(), ...inOrder.map((c) => c.layerName)])] } : {}),
+      plannedBefore: chain.map((c) => c.changes),
+      getBaseLayer: (name) => this.projectDependencies(baseModel, changeset, name),
+      getBaseRelationships: () => links,
+    };
+  }
+
   /** Applies the changesets' staged element changes to `projectedLayer`, each in its own sequence order (their numbers are not comparable). */
   private applyChanges(projectedLayer: Layer, layerName: string, changesets: Changeset[]): void {
     for (const source of changesets) {
@@ -283,7 +317,7 @@ export class VirtualProjectionEngine {
               layer: projectedLayer.name,
             });
             projectedLayer.addElement(newElement);
-            if (change.madeOn?.id) taken.set(newElement.path, [landedId(change.madeOn, newElement.path), newElement.id]);
+            if (movedFrom(change)?.id) taken.set(newElement.path, [landedId(movedFrom(change)!, newElement.path), newElement.id]);
           }
           break;
 

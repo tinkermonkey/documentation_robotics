@@ -295,8 +295,8 @@ export class Layer {
    * staged with, where the plan adds it there). Where the layer still holds each elsewhere, or it is no UUID, it is
    * given the one that stands in for its own, never that of the element it replaced. No two elements of the layer
    * are left with one stored id. Called once a plan's changes are all applied, so that none of them finds two
-   * elements with one. Returns the stored ids given up, each with the path of the element that had it: a
-   * relationship that names one means that path.
+   * elements with one. Returns the stored ids no element has any more, each with the path of the element that had it:
+   * a relationship that names one means that path. One that names an id another path has now still names its element.
    */
   settleStoredIds(taken: ReadonlyMap<string, readonly [string, ...string[]]>): Map<string, string> {
     const givenUp = new Map<string, string>();
@@ -311,6 +311,7 @@ export class Layer {
       if (was.uuid && was.uuid !== id) givenUp.set(was.uuid, path);
       if (this.graph.updateNode(path, { uuid: id })) this.dirty = true;
     }
+    for (const id of held) givenUp.delete(id);
     return givenUp;
   }
 

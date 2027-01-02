@@ -759,7 +759,7 @@ async function addElementBatch(
     });
   }
 
-  const plan = await planRelationshipBatch(graph, changeset, relationships, {
+  const plan = await planRelationshipBatch(graph, relationships, {
     pending,
     rejected,
     collisions: idCollisions(refusedIds, graph, pending, pendingAt),
@@ -781,7 +781,7 @@ async function addElementBatch(
     }
     await applyRelationshipPlan(model, manager, null, plan, []);
   }
-  if (prepared.length > 0 || plan.changes.length > 0 || plan.unstageKeys.length > 0) {
+  if (prepared.length > 0 || plan.changes.length > 0) {
     await reloadModel(where.rootPath);
   }
 

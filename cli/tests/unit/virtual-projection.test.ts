@@ -104,13 +104,13 @@ describe("VirtualProjectionEngine", () => {
         priority: "medium",
       };
 
-      await storage.addChange(changesetId, {
+      await storage.addChanges(changesetId, [{
         type: "add",
         elementId: "motivation-goal-new-goal",
         layerName: "motivation",
         after: newElement,
         sequenceNumber: 0,
-      });
+      }]);
 
       const result = await engine.projectElement(
         baseModel,
@@ -132,14 +132,14 @@ describe("VirtualProjectionEngine", () => {
         attributes: { priority: "critical" },
       };
 
-      await storage.addChange(changesetId, {
+      await storage.addChanges(changesetId, [{
         type: "update",
         elementId: "motivation-goal-increase-efficiency",
         layerName: "motivation",
         before: { name: "Increase Efficiency" },
         after: update,
         sequenceNumber: 0,
-      });
+      }]);
 
       const result = await engine.projectElement(
         baseModel,
@@ -156,13 +156,13 @@ describe("VirtualProjectionEngine", () => {
       const changesetId = "test-changeset-4";
       await storage.create(changesetId, "Test", undefined, "base-snapshot");
 
-      await storage.addChange(changesetId, {
+      await storage.addChanges(changesetId, [{
         type: "delete",
         elementId: "motivation-goal-increase-efficiency",
         layerName: "motivation",
         before: { name: "Increase Efficiency" },
         sequenceNumber: 0,
-      });
+      }]);
 
       const result = await engine.projectElement(
         baseModel,
@@ -203,13 +203,13 @@ describe("VirtualProjectionEngine", () => {
         attributes: { version: "1.0.0" },
       };
 
-      await storage.addChange(changesetId, {
+      await storage.addChanges(changesetId, [{
         type: "add",
         elementId: "application-service-notification-service",
         layerName: "application",
         after: newService,
         sequenceNumber: 0,
-      });
+      }]);
 
       const result = await engine.projectLayer(baseModel, changesetId, "application");
 
@@ -221,14 +221,14 @@ describe("VirtualProjectionEngine", () => {
       const changesetId = "test-changeset-7";
       await storage.create(changesetId, "Test", undefined, "base-snapshot");
 
-      await storage.addChange(changesetId, {
+      await storage.addChanges(changesetId, [{
         type: "update",
         elementId: "application-service-order-service",
         layerName: "application",
         before: { name: "Order Service", attributes: { version: "1.0.0" } },
         after: { name: "Updated Order Service", attributes: { version: "2.0.0" } },
         sequenceNumber: 0,
-      });
+      }]);
 
       const result = await engine.projectLayer(baseModel, changesetId, "application");
 
@@ -241,13 +241,13 @@ describe("VirtualProjectionEngine", () => {
       const changesetId = "test-changeset-8";
       await storage.create(changesetId, "Test", undefined, "base-snapshot");
 
-      await storage.addChange(changesetId, {
+      await storage.addChanges(changesetId, [{
         type: "delete",
         elementId: "application-service-payment-service",
         layerName: "application",
         before: { name: "Payment Service" },
         sequenceNumber: 0,
-      });
+      }]);
 
       const result = await engine.projectLayer(baseModel, changesetId, "application");
 
@@ -260,21 +260,21 @@ describe("VirtualProjectionEngine", () => {
       await storage.create(changesetId, "Test", undefined, "base-snapshot");
 
       // Add, then update, then delete to test sequence enforcement
-      await storage.addChange(changesetId, {
+      await storage.addChanges(changesetId, [{
         type: "add",
         elementId: "application-service-test",
         layerName: "application",
         after: { name: "Test Service v1" },
         sequenceNumber: 0,
-      });
+      }]);
 
-      await storage.addChange(changesetId, {
+      await storage.addChanges(changesetId, [{
         type: "update",
         elementId: "application-service-test",
         layerName: "application",
         after: { name: "Test Service v2" },
         sequenceNumber: 1,
-      });
+      }]);
 
       const result = await engine.projectLayer(baseModel, changesetId, "application");
       const element = result.getElement("application-service-test");
@@ -329,21 +329,21 @@ describe("VirtualProjectionEngine", () => {
       const changesetId = "test-changeset-13";
       await storage.create(changesetId, "Test", undefined, "base-snapshot");
 
-      await storage.addChange(changesetId, {
+      await storage.addChanges(changesetId, [{
         type: "add",
         elementId: "motivation-goal-new",
         layerName: "motivation",
         after: { name: "New Goal" },
         sequenceNumber: 0,
-      });
+      }]);
 
-      await storage.addChange(changesetId, {
+      await storage.addChanges(changesetId, [{
         type: "add",
         elementId: "application-service-new",
         layerName: "application",
         after: { name: "New Service" },
         sequenceNumber: 1,
-      });
+      }]);
 
       const result = await engine.projectModel(baseModel, changesetId);
 
@@ -367,13 +367,13 @@ describe("VirtualProjectionEngine", () => {
       const changesetId = "test-changeset-15";
       await storage.create(changesetId, "Test", undefined, "base-snapshot");
 
-      await storage.addChange(changesetId, {
+      await storage.addChanges(changesetId, [{
         type: "add",
         elementId: "motivation-goal-new",
         layerName: "motivation",
         after: { name: "New Goal" },
         sequenceNumber: 0,
-      });
+      }]);
 
       const diff = await engine.computeDiff(baseModel, changesetId);
 
@@ -387,14 +387,14 @@ describe("VirtualProjectionEngine", () => {
       const changesetId = "test-changeset-16";
       await storage.create(changesetId, "Test", undefined, "base-snapshot");
 
-      await storage.addChange(changesetId, {
+      await storage.addChanges(changesetId, [{
         type: "update",
         elementId: "motivation-goal-increase-efficiency",
         layerName: "motivation",
         before: { name: "Increase Efficiency" },
         after: { name: "Updated Goal" },
         sequenceNumber: 0,
-      });
+      }]);
 
       const diff = await engine.computeDiff(baseModel, changesetId);
 
@@ -408,13 +408,13 @@ describe("VirtualProjectionEngine", () => {
       const changesetId = "test-changeset-17";
       await storage.create(changesetId, "Test", undefined, "base-snapshot");
 
-      await storage.addChange(changesetId, {
+      await storage.addChanges(changesetId, [{
         type: "delete",
         elementId: "motivation-goal-increase-efficiency",
         layerName: "motivation",
         before: { name: "Increase Efficiency" },
         sequenceNumber: 0,
-      });
+      }]);
 
       const diff = await engine.computeDiff(baseModel, changesetId);
 
@@ -429,32 +429,32 @@ describe("VirtualProjectionEngine", () => {
       await storage.create(changesetId, "Test", undefined, "base-snapshot");
 
       // Add
-      await storage.addChange(changesetId, {
+      await storage.addChanges(changesetId, [{
         type: "add",
         elementId: "motivation-goal-new",
         layerName: "motivation",
         after: { name: "New Goal" },
         sequenceNumber: 0,
-      });
+      }]);
 
       // Update
-      await storage.addChange(changesetId, {
+      await storage.addChanges(changesetId, [{
         type: "update",
         elementId: "motivation-goal-increase-efficiency",
         layerName: "motivation",
         before: { name: "Increase Efficiency" },
         after: { name: "Updated Goal" },
         sequenceNumber: 1,
-      });
+      }]);
 
       // Delete
-      await storage.addChange(changesetId, {
+      await storage.addChanges(changesetId, [{
         type: "delete",
         elementId: "application-service-payment-service",
         layerName: "application",
         before: { name: "Payment Service" },
         sequenceNumber: 2,
-      });
+      }]);
 
       const diff = await engine.computeDiff(baseModel, changesetId);
 

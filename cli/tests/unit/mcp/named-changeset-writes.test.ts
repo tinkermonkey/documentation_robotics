@@ -269,24 +269,27 @@ describe("a write that names its changeset", () => {
     expect(await activeState()).toBe(before);
   });
 
-  it("leaves the active changeset as it was when the call fails partway", async () => {
+  it("leaves both changesets as they were when the call's write fails", async () => {
     const before = await activeState();
-    const original = StagedChangesetStorage.prototype.addChange;
+    const otherChanges = async () => (await new StagedChangesetStorage(rootPath).list()).find((c) => c.name === "other")!.changes;
+    const others = await otherChanges();
+    const original = StagedChangesetStorage.prototype.addChanges;
     let writes = 0;
-    // The delete is staged, then staging the removal of its relationship fails.
-    StagedChangesetStorage.prototype.addChange = async function (...args) {
-      if (++writes === 2) throw new Error("disk full");
-      return original.apply(this, args);
+    // The delete and the removal of its relationship are one write.
+    StagedChangesetStorage.prototype.addChanges = async function () {
+      writes++;
+      throw new Error("disk full");
     };
     try {
       const failed = await call("model_delete", { id: BASE_SVC, force: true, changeset: "other" });
       expect(failed.isError).toBe(true);
       expect(failed.text).toContain("disk full");
     } finally {
-      StagedChangesetStorage.prototype.addChange = original;
+      StagedChangesetStorage.prototype.addChanges = original;
     }
-    expect(writes).toBe(2);
+    expect(writes).toBe(1);
     expect(await activeState()).toBe(before);
+    expect(await otherChanges()).toEqual(others);
     expect((await ok("model_show", { id: BASE_SVC })).text).toContain(BASE_SVC);
     expect((await ok("model_add", goal("after"))).changeset).toBe("active");
   });

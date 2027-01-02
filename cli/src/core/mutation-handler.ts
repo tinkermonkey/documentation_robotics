@@ -11,16 +11,15 @@
 import { LayerFileConflictError, Model } from "./model.js";
 import { Element, stampUpdatedMetadata } from "./element.js";
 import { elementIdentifiers } from "./relationships.js";
-import { stagedAddKeysOf } from "./relationship-staging.js";
 import { StagingAreaManager } from "./staging-area.js";
 import { CLIError } from "../utils/errors.js";
 import { ChangesetOnlyError } from "./changeset-only-guard.js";
 import { RunningCodeChangedError } from "../utils/running-code.js";
 import { trackModelWrite } from "./model-write-tracker.js";
 import { getErrorMessage } from "../utils/errors.js";
-import type { Changeset, StagedChange } from "./changeset.js";
+import { type Change, type Changeset, isLinkChange, type StagedChange } from "./changeset.js";
 import { changedFields } from "./changeset-summary.js";
-import { asItLands, asStaged, madeAgain, rebaseRestated, takeFields, withUsableBefore, type RebasedField, takerOf } from "./landing-merge.js";
+import { asItLands, asStaged, madeAgain, rebaseRestated, replacesUnnamed, takeFields, withUsableBefore, type RebasedField, takerOf } from "./landing-merge.js";
 import { foldIntoSnapshot, foldStacked, type SnapshotUpdate } from "./staged-snapshot-fold.js";
 
 export type MutationType = "add" | "update" | "delete";
@@ -217,7 +216,7 @@ export class MutationHandler {
     const found = usable.before;
     // Made again in the base since: the plan now edits the one there, and the time of this edit no longer says so (#2775).
     if (base && !takerOf(usable) && base.id !== found.id && !layer!.getElement(String(found.id)) && madeAgain(usable, found, base)) {
-      return [{ ...usable, before: { ...found, id: base.id }, after: { ...usable.after!, id: base.id } }, ...rest] as Array<StagedChange & SnapshotUpdate>;
+      return [{ ...usable, before: { ...found, id: base.id }, after: { ...usable.after!, id: base.id }, ...(usable.madeOn ? { madeOn: { id: base.id } } : {}) }, ...rest] as Array<StagedChange & SnapshotUpdate>;
     }
     return [usable, ...rest] as Array<StagedChange & SnapshotUpdate>;
   }
@@ -396,56 +395,22 @@ export class MutationHandler {
     // Check if we're in staging mode
     const activeChangeset = (this.target = await this.stagingManager.getWriteTarget());
     if (activeChangeset && activeChangeset.status === "staged") {
-      // An element this changeset itself adds was never in the model: deleting it takes the add
-      // (and the relationship adds naming it) out of the changeset, in one write, instead of
-      // staging a delete over them (#2046).
-      const addKeys = stagedAddKeysOf(activeChangeset, identifiers);
-      if (addKeys.length > 0) {
-        await this.stagingManager.stageMany(activeChangeset.id!, [], [], addKeys);
+      // An element this changeset itself adds was never in the model: deleting it takes the add out of the changeset
+      // instead of staging a delete over it (#2046). Its links, the base's and the plan's, go with it (link-plan.ts).
+      const ids = new Set(identifiers);
+      // Its edit is at the id it had, where the base has moved it since. What gives that id to another is no edit of it.
+      const isItsEdit = (change: Change) => change.type === "update" && !takerOf(change) && !replacesUnnamed(change) && !!change.before?.id && change.before.id === element.id;
+      const own = activeChangeset.changes.filter((change) => !isLinkChange(change) && (ids.has(change.elementId) || isItsEdit(change)));
+      const made = own.map((change) => change.type).lastIndexOf("add");
+      if (made >= 0) {
+        // Made again where the plan had deleted one, or given its id away, that stays.
+        await this.stagingManager.unstageMany(activeChangeset.id!, own.slice(made) as StagedChange[], [element.id]);
         this.unstagedAdd = true;
         return;
       }
-
-      // Staging path: stage the deletion, then stage the removal of every
-      // relationship that names the element so the commit leaves no dangling rows
-      // (and so commit validation does not reject the changeset for them).
-      await this.stagingManager.stage(activeChangeset.id, {
-        type: "delete",
-        elementId: this.context.elementId,
-        layerName: this.context.layerName,
-        before: this.context.before,
-        timestamp: new Date().toISOString(),
-      });
-
-      const ids = new Set(identifiers);
-      // A cascade delete stages one handler per element; a row between two deleted
-      // elements must not be staged for removal twice.
-      const alreadyStaged = new Set(
-        activeChangeset.changes
-          .filter((change) => change.type === "relationship-delete")
-          .map((change) => change.elementId)
-      );
-      const dangling = this.context.model.relationships
-        .getAll()
-        .filter((rel) => ids.has(rel.source) || ids.has(rel.target))
-        .filter((rel) => !alreadyStaged.has(`${rel.source}::${rel.predicate}::${rel.target}`));
-      for (const rel of dangling) {
-        alreadyStaged.add(`${rel.source}::${rel.predicate}::${rel.target}`);
-        await this.stagingManager.stage(activeChangeset.id, {
-          type: "relationship-delete",
-          elementId: `${rel.source}::${rel.predicate}::${rel.target}`,
-          layerName: rel.layer,
-          before: {
-            source: rel.source,
-            target: rel.target,
-            predicate: rel.predicate,
-            layer: rel.layer,
-            ...(rel.targetLayer ? { targetLayer: rel.targetLayer } : {}),
-            ...(rel.properties ? { properties: rel.properties } : {}),
-          },
-          timestamp: new Date().toISOString(),
-        });
-      }
+      const elsewhere = own.filter((change) => !ids.has(change.elementId)) as StagedChange[];
+      const change = { type: "delete" as const, elementId: this.context.elementId, layerName: this.context.layerName, before: this.context.before };
+      await this.stagingManager.stageMany(activeChangeset.id!, [change], [], elsewhere);
       return;
     }
 

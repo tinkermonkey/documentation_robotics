@@ -54,7 +54,7 @@ describe("two branches extending one staged changeset (#1705)", () => {
       git(root, "checkout", "-qb", "branch-a");
       await stageGoal(root, "goal-from-a");
       await stageGoal(root, "second-from-a");
-      await new StagedChangesetStorage(root).removeChange(planId, "motivation.goal.base-goal");
+      await new StagedChangesetStorage(root).addChanges(planId, [], [], ["motivation.goal.base-goal"]);
       git(root, "add", "-A");
       expect(git(root, "commit", "-qm", "a").status).toBe(0);
 
@@ -189,15 +189,31 @@ describe("renumberDuplicateSequences", () => {
     expect(renumberDuplicateSequences(changes)).toBe(changes);
   });
 
-  it("gives a later duplicate the next unused number, by file order", () => {
+  it("gives a later duplicate the next unused number, by file order, and what followed it too", () => {
     const out = renumberDuplicateSequences([change("a", 0), change("b", 1), change("c", 1), change("d", 2), change("e", 2)]);
     expect(out.map((c: any) => [c.elementId, c.sequenceNumber])).toEqual([
       ["a", 0],
       ["b", 1],
       ["c", 3],
-      ["d", 2],
-      ["e", 4],
+      ["d", 4],
+      ["e", 5],
     ]);
+  });
+
+  it("keeps the order one branch staged its changes in, where the other staged fewer (#2866)", () => {
+    const out = renumberDuplicateSequences([change("shared", 0), change("ours", 1), change("first", 1), change("second", 2), change("third", 3)]);
+    expect(out.map((c: any) => [c.elementId, c.sequenceNumber])).toEqual([
+      ["shared", 0],
+      ["ours", 1],
+      ["first", 4],
+      ["second", 5],
+      ["third", 6],
+    ]);
+  });
+
+  it("leaves a change numbered below the repeated ones alone, wherever it is in the file", () => {
+    const out = renumberDuplicateSequences([change("a", 0), change("b", 3), change("c", 3), change("d", 1)]);
+    expect(out.map((c: any) => c.sequenceNumber)).toEqual([0, 3, 4, 1]);
   });
 
   it("never goes below the floor (numbers an unstaged change used)", () => {

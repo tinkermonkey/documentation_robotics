@@ -410,13 +410,13 @@ describe("StagedChangesetStorage", () => {
       const storage = new StagedChangesetStorage(testDir);
       await storage.create("change-test", "Change Test", "", "sha256:aaa");
 
-      await storage.addChange("change-test", {
+      await storage.addChanges("change-test", [{
         type: "add",
         elementId: "elem-1",
         layerName: "api",
         timestamp: new Date().toISOString(),
         after: { name: "New Element" },
-      });
+      }]);
 
       const loaded = await storage.load("change-test");
       expect(loaded?.changes).toHaveLength(1);
@@ -430,24 +430,24 @@ describe("StagedChangesetStorage", () => {
       await storage.create("remove-test", "Remove Test", "", "sha256:aaa");
 
       // Add multiple changes
-      await storage.addChange("remove-test", {
+      await storage.addChanges("remove-test", [{
         type: "add",
         elementId: "elem-1",
         layerName: "api",
         timestamp: new Date().toISOString(),
         after: { name: "Elem 1" },
-      });
+      }]);
 
-      await storage.addChange("remove-test", {
+      await storage.addChanges("remove-test", [{
         type: "add",
         elementId: "elem-2",
         layerName: "api",
         timestamp: new Date().toISOString(),
         after: { name: "Elem 2" },
-      });
+      }]);
 
       // Remove one
-      await storage.removeChange("remove-test", "elem-1");
+      await storage.addChanges("remove-test", [], [], ["elem-1"]);
 
       const loaded = await storage.load("remove-test");
       expect(loaded?.changes).toHaveLength(1);

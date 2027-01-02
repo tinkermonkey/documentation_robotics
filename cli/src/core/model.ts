@@ -1,9 +1,9 @@
-import type { Changeset } from "./changeset.js";
+import type { Change, Changeset } from "./changeset.js";
 import { Layer } from "./layer.js";
 import { Manifest, mergeChangesetHistory, readChangesetHistoryEntry } from "./manifest.js";
 import { Element } from "./element.js";
 import { GraphModel, type GraphEdge } from "./graph-model.js";
-import { VirtualProjectionEngine } from "./virtual-projection.js";
+import { VirtualProjectionEngine, type EffectiveChanges } from "./virtual-projection.js";
 import { StagedChangesetStorage } from "./staged-changeset-storage.js";
 import { readActiveMarker } from "./active-changeset-marker.js";
 import { Relationships, type Relationship } from "./relationships.js";
@@ -25,7 +25,7 @@ import type { SpecNodeId } from "../generated/node-types.js";
 import type { ChangesetHistoryEntry, ManifestData, ModelOptions, ReconciledStamp } from "../types/index.js";
 import { readReconciledStamp } from "./reconciliation.js";
 import { landingFileNames, readLandings, writeLanding } from "./landings.js";
-import { loadDependencyChain, changesWithDependencies } from "./changeset-dependencies.js";
+import { loadDependencyChain } from "./changeset-dependencies.js";
 import path from "node:path";
 import fs from "node:fs/promises";
 import crypto from "node:crypto";
@@ -362,7 +362,11 @@ export class Model {
     this._baseRelationships = this.relationships.getAll();
     // What a changeset it depends on stages shows here too, as if landed (#1292).
     const { chain } = await loadDependencyChain(storage, changeset);
-    for (const change of changesWithDependencies(chain, changeset)) {
+    const engine = this.getVirtualProjectionEngine();
+    const known: EffectiveChanges = new Map();
+    const changes: Change[] = [];
+    for (const plan of [...chain, changeset]) changes.push(...(await engine.effectiveChanges(this, plan, known)));
+    for (const change of changes) {
       // Track layer names for getLayerNames()
       if (
         change.type === "add" ||

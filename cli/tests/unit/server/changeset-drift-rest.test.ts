@@ -327,7 +327,7 @@ describe("base drift on the changeset endpoints", () => {
     expect((await commit(planId)).status).toBe(200);
   });
 
-  it.serial("an update of an element the base removed reads drifted with removed-in-base, and commit lands and reports it", async () => {
+  it.serial("an update of an element the base removed reads drifted with removed-in-base, and commit refuses it", async () => {
     const { model, manager } = await fresh();
     const before = model.layers.get("motivation")!.getElement(GOAL)!.toJSON() as unknown as Record<string, unknown>;
     const planId = (await manager.create("reword-goal")).id!;
@@ -345,15 +345,15 @@ describe("base drift on the changeset endpoints", () => {
     const { detail, commit } = await api();
     // Parsed with the documented schema, which lists the overlap reasons by hand.
     const { drift } = await detail(planId);
-    expect(drift).toMatchObject({ state: "drifted", blocksCommit: false });
+    expect(drift).toMatchObject({ state: "drifted", blocksCommit: true });
     expect(drift.overlapping!.elements).toMatchObject([{ id: GOAL, reason: "removed-in-base" }]);
     expect(drift.baseChanges!.counts).toMatchObject({ elementsRemoved: 1 });
-    const landed = await commit(planId);
-    expect(landed.status).toBe(200);
-    const result = ChangesetActionResultSchema.parse(await landed.json());
-    // The update had nothing to apply to, as its consequence said.
-    expect(result).toMatchObject({ status: "committed", committed: 0, failed: 1 });
-    expect(result.drift!.overlapping!.elements[0].consequence).toContain("reported as failed");
+    expect(drift.overlapping!.elements[0].consequence).toContain("it is refused");
+    // The update has nothing to apply to, so nothing lands and the plan stays as it was.
+    const refused = await commit(planId);
+    expect(refused.status).toBe(409);
+    expect(JSON.stringify(await refused.json())).toContain("the base no longer has it");
+    expect((await detail(planId)).status).toBe("staged");
   });
 
   it.serial("a verification record whose plan has landed reads not-applicable, never as a problem (#1171)", async () => {
