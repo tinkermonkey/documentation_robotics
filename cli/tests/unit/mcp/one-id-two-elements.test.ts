@@ -517,7 +517,8 @@ describe("dr changeset unstage and discard of a link that only follows from a de
       } finally {
         spies.forEach((spy) => spy.mockRestore());
       }
-      expect(said.join("\n")).toContain("follows from a staged delete or rename");
+      // The words changeset_unstage says, as the two take the same (#2899).
+      expect(said.join("\n")).toContain("that follow from a staged delete or rename");
       expect(said.join("\n")).not.toContain("not found");
       expect(await w.staged("plan")).toEqual(before);
     });

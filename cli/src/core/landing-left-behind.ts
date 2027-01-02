@@ -29,6 +29,8 @@ export interface LeftBehind {
   changeset: Changeset;
   renamed: Array<{ id: string; name: string; gives: string }>;
   loose: string[];
+  /** Read for a preview: what is said of it is still said of a landing that has not run. */
+  preview?: boolean;
 }
 
 /** The warnings, or one saying the check could not run. */
@@ -45,7 +47,7 @@ export function notChecked(error: unknown): string {
 }
 
 /** Reads the changeset against the model it has not landed in yet. */
-export async function findLeftBehind({ model, changeset, planOfPart }: LandingLeftBehindArgs): Promise<LeftBehind> {
+export async function findLeftBehind({ model, changeset, preview, planOfPart }: LandingLeftBehindArgs): Promise<LeftBehind> {
   const graph = await ChangesetGraph.build(model, changeset);
   const existing = existingElementsIn([...graph.elements.values()].filter((e) => e.status !== "deleted"));
   const changed = graph.changedElements();
@@ -64,7 +66,7 @@ export async function findLeftBehind({ model, changeset, planOfPart }: LandingLe
     changed.filter((e) => e.status === "added" && e.layer === "testing" && e.type === "testcasesketch"),
     [...graph.relationships().filter((r) => r.status !== "deleted"), ...stagedLinks]
   ).map((e) => e.id);
-  return { changeset, renamed, loose };
+  return { changeset, renamed, loose, preview };
 }
 
 /**
@@ -86,13 +88,14 @@ export async function stillLeftBehind(model: Model, found: LeftBehind, said: Set
     });
     const sketches = found.loose.flatMap((sketch) => graph.getElement(sketch) ?? []);
     const once = (key: string) => !said.has(key) && Boolean(said.add(key));
-    return leftBehindWarnings({
+    const left = {
       ...found,
       renamed: renamed.filter((e) => once(`renamed ${e.id}`)),
       loose: uncomposedSketches(sketches, graph.relationships())
         .map((e) => e.id)
         .filter((id) => once(`loose ${id}`)),
-    });
+    };
+    return leftBehindWarnings(left, { preview: found.preview });
   } catch (error) {
     return [notChecked(error)];
   }

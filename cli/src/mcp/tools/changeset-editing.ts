@@ -12,21 +12,17 @@
  * clears the staged changes for good, so it needs `confirm: true`. See docs/CHANGE_MODELING.md.
  */
 
-import { STAGED_BY_MERGE } from "../../core/model-merge.js";
 import { z } from "zod";
 import { elementIdArgument, limitArgument } from "../argument-vocabulary.js";
 import { strictItem } from "../strict-schema.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { countStagedChanges } from "../../core/changeset-summary.js";
 import { DRIFT_LIST_LIMIT, type ChangesetDrift } from "../../core/changeset-base-index.js";
-import { ChangesetGraph, changesetRevision } from "../../core/changeset-graph.js";
+import { changesetRevision } from "../../core/changeset-graph.js";
 import { Model } from "../../core/model.js";
-import { type Changeset, isLinkChange, nextSequenceNumber, type StagedChange, withSequenceNumbers } from "../../core/changeset.js";
+import { type Changeset, nextSequenceNumber, withSequenceNumbers } from "../../core/changeset.js";
 import { StagingAreaManager } from "../../core/staging-area.js";
-import { stagedRelationshipChangesAtEnds, stagedRelationshipTriple } from "../../core/relationship-staging.js";
-import { movedFrom, movedTogether, plannedMoves, takerOf } from "../../core/landing-merge.js";
-import type { LinkEdit } from "../../core/link-plan.js";
-import { linkEnds } from "../../core/link-ends.js";
+import { checkUnstageSpec, notStagedMessage, unstageChanges, type UnstageCalls, type UnstageSpec } from "../../core/changeset-unstage.js";
 import { LANDED_PLAN_NEXT_STEP } from "../../core/changeset-write-refusal.js";
 import { CLIError, ErrorCategory, getErrorMessage } from "../../utils/errors.js";
 import { jsonResult, loadModel, reloadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
@@ -275,8 +271,6 @@ const unstageItemSchema = strictItem("A changes[] item", {
   keepRelationships: keepRelationshipsField,
 });
 
-type UnstageSpec = z.infer<typeof unstageItemSchema>;
-
 const unstageInputSchema = {
   ...changesetFields,
   elementId: elementIdField,
@@ -300,179 +294,13 @@ const unstageInputSchema = {
 
 export type ChangesetUnstageArgs = z.infer<z.ZodObject<typeof unstageInputSchema>>;
 
-function describeEnds(args: { source?: string; target?: string }): string {
-  if (args.source && args.target) return `from ${args.source} to ${args.target}`;
-  return args.source ? `from ${args.source}` : `to ${args.target}`;
-}
-
-/** Refuses a spec that names neither or both of an element and a relationship. */
-function checkUnstageSpec(spec: UnstageSpec): void {
-  const byElement = spec.elementId !== undefined;
-  const byRelationship = spec.source !== undefined || spec.target !== undefined;
-  if (byElement === byRelationship) {
-    throw new CLIError("Name either an element or a relationship to unstage", ErrorCategory.USER, [
-      'Pass "elementId" to drop an element\'s staged changes',
-      'Or pass "source" and/or "target" (and optionally "predicate") to drop staged relationship changes',
-      "These are flat fields, at the top level or in a changes item: not a nested relationship object",
-    ]);
-  }
-  if (byRelationship && !spec.source && !spec.target) {
-    throw new CLIError('"source" or "target" must not be empty', ErrorCategory.USER);
-  }
-}
-
-/** What one unstage spec takes out of the changeset, and what it should say. */
-interface UnstageSelection {
-  /** Every id of the element it names, if it does. */
-  names?: ReadonlySet<string>;
-  takes: StagedChange[];
-  /** The link changes that go with an element's: nothing else holds them. */
-  along: StagedChange[];
-  /** What stays when an element's changes go, staged again as the plan's own: its links' (keepRelationships), and the delete of one whose id it had taken. */
-  keeps: Array<Omit<StagedChange, "sequenceNumber">>;
-  notes: string[];
-}
-
-/**
- * An element's own changes, or the links' the plan itself made, removed or changed (`edits`). What a delete or a rename
- * did to other links is no change of theirs: it goes with the delete or the rename (link-plan.ts).
- */
-function selectUnstage(spec: UnstageSpec, graph: ChangesetGraph, changeset: Changeset, edits: LinkEdit[]): UnstageSelection {
-  const changes = changeset.changes as StagedChange[];
-  const listed = (some: StagedChange[]) => some.map((c) => c.elementId).join(", ");
-
-  if (spec.elementId !== undefined) {
-    const element = graph.getElement(spec.elementId);
-    const ids = new Set([spec.elementId, ...(element ? [element.id, element.uuid ?? element.id] : [])]);
-    const own = changes.filter((c) => !isLinkChange(c) && ids.has(c.elementId));
-    // Moved to another's id and deleted there, it comes back whole, and what stays is the other's delete: none where the
-    // two had changed places and only the one was deleted, as the other comes back too.
-    const moved = changes.filter((c) => c.type === "update" && ids.has(String(takerOf(c)?.path)) && changes.some((d) => d.type === "delete" && d.elementId === c.elementId));
-    const deletes = changes.filter((c) => c.type === "delete" && moved.some(({ elementId }) => elementId === c.elementId));
-    const comesBack = (id: unknown) => own.some((c) => movedFrom(c)?.id === id) && !own.some((c) => c.type === "delete" && c.before?.id === id);
-    const touches = (c: StagedChange, side: "source" | "target") => {
-      const end = stagedRelationshipTriple(c)![side];
-      return ids.has(end) || ids.has(graph.resolve(end));
-    };
-    const touching = (type: "relationship-add" | "relationship-delete", does: typeof touches) =>
-      changes.filter((c) => c.type === type && !!stagedRelationshipTriple(c) && (does(c, "source") || does(c, "target")));
-    const added = own.some((c) => c.type === "add") ? touching("relationship-add", touches) : [];
-    // Removed are the links of the element taken from the id, which is not the one shown there where another took it.
-    const gone = new Set(own.flatMap((c) => (c.type === "delete" || takerOf(c) ? [String(c.before?.id)] : [])));
-    const removed = gone.size > 0 ? touching("relationship-delete", (c, side) => {
-      const made = linkEnds(c)[side]?.id;
-      return made ? gone.has(made) : touches(c, side);
-    }) : [];
-    const deliberate = edits.flatMap(({ rows }) => rows).filter((c) => removed.includes(c));
-    const undone = removed.filter((c) => !deliberate.includes(c));
-    const dependent = [...undone, ...added];
-    const kept = spec.keepRelationships ? dependent : [];
-    // Its elements not being known, a link staged at the id of an element that goes can't follow it: it goes too.
-    const unsure = spec.keepRelationships ? [] : edits.filter((edit) => edit.unsure).flatMap(({ rows }) => rows).filter((row) => added.includes(row));
-    // Where the base has an element of the same name there, the links of the plan's own are not that one's.
-    const made = new Set(own.flatMap((c) => (c.type === "add" && !movedFrom(c) ? [String(c.after?.id)] : [])));
-    const ofMade = spec.keepRelationships ? [] : added.filter((c) => !unsure.includes(c) && Object.values(linkEnds(c)).some((end) => made.has(String(end?.id))));
-    return {
-      names: ids,
-      takes: [...own, ...moved, ...deletes, ...unsure, ...ofMade],
-      along: spec.keepRelationships ? [] : dependent,
-      keeps: [
-        ...moved.filter(({ before }) => !comesBack(before?.id)).map(({ elementId, layerName, before }) => ({ type: "delete" as const, elementId, layerName, before })),
-        ...kept.map(({ sequenceNumber: _sequence, timestamp: _timestamp, implied: _implied, ...change }) => change),
-      ],
-      notes: [
-        ...(deliberate.length > 0
-          ? [`${deliberate.length} relationship removal(s) on ${spec.elementId} staged apart from its delete were kept (${listed(deliberate)}); unstage them by source and target if they should go too`]
-          : []),
-        ...(kept.length > 0
-          ? [`${kept.length} staged relationship change(s) on ${spec.elementId} were kept (keepRelationships)${added.length > 0 ? "; those it makes need an element at that id: the base's, or one staged again, without which they dangle" : ""}`]
-          : []),
-        ...(!spec.keepRelationships && undone.length > 0 && changeset.description?.includes(STAGED_BY_MERGE)
-          ? [`The ${undone.length} link(s) of ${spec.elementId} come back with it (${listed(undone)}). The other branch may have removed them on purpose before it deleted the element, which a merge can't tell: relationship_delete those that should stay removed`]
-          : []),
-      ],
-    };
-  }
-
-  const matched = stagedRelationshipChangesAtEnds(graph, changeset, { source: spec.source || undefined, target: spec.target || undefined, predicate: spec.predicate });
-  const isEnd = (named: string | undefined, at: string) => !named || graph.resolve(at) === graph.resolve(named);
-  // The link is the one shown at these ids. Only where the plan does nothing to that is it one staged at them before a rename.
-  const shown = edits.filter(({ at }) => at && isEnd(spec.source, at.source) && isEnd(spec.target, at.target) && (!spec.predicate || at.predicate === spec.predicate));
-  const stagedHere = edits.filter(({ rows }) => rows.some((row) => matched.includes(row)));
-  // A link given other properties is a removal and an add: one edit, wherever a rename has put either.
-  // One of an element that is gone has no other name, so it goes too.
-  const nameless = shown.length > 0 ? stagedHere.filter(({ at }) => !at) : [];
-  const takes = (shown.length > 0 ? [...shown, ...nameless] : stagedHere).flatMap(({ rows }) => rows);
-  const elsewhere = shown.length > 0 ? [] : stagedHere.filter(({ at }) => !at || !isEnd(spec.source, at.source) || !isEnd(spec.target, at.target));
-  const others = stagedHere.filter(({ rows }) => !takes.includes(rows[0]));
-  const followed = matched.filter((c) => !stagedHere.some(({ rows }) => rows.includes(c)));
-  return {
-    takes,
-    along: [],
-    keeps: [],
-    notes: [
-      ...(followed.length > 0
-        ? [`Kept ${followed.length} relationship change(s) that follow from a staged delete or rename (${listed(followed)}): unstage that ("changeset_unstage" with elementId) to take them back`]
-        : []),
-      ...(elsewhere.length > 0
-        ? [`The plan does nothing to the link that is at these IDs now. What was taken back is the change staged here before the plan moved an element: ${elsewhere.map(({ at, rows }) => (at ? `now ${at.source} ${at.predicate} ${at.target}` : `${rows[0].elementId}, whose element is gone`)).join(", ")}`]
-        : []),
-      ...(nameless.length > 0
-        ? [`Took back ${nameless.length} change(s) staged at these IDs on an element that is gone as well: ${nameless.map(({ rows }) => rows[0].elementId).join(", ")}`]
-        : []),
-      ...(others.length > 0
-        ? [`Kept ${others.length} change(s) to the link of an element that had this ID before the plan moved it: name it by its ID now (${others.map(({ at, rows }) => (at ? `${at.source} ${at.predicate} ${at.target}` : rows[0].elementId)).join(", ")})`]
-        : []),
-    ],
-  };
-}
-
-/** Makes the unstage in one write, and says what is no longer staged of the changeset. */
-async function takeOut(manager: StagingAreaManager, changeset: Changeset, selections: UnstageSelection[]): Promise<{ removed: StagedChange[]; remaining: number }> {
-  // Where the call names the id that was taken too, the element there before comes back as well: no delete of it stays.
-  const isTakenBack = (keep: UnstageSelection["keeps"][number]) => keep.type === "delete" && selections.some(({ names }) => names?.has(keep.elementId));
-  await manager.stageMany(changeset.id!, selections.flatMap((s) => s.keeps.filter((keep) => !isTakenBack(keep))), [], [...new Set(selections.flatMap((s) => s.takes))]);
-  const now = (await manager.load(changeset.id!))!.changes;
-  const nameOf = (change: Pick<StagedChange, "type" | "elementId">) => `${change.type} ${change.elementId}`;
-  const left = new Set(now.map(nameOf));
-  // One staged again at the ids its elements have now keeps its number.
-  const kept = new Set(now.filter(isLinkChange).map((c) => (c as StagedChange).sequenceNumber));
-  // A link's own change is unstaged also where a rename has a row of the same name in its place.
-  const taken = new Set(selections.flatMap((s) => s.takes));
-  return { removed: (changeset.changes as StagedChange[]).filter((c) => (isLinkChange(c) && taken.has(c)) || !(left.has(nameOf(c)) || (isLinkChange(c) && kept.has(c.sequenceNumber)))), remaining: countStagedChanges(now).total };
-}
-
-/**
- * What to say of each rename of which one item (`takes`) unstages half: what puts the element at its new id, or what
- * takes it from its old one, where nothing in the call (`all`) unstages the other.
- */
-function leftBehindNotes(changeset: Changeset, takes: StagedChange[], all: ReadonlySet<StagedChange>): string[] {
-  const moves = plannedMoves(changeset.changes as StagedChange[]);
-  const isIn = (some: Iterable<StagedChange>, change: StagedChange) => [...some].some((taken) => taken.elementId === change.elementId && taken.type === change.type);
-  const rest = (left: StagedChange, taken: StagedChange) => {
-    const ids = movedTogether(moves, left.elementId).filter((id) => id !== taken.elementId);
-    return `To take the whole rename back, call changeset_unstage with ${JSON.stringify({ changeset: changeset.name, changes: ids.map((elementId) => ({ elementId })) })}`;
-  };
-  const removed = moves.flatMap(({ change, from, leaves }) =>
-    leaves && isIn(takes, change) && !isIn(all, leaves)
-      ? [`The ${leaves.type === "delete" ? "delete of" : "change that gives another element the id"} ${leaves.elementId} stays, and landing it would remove "${from.name}". ${rest(leaves, change)}`]
-      : []
-  );
-  // In a longer chain both halves of two renames are open: what would remove an element says it all.
-  if (removed.length > 0) return removed;
-  return moves.flatMap(({ change, from, leaves }) =>
-    leaves && isIn(takes, leaves) && !isIn(all, change)
-      ? [`The change that gives "${from.name}" the id ${change.elementId} stays, so it is no longer taken from ${leaves.elementId}, and landing would leave it at both or be refused. ${rest(change, leaves)}`]
-      : []
-  );
-}
-
-function notStagedMessage(spec: UnstageSpec, changesetName: string): string {
-  return spec.elementId !== undefined
-    ? `No staged change to ${spec.elementId} in '${changesetName}'`
-    : `No staged relationship change ${describeEnds(spec)}` +
-        `${spec.predicate ? ` (${spec.predicate})` : ""} in '${changesetName}'`;
-}
+/** How an unstage's notes name the calls that finish it. */
+const TOOL_CALLS: UnstageCalls = {
+  elements: (changeset, ids) => `call changeset_unstage with ${JSON.stringify({ changeset, changes: ids.map((elementId) => ({ elementId })) })}`,
+  element: '"changeset_unstage" with elementId',
+  links: "unstage them by source and target",
+  removeLinks: "relationship_delete those that should stay removed",
+};
 
 const SINGLE_FORM_FIELDS = ["elementId", "source", "target", "predicate", "keepRelationships"] as const;
 
@@ -490,16 +318,11 @@ export async function changesetUnstageHandler(args: ChangesetUnstageArgs): Promi
 
     checkUnstageSpec(args);
 
-    await assertChangesetsExist(args.rootPath, [changesetArg(args)]);
-    const model = await loadModel(args.rootPath);
-    const manager = new StagingAreaManager(model.rootPath, model);
-    const changeset = await resolveChangeset(manager, changesetArg(args));
-    requireStaged(changeset, "unstage changes");
-    changeset.changes = withSequenceNumbers(changeset.changes, nextSequenceNumber(changeset));
-    const graph = await ChangesetGraph.build(model, changeset);
-    const selection = selectUnstage(args, graph, changeset, await manager.linkEdits(changeset));
-    const notes = [...selection.notes, ...leftBehindNotes(changeset, selection.takes, new Set(selection.takes))];
-    if (selection.takes.length === 0) {
+    const { changeset, outcome, revisionBefore } = await unstageIn(args.rootPath, changesetArg(args), [args]);
+    const [item] = outcome.items;
+    if ("error" in item) throw item.error;
+    const { takes, notes } = item;
+    if (takes.length === 0) {
       return jsonResult({
         status: "not-staged",
         changeset: changeset.name,
@@ -509,11 +332,7 @@ export async function changesetUnstageHandler(args: ChangesetUnstageArgs): Promi
       });
     }
 
-    // The revision before the write: the delta since it lists every change this unstage removes.
-    const revisionBefore = changesetRevision(changeset);
-    const { removed, remaining } = await takeOut(manager, changeset, [selection]);
-    await reloadModel(args.rootPath);
-
+    const { removed, remaining } = outcome;
     const report = unstagedReport(removed, args.detail);
     const notListed = unstagedNotListedNote(report.unstagedNotListed ?? 0, {
       changesetId: changeset.id!,
@@ -528,6 +347,21 @@ export async function changesetUnstageHandler(args: ChangesetUnstageArgs): Promi
       ...(notes.length > 0 || notListed ? { notes: [...notes, ...(notListed ? [notListed] : [])] } : {}),
     });
   });
+}
+
+/** Resolves the changeset an unstage names and takes the specs out of it. */
+async function unstageIn(rootPath: string | undefined, changesetId: string | undefined, specs: UnstageSpec[]) {
+  await assertChangesetsExist(rootPath, [changesetId]);
+  const model = await loadModel(rootPath);
+  const manager = new StagingAreaManager(model.rootPath, model);
+  const changeset = await resolveChangeset(manager, changesetId);
+  requireStaged(changeset, "unstage changes");
+  // The revision before the write: the delta since it lists every change the unstage removes.
+  changeset.changes = withSequenceNumbers(changeset.changes, nextSequenceNumber(changeset));
+  const revisionBefore = changesetRevision(changeset);
+  const outcome = await unstageChanges(manager, model, changeset, specs, TOOL_CALLS);
+  if (outcome.wrote) await reloadModel(rootPath);
+  return { changeset, outcome, revisionBefore };
 }
 
 interface UnstageBatchResult {
@@ -557,50 +391,11 @@ async function unstageBatch(
   rootPath: string | undefined,
   detail: "compact" | "full" | undefined
 ) {
-  await assertChangesetsExist(rootPath, [changesetId]);
-  const model = await loadModel(rootPath);
-  const manager = new StagingAreaManager(model.rootPath, model);
-  const changeset = await resolveChangeset(manager, changesetId);
-  requireStaged(changeset, "unstage changes");
-  changeset.changes = withSequenceNumbers(changeset.changes, nextSequenceNumber(changeset));
-  const graph = await ChangesetGraph.build(model, changeset);
-  const edits = await manager.linkEdits(changeset);
-  const changes = changeset.changes as StagedChange[];
-
-  // Which item takes each change, the first that selects it.
-  const claimed = new Map<StagedChange, number>();
-  const selections = specs.map((spec, index): (UnstageSelection & { earlier: number }) | { error: unknown } => {
-    try {
-      checkUnstageSpec(spec);
-      const selection = selectUnstage(spec, graph, changeset, edits);
-      const selected = [...selection.takes, ...selection.along];
-      const earlier = selected.filter((change) => claimed.has(change)).length;
-      for (const change of selected) if (!claimed.has(change)) claimed.set(change, index);
-      return { ...selection, earlier };
-    } catch (error) {
-      return { error };
-    }
-  });
-
-  const revisionBefore = changesetRevision(changeset);
-  let taken: Awaited<ReturnType<typeof takeOut>> = { removed: [], remaining: countStagedChanges(changes).total };
-  if (claimed.size > 0) {
-    taken = await takeOut(manager, changeset, selections.flatMap((selection) => ("error" in selection ? [] : [selection])));
-    await reloadModel(rootPath);
-  }
-  // A link's change that a rename had made is reported with the first item that took one of its ends.
-  const itemOf = new Map([...claimed].filter(([change]) => !isLinkChange(change)).map(([change, index]) => [change.elementId, index]));
-  const removedBy = new Map<number, StagedChange[]>();
-  for (const change of taken.removed) {
-    const index = claimed.get(change) ?? Math.min(...change.elementId.split("::").map((end) => itemOf.get(graph.resolve(end)) ?? itemOf.get(end) ?? Infinity));
-    removedBy.set(index, [...(removedBy.get(index) ?? []), change]);
-  }
-
-  const allTaken = new Set(claimed.keys());
+  const { changeset, outcome, revisionBefore } = await unstageIn(rootPath, changesetId, specs);
   // Lines the whole call may list, shared by its items: the answer holds to its stated size however many items.
   let linesLeft = UNSTAGE_LINES;
   const results = specs.map((spec, index): UnstageBatchResult => {
-    const selection = selections[index];
+    const item = outcome.items[index];
     const asSent: UnstageBatchResult = {
       index,
       status: "unstaged",
@@ -609,8 +404,8 @@ async function unstageBatch(
       ...(spec.target !== undefined ? { target: spec.target } : {}),
       ...(spec.predicate !== undefined ? { predicate: spec.predicate } : {}),
     };
-    if ("error" in selection) {
-      const { error } = selection;
+    if ("error" in item) {
+      const { error } = item;
       return {
         ...asSent,
         status: "invalid",
@@ -618,10 +413,9 @@ async function unstageBatch(
         ...(error instanceof CLIError && error.suggestions?.length ? { suggestions: error.suggestions } : {}),
       };
     }
-    const { earlier } = selection;
-    const removed = removedBy.get(index) ?? [];
+    const { earlier, removed } = item;
     const status: UnstageBatchResult["status"] = removed.length > 0 ? "unstaged" : earlier > 0 ? "already-unstaged" : "not-staged";
-    const notes = [...selection.notes, ...leftBehindNotes(changeset, selection.takes, allTaken), ...(earlier > 0 ? [`${earlier} of its change(s) were already unstaged by an earlier item`] : [])];
+    const notes = [...item.notes, ...(earlier > 0 ? [`${earlier} of its change(s) were already unstaged by an earlier item`] : [])];
     const report = removed.length > 0 ? unstagedReport(removed, detail, linesLeft) : undefined;
     if (report && detail !== "full") linesLeft -= report.unstaged.length;
     return {
@@ -635,7 +429,7 @@ async function unstageBatch(
 
   const counts: Record<string, number> = {};
   for (const result of results) counts[result.status] = (counts[result.status] ?? 0) + 1;
-  const removedCount = taken.removed.length;
+  const removedCount = outcome.removed.length;
   const notListed = unstagedNotListedNote(results.reduce((sum, r) => sum + (r.unstagedNotListed ?? 0), 0), {
     changesetId: changeset.id!,
     revision: revisionBefore,
@@ -646,7 +440,7 @@ async function unstageBatch(
     counts,
     results,
     unstagedChanges: removedCount,
-    remainingChanges: taken.remaining,
+    remainingChanges: outcome.remaining,
     ...(results.some((r) => r.status === "not-staged")
       ? { suggestions: ['Use "changeset_show" to list the staged changes'] }
       : {}),

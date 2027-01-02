@@ -1,5 +1,5 @@
 /**
- * What changeset_commit checks about several changesets before it lands the first (#1209, #1292):
+ * What changeset_commit and its preview check about several changesets before the first lands (#1209, #1292):
  * that each one's dependsOn has landed or lands earlier in the same call, and how they overlap each
  * other. Nothing here refuses a landing for an overlap: it is said, as drift is, so the person who
  * asked for the landing knows. A dependency out of order is refused, before anything lands.
@@ -66,7 +66,12 @@ export interface LandingOverlaps {
  * How the changesets a call lands overlap each other: nothing when fewer than two are staged or
  * none overlap in a way that matters. The same comparison as changeset_overlaps.
  */
-export async function overlapsForLanding(manager: StagingAreaManager, names: string[], model: Model): Promise<LandingOverlaps | undefined> {
+export async function overlapsForLanding(
+  manager: StagingAreaManager,
+  names: string[],
+  model: Model,
+  options: { preview?: boolean } = {}
+): Promise<LandingOverlaps | undefined> {
   // Two named by id may share a name, and the comparison tells plans apart by name.
   const staged = withDistinctNames(await loadStaged(manager, names));
   if (staged.length < 2) return undefined;
@@ -90,7 +95,7 @@ export async function overlapsForLanding(manager: StagingAreaManager, names: str
       conflicts: conflicts.slice(0, CONFLICTS_NAMED),
       note:
         `${report.counts.total} overlap(s) between these changesets (${report.counts.bySeverity.conflict} that can't both land as they are). ` +
-        (differs ? `They landed in the order asked; the suggested order is ${report.suggestedOrder.join(", ")}. ` : "") +
+        (differs ? `${options.preview ? "In the order asked" : "They landed in the order asked"}; the suggested order is ${report.suggestedOrder.join(", ")}. ` : "") +
         (notNamed > 0 ? `${notNamed} conflict(s) are not named here: ` : "") +
         "changeset_overlaps lists every one, with what each changed and how to settle it.",
     },

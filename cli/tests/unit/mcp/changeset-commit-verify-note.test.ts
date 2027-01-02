@@ -421,6 +421,13 @@ describe("only the latest as-built record is judged (#2572)", () => {
     const later = await changeset("as-built-later", { verifies: plan });
     await summary(later, git("rev-parse", "HEAD"), "2026-01-02T00:00:00.000Z");
     expect((await preview()).summary).not.toContain("was read at");
+    // Nor the landing, nor the preview of the plan with another (#2878).
+    await changeset("other-plan", undefined, "import-orders");
+    const several = parse(await changesetCommitPreviewHandler({ changesets: ["plan", "other-plan"], rootPath }));
+    expect(JSON.stringify(several)).not.toContain("was read at");
+    const landed = await land();
+    expect(landed.status).toBe("committed");
+    expect(warnings(landed)).not.toContain("was read at");
   });
 });
 
