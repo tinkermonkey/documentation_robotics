@@ -10,6 +10,7 @@ import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { Model } from "../../../src/core/model.js";
 import { trackModelWrite } from "../../../src/core/model-write-tracker.js";
+import { StagedChangesetStorage } from "../../../src/core/staged-changeset-storage.js";
 import { StagingAreaManager } from "../../../src/core/staging-area.js";
 import { clearModelCache } from "../../../src/mcp/tools/shared.js";
 import { MovingElements, PREFIX } from "../../helpers/moving-elements.js";
@@ -329,6 +330,28 @@ describe("the copy the preview of several rehearses on (#2686)", () => {
     expect((await shown).status).toBe("ready-to-commit");
   });
 
+  it("takes the copy again when a write takes a file from under it", async () => {
+    await plan("first", () => add("one"));
+    await plan("second", () => add("two"));
+    const root = (await Model.load(w.rootPath)).rootPath;
+    const read = StagedChangesetStorage.prototype.listStatuses;
+    let failed = 0;
+    // The copy's first read, and no other: a write begins during it, and it fails as one of a removed file does.
+    const spy = spyOn(StagedChangesetStorage.prototype, "listStatuses").mockImplementation(async function (this: StagedChangesetStorage, ...args) {
+      if (failed === 0 && new Error().stack!.includes("copyToLandOn")) {
+        failed++;
+        await trackModelWrite(root, undefined, async () => {});
+        throw Object.assign(new Error("ENOENT: no such file or directory"), { code: "ENOENT" });
+      }
+      return read.apply(this, args);
+    });
+
+    const shown = await preview({ changesets: ["first", "second"] }).finally(() => spy.mockRestore());
+
+    expect(failed).toBe(1);
+    expect(shown.status).toBe("ready-to-commit");
+  });
+
   it("removes the copy when it can't be taken", async () => {
     await plan("first", () => add("one"));
     await plan("second", () => add("two"));
@@ -363,6 +386,28 @@ describe("the copy the preview of several rehearses on (#2686)", () => {
       expect(suggestions[0]).toStartWith("Call changeset_commit_preview ");
       expect(suggestions[1]).toContain("can't be previewed here");
       expect(suggestions[1]).toContain('review_open {"changeset":"child"');
+    } finally {
+      if (before === undefined) delete process.env.DR_CHANGESET_ONLY;
+      else process.env.DR_CHANGESET_ONLY = before;
+    }
+  });
+
+  it("prints no preview call, in a changeset-only session, for a name that none would answer", async () => {
+    await plan("first", () => add("one"));
+    await w.ok("changeset_create", { name: "built", description: "as built" });
+    await add("one");
+    const project = await Model.load(w.rootPath, { lazyLoad: false });
+    const manager = new StagingAreaManager(project.rootPath, project);
+    await manager.declarePurpose((await manager.load("built"))!.id!, { purpose: "verification", verifies: (await manager.load("first"))!.id!, scope: { since: "main" } });
+    clearModelCache();
+    const before = process.env.DR_CHANGESET_ONLY;
+    process.env.DR_CHANGESET_ONLY = "1";
+    try {
+      const { suggestions } = parse(await w.call("changeset_commit_preview", { changesets: ["absent", "built", "first"] }));
+
+      expect(suggestions[0]).toStartWith('No changeset "absent"');
+      expect(suggestions[1]).toContain("never landed");
+      expect(suggestions[2]).toStartWith("Call changeset_commit_preview ");
     } finally {
       if (before === undefined) delete process.env.DR_CHANGESET_ONLY;
       else process.env.DR_CHANGESET_ONLY = before;

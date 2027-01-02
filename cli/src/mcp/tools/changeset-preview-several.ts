@@ -89,20 +89,49 @@ async function copyToLandOn(rootPath: string, folder: string, landing: ReadonlyS
 }
 
 /**
- * Takes the copy with no write of this process in it. The tools that write wait on the lock; the viewer's Apply
- * doesn't take it, so a write that begins while the copy is taken has it taken again.
+ * Takes the copy with no write of this process in it. The tools that write wait on the lock; the viewer's Apply and
+ * Discard don't take it, so a write that begins while the copy is taken, or takes a file from under it, has it taken again.
  */
 async function takeCopy(rootArg: string | undefined, rootPath: string, folder: string, landing: ReadonlySet<string>): Promise<void> {
   await withProjectWriteLock(rootArg, async () => {
     for (let attempt = 1; attempt <= 3; attempt++) {
-      await whenModelWritesSettled(rootPath);
+      // A loop, and nothing awaited between its last look and `begun`: a write can begin in any await.
+      while (modelWritesInFlight(rootPath) > 0) await whenModelWritesSettled(rootPath);
       const begun = modelWriteGeneration(rootPath);
-      await copyToLandOn(rootPath, folder, landing);
-      if (begun === modelWriteGeneration(rootPath) && modelWritesInFlight(rootPath) === 0) return;
-      await rm(folder, { recursive: true, force: true });
+      const failed = await copyToLandOn(rootPath, folder, landing).then(
+        () => undefined,
+        (error: unknown) => ({ error })
+      );
+      if (begun === modelWriteGeneration(rootPath)) {
+        if (failed) throw failed.error;
+        return;
+      }
+      // Emptied, not removed: the folder keeps its owner-only mode.
+      for (const entry of await readdir(folder)) await rm(path.join(folder, entry), { recursive: true, force: true });
     }
-    throw new CLIError("The model kept being written while the preview copied it", ErrorCategory.SYSTEM, ["Call changeset_commit_preview again once the landing under way has finished"]);
+    throw new CLIError("The model kept being written while the preview copied it", ErrorCategory.SYSTEM, [
+      "Call changeset_commit_preview again once the landing under way has finished",
+    ]);
   });
+}
+
+/** What to do about one changeset of a list a changeset-only session asked for: the call that previews it, where one would answer. */
+async function aloneIn(manager: StagingAreaManager, storage: StagedChangesetStorage, changeset: string, args: PreviewSeveralArgs): Promise<string> {
+  const call = (tool: string, call: Record<string, unknown>) => `${tool} ${JSON.stringify({ ...call, ...(args.rootPath ? { rootPath: args.rootPath } : {}) })}`;
+  try {
+    const found = await manager.resolve(changeset);
+    if (!found) return `No changeset "${changeset}": call ${call("changeset_list", {})}`;
+    const record = await manager.landingRefusal(found);
+    if (record) return record.message;
+    const { staged, missing } = await unlandedDependencies(storage, found);
+    // One that builds on a plan that hasn't landed can't be previewed alone either.
+    if (staged.length + missing.length > 0) {
+      return `"${found.name}" builds on a changeset that hasn't landed, so it can't be previewed here: call ${call("review_open", { changeset })} to show it to the user`;
+    }
+  } catch (error) {
+    return getErrorMessage(error);
+  }
+  return `Call ${call("changeset_commit_preview", { changeset, ...(args.onConflict ? { onConflict: args.onConflict } : {}) })}`;
 }
 
 /** A changeset-only session can't write the model, the copy included: refused before anything is copied. */
@@ -111,22 +140,11 @@ async function assertCanRehearse(names: string[], args: PreviewSeveralArgs): Pro
   const project = await loadModel(args.rootPath);
   const manager = new StagingAreaManager(project.rootPath, project);
   const storage = new StagedChangesetStorage(project.rootPath);
-  const call = (tool: string, call: Record<string, unknown>) => `${tool} ${JSON.stringify({ ...call, ...(args.rootPath ? { rootPath: args.rootPath } : {}) })}`;
-  const alone = await Promise.all(
-    names.map(async (changeset) => {
-      const found = await manager.resolve(changeset).catch(() => undefined);
-      const waits = found ? await unlandedDependencies(storage, found) : undefined;
-      // One that builds on a plan that hasn't landed can't be previewed alone either.
-      return waits && waits.staged.length + waits.missing.length > 0
-        ? `"${found!.name}" builds on a changeset that hasn't landed, so it can't be previewed here: call ${call("review_open", { changeset })} to show it to the user`
-        : `Call ${call("changeset_commit_preview", { changeset, ...(args.onConflict ? { onConflict: args.onConflict } : {}) })}`;
-    })
-  );
   throw new CLIError(
     "This session is changeset-only, and previewing several changesets means landing them on a copy of the model, which such a session can't do. " +
       "Preview each alone: that answer doesn't count the ones before it.",
     ErrorCategory.USER,
-    alone
+    await Promise.all(names.map((changeset) => aloneIn(manager, storage, changeset, args)))
   );
 }
 
