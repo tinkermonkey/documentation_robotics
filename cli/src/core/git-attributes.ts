@@ -31,6 +31,7 @@ import { existsSync } from "node:fs";
 import { AsyncLocalStorage } from "node:async_hooks";
 import path from "node:path";
 import { logDebug } from "../utils/globals.js";
+import { GIT_READ_CONFIG } from "./git-read-config.js";
 
 const HEADING =
   "# Documentation Robotics: two branches that stage into one changeset append entries to these files; keep both sides";
@@ -176,7 +177,7 @@ export const CHANGESET_MERGE_DRIVER = [
 export type ChangesetDriverStatus = "registered" | "missing" | "off" | "other" | "no-repo";
 
 function git(projectRoot: string, args: string[]): string | undefined {
-  const result = spawnSync("git", ["-C", projectRoot, ...args], { encoding: "utf-8" });
+  const result = spawnSync("git", [...GIT_READ_CONFIG, "-C", projectRoot, ...args], { encoding: "utf-8" });
   return result.error || result.status !== 0 ? undefined : result.stdout.trim();
 }
 
