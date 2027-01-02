@@ -1542,8 +1542,8 @@ async function linkClashes(model: BaseModel, plan: LandingPlan): Promise<Landing
  * The adds that would be skipped for an element the base had already and has moved to the id, under the same name (#2866). One
  * the base made there since is a copy of the plan's. The plan's base index tells them apart: nothing was at the id when the
  * plan was made, the element is older than that, and an id of its type has lost its element. An element that was at the id
- * then is there again where the change that took it away was unstaged. Git leaves the index out, so in another clone neither
- * is seen.
+ * then is there again where the change that took it away was unstaged. The index is committed with the plan, so another
+ * clone sees the same. Where it is missing, neither is seen.
  */
 async function addsWhereMoved(model: BaseModel, plan: LandingPlan, base: BaseElement | undefined): Promise<LandingMerge[]> {
   const beside = plan.changes.flatMap((change) => {
