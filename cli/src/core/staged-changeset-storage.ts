@@ -27,6 +27,7 @@ import ansis from "ansis";
 import type { Change, StagedChangesetData, StagedChange, UnstagedChange, LandedPart } from "./changeset.js";
 import {
   Changeset,
+  asStored,
   compactChange,
   dedupeTombstones,
   dropUnstagedChanges,
@@ -105,6 +106,17 @@ export function stringifyEntries(entries: readonly unknown[]): string {
   return entries.map((entry) => `- ${JSON.stringify(entry)}\n#\n`).join("");
 }
 
+/** The entries of a file as {@link stringifyEntries} writes it, read as the JSON they are: YAML's parser takes a hundred times as long. */
+function readEntries(text: string): unknown[] | undefined {
+  const lines = text.split("\n").filter((line) => line !== "" && line !== "#");
+  if (lines.length === 0 || !lines.every((line) => line.startsWith("- {"))) return undefined;
+  try {
+    return lines.map((line) => JSON.parse(line.slice(2)) as unknown);
+  } catch {
+    return undefined;
+  }
+}
+
 /**
  * Parses one of a changeset's YAML files. A failure names the file (and the position the parser
  * gives), because the folder's other files are fine: the one that is not is what has to be fixed. A
@@ -112,7 +124,7 @@ export function stringifyEntries(entries: readonly unknown[]): string {
  */
 export function parseChangesetFile(file: string, text: string): unknown {
   try {
-    return yaml.parse(text);
+    return readEntries(text) ?? yaml.parse(text);
   } catch (error) {
     const message = getErrorMessage(error);
     const merged = /unique/i.test(message)
@@ -459,12 +471,18 @@ export async function changesetFilesStamp(changesetPath: string): Promise<string
  */
 export type StagedKey = string | (Pick<Change, "elementId" | "type"> & Partial<Pick<StagedChange, "sequenceNumber">>);
 
+/** A staged change written anew in its place, keeping its sequence number. */
+export interface StagedRewrite {
+  elementId: StagedKey;
+  change: Omit<StagedChange, "sequenceNumber">;
+}
+
 /** What stays staged of `changes` once a write has made these removals and rewrites. */
-export function stagedAfter(changes: ReadonlyArray<Change>, rewrites: ReadonlyArray<{ elementId: string; change: Change }>, removals: ReadonlyArray<StagedKey>): Change[] {
+export function stagedAfter(changes: ReadonlyArray<Change>, rewrites: ReadonlyArray<StagedRewrite>, removals: ReadonlyArray<StagedKey>): Change[] {
   const goes = matchesKeys(removals);
   const left = changes.filter((change) => !goes(change));
   for (const { elementId, change } of rewrites) {
-    const at = left.findIndex((c) => c.elementId === elementId);
+    const at = left.findIndex(matchesKeys([elementId]));
     if (at >= 0) left[at] = { ...left[at], ...change };
   }
   return left;
@@ -472,15 +490,13 @@ export function stagedAfter(changes: ReadonlyArray<Change>, rewrites: ReadonlyAr
 
 function matchesKeys(keys: ReadonlyArray<StagedKey>): (change: Change) => boolean {
   const whole = new Set(keys.filter((key) => typeof key === "string"));
-  const single = keys.flatMap((key) => (typeof key === "string" ? [] : [key]));
+  const single = new Map<string, Array<Exclude<StagedKey, string>>>();
+  for (const key of keys) if (typeof key !== "string") single.set(key.elementId, [...(single.get(key.elementId) ?? []), key]);
   return (change) =>
     whole.has(change.elementId) ||
-    single.some(
-      (key) =>
-        key.elementId === change.elementId &&
-        key.type === change.type &&
-        (key.sequenceNumber === undefined || key.sequenceNumber === (change as Partial<StagedChange>).sequenceNumber)
-    );
+    !!single
+      .get(change.elementId)
+      ?.some((key) => key.type === change.type && (key.sequenceNumber === undefined || key.sequenceNumber === (change as Partial<StagedChange>).sequenceNumber));
 }
 
 /**
@@ -802,7 +818,7 @@ export class StagedChangesetStorage {
       }
 
       // changes.yaml: an empty plan is an empty file, so appended entries from two branches join
-      await atomicWrite(path.join(dir, "changes.yaml"), stringifyEntries(numbered));
+      await atomicWrite(path.join(dir, "changes.yaml"), stringifyEntries(numbered.map(asStored)));
     });
     // The first write in a clone also registers the model merge driver there (#2287)
     await ensureMergeRulesForWrite(this.rootPath);
@@ -1065,85 +1081,9 @@ export class StagedChangesetStorage {
   }
 
   /**
-   * Add or update a change in the changeset's changes.yaml
-   *
-   * Uses file locking to prevent concurrent modification race conditions
-   * Assigns sequence number atomically inside the lock to prevent duplicates
-   *
-   * @returns The assigned sequence number for the change
-   * @throws {Error} If lock acquisition, changeset load, save, or lock release fails
-   */
-  async addChange(id: string, change: Omit<StagedChange, "sequenceNumber">, base?: LandingBase): Promise<number> {
-    const changesetPath = this.getChangesetPath(id);
-    const lock = new FileLock(changesetPath);
-
-    try {
-      return await lock.withLock(async () => {
-        const changeset = await this.loadStaged(id);
-
-        // Assign sequence number atomically inside the lock
-        // This prevents race conditions when multiple concurrent operations
-        // try to add changes at the same time. One past every number used so far (unstaged
-        // changes and unstage events included), so a number is never reused and a revision
-        // always names the same prefix of the plan.
-        const sequenceNumber = nextSequenceNumber(changeset);
-        const stagedChange: StagedChange = {
-          ...change,
-          sequenceNumber,
-        };
-
-        changeset.changes = withSequenceNumbers(changeset.changes);
-        // A repeat update of one element rewrites its staged update instead of stacking (#2238)
-        const folded = foldIntoStagedUpdate(changeset, change, base);
-        if (folded !== null) {
-          changeset.updateModified();
-          await this.save(changeset);
-          await recordChangesetWrite(this.rootPath, id);
-          return folded;
-        }
-
-        changeset.changes.push(stagedChange);
-        changeset.lastSequence = sequenceNumber;
-        changeset.updateModified();
-
-        await this.save(changeset);
-        await recordChangesetWrite(this.rootPath, id);
-
-        return sequenceNumber;
-      }, { refuseWhenHeldBy: refuseWhileLanding(id) });
-    } catch (error) {
-      if (error instanceof ChangesetClosedToWritesError) throw error;
-      const errorMessage = getErrorMessage(error);
-
-      // Detect lock-specific errors
-      if (errorMessage.includes("lock") || errorMessage.includes("timeout")) {
-        const lockFilePath = path.join(changesetPath, ".lock");
-
-        throw new Error(
-          `Failed to add change to changeset '${id}': Lock acquisition failed.\n` +
-            `Error: ${errorMessage}\n\n` +
-            `This usually means another dr process is modifying this changeset.\n` +
-            `If no other processes are running, a stale lock file may exist.\n\n` +
-            `To resolve:\n` +
-            `  1. Wait for other operations to complete\n` +
-            `  2. Check for running dr processes: ps aux | grep dr\n` +
-            `  3. If no processes found, remove stale lock: rm "${lockFilePath}"\n` +
-            `  4. Retry the operation`
-        );
-      }
-
-      // Generic error with context
-      throw new Error(
-        `Failed to add change to changeset '${id}': ${errorMessage}\n` +
-          `Changeset path: ${changesetPath}`
-      );
-    }
-  }
-
-  /**
    * Add several changes, rewrite some staged ones in place, and unstage others, in one write: one
-   * load and one save instead of one per change. `removals` (element ids, as {@link removeChanges}
-   * takes them) go first, as one revision that keeps each removed change as a tombstone; a rewrite
+   * load and one save instead of one per change. `removals` (every
+   * change to an element id, or one change by its number too) go first, as one revision that keeps each removed change as a tombstone; a rewrite
    * keeps its change's number and leaves a tombstone, as {@link updateChange} does; additions take
    * the next sequence numbers in order.
    *
@@ -1152,7 +1092,7 @@ export class StagedChangesetStorage {
   async addChanges(
     id: string,
     changes: Array<Omit<StagedChange, "sequenceNumber">>,
-    rewrites: Array<{ elementId: string; change: Omit<StagedChange, "sequenceNumber"> }> = [],
+    rewrites: StagedRewrite[] = [],
     removals: StagedKey[] = [],
     base?: LandingBase
   ): Promise<number[]> {
@@ -1177,9 +1117,9 @@ export class StagedChangesetStorage {
           }
         }
         for (const { elementId, change } of rewrites) {
-          const index = changeset.changes.findIndex((c) => c.elementId === elementId);
+          const index = changeset.changes.findIndex(matchesKeys([elementId]));
           if (index === -1) {
-            throw new Error(`No change for element '${elementId}' in changeset '${id}'`);
+            throw new Error(`No change for element '${typeof elementId === "string" ? elementId : elementId.elementId}' in changeset '${id}'`);
           }
           const existing = changeset.changes[index] as StagedChange;
           const rewrittenAt = nextSequenceNumber(changeset);
@@ -1262,53 +1202,19 @@ export class StagedChangesetStorage {
   }
 
   /**
-   * Remove a change by element ID
-   *
-   * Uses file locking to prevent concurrent modification race conditions
-   *
-   * @throws {Error} If lock acquisition, changeset load, save, or lock release fails
-   */
-  async removeChange(id: string, elementId: StagedKey): Promise<void> {
-    await this.removeChanges(id, [elementId]);
-  }
-
-  /**
-   * Remove every change to any of `elementIds` in one write. The removal is one revision: it takes
-   * one sequence number, and each removed change is kept as a tombstone.
-   *
-   * Uses file locking to prevent concurrent modification race conditions
-   *
-   * @throws {Error} If lock acquisition, changeset load, save, or lock release fails
-   */
-  async removeChanges(id: string, elementIds: StagedKey[]): Promise<void> {
-    await this.removeMatching(id, matchesKeys(elementIds));
-  }
-
-  /**
-   * Remove the changes with these sequence numbers in one write (one revision), keeping each as a
-   * tombstone, as {@link removeChanges} does. Unlike it, other changes to the same element stay.
-   */
-  async removeChangesBySequence(id: string, sequences: number[]): Promise<number | undefined> {
-    const wanted = new Set(sequences);
-    return this.removeMatching(id, (change) => wanted.has(change.sequenceNumber));
-  }
-
-  /**
-   * Undo {@link removeChangesBySequence}, under the changeset's file lock: re-stage the changes
-   * with these sequence numbers from their tombstones (the ones that unstage at `removedAt` left)
-   * and remove those tombstones. Anything staged since stays as it is; the revision is not lowered
-   * (the unstage's number stays used). Tombstones that are no longer there are skipped.
+   * Undo an unstage, under the changeset's file lock: re-stage every change it took out from the
+   * tombstones it left (at `removedAt`), the links that went with them too, and remove those tombstones.
+   * Anything staged since stays as it is; the revision is not lowered (the unstage's number stays used). Tombstones that are no longer there are skipped.
    *
    * @returns The sequence numbers put back
    */
-  async restoreUnstaged(id: string, sequences: number[], removedAt: number): Promise<number[]> {
-    const wanted = new Set(sequences);
+  async restoreUnstaged(id: string, removedAt: number): Promise<number[]> {
     return new FileLock(this.getChangesetPath(id)).withLock(async () => {
       const changeset = await this.load(id);
       if (!changeset) {
         throw new Error(`Changeset '${id}' not found`);
       }
-      const isOurs = (t: UnstagedChange) => wanted.has(t.sequence) && t.removedAt === removedAt && !t.rewritten;
+      const isOurs = (t: UnstagedChange) => t.removedAt === removedAt && !t.rewritten;
       const restored = changeset.unstaged.filter(isOurs);
       if (restored.length === 0) return [];
       const staged = withSequenceNumbers(changeset.changes, nextSequenceNumber(changeset));
@@ -1366,72 +1272,6 @@ export class StagedChangesetStorage {
       await recordChangesetWrite(this.rootPath, id);
       return kept;
     });
-  }
-
-  private async removeMatching(id: string, matches: (change: StagedChange) => boolean): Promise<number | undefined> {
-    const changesetPath = this.getChangesetPath(id);
-    const lock = new FileLock(changesetPath);
-
-    try {
-      return await lock.withLock(async () => {
-        const changeset = await this.loadStaged(id);
-
-        // Number any change that carries none by its position first, so the ones that stay keep
-        // the numbers they had. Remaining changes are not renumbered.
-        const numbered = withSequenceNumbers(changeset.changes);
-        const removed = numbered.filter((c) => matches(c));
-        changeset.changes = numbered.filter((c) => !matches(c));
-
-        let removedAt: number | undefined;
-        if (removed.length > 0) {
-          // The unstage is a revision of its own: it takes the next sequence number, and each
-          // removed change is kept as a tombstone so the plan before it can be rebuilt.
-          const revision = nextSequenceNumber({ ...changeset, changes: numbered });
-          removedAt = revision;
-          changeset.lastSequence = revision;
-          addTombstones(
-            changeset,
-            removed.map((c) => ({
-              sequence: c.sequenceNumber,
-              removedAt: revision,
-              change: compactChange(c),
-            }))
-          );
-        }
-
-        changeset.updateModified();
-
-        await this.save(changeset);
-        await recordChangesetWrite(this.rootPath, id);
-        return removedAt;
-      }, { refuseWhenHeldBy: refuseWhileLanding(id) });
-    } catch (error) {
-      if (error instanceof ChangesetClosedToWritesError) throw error;
-      const errorMessage = getErrorMessage(error);
-
-      // Detect lock-specific errors
-      if (errorMessage.includes("lock") || errorMessage.includes("timeout")) {
-        const lockFilePath = path.join(changesetPath, ".lock");
-
-        throw new Error(
-          `Failed to remove change from changeset '${id}': Lock acquisition failed.\n` +
-            `Error: ${errorMessage}\n\n` +
-            `This usually means another dr process is modifying this changeset.\n` +
-            `If no other processes are running, a stale lock file may exist.\n\n` +
-            `To resolve:\n` +
-            `  1. Wait for other operations to complete\n` +
-            `  2. Check for running dr processes: ps aux | grep dr\n` +
-            `  3. If no processes found, remove stale lock: rm "${lockFilePath}"\n` +
-            `  4. Retry the operation`
-        );
-      }
-
-      // Generic error with context
-      throw new Error(
-        `Failed to remove change from changeset '${id}': ${errorMessage}\n` +
-          `Changeset path: ${changesetPath}`
-      );
-    }
   }
 
   /**

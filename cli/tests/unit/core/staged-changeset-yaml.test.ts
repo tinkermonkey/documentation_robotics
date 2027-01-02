@@ -8,7 +8,7 @@ import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import yaml from "yaml";
-import { StagedChangesetStorage, stringifyStaged } from "../../../src/core/staged-changeset-storage.js";
+import { parseChangesetFile, StagedChangesetStorage, stringifyEntries, stringifyStaged } from "../../../src/core/staged-changeset-storage.js";
 
 const AMBIGUOUS = { mode: "off", sync: "on", answer: "Yes", short: "n", real: true, text: "offline", count: 3 };
 
@@ -62,4 +62,19 @@ describe("a staged changeset on disk", () => {
     expect(yaml.parse(text, { version: "1.1" })[0].after.attributes).toEqual(AMBIGUOUS);
     expect((await storage.load("yaml-values"))!.changes[0].after).toMatchObject({ attributes: AMBIGUOUS });
   }
+});
+
+describe("the entries of a changeset file", () => {
+  const entries = [{ type: "add", after: { ...AMBIGUOUS, note: "two\nlines # and - {a: 1}" } }, { type: "delete" }];
+
+  it("read the same as they were written and as YAML reads them", () => {
+    expect(parseChangesetFile("changes.yaml", stringifyEntries(entries))).toEqual(entries);
+    expect(yaml.parse(stringifyEntries(entries))).toEqual(entries);
+  });
+
+  it("are read as YAML where a person or an older version wrote them otherwise", () => {
+    expect(parseChangesetFile("changes.yaml", yaml.stringify(entries))).toEqual(entries);
+    expect(parseChangesetFile("changes.yaml", `${stringifyEntries(entries)}- {type: update, on: yes}\n`)).toEqual([...entries, { type: "update", on: "yes" }]);
+    expect(() => parseChangesetFile("changes.yaml", `${stringifyEntries(entries)}<<<<<<< ours\n`)).toThrow("not valid YAML");
+  });
 });

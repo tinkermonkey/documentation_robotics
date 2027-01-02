@@ -210,7 +210,7 @@ describe("landing a changeset while writes stage into it (#1437)", () => {
       await lock.acquire({ owner: landingLockOwner(plan) });
       try {
         const started = Date.now();
-        const error = await storage.addChange(plan.id!, goal("late")).catch((e) => e);
+        const error = await storage.addChanges(plan.id!, [goal("late")]).catch((e) => e);
         expect(error).toBeInstanceOf(ChangesetClosedToWritesError);
         expect(error.state).toBe("landing");
         expect(error.message).toContain("Changeset 'plan' is being landed");
@@ -236,7 +236,7 @@ describe("landing a changeset while writes stage into it (#1437)", () => {
       await new FileLock(path).acquire({ owner: landingLockOwner(plan) });
       const old = new Date(Date.now() - 60_000);
       await utimes(`${path}.lock`, old, old);
-      await storage.addChange(plan.id!, goal("after-crash"));
+      await storage.addChanges(plan.id!, [goal("after-crash")]);
       expect((await new StagingAreaManager(rootPath).load("plan"))!.changes.map((c) => c.elementId)).toEqual([
         "motivation.goal.after-crash",
       ]);
@@ -254,9 +254,8 @@ describe("landing a changeset while writes stage into it (#1437)", () => {
       plan.status = "committed";
       await storage.save(plan);
       for (const write of [
-        () => storage.addChange(plan.id!, goal("late")),
         () => storage.addChanges(plan.id!, [goal("late")]),
-        () => storage.removeChanges(plan.id!, ["motivation.goal.late"]),
+        () => storage.addChanges(plan.id!, [], [], ["motivation.goal.late"]),
       ]) {
         const error = await write().catch((e) => e);
         expect(error).toBeInstanceOf(ChangesetClosedToWritesError);

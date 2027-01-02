@@ -8,8 +8,7 @@
  * decides how anything is modelled.
  */
 
-import type { Changeset, StagedChange } from "./changeset.js";
-import { sequenceOf } from "./changeset.js";
+import type { Changeset } from "./changeset.js";
 import { StagedChangesetStorage } from "./staged-changeset-storage.js";
 
 /** A dependency the changeset names that cannot be read as a staged changeset. */
@@ -68,16 +67,6 @@ export async function loadDependencyChain(storage: StagedChangesetStorage, chang
   };
   await visit(changeset);
   return result;
-}
-
-/** The staged changes to apply for `changeset`: its dependencies' in order, then its own. */
-export function changesWithDependencies(chain: Changeset[], changeset: Changeset): StagedChange[] {
-  return [...chain, changeset].flatMap((cs) =>
-    (cs.changes as StagedChange[])
-      .map((change, index) => ({ change, sequence: sequenceOf(change, index) }))
-      .sort((a, b) => a.sequence - b.sequence)
-      .map(({ change }) => change)
-  );
 }
 
 /** The staged changesets that depend on `id`, from metadata alone. */

@@ -41,8 +41,8 @@ const staged = { ...edit, madeOn: other };
 describe("madeOn on a staged change", () => {
   it("is kept through a save, a load and a fold", async () => {
     await withStorage(async (storage, id) => {
-      await storage.addChange(id, staged);
-      await storage.addChange(id, { ...edit, before: staged.after, after: element({ name: "Again" }) });
+      await storage.addChanges(id, [staged]);
+      await storage.addChanges(id, [{ ...edit, before: staged.after, after: element({ name: "Again" }) }]);
       const { changes } = (await storage.load(id))!;
       expect(changes).toHaveLength(1);
       expect(changes[0]).toMatchObject({ madeOn: other, before: { name: "Thing" }, after: { name: "Again" } });
@@ -67,6 +67,9 @@ describe("madeOn on a staged change", () => {
     const standIn = update({ madeOn: element({ id: standInId("uuid-thing", ID) }) });
     for (const change of [own, standIn, update({ type: "delete", after: undefined, madeOn: element() }), update()]) expect(takerOf(change)).toBeUndefined();
     expect(takerOf(update({ madeOn: other }))).toBe(other);
+    // A swap an older version landed leaves one element with an id that stands in for the other's. Their names differ.
+    const swapped = { ...other, id: standInId("uuid-thing", String(other.path)) };
+    expect(takerOf(update({ madeOn: swapped }))).toBe(swapped);
     expect(plannedMoves([own])).toEqual([]);
 
     const base = element({ attributes: { status: "live" } });
@@ -80,10 +83,10 @@ describe("madeOn on a staged change", () => {
     await withStorage(async (storage, id) => {
       const ends = { source: element(), target: other };
       const link = { type: "relationship-add" as const, elementId: `${ID}::serves::${other.path}`, layerName: "product", after: { source: ID, predicate: "serves", target: other.path }, timestamp: edit.timestamp, madeOn: ends };
-      await storage.addChange(id, { ...edit, madeOn: element() });
-      await storage.addChange(id, { ...edit, before: edit.after, after: element({ name: "Again" }) });
-      await storage.addChange(id, { ...edit, type: "delete", elementId: other.path, before: other, after: undefined, madeOn: other });
-      await storage.addChange(id, link);
+      await storage.addChanges(id, [{ ...edit, madeOn: element() }]);
+      await storage.addChanges(id, [{ ...edit, before: edit.after, after: element({ name: "Again" }) }]);
+      await storage.addChanges(id, [{ ...edit, type: "delete", elementId: other.path, before: other, after: undefined, madeOn: other }]);
+      await storage.addChanges(id, [link]);
       const { changes } = (await storage.load(id))!;
       expect(changes.map((c) => c.madeOn)).toEqual([element(), other, ends]);
     });

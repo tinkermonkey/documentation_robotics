@@ -9,12 +9,13 @@
  */
 
 import { applyLinkChanges, endReader, type LinkedModel } from "./link-ends.js";
+import { planLinks } from "./link-plan.js";
 import type { Model } from "./model.js";
 import type { Layer } from "./layer.js";
 import type { Element } from "./element.js";
 import type { ElementMetadata } from "../types/index.js";
 import { stagedSourceReference } from "./staged-source-reference.js";
-import { landedId, mergeStagedChange } from "./landing-merge.js";
+import { landedId, mergeStagedChange, movedFrom, stagedPlan } from "./landing-merge.js";
 import { foldStackedUpdates } from "./staged-snapshot-fold.js";
 import type { AcceptedGap } from "./accepted-gaps.js";
 import type { Manifest } from "./manifest.js";
@@ -245,10 +246,18 @@ export class VirtualProjectionEngine {
     return layer;
   }
 
+  /** What a changeset comes to over the base its landing will meet, links included (link-plan.ts). */
+  async effectiveChanges(baseModel: Model, changeset: Changeset): Promise<StagedChange[]> {
+    const changes = withSequenceNumbers(changeset.changes).sort((a: StagedChange, b: StagedChange) => a.sequenceNumber - b.sequenceNumber);
+    if (changeset.status !== "staged" || typeof baseModel.getBaseRelationships !== "function") return changes;
+    return (await planLinks(await this.landingBase(baseModel, changeset), stagedPlan(baseModel.rootPath, { ...changeset, changes }))).effective as StagedChange[];
+  }
+
   /** The base `changeset`'s landing will meet, links included: the model with the changesets it depends on landed. */
   async landingBase(baseModel: Model, changeset: Changeset): Promise<Omit<LinkedModel, "getBaseLayer"> & { plannedBefore: Changeset["changes"][]; getBaseLayer(name: string): Promise<Layer | undefined> }> {
     const { chain } = await loadDependencyChain(this.stagingAreaManager, changeset);
-    const inOrder = chain.flatMap((c) => withSequenceNumbers(c.changes).sort((a: StagedChange, b: StagedChange) => a.sequenceNumber - b.sequenceNumber));
+    const inOrder: Change[] = [];
+    for (const c of chain) inOrder.push(...(await this.effectiveChanges(baseModel, c)));
     const base = typeof baseModel.getBaseRelationships === "function" ? baseModel.getBaseRelationships() : baseModel.relationships.getAll();
     const links = inOrder.length > 0 ? applyLinkChanges(base, inOrder, await endReader(baseModel, base)) : base;
     return {
@@ -298,7 +307,7 @@ export class VirtualProjectionEngine {
               layer: projectedLayer.name,
             });
             projectedLayer.addElement(newElement);
-            if (change.madeOn?.id) taken.set(newElement.path, [landedId(change.madeOn, newElement.path), newElement.id]);
+            if (movedFrom(change)?.id) taken.set(newElement.path, [landedId(movedFrom(change)!, newElement.path), newElement.id]);
           }
           break;
 

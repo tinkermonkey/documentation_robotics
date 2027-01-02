@@ -261,6 +261,7 @@ export async function addRelationship(
 
   // Check for active changeset — stage relationship instead of writing directly
   const stagingManager = new StagingAreaManager(model.rootPath, model);
+  let restored = false;
   // Refuses when the active changeset was landed (#1437).
   const activeChangeset = await stagingManager.getWriteTarget();
   const activeChangesetId = activeChangeset?.id ?? null;
@@ -274,17 +275,14 @@ export async function addRelationship(
     // leave the changeset naming the element two ways (#2045).
     source = pathIdOf(graph, source, resolvedSourceElement);
     target = pathIdOf(graph, target, resolvedTargetElement);
-    const plan = planRelationshipAdd(graph, activeChangeset, { source, predicate, target }, properties);
+    const plan = planRelationshipAdd(graph, { source, predicate, target }, properties);
     if (plan.action === "duplicate") {
       return "duplicate";
     }
     if (plan.action === "restore") {
-      for (const key of plan.keys) {
-        await stagingManager.unstage(activeChangeset.id!, key);
-      }
-      return "restored";
+      properties = plan.properties;
+      restored = true;
     }
-    for (const change of plan.done ?? []) await stagingManager.unstage(activeChangeset.id!, change);
   } else if (model.relationships.find(source, target, predicate).length > 0) {
     return "duplicate";
   }
@@ -317,7 +315,7 @@ export async function addRelationship(
     await model.saveManifest();
   }
 
-  return activeChangesetId ? "staged" : "added";
+  return restored ? "restored" : activeChangesetId ? "staged" : "added";
 }
 
 /**
@@ -402,7 +400,7 @@ export async function deleteRelationshipHandler(
         noMatchingRelationshipHints(surface, source, true)
       );
     }
-    const staged = await stageRelationshipDeletes(changesetManager, graph, changeset, matches);
+    const staged = await stageRelationshipDeletes(changesetManager, changeset, matches);
     return { deletedCount: staged.length, staged };
   }
 

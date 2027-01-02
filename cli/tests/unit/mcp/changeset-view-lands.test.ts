@@ -668,16 +668,16 @@ describe("an element that takes a deleted element's id (#2771)", () => {
     expect((await refusedUntilStagedAgain("the base's", takeId)).description).toBe("shared");
   });
 
-  it("says which values are the base's when an older version staged the element and nothing tells the two apart", async () => {
+  it("is refused, naming both, when an older version staged the rename: what it left of the other element tells the two apart", async () => {
     await deleteThing(true);
     await baseEdits({ description: "the base's" });
     await ok("model_update", { id: OTHER, newId: "product.feature.third" });
     await rewritePlan((changes) => changes.forEach((change) => delete change.madeOn));
     await ok("model_update", { id: "product.feature.third", attributePatch: { status: "developing" } });
-    const taken = await ok("model_update", { id: "product.feature.third", newId: THING });
-    expect(taken.warnings.join("\n")).toMatch(/takes the base's value of .*description/);
-    await ok("model_update", { id: THING, description: "shared" });
-    expect((await landsAsShown()).description).toBe("shared");
+    await ok("model_update", { id: "product.feature.third", newId: THING });
+    expect((await view()).description).toBe("shared");
+    const refused = await call("changeset_commit", { changeset: "plan" });
+    expect(refused.content[0].text).toContain('the plan gives the id of \\"thing\\" (product.feature.thing) to \\"other\\" (product.feature.other)');
   });
 
   it("a rename undone keeps the base's edit and names it", async () => {
@@ -990,7 +990,7 @@ describe("a base edit made after another element took a deleted element's id (#2
     expect((await landsAsShown()).description).toBe("the base's");
   });
 
-  it("refuses to leave a link the base gave the replaced element on the one that took its id", async () => {
+  it("a link the base gave the replaced element goes with it, named, and never to the one that took its id", async () => {
     await twins();
     await takeId();
     await ok("changeset_deactivate");
@@ -1001,10 +1001,10 @@ describe("a base edit made after another element took a deleted element's id (#2
     await ok("changeset_activate", { changeset: "plan" });
     const { drift } = await ok("changeset_brief", { changeset: "plan", sections: ["drift"] });
     expect(drift.overlapping.elements).toMatchObject([{ id: THING }]);
-    expect(JSON.stringify(drift.overlapping)).toContain("so it is refused");
-    const refused = await call("changeset_commit", { changeset: "plan", onConflict: "keep-base" });
-    expect(refused.isError).toBe(true);
-    expect(refused.content[0].text).toContain('would be that of another element: \\"other\\" is at product.feature.thing then');
+    expect(JSON.stringify(drift.overlapping)).toContain("The relationship stays with the element it was made on");
+    const result = await ok("changeset_commit", { changeset: "plan" });
+    expect(result.drift.kinds).toMatchObject([{ reason: "linked-in-base", consequence: expect.stringContaining("deletes it where the plan deletes that element"), items: [THING] }]);
+    expect((await Model.load(rootPath)).relationships.getAll()).toEqual([]);
   });
 
   it("names a link the base gave the replaced element beside its edit to it", async () => {
@@ -1049,7 +1049,7 @@ describe("a base edit made after another element took a deleted element's id (#2
       const refused = await call("changeset_commit", { changeset: "plan", onConflict });
       expect(refused.isError).toBe(true);
       expect(refused.content[0].text).toContain('the plan replaces \\"thing\\" (product.feature.thing) with \\"other\\" (product.feature.other)');
-      expect(refused.content[0].text).toContain("each relationship change on either id");
+      expect(refused.content[0].text).toContain("changeset_unstage the plan's changes to those ids");
       expect(refused.content[0].text).not.toContain("To keep the base's value");
     }
     const { drift } = await ok("changeset_brief", { changeset: "plan", sections: ["drift"] });
@@ -1393,7 +1393,7 @@ describe("a base edit made after another element took a deleted element's id (#2
     // The edit and the plan can't both land as they are: the second of the two is refused.
     expect(result.overlaps.filter((o: any) => o.severity === "conflict").map((o: any) => o.of).sort()).toEqual(["element", "relationship"]);
     expect(JSON.stringify(result)).toContain("'plan' is refused, naming it");
-    expect(JSON.stringify(result)).toContain("once one of the two has landed, the other is refused, naming it");
+    expect(JSON.stringify(result)).toContain("The link stays with the element it was made on");
     expect(JSON.stringify(result)).toContain("gives this element's id to another element");
     expect(JSON.stringify(result)).not.toContain("adds it again");
   });
@@ -1466,12 +1466,15 @@ describe("a base edit made after another element took a deleted element's id (#2
     expect(JSON.stringify(await ok("changeset_show", { changeset: "plan" }))).toContain("(another element takes this id)");
   });
 
-  it("is read as before in a changeset staged before the rename recorded it", async () => {
+  it("is refused in a changeset staged before the rename recorded it, where nothing else tells the two apart", async () => {
     await twins();
     await takeId();
     await rewritePlan((changes) => changes.forEach((change) => delete change.madeOn));
     await baseEdits({ description: "the base's" });
-    expect((await landsAsShown()).description).toBe("the base's");
+    const refused = await call("changeset_commit", { changeset: "plan" });
+    expect(refused.isError).toBe(true);
+    for (const id of [THING, OTHER]) expect(refused.content[0].text).toContain(id);
+    expect(refused.content[0].text).toContain("nothing else tells them apart");
   });
 
   it("lands on its own element when the swap is undone", async () => {

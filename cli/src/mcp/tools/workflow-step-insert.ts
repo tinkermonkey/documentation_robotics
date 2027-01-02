@@ -24,7 +24,7 @@ import { findAcceptedGap, isFlaggedGap, type GapDirection } from "../../core/acc
 import type { StagedChange } from "../../core/changeset.js";
 import type { ChangesetGraph, GraphRelationship } from "../../core/changeset-graph.js";
 import { ChangesetGraph as Graph } from "../../core/changeset-graph.js";
-import { planRelationshipBatch, relationshipDeleteChange, stagedRelationshipKeys } from "../../core/relationship-staging.js";
+import { planRelationshipBatch, relationshipDeleteChange } from "../../core/relationship-staging.js";
 import { StagingAreaManager } from "../../core/staging-area.js";
 import type { ElementRebase } from "../../core/staged-changeset-storage.js";
 import { deleteRelationshipHandler } from "../../commands/relationship.js";
@@ -268,7 +268,7 @@ export async function insertWorkflowStep(
     ...added.map((rel) => ({ ...rel, predicate: "flows-to" })),
     ...(workflow ? [{ source: workflow, predicate: "composes", target: newId }] : []),
   ];
-  const plan = await planRelationshipBatch(graph, active ?? previewChangeset(), links, {
+  const plan = await planRelationshipBatch(graph, links, {
     pending: new Map([[newId, { id: newId, layer: "product", type: STEP, name: spec.name }]]),
     addStatus: active ? "staged" : "added",
     specVersion: model.manifest,
@@ -308,13 +308,8 @@ export async function insertWorkflowStep(
       const attributes = { ...((before.attributes as Record<string, unknown>) ?? {}), sequence: move.to };
       changes.push({ type: "update", elementId: move.id, layerName: "product", before, after: { ...before, attributes } });
     }
-    const removals: StagedChange[] = [...plan.unstageKeys];
-    for (const rel of replaced) {
-      if (rel.status === "added") removals.push(...stagedRelationshipKeys(graph, active, "relationship-add", rel));
-      else changes.push(relationshipDeleteChange(rel));
-    }
-    changes.push(...plan.changes);
-    resolved = await manager.stageMany(active.id!, changes, rewrites, [...new Set(removals)]);
+    changes.push(...replaced.map(relationshipDeleteChange), ...plan.changes);
+    resolved = await manager.stageMany(active.id!, changes, rewrites);
     await reloadModel(rootPath);
     outcome = { status: "staged", changeset: active.name, id: newId, layer: "product", type: STEP, name: spec.name };
   } else {

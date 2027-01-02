@@ -19,6 +19,7 @@ import { changesetCommitHandler, changesetCommitPreviewHandler } from "../../../
 import { modelAddHandler } from "../../../src/mcp/tools/model-add.js";
 import { modelUpdateHandler } from "../../../src/mcp/tools/model-update.js";
 import { modelDeleteHandler } from "../../../src/mcp/tools/model-delete.js";
+import { changesetUnstageHandler } from "../../../src/mcp/tools/changeset-editing.js";
 import { projectStatus } from "../../../src/mcp/tools/project-status.js";
 
 const parse = (result: { content: Array<{ text?: string }> }) => JSON.parse(result.content[0].text!);
@@ -381,8 +382,16 @@ describe("a merge that brings model changes in after a plan landed (#2634)", () 
     // The delete is lost, and the plan lands again
     await add(root, "Plain Port 6000");
     commit(root, "delete lost");
+    // It is a new element of that name, so its delete is asked for again
+    const refused = parse(await changesetCommitHandler({ changeset: "retire-port", reland: true, rootPath: root }));
+    expect(refused.error).toContain("the base now has another element of that name there");
+    clearModelCache();
+    await changesetUnstageHandler({ changeset: "retire-port", elementId: "motivation.goal.plain-port-6000", rootPath: root } as never);
+    await changesetActivateHandler({ changeset: "retire-port", rootPath: root } as never);
+    await modelDeleteHandler({ id: "motivation.goal.plain-port-6000", rootPath: root } as never);
     const landed = parse(await changesetCommitHandler({ changeset: "retire-port", reland: true, rootPath: root }));
     clearModelCache();
+    await changesetDeactivateHandler({ rootPath: root });
     expect(landed.error).toBeUndefined();
     for (const step of ["uncommitted", "committed"]) {
       if (step === "committed") commit(root, "reland");
@@ -391,6 +400,28 @@ describe("a merge that brings model changes in after a plan landed (#2634)", () 
       expect(found.lastChange).toBe(false);
       expect(found.note).not.toContain("last model change");
     }
+  });
+
+  it("lands a plan again after a merge brought the deleted element back", async () => {
+    const root = await landedDelete();
+    const idOf = async () => (await Model.load(root)).getElementById("motivation.goal.plain-port-6000")?.id;
+    git(root, "checkout", "-q", "main");
+    clearModelCache();
+    const id = await idOf();
+    await modelUpdateHandler({ id: "motivation.goal.plain-port-6000", description: "Edited on main", rootPath: root });
+    commit(root, "main edits it");
+    git(root, "checkout", "-q", "feature");
+    // Main edited what the plan deleted, and the merge keeps main's side
+    spawnSync("git", ["merge", "-q", "--no-edit", "-X", "theirs", "main"], { cwd: root });
+    git(root, "checkout", "-q", "main", "--", "documentation-robotics/model");
+    commit(root, "delete lost in the merge");
+    clearModelCache();
+    expect(id).toBeTruthy();
+    expect(await idOf()).toBe(id);
+    const landed = parse(await changesetCommitHandler({ changeset: "retire-port", reland: true, rootPath: root }));
+    expect(landed.error).toBeUndefined();
+    clearModelCache();
+    expect(await idOf()).toBeUndefined();
   });
 
   it("does not list mentions of an element the model holds again", async () => {

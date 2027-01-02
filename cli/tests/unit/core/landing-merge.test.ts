@@ -181,10 +181,10 @@ describe("landingMerges", () => {
     sequenceNumber,
   });
 
-  it("reports only the updates that met an edited element, and nothing for an element it has no record of", () => {
+  it("reports only the updates that met an edited element, or one the base no longer has", () => {
     const changes = [update(element(), element({ description: "plan" }), 0)];
     expect(landingMerges(changes, () => element())).toEqual([]);
-    expect(landingMerges(changes, () => undefined)).toEqual([]);
+    expect(landingMerges(changes, () => undefined)).toMatchObject([{ elementId: ID, unclear: expect.stringContaining("the base no longer has it") }]);
     const merges = landingMerges(changes, () => element({ name: "base" }));
     expect(merges).toMatchObject([{ elementId: ID, plan: ["description"], base: ["name"], conflicts: [] }]);
     expect(landingConflicts(merges)).toEqual([]);

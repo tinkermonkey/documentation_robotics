@@ -197,7 +197,7 @@ describe("VirtualProjectionEngine Integration Tests", () => {
       ];
 
       for (const change of changes) {
-        await storage.addChange(changesetId, change);
+        await storage.addChanges(changesetId, [change]);
       }
 
       // Verify all changes were stored
@@ -250,7 +250,7 @@ describe("VirtualProjectionEngine Integration Tests", () => {
       const elementId = "application-service-order-processing";
 
       // Sequence: add -> update -> delete
-      await storage.addChange(changesetId, {
+      await storage.addChanges(changesetId, [{
         type: "add",
         elementId,
         layerName: "application",
@@ -260,9 +260,9 @@ describe("VirtualProjectionEngine Integration Tests", () => {
           attributes: { version: "1.0.0" },
         },
         sequenceNumber: 0,
-      });
+      }]);
 
-      await storage.addChange(changesetId, {
+      await storage.addChanges(changesetId, [{
         type: "update",
         elementId,
         layerName: "application",
@@ -272,15 +272,15 @@ describe("VirtualProjectionEngine Integration Tests", () => {
           attributes: { version: "2.0.0" },
         },
         sequenceNumber: 1,
-      });
+      }]);
 
-      await storage.addChange(changesetId, {
+      await storage.addChanges(changesetId, [{
         type: "delete",
         elementId,
         layerName: "application",
         before: { name: "Order Processing Service v2" },
         sequenceNumber: 2,
-      });
+      }]);
 
       // Project layer and verify final state
       const projected = await engine.projectLayer(baseModel, changesetId, "application");
@@ -300,22 +300,22 @@ describe("VirtualProjectionEngine Integration Tests", () => {
       await storage.create(changesetId, "Layer Independence", undefined, "base-snapshot");
 
       // Add to motivation layer
-      await storage.addChange(changesetId, {
+      await storage.addChanges(changesetId, [{
         type: "add",
         elementId: "motivation-goal-test",
         layerName: "motivation",
         after: { name: "Test Goal" },
         sequenceNumber: 0,
-      });
+      }]);
 
       // Add to application layer
-      await storage.addChange(changesetId, {
+      await storage.addChanges(changesetId, [{
         type: "add",
         elementId: "application-service-test",
         layerName: "application",
         after: { name: "Test Service" },
         sequenceNumber: 1,
-      });
+      }]);
 
       // Project individual layers
       const motivationProj = await engine.projectLayer(baseModel, changesetId, "motivation");
@@ -351,7 +351,7 @@ describe("VirtualProjectionEngine Integration Tests", () => {
 
       // Add 100 changes to the large layer
       for (let i = 0; i < 100; i++) {
-        await storage.addChange(changesetId, {
+        await storage.addChanges(changesetId, [{
           type: "add",
           elementId: `large-layer-new-element-${i}`,
           layerName: "large-layer",
@@ -360,7 +360,7 @@ describe("VirtualProjectionEngine Integration Tests", () => {
             type: "component",
           },
           sequenceNumber: i,
-        });
+        }]);
       }
 
       // Measure projection time

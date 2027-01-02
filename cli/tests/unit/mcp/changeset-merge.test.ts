@@ -11,6 +11,9 @@ import { Model } from "../../../src/core/model.js";
 import { clearModelCache } from "../../../src/mcp/tools/shared.js";
 import { modelAddHandler } from "../../../src/mcp/tools/model-add.js";
 import { modelUpdateHandler } from "../../../src/mcp/tools/model-update.js";
+import { modelDeleteHandler } from "../../../src/mcp/tools/model-delete.js";
+import { changesetUnstageHandler } from "../../../src/mcp/tools/changeset-editing.js";
+import { relationshipAddHandler } from "../../../src/mcp/tools/relationship-tools.js";
 import { changesetMergeHandler } from "../../../src/mcp/tools/changeset-merge.js";
 import { StagedChangesetStorage } from "../../../src/core/staged-changeset-storage.js";
 
@@ -86,5 +89,35 @@ describe("changeset_merge", () => {
     clearModelCache();
     const again = await changesetMergeHandler({ rootPath: root, from: "other", stage: true, changeset: "carry-other" });
     expect((again as { isError?: boolean }).isError).toBe(true);
+  });
+
+  it("reads the links of an element the other branch deleted as the delete's: unstaging it brings them back", async () => {
+    clearModelCache();
+    const dir = join(tmpdir(), `dr-merge-${Date.now()}-${Math.random().toString(36).slice(2)}`);
+    await mkdir(dir, { recursive: true });
+    made.push(dir);
+    const root = await realpath(dir);
+    const id = (name: string) => `application.applicationfunction.${name}`;
+    git(root, "init", "-q", "-b", "main");
+    await Model.init(root, { name: "Merge", version: "0.1.0" });
+    for (const name of ["one", "two", "three"]) await fn(root, name);
+    clearModelCache();
+    for (const target of ["two", "three"]) await relationshipAddHandler({ rootPath: root, source: id("one"), predicate: "depends-on", target: id(target) } as never);
+    git(root, "add", "-A");
+    git(root, "commit", "-q", "-m", "base");
+    git(root, "checkout", "-q", "-b", "other");
+    clearModelCache();
+    await modelDeleteHandler({ rootPath: root, id: id("two"), force: true } as never);
+    git(root, "add", "-A");
+    git(root, "commit", "-q", "-m", "other");
+    git(root, "checkout", "-q", "main");
+    clearModelCache();
+    const { staged } = payload(await changesetMergeHandler({ rootPath: root, from: "other", stage: true }));
+    const types = async () => (await new StagedChangesetStorage(root).load(staged.id))!.changes.map((change) => change.type);
+    expect(await types()).toEqual(["delete", "relationship-delete"]);
+    clearModelCache();
+    const result = await changesetUnstageHandler({ rootPath: root, changeset: staged.id, elementId: id("two") } as never);
+    expect(payload(result).notes.join()).toContain("The other branch may have removed them on purpose");
+    expect(await types()).toEqual([]);
   });
 });

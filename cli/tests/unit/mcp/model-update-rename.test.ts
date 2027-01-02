@@ -165,8 +165,8 @@ describe("model_update newId (#1594)", () => {
 
     expect(await activeChanges()).toEqual([
       `delete ${OLD}`,
-      `relationship-delete ${OLD}::realizes::${GOAL}`,
       `add ${NEW}`,
+      `relationship-delete ${OLD}::realizes::${GOAL}`,
       `relationship-add ${NEW}::realizes::${GOAL}`,
     ]);
     const shown = parse(await modelShowHandler({ id: NEW, rootPath } as any));

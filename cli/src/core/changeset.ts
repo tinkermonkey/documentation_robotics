@@ -129,18 +129,23 @@ export interface Change {
    */
   origin?: ChangeOrigin;
   /**
-   * The element the change was made on, as the plan found it, with its stored `id` and `path` (#2775).
-   * Written where `before` doesn't say it: on the add or update a rename stages, whose content is that of an
-   * element at another id. Where it is another element than `before`'s, the update gives the id to it and
-   * replaces the one there (`takerOf`); once the base has the one that took the id, this is the `before` to
-   * merge against. Any change may carry it: an edit or a delete whose `madeOn` is `before`'s element is an
-   * ordinary one. On a link it is `LinkEnds` (#2866): `{ source, target }`, each the stored `id` and `name` of the
+   * The element the change was made on (#2775, #2866). Every change of an element says it (`withRecord`): an add, an edit or
+   * a delete by its stored `id` alone, and the add or update a rename stages by all of it as the plan found it, with the
+   * `path` it had (`movedFrom`). Such an update gives the id to that element and replaces the one in `before`
+   * (`takerOf`); once the base has the one that took the id, this is the `before` to merge against. On a link it is `LinkEnds` (#2866): `{ source, target }`, each the stored `id` and `name` of the
    * element at that end, with the `path` it had where the plan moves it. An added link has the elements of the
-   * plan's view after the call, a removed one those before it; `misplacedLinks` lands by them. Absent in
-   * changesets staged before it; an older version that writes to the changeset drops it, and then merges the
+   * plan's view after the call, a removed one those before it; `planLinks` reads it by them. Absent on
+   * what an older version staged, or this one rewrote without knowing which element it is: only there is it worked out from
+   * names, times and content. An older version that writes to the changeset drops it, and then merges the
    * update as an edit and lands the link by its dotted ids.
    */
   madeOn?: Record<string, unknown>;
+  /**
+   * On a link: the row only follows from a delete or a rename (#2866). It is written for an older version, which lands a
+   * plan row by row, and is never read as someone's change (link-plan.ts). An older version that writes to the changeset
+   * drops it.
+   */
+  implied?: true;
 }
 
 /**
@@ -183,7 +188,7 @@ export interface UnstagedChange {
  * and unstaged. Its `origin` stays, so an unstaged change still says who decided it.
  */
 export function compactChange(change: Change): Change {
-  const { type, elementId, layerName, before, after, timestamp, origin, madeOn } = change;
+  const { type, elementId, layerName, before, after, timestamp, origin, madeOn, implied } = change;
   const keepBefore = before !== undefined && before !== null && type !== "add" && type !== "relationship-add";
   return {
     type,
@@ -194,7 +199,29 @@ export function compactChange(change: Change): Change {
     ...(timestamp !== undefined ? { timestamp } : {}),
     ...(origin ? { origin } : {}),
     ...(madeOn ? { madeOn } : {}),
+    ...(implied ? { implied } : {}),
   };
+}
+
+/**
+ * A change with the fields that are kept, in the order they are written in. It is the same each time, so that a change's
+ * line in `changes.yaml` stays as it was first written: a line written anew is a change for git to merge.
+ */
+export function asStored<T extends Change>(change: T): T {
+  const { type, elementId, layerName, before, after, timestamp, sequenceNumber, origin, madeOn, implied } = change as T & Partial<StagedChange>;
+  return {
+    type,
+    elementId,
+    layerName,
+    before,
+    after,
+    timestamp,
+    ...(typeof sequenceNumber === "number" ? { sequenceNumber } : {}),
+    // Who decided it (codebase_extract's changes), kept through every load and save.
+    ...(origin && typeof origin === "object" ? { origin } : {}),
+    ...(madeOn && typeof madeOn === "object" ? { madeOn } : {}),
+    ...(implied === true ? { implied } : {}),
+  } as T;
 }
 
 /** A change's sequence number, or its position when it carries none (older in-memory changes). */
@@ -244,21 +271,31 @@ export function withSequenceNumbers(changes: Change[], floor = 0): StagedChange[
 }
 
 /**
- * Takes out of `changes` the ones a tombstone says were unstaged: the same sequence number, element
- * and type (#1929). Git's union merge of `changes.yaml` cannot honour a removal beside another
+ * Takes out of `changes` the ones a tombstone says were unstaged (#1929): the same sequence number, element and type,
+ * as it was then or is since. Git's union merge of `changes.yaml` cannot honour a removal beside another
  * branch's edit of a neighbouring line: it keeps both sides' lines, so an entry one branch unstaged
  * comes back, while the tombstone that branch appended to `unstaged.yaml` is kept too. The
  * tombstone wins: the unstage was decided, and restoring a change removes its tombstone. A
- * tombstone of a rewritten change (an update folded into its add) does not unstage anything.
+ * tombstone of a rewritten change (an update folded into its add) does not unstage anything, but says which times
+ * the change has had. One of another time is another branch's own change, which counts from the same number (#2866).
  */
 export function dropUnstagedChanges<T extends Change>(changes: T[], unstaged: UnstagedChange[]): T[] {
-  const gone = new Set(
-    unstaged.filter((t) => !t.rewritten).map((t) => `${t.sequence}\u0000${t.change.type}\u0000${t.change.elementId}`)
-  );
+  const keyOf = (sequence: number, { type, elementId }: Change) => JSON.stringify([sequence, type, elementId]);
+  const [gone, earlier] = [true, false].map((isGone) => {
+    const byKey = new Map<string, Change[]>();
+    for (const { sequence, change } of unstaged.filter((t) => !t.rewritten === isGone)) byKey.set(keyOf(sequence, change), [...(byKey.get(keyOf(sequence, change)) ?? []), change]);
+    return byKey;
+  });
   if (gone.size === 0) return changes;
   const kept = changes.filter((change) => {
     const sequence = (change as Partial<StagedChange>).sequenceNumber;
-    return typeof sequence !== "number" || !gone.has(`${sequence}\u0000${change.type}\u0000${change.elementId}`);
+    if (typeof sequence !== "number") return true;
+    const key = keyOf(sequence, change);
+    const had = new Set(earlier.get(key)?.map(({ timestamp }) => timestamp));
+    // A link's row staged anew with its mark is not the one without it that was taken out for it. And one that has lost
+    // its mark stays beside another of its kind: taken out for that, not taken back, it shows two branches differ.
+    const isOne = (was: Change) => !!change.implied === !!was.implied || (!change.implied && !changes.some((other) => other.type === change.type && other.elementId === change.elementId && other.timestamp !== change.timestamp));
+    return !gone.get(key)?.some((was) => isOne(was) && (was.timestamp === change.timestamp || had.has(was.timestamp) || had.has(change.timestamp)));
   });
   return kept.length === changes.length ? changes : kept;
 }
@@ -270,7 +307,7 @@ export function dropUnstagedChanges<T extends Change>(changes: T[], unstaged: Un
 export function dedupeTombstones(unstaged: UnstagedChange[]): UnstagedChange[] {
   const seen = new Set<string>();
   return unstaged.filter((t) => {
-    const key = `${t.sequence}\u0000${t.removedAt}\u0000${t.rewritten ? 1 : 0}\u0000${t.change.type}\u0000${t.change.elementId}`;
+    const key = `${t.sequence}\u0000${t.removedAt}\u0000${t.rewritten ? 1 : 0}\u0000${t.change.timestamp}\u0000${t.change.type}\u0000${t.change.elementId}`;
     if (seen.has(key)) return false;
     seen.add(key);
     return true;
@@ -280,29 +317,17 @@ export function dedupeTombstones(unstaged: UnstagedChange[]): UnstagedChange[] {
 export const isLinkChange = (change: Pick<Change, "type">): boolean => change.type === "relationship-add" || change.type === "relationship-delete";
 
 /**
- * The changes without the copy of a staged link that lacks the elements it was made on (`madeOn`), where the copy that
- * has them is there too: an older version saved the plan on one branch, and a git merge kept both lines (#2866).
- */
-function withoutUnstampedCopies<T extends Change>(changes: T[]): T[] {
-  const same = ({ type, elementId, before, after, timestamp, ...rest }: T) =>
-    JSON.stringify([(rest as Partial<StagedChange>).sequenceNumber, type, elementId, timestamp, before ?? null, after ?? null]);
-  const stamped = new Set(changes.filter((change) => isLinkChange(change) && change.madeOn).map(same));
-  return stamped.size === 0 ? changes : changes.filter((change) => !isLinkChange(change) || change.madeOn || !stamped.has(same(change)));
-}
-
-/**
  * Gives a later change that repeats an earlier change's sequence number a new one, so every number
  * names one change (#1705). Two branches that each stage into one changeset number their changes
  * from the same point, and git's union merge of `changes.yaml` keeps both sides' entries: the
  * duplicates are the second side's, which sit after the first side's in the file. Walking the file
  * in order, the first change with a number keeps it and a later one takes the next number not used
  * by any change (never below `floor`: pass `nextSequenceNumber(changeset)` so a number an unstaged
- * change used is not reused). The result depends only on the file's order, so both checkouts of a
- * merged changeset renumber it the same way. Changes with no number are left alone. Of a link both sides
- * hold, one with the elements it was made on and one without, the first stays ({@link withoutUnstampedCopies}).
+ * change used is not reused). So does every change that followed one of those, repeated or not: the
+ * second side staged it after, and a link removed and made again must stay in that order (#2866). The result depends only on the file's order, so both checkouts of a
+ * merged changeset renumber it the same way. Changes with no number are left alone.
  */
-export function renumberDuplicateSequences<T extends Change>(all: T[], floor = 0): T[] {
-  const changes = withoutUnstampedCopies(all);
+export function renumberDuplicateSequences<T extends Change>(changes: T[], floor = 0): T[] {
   const seen = new Set<number>();
   let duplicates = false;
   let max = floor - 1;
@@ -316,13 +341,16 @@ export function renumberDuplicateSequences<T extends Change>(all: T[], floor = 0
   if (!duplicates) return changes;
   const taken = new Set<number>();
   let next = max + 1;
+  /** The lowest number that was repeated so far. */
+  let moved = Infinity;
   return changes.map((change) => {
     const sequence = (change as Partial<StagedChange>).sequenceNumber;
     if (typeof sequence !== "number") return change;
-    if (!taken.has(sequence)) {
+    if (!taken.has(sequence) && sequence < moved) {
       taken.add(sequence);
       return change;
     }
+    moved = Math.min(moved, sequence);
     const assigned = next++;
     taken.add(assigned);
     return { ...change, sequenceNumber: assigned } as T;
@@ -490,18 +518,7 @@ export class Changeset {
     this.created = data.created;
     this.modified = data.modified;
     // Store changes; preserve sequenceNumber if present from storage
-    this.changes = (data.changes || []).map((change) => {
-      const { type, elementId, layerName, before, after, timestamp, sequenceNumber, origin, madeOn } = change as any;
-      const result: any = { type, elementId, layerName, before, after, timestamp };
-      // Preserve sequenceNumber if it exists (from loaded StagedChange)
-      if (typeof sequenceNumber === "number") {
-        result.sequenceNumber = sequenceNumber;
-      }
-      // Who decided it (codebase_extract's changes), kept through every load and save.
-      if (origin && typeof origin === "object") result.origin = origin;
-      if (madeOn && typeof madeOn === "object") result.madeOn = madeOn;
-      return result as Change;
-    });
+    this.changes = (data.changes || []).map(asStored);
     this.status = data.status || "staged";
     this.id = data.id;
     this.baseSnapshot = data.baseSnapshot;

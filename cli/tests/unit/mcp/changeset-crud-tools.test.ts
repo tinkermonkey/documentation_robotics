@@ -254,7 +254,7 @@ describe("changeset_unstage", () => {
 
     const result = parse(await changesetUnstageHandler({ elementId: GOAL, rootPath }));
     expect(opsOf(result.unstaged)).toEqual(["delete"]);
-    expect(result.notes[0]).toContain("staged before its delete were kept");
+    expect(result.notes[0]).toContain("staged apart from its delete were kept");
     expect(await stagedChanges()).toEqual([`relationship-delete ${SERVICE}::realizes::${GOAL}`]);
   });
 

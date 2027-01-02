@@ -25,7 +25,7 @@ import type { SpecNodeId } from "../generated/node-types.js";
 import type { ChangesetHistoryEntry, ManifestData, ModelOptions, ReconciledStamp } from "../types/index.js";
 import { readReconciledStamp } from "./reconciliation.js";
 import { landingFileNames, readLandings, writeLanding } from "./landings.js";
-import { loadDependencyChain, changesWithDependencies } from "./changeset-dependencies.js";
+import { loadDependencyChain } from "./changeset-dependencies.js";
 import path from "node:path";
 import fs from "node:fs/promises";
 import crypto from "node:crypto";
@@ -362,7 +362,9 @@ export class Model {
     this._baseRelationships = this.relationships.getAll();
     // What a changeset it depends on stages shows here too, as if landed (#1292).
     const { chain } = await loadDependencyChain(storage, changeset);
-    for (const change of changesWithDependencies(chain, changeset)) {
+    const engine = this.getVirtualProjectionEngine();
+    const changes = (await Promise.all([...chain, changeset].map((plan) => engine.effectiveChanges(this, plan)))).flat();
+    for (const change of changes) {
       // Track layer names for getLayerNames()
       if (
         change.type === "add" ||

@@ -12,13 +12,13 @@ export type LinkState = { properties?: Record<string, unknown> } | null;
 
 /** What one side does to a link. */
 export interface LinkEdit {
-  /** The states it changed the link from, the first it found first. Later ones are what the other side had by then. */
-  found: LinkState[];
+  /** The state it changed the link from. */
+  found: LinkState;
   leaves: LinkState;
 }
 
 /** What a link should be once both sides are in one model, or that they disagree. */
-export type LinkOutcome = { state: LinkState; clash?: undefined } | { clash: true };
+type LinkOutcome = { state: LinkState; clash?: undefined } | { clash: true };
 
 export const sameLinkState = (one: LinkState, other: LinkState): boolean =>
   one === null || other === null ? one === other : sameField(one.properties, other.properties);
@@ -30,8 +30,8 @@ export const sameLinkState = (one: LinkState, other: LinkState): boolean =>
  */
 export function compareLink(edit: LinkEdit | undefined, now: LinkState): LinkOutcome {
   if (!edit || sameLinkState(edit.leaves, now)) return { state: now };
-  if (edit.found.some((state) => sameLinkState(state, now))) return { state: edit.leaves };
-  if (sameLinkState(edit.found[0], edit.leaves)) return { state: now };
-  if (edit.found[0] === null && edit.leaves !== null && now !== null) return { state: now };
+  if (sameLinkState(edit.found, now)) return { state: edit.leaves };
+  if (sameLinkState(edit.found, edit.leaves)) return { state: now };
+  if (edit.found === null && edit.leaves !== null && now !== null) return { state: now };
   return { clash: true };
 }

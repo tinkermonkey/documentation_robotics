@@ -114,9 +114,9 @@ describe("sequence numbers across an unstage", () => {
     await add({ layer: "data-model", type: "objectschema", name: "order-export-row", attributes: { type: "object" } });
     ({ changeset } = await activeChangeset());
     const seqs = (changeset.changes as any[]).map((c) => c.sequenceNumber);
-    // Two unstage events (the operation's add, then its relationship) took 4 and 5.
-    expect(seqs).toEqual([0, 2, 6]);
-    expect(changesetRevision(changeset)).toBe(6);
+    // The unstage of the operation's add and its relationship is one event, and took 4.
+    expect(seqs).toEqual([0, 2, 5]);
+    expect(changesetRevision(changeset)).toBe(5);
   });
 
   it("records each unstaged change as a tombstone that commit, preview and the projection ignore", async () => {

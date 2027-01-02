@@ -10,7 +10,7 @@
 import { z } from "zod";
 import { changesetArgument, limitArgument } from "../argument-vocabulary.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
-import { computeModelMerge, loadModelSide, mergeBaseOf, modelSideAtRef } from "../../core/model-merge.js";
+import { computeModelMerge, loadModelSide, mergeBaseOf, modelSideAtRef, STAGED_BY_MERGE } from "../../core/model-merge.js";
 import { resolveOrigin } from "../../core/changeset-review.js";
 import { StagingAreaManager } from "../../core/staging-area.js";
 import { nextPageCall } from "../../core/paging.js";
@@ -87,7 +87,7 @@ export async function changesetMergeHandler(args: ChangesetMergeArgs): Promise<C
       }
       const created = await manager.create(
         name,
-        `Carry the model changes of ${args.from} since ${base.slice(0, 12)} onto this branch: ${result.counts.elementsAdded} elements added, ${result.counts.elementsUpdated} updated, ${result.counts.elementsRemoved} removed, ${result.counts.relationshipsAdded} links added, ${result.counts.relationshipsRemoved} removed. Staged by changeset_merge; the overlaps and pairings it listed were left for decision.`,
+        `Carry the model changes of ${args.from} since ${base.slice(0, 12)} onto this branch: ${result.counts.elementsAdded} elements added, ${result.counts.elementsUpdated} updated, ${result.counts.elementsRemoved} removed, ${result.counts.relationshipsAdded} links added, ${result.counts.relationshipsRemoved} removed. ${STAGED_BY_MERGE}; the overlaps and pairings it listed were left for decision.`,
         resolveOrigin("cli")
       );
       await manager.stageMany(created.id, result.changes);
@@ -131,8 +131,9 @@ export const changesetMergeTool: McpToolDefinition<typeof inputSchema> = {
     "(elements and links added, removed, changed) and with this branch's own model, pairing elements by id and, for ones " +
     "only the other branch has, by type and source reference. Git can't merge a model's YAML; this works on elements. " +
     "Without stage it reports: what applies cleanly, what overlaps (changed on both sides, removed on one side and changed on the " +
-    "other, a link to an element missing here) and which elements look like ones this branch already has under another id " +
-    "(pairings, suggestions you accept or not). With stage it stages what needs no decision as an ordinary changeset, carrying " +
+    "other, a link to an element missing here, or moved-there-changed-here: the other branch moved an element that this one changed or " +
+    "moved too, so it stays where it is here and you rename it if the move stands) and which elements look like ones this branch already has under another id " +
+    "(pairings, suggestions you accept or not). With stage it stages what needs no decision as an ordinary changeset (an element the other branch renamed as that rename), carrying " +
     "accepted gaps with the elements, to review and land like any other. Nothing is merged for you: overlaps and pairings are " +
     "yours to decide, and notChecked says what it did not look at. Counts are whole; limit and offset page the lists.",
   inputSchema,

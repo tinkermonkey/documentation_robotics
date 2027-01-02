@@ -1,8 +1,8 @@
 /** The elements a staged link was made on (#2866): kept with the link, and out of what a landed part is known by. */
 import { describe, expect, it } from "bun:test";
-import { renumberDuplicateSequences, type StagedChange } from "../../../src/core/changeset.js";
+import { type StagedChange } from "../../../src/core/changeset.js";
 import { landedChangeHash } from "../../../src/core/landed-part-records.js";
-import { applyLinkChanges, madeOnEnds, misplacedLinks, stampLinkEnds } from "../../../src/core/link-ends.js";
+import { applyLinkChanges, sameEnd, stampLinkEnds } from "../../../src/core/link-ends.js";
 import { rewriteStagedChangeset } from "../../../src/core/relationship-migration.js";
 import { standInId } from "../../../src/utils/id-generator.js";
 
@@ -38,19 +38,13 @@ describe("the elements a staged link was made on", () => {
   });
 
   it("are the same element under its stand-in id, and not told apart where nothing is recorded", () => {
-    expect(madeOnEnds({ madeOn }, { source: { id: standInId("one", A), name: "one" } }, { source: A, target: B })).toBe(true);
-    expect(madeOnEnds({}, madeOn, { source: A, target: B })).toBe(true);
-    expect(madeOnEnds({ madeOn }, { source: { id: "three", name: "three" } }, { source: A, target: B })).toBe(false);
+    expect(sameEnd(madeOn.source, { id: standInId("one", A), name: "one" }, A)).toBe(true);
+    expect(sameEnd(undefined, madeOn.source, A)).toBe(true);
+    expect(sameEnd(madeOn.source, { id: "three", name: "three" }, A)).toBe(false);
   });
 
   it("do not change what a landed part is known by", () => {
     expect(landedChangeHash(link({ madeOn }))).toBe(landedChangeHash(link()));
-  });
-
-  it("win over the copy of the same change an older version saved without them", () => {
-    expect(renumberDuplicateSequences([link(), link({ madeOn })])).toEqual([link({ madeOn })]);
-    const another = link({ timestamp: "2026-01-02T00:00:00.000Z" });
-    expect(renumberDuplicateSequences([another, link({ madeOn })])).toHaveLength(2);
   });
 
   it("change sides when a spec upgrade turns the link round", () => {
@@ -59,11 +53,6 @@ describe("the elements a staged link was made on", () => {
     const staged = link({ madeOn, elementId: `${A}::old::${B}`, after: { source: A, predicate: "old", target: B, layer: "product" } });
     const { changes } = rewriteStagedChangeset({ id: "plan", changes: [staged] }, { before: [], after: [] }, resolve as any, table as any);
     expect(changes[0]).toMatchObject({ after: { source: B, target: A }, madeOn: { source: madeOn.target, target: madeOn.source } });
-  });
-
-  it("are not asked of a plan that records none", async () => {
-    expect(await misplacedLinks(model(element("three", A), element("two", B)), [link()])).toEqual([]);
-    expect(await misplacedLinks(model(element("three", A), element("two", B)), [link({ madeOn })])).toHaveLength(1);
   });
 
   it("go with an element that is deleted", () => {

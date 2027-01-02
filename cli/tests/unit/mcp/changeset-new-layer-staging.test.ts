@@ -169,14 +169,14 @@ describe("model_update on an element the changeset adds", () => {
     // As an earlier build left it: the add, then an update of the same element.
     const storage = new StagedChangesetStorage(rootPath);
     const [addChange] = await stagedChanges();
-    await storage.addChange(changesetId, {
+    await storage.addChanges(changesetId, [{
       type: "update",
       elementId: COLLECTION,
       layerName: "data-store",
       before: addChange.after,
       after: { ...addChange.after, description: "First" },
       timestamp: new Date().toISOString(),
-    });
+    }]);
     clearModelCache();
 
     const result = parse(await modelUpdateHandler({ id: COLLECTION, description: "Second", rootPath }));

@@ -22,14 +22,15 @@
  * through the ordinary commit, and takes them out of the plan. See mcp/tools/changeset-commit.ts.
  */
 
-import type { Changeset, StagedChange } from "./changeset.js";
+import type { Change, Changeset, StagedChange } from "./changeset.js";
 import { withSequenceNumbers } from "./changeset.js";
 import { countStagedChanges } from "./changeset-summary.js";
 import { ChangesetGraph } from "./changeset-graph.js";
 import type { Model } from "./model.js";
 import { milestoneScope, scopeViewOfGraph } from "./milestone-scope.js";
-import { asItLands, plannedMoves, takerOf } from "./landing-merge.js";
-import { carriedLinks, linkEnds } from "./link-ends.js";
+import { asItLands, linkedBase, movesNamed, plannedMoves, stagedPlan, takerOf, unclearMove, unclearMoves } from "./landing-merge.js";
+import { ENDS, linkEnds } from "./link-ends.js";
+import { linksInParts } from "./link-plan.js";
 import { CLIError, ErrorCategory } from "../utils/errors.js";
 
 /** What to do with links that cross the boundary of the part. */
@@ -234,10 +235,13 @@ export async function planPartialLanding(model: Model, changeset: Changeset, sel
     return crossing;
   };
 
+  const unclear = unclearMoves(changes).find(({ change, from }) => chosen.has(graph.resolve(change.elementId)) || chosen.has(graph.resolve(String(from.path))));
+  if (unclear) throw new CLIError(`Nothing was landed: ${unclearMove(unclear)}`, ErrorCategory.USER);
+  const moves = plannedMoves(movesNamed(changes));
   // Moves that the part takes one half of, while the base still has the element where the plan takes it from.
   const splitMoves = async (part: Set<string>) => {
     const split: SplitMove[] = [];
-    for (const { change, from: found, leaves } of plannedMoves(changes)) {
+    for (const { change, from: found, leaves } of moves) {
       const [from, to] = [String(found.path), change.elementId].map((id) => graph.resolve(id));
       // Where the base has moved the element since, a delete the plan made of it there leaves its old id too (#2866).
       for (const other of changes) {
@@ -250,6 +254,13 @@ export async function planPartialLanding(model: Model, changeset: Changeset, sel
     }
     return split;
   };
+
+  // Where the base has nothing any more at the id a move leaves, the delete there is done: left staged, it would read
+  // as one of the element the part lands at its new id.
+  for (const { change, from: found, leaves } of moves) {
+    const [from, to] = [String(found.path), change.elementId].map((id) => graph.resolve(id));
+    if (leaves && chosen.has(to) && deleted.has(from) && !(await model.getBaseLayer(change.layerName))?.getElement(from)) chosen.add(from);
+  }
 
   let crossing = crossingOf(chosen);
   const included: string[] = [];
@@ -295,7 +306,12 @@ export async function planPartialLanding(model: Model, changeset: Changeset, sel
   }
   // A link removal that belongs to the deletion of an element the part does not take stays with it.
   const withDeletion = (id: string) => deleted.has(id) && !chosen.has(id);
-  const taken: LinkChange[] = [];
+  // A link staged in one write with an update of its element is of a rename onto that one's id, and stays with it: an edit
+  // stages none. Where a version has dropped which elements those were (`madeOn`), only the time says so (#2866).
+  const renames = changes.filter((change) => change.type === "update" && !!change.timestamp && !chosen.has(graph.resolve(change.elementId)));
+  const withRename = ({ madeOn, timestamp, before, after }: Change) =>
+    !madeOn && renames.some((rename) => rename.timestamp === timestamp && ENDS.some((end) => [rename.elementId, rename.before?.id].includes((after ?? before)?.[end])));
+  const taken = new Set<LinkChange>();
   for (const link of open) {
     const touches = inPart(chosen, link.source) || inPart(chosen, link.target);
     if (!touches) continue;
@@ -305,31 +321,32 @@ export async function planPartialLanding(model: Model, changeset: Changeset, sel
     const given = (end: "source" | "target") => !chosen.has(link[end]) && takers.has(link[end]) && takers.get(link[end]) === linkEnds(link.change)[end]?.id;
     if (link.op === "relationship-add" && (given("source") || given("target"))) continue;
     if (link.op === "relationship-delete" && (withDeletion(link.source) || withDeletion(link.target))) continue;
-    taken.push(link);
+    if (withRename(link.change)) continue;
+    taken.add(link);
   }
+  const { together, came } = await linksInParts(await linkedBase(model, changeset), stagedPlan(model.rootPath, { ...changeset, changes }));
+  // The removal that came with a change the part leaves out stays with it, also where another element takes the id.
+  const byNumber = new Map(links.map((link) => [link.change.sequenceNumber, link]));
+  for (const [row, change] of came) if (!chosen.has(graph.resolve(change.elementId))) taken.delete(byNumber.get(row.sequenceNumber)!);
   // A link the plan moves along with an element lands whole or not at all (#2866): without its removal the landing
   // couldn't tell that the base has changed it since, and without its add it would be lost.
-  const byChange = new Map(links.map((link) => [link.change, link]));
-  for (const [from, to] of carriedLinks(links.map((link) => link.change).sort((a, b) => a.sequenceNumber - b.sequenceNumber))) {
-    const [removal, add] = [byChange.get(from)!, byChange.get(to)!];
-    if (taken.includes(add) === taken.includes(removal)) continue;
-    const kept = [removal, add].find((link) => held.has(link));
-    const moves = (["source", "target"] as const).some((end) => linkEnds(add.change)[end]?.path && (chosen.has(add[end]) || chosen.has(removal[end])));
-    if (kept && !moves) {
-      taken.splice(taken.indexOf(kept === add ? removal : add), 1);
-      continue;
-    }
-    if (kept) {
+  for (const rows of together) {
+    const moved = rows.flatMap((row) => byNumber.get(row.sequenceNumber) ?? []);
+    if (moved.every((link) => taken.has(link)) || !moved.some((link) => taken.has(link))) continue;
+    const kept = moved.find((link) => held.has(link));
+    const isWithPart = ENDS.some((end) => new Set(moved.map((link) => link[end])).size > 1 && moved.some((link) => chosen.has(link[end])));
+    if (kept && isWithPart) {
       throw new CLIError(
         `leaveStaged names ${linkName(kept)}, and the plan moves that link along with an element of the part: its removal at the old id and its add at the new one land together`,
         ErrorCategory.USER,
         ["Take it out of leaveStaged, or take the element it moves with out of the part"]
       );
     }
-    if (taken.includes(add)) taken.push(removal);
-    else taken.splice(taken.indexOf(removal), 1);
+    // Its add is the half that needs what the part leaves out.
+    const lands = !kept && moved.some((link) => link.op === "relationship-add" && taken.has(link));
+    for (const link of moved) lands ? taken.add(link) : taken.delete(link);
   }
-  sequences.push(...taken.map((link) => link.change.sequenceNumber));
+  sequences.push(...[...taken].map((link) => link.change.sequenceNumber));
   sequences.sort((a, b) => a - b);
 
   // The removal of a link to an element the part deletes can't be left behind: the link would name nothing.
@@ -370,9 +387,9 @@ export async function planPartialLanding(model: Model, changeset: Changeset, sel
     includedVia,
     includedMoves,
     sequences,
-    relationships: counted(taken.map((link) => link.change)),
+    relationships: counted([...taken].map((link) => link.change)),
     changes: counted(changes.filter((c) => landing.has(c.sequenceNumber))),
-    linksToBase: partLinks(taken.filter((link) => !chosen.has(link.source) || !chosen.has(link.target))),
+    linksToBase: partLinks([...taken].filter((link) => !chosen.has(link.source) || !chosen.has(link.target))),
     leftStaged: partLinks([...held]),
     crossing,
     remaining: {

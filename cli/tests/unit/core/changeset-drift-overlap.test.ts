@@ -362,19 +362,21 @@ describe("a base change that overlaps a staged change warns, and the changeset s
     await expect(again.manager.commit(again.model, other, { validate: false, force: true })).rejects.toBeInstanceOf(LandingConflictError);
   });
 
-  it.serial("the removal of the element it updates (removed-in-base): the update has nothing to apply to", async () => {
+  it.serial("the removal of the element it updates (removed-in-base): the landing is refused, and lands once the update is unstaged", async () => {
     const id = await plan("reword-cheaper", [await reword(CHEAPER, "Halve hosting costs")]);
     await land(await plan("drop", [await remove(CHEAPER)]));
 
     const { report, overlapping } = await drift(id);
     expect(report.isDrifted).toBe(true);
     expect(overlapping.elements).toMatchObject([{ id: CHEAPER, reason: "removed-in-base" }]);
-    expect(overlapping.elements[0].consequence).toContain("reported as failed");
+    expect(overlapping.elements[0].consequence).toContain("it is refused");
 
-    const result = await commit(id);
-    expect(result).toMatchObject({ committed: 0, failed: 1 });
-    expect(result.driftDetail?.overlapping.elements).toMatchObject([{ id: CHEAPER, reason: "removed-in-base" }]);
+    const staged = async () => (await (await fresh()).manager.load(id))!;
+    const before = await staged();
+    await expect(commit(id)).rejects.toThrow(new RegExp(`the plan edits .*${CHEAPER}.*, and the base no longer has it`));
     expect(await exists(CHEAPER)).toBe(false);
+    expect((await staged()).status).toBe("staged");
+    expect((await staged()).changes).toEqual(before.changes);
   });
 
   it.serial("an edit to the element it deletes (changed-in-base): landing deletes it, the edit included", async () => {
@@ -508,7 +510,10 @@ describe("an overlap is found whatever ops the changeset stages for it, in any o
   });
 
   it.serial("a delete then an add of a relationship the base removed (already-removed): landing puts it back", async () => {
-    const id = await plan("relink", [link("relationship-delete", REALIZES), link("relationship-add", REALIZES)]);
+    // As an older version staged them: this one takes the removal back when the link is asked for again.
+    const id = await plan("relink", []);
+    const now = new Date().toISOString();
+    await new StagedChangesetStorage(rootPath).addChanges(id, [link("relationship-delete", REALIZES), link("relationship-add", REALIZES)].map((change) => ({ ...change, timestamp: now })));
     await land(await plan("unlink", [link("relationship-delete", REALIZES)]));
 
     const { report, overlapping } = await drift(id);

@@ -77,12 +77,13 @@ describe("a staged link says which elements it was made on", () => {
     expect(await links()).toEqual([]);
   });
 
-  it("is refused, naming both elements, once the change that gave its element the id is unstaged", async () => {
+  it("comes back to the element replaced once the change that gave its id away is unstaged", async () => {
     await take(OTHER, THING);
     await w.ok("changeset_unstage", { changeset: "plan", elementId: THING });
-    const said = await refusal();
-    expect(said).toContain('"thing"');
-    expect(said).toContain('"other"');
+    expect(await at(`${THING}::serves::${BUYER}`)).toEqual([]);
+    expect(await w.links("base")).toContain(`thing serves ${BUYER}`);
+    expect((await land()).isError).toBeFalsy();
+    expect(await w.links("base")).toContain(`thing serves ${BUYER}`);
   });
 
   it("deletes an element that took an id with its own link", async () => {
@@ -106,24 +107,25 @@ describe("a landing puts a link between its own elements, or names them", () => 
     }
   });
 
-  it("refuses the removal of a link of an element whose id the base gave to another with the same link", async () => {
+  it("leaves the link of an element the base put at the id, where the plan removed the same one of the element before it", async () => {
     await w.ok("relationship_delete", { source: THING, predicate: "serves", target: BUYER });
     await base(() => take(OTHER, THING));
-    const said = await refusal();
-    expect(said).toContain('"thing"');
-    expect(said).toContain('"other"');
+    expect((await land()).isError).toBeFalsy();
+    expect(await w.links("base")).toEqual(new Set([`other serves ${BUYER}`, `${SHOP} realizes other`]));
   });
 
-  it("refuses to leave a link the base made on an element the plan moves", async () => {
+  it("moves a link the base made along with its element", async () => {
     await take(THIRD, THING);
     await base(() => w.ok("relationship_add", { source: THIRD, predicate: "serves", target: SELLER }));
-    expect(await refusal()).toContain('"third"');
+    expect((await land()).isError).toBeFalsy();
+    expect(await w.links("base")).toEqual(new Set([`third serves ${SELLER}`, `other serves ${BUYER}`, `${SHOP} realizes other`]));
   });
 
-  it("refuses to bring back a link a rename carries and the base removed", async () => {
+  it("doesn't bring back a link the base removed from an element the plan renames", async () => {
     await w.ok("model_update", { id: OTHER, newId: SPARE });
     await base(() => w.ok("relationship_delete", { source: OTHER, predicate: "serves", target: BUYER }));
-    expect(await refusal()).toContain("the base has removed it since");
+    expect((await land()).isError).toBeFalsy();
+    expect(await w.links("base")).toEqual(new Set([`thing serves ${BUYER}`, `${SHOP} realizes other`]));
   });
 
   it("refuses an edit of an element the base renamed, and says where it is", async () => {
@@ -166,7 +168,7 @@ describe("a landing puts a link between its own elements, or names them", () => 
     older.changes.push({ ...link, sequenceNumber: 90 } as StagedChange);
     await storage.save(older);
     clearModelCache();
-    expect(await refusal()).toContain("and deletes \"thing\"");
+    expect(await refusal()).toContain(`nothing is left at ${THING}`);
   });
 
   describe("with properties", () => {
@@ -218,12 +220,14 @@ describe("a landing puts a link between its own elements, or names them", () => 
       expect(await notes()).toEqual([[SPARE, "new"]]);
     });
 
-    it("refuses a rename or a removal that would drop the ones the base gave it since", async () => {
+    it("keeps the ones the base gave it since in a rename", async () => {
       await w.ok("model_update", { id: THIRD, newId: SPARE });
       await again("newer");
-      expect(await refusal()).toContain("the base has given it other properties since");
-      await w.ok("changeset_unstage", { changeset: "plan", elementId: SPARE });
-      await w.ok("changeset_unstage", { changeset: "plan", elementId: THIRD });
+      expect((await land()).isError).toBeFalsy();
+      expect(await notes()).toEqual([[SPARE, "newer"]]);
+    });
+
+    it("refuses a removal that would drop the ones the base gave it since", async () => {
       await w.ok("relationship_delete", LINK);
       await again("newest");
       expect(await refusal()).toContain("the plan removes the link serves");
@@ -345,7 +349,7 @@ describe("a landing puts a link between its own elements, or names them", () => 
     expect((await w.places("base"))[THING].description).toBe("base-other-1");
   });
 
-  it("refuses to delete a link the base made by stored id on an element the plan renames", async () => {
+  it("moves a link the base made by stored id along with the element the plan renames", async () => {
     await w.ok("model_update", { id: OTHER, newId: SPARE });
     await base(async () => {
       const model = await Model.load(w.rootPath);
@@ -355,7 +359,8 @@ describe("a landing puts a link between its own elements, or names them", () => 
       clearModelCache();
       await w.ok("model_update", { id: THIRD, description: "base-third-1" });
     });
-    expect(await refusal()).toContain('"other"');
+    expect((await land()).isError).toBeFalsy();
+    expect(await w.links("base")).toContain(`other serves ${SELLER}`);
   });
 
   it("lands a part that gives an id to one element and then to another", async () => {
@@ -365,15 +370,17 @@ describe("a landing puts a link between its own elements, or names them", () => 
     expect([...(await w.links("base"))].some((link) => link.startsWith("third"))).toBe(false);
   });
 
-  it("lands a link with no record by its ids, as before", async () => {
+  it("asks which element a link with no record is on once the base has given its id to another", async () => {
     await w.ok("relationship_add", { source: THING, predicate: "serves", target: SELLER });
     const storage = new StagedChangesetStorage(w.rootPath);
     const older = await plan();
     for (const change of older.changes) delete change.madeOn;
     await storage.save(older);
     await base(() => take(THIRD, THING));
-    expect((await land()).isError).toBeFalsy();
-    expect(await w.links("base")).toContain(`third serves ${SELLER}`);
+    const refused = await land();
+    expect(refused.isError).toBe(true);
+    expect(refused.content[0].text).toContain(`The base has given ${THING} to another element since the plan was made`);
+    expect(refused.content[0].text).toContain('\\"third\\"');
   });
 
   it("asks for the element a link was made on when a part leaves out the change that gives it the id", async () => {

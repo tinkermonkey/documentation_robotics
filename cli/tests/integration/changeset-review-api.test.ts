@@ -51,12 +51,11 @@ describe("changeset review API", () => {
 
   /**
    * Base: TEMP uses OTHER. Changeset (made with `dr changeset create`, so origin cli):
-   *   0 add NEW, 1 NEW uses OTHER, 2 delete TEMP (no relationship delete: TEMP uses OTHER blocks it).
+   *   0 add NEW, 1 NEW uses OTHER, 2 delete TEMP (no relationship delete: TEMP uses OTHER, made in the base since, blocks it).
    */
   async function seed(): Promise<string> {
     await dr(component("Temp Comp"));
     await dr(component("Other Comp"));
-    await dr(["relationship", "add", TEMP, OTHER, "--predicate", "uses"]);
     await dr(["changeset", "create", "review-test"]);
     await dr(component("New Comp"));
     await dr(["relationship", "add", NEW, OTHER, "--predicate", "uses"]);
@@ -70,6 +69,9 @@ describe("changeset review API", () => {
       layerName: "application",
       before: temp.toJSON() as unknown as Record<string, unknown>,
     });
+    await dr(["changeset", "deactivate"]);
+    await dr(["relationship", "add", TEMP, OTHER, "--predicate", "uses"]);
+    await dr(["changeset", "activate", "review-test"]);
     return id;
   }
 
@@ -226,6 +228,21 @@ describe("changeset review API", () => {
     expect((await unknown.json()).error).toContain("7");
   });
 
+  it("refuses to drop a link's removal that came with a delete, unless its links may go", async () => {
+    const id = await seed();
+    await dr(["delete", OTHER, "--force"]);
+    const { request, json } = await app();
+    const { changes } = await (await request(`/changesets/${id}`)).json();
+    const came = changes.find((c: any) => c.type === "relationship-delete" && c.elementId === LINK);
+    expect(came.implied).toBe(true);
+    const left = { drop: [changes.find((c: any) => c.type === "delete" && c.elementId === TEMP).sequenceNumber, came.sequenceNumber] };
+
+    const res = await request(`/changesets/${id}/commit`, json("POST", left));
+
+    expect(res.status).toBe(422);
+    expect(Object.values((await res.json()).blockers)).toEqual([[{ relationshipId: LINK, direction: "in", otherElementId: TEMP, predicate: "uses" }]]);
+  });
+
   it("commits the kept changes: drops cascade, blocked links go with the delete, broadcasts", async () => {
     const id = await seed();
     const { request, json, ws } = await app();
@@ -234,7 +251,7 @@ describe("changeset review API", () => {
 
     expect(res.status).toBe(200);
     const body = await res.json();
-    expect(body).toMatchObject({ id, status: "committed", dropped: [0, 1], linksDeleted: 1, committed: 1 });
+    expect(body).toMatchObject({ id, status: "committed", dropped: [0, 1], linksDeleted: 1, committed: 2 });
     expect(ws.sent.some((m) => m.type === "changesets.updated")).toBe(true);
     expect(ws.sent.some((m) => m.type === "model.updated")).toBe(true);
 
@@ -245,9 +262,9 @@ describe("changeset review API", () => {
     expect(layer.getElement(OTHER)).toBeDefined();
     expect(await baseRows()).toEqual([]);
 
-    // The record shows what was left out: one unstage revision for both dropped changes.
+    // The record shows the link that went with the element, and what was left out: one unstage revision for both dropped changes.
     const detail = await (await request(`/changesets/${id}`)).json();
-    expect(detail.changes.map((c: any) => c.sequenceNumber)).toEqual([2]);
+    expect(detail.changes.map((c: any) => [c.type, c.elementId])).toEqual([["delete", TEMP], ["relationship-delete", LINK]]);
     expect(detail.unstaged.map((t: any) => [t.sequence, t.removedAt, t.rewritten])).toEqual([
       [0, 3, undefined],
       [1, 3, undefined],

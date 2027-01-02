@@ -573,16 +573,6 @@ export async function changesetApplyCommand(
     const written = await filesToCommit(model.rootPath, changeset, landingWrites(result));
     applyDetails.filesToCommit = written;
 
-    if (result.failed > 0) {
-      applyDetails.errors = result.validation.errors;
-      if (!isJson()) {
-        handleInfo(ansis.red(`✗ Failed to apply ${result.failed} change(s):`));
-        for (const error of result.validation.errors) {
-          handleInfo(ansis.dim(`  - ${error}`));
-        }
-      }
-    }
-
     // Always show applied message, even if 0 changes
     handleSuccess(`Applied ${countedCommitted(entries, result.committed)} change(s) from changeset`, applyDetails);
 
@@ -591,10 +581,8 @@ export async function changesetApplyCommand(
     await model.saveDirtyLayers();
     await model.saveManifest();
 
-    if (result.failed === 0) {
-      handleInfo(ansis.dim(`Changeset marked as committed`));
-      sayFilesToCommit(written);
-    }
+    handleInfo(ansis.dim(`Changeset marked as committed`));
+    sayFilesToCommit(written);
 
     if (isTelemetryEnabled && span) {
       (span as any).setStatus({ code: 0 });
@@ -2070,10 +2058,6 @@ export async function changesetCommitCommand(
           if ((result.skipped ?? 0) > 0) {
             commitDetails.skipped = result.skipped;
             commitDetails.skippedDetails = (result.skippedDetails ?? []).slice(0, 10);
-          }
-
-          if (result.failed > 0) {
-            commitDetails.failed = result.failed;
           }
 
           // Safety net: warn if any staged changes were neither committed, skipped, nor failed
