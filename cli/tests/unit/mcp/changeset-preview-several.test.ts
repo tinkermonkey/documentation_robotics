@@ -9,6 +9,7 @@ import { chmod, mkdir, readdir, readFile, rename, rm, symlink, utimes, writeFile
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { Model } from "../../../src/core/model.js";
+import { trackModelWrite } from "../../../src/core/model-write-tracker.js";
 import { StagingAreaManager } from "../../../src/core/staging-area.js";
 import { clearModelCache } from "../../../src/mcp/tools/shared.js";
 import { MovingElements, PREFIX } from "../../helpers/moving-elements.js";
@@ -272,6 +273,27 @@ describe("the copy the preview of several rehearses on (#2686)", () => {
     expect(said(landed.landed[0])).toHaveLength(1);
   });
 
+  it("names by its pattern a record of that name that only an earlier plan of the list makes", async () => {
+    await plan("one-of-two", () => add("one"));
+    await plan("two-of-two", () => add("two"));
+    const ids = [];
+    for (const name of ["one-of-two", "two-of-two"]) {
+      const id = await idOf(name);
+      const file = join(w.rootPath, "documentation-robotics", "changesets", id, "metadata.yaml");
+      await writeFile(file, (await readFile(file, "utf-8")).replace(`name: ${name}`, "name: same"));
+      ids.push(id);
+    }
+    clearModelCache();
+
+    const shown = await preview({ changesets: ids });
+    const landed = await land({ changesets: ids });
+
+    const said = (one: any) => (one.warnings ?? []).find((warning: string) => warning.startsWith("Another changeset is also named 'same'")) ?? "";
+    expect(said(landed.landed[1])).toMatch(/landings\/\d{8}T\d+Z-committed-same\.yaml/);
+    expect(said(shown.changesets[1])).toContain("<landing time>-committed-same.yaml");
+    expect(said(shown.changesets[1])).not.toMatch(/\d{8}T\d+Z/);
+  });
+
   it("leaves out a lock a crash left, which the landing clears", async () => {
     await plan("first", () => add("one"));
     await plan("second", () => add("two"));
@@ -288,6 +310,23 @@ describe("the copy the preview of several rehearses on (#2686)", () => {
     expect(shown.status).toBe("ready-to-commit");
     expect(Date.now() - started).toBeLessThan(25_000);
     expect(await readdir(changesets)).toContain(`${first}.lock`);
+  });
+
+  it("takes the copy only once a write under way has ended, the viewer's Apply among them", async () => {
+    await plan("first", () => add("one"));
+    await plan("second", () => add("two"));
+    let release!: () => void;
+    const writing = trackModelWrite((await Model.load(w.rootPath)).rootPath, undefined, () => new Promise<void>((resolve) => void (release = resolve)));
+    let answered = false;
+
+    const shown = preview({ changesets: ["first", "second"] }).finally(() => void (answered = true));
+    await Bun.sleep(3_000);
+    const early = answered;
+    release();
+    await writing;
+
+    expect(early).toBe(false);
+    expect((await shown).status).toBe("ready-to-commit");
   });
 
   it("removes the copy when it can't be taken", async () => {
@@ -308,6 +347,25 @@ describe("the copy the preview of several rehearses on (#2686)", () => {
       if (before === undefined) delete process.env.TMPDIR;
       else process.env.TMPDIR = before;
       await chmod(unreadable, 0o644);
+    }
+  });
+
+  it("for one that builds on a plan that hasn't landed, prints no preview call, which would be refused", async () => {
+    await plan("parent", () => add("one"));
+    await w.ok("changeset_create", { name: "child", description: "child", dependsOn: ["parent"] });
+    await add("two");
+    await w.ok("changeset_deactivate");
+    const before = process.env.DR_CHANGESET_ONLY;
+    process.env.DR_CHANGESET_ONLY = "1";
+    try {
+      const { suggestions } = parse(await w.call("changeset_commit_preview", { changesets: ["parent", "child"] }));
+
+      expect(suggestions[0]).toStartWith("Call changeset_commit_preview ");
+      expect(suggestions[1]).toContain("can't be previewed here");
+      expect(suggestions[1]).toContain('review_open {"changeset":"child"');
+    } finally {
+      if (before === undefined) delete process.env.DR_CHANGESET_ONLY;
+      else process.env.DR_CHANGESET_ONLY = before;
     }
   });
 

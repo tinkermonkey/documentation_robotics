@@ -19,7 +19,9 @@ import { withRunningCodeGuardSuspended } from "../../utils/running-code.js";
 import { getCliVersion } from "../../utils/spec-version.js";
 import { CLIError, ErrorCategory, getErrorMessage } from "../../utils/errors.js";
 import { TEMP_FILE } from "../../utils/file-io.js";
-import { removeLandingsOf } from "../../core/landings.js";
+import { landingFileNamePattern, removeLandingsOf } from "../../core/landings.js";
+import { modelWriteGeneration, modelWritesInFlight, whenModelWritesSettled } from "../../core/model-write-tracker.js";
+import { unlandedDependencies } from "../../core/changeset-dependencies.js";
 import { changesetsNamed } from "../../core/changeset-lookup.js";
 import { StagedChangesetStorage } from "../../core/staged-changeset-storage.js";
 import { landsOnSentence } from "./central-viewer.js";
@@ -73,7 +75,8 @@ async function copyToLandOn(rootPath: string, folder: string, landing: ReadonlyS
   const finished = new Set(
     (await new StagedChangesetStorage(rootPath).listStatuses()).filter(({ id, status }) => status !== "staged" && !landing.has(id)).map(({ id }) => id)
   );
-  const passing = (name: string) => name.endsWith(".lock") || TEMP_FILE.test(name);
+  // .new- and .removed- are a changeset's folder on its way in or out (staged-changeset-storage.ts).
+  const passing = (name: string) => name.endsWith(".lock") || name.startsWith(".new-") || name.startsWith(".removed-") || TEMP_FILE.test(name);
   await copyFolder(path.join(rootPath, "documentation-robotics"), path.join(folder, "documentation-robotics"), (at) => {
     const name = at.at(-1)!;
     return !passing(name) && !(at[0] === "changesets" && name === "base-index.json" && finished.has(at[1]));
@@ -85,21 +88,50 @@ async function copyToLandOn(rootPath: string, folder: string, landing: ReadonlyS
   });
 }
 
+/**
+ * Takes the copy with no write of this process in it. The tools that write wait on the lock; the viewer's Apply
+ * doesn't take it, so a write that begins while the copy is taken has it taken again.
+ */
+async function takeCopy(rootArg: string | undefined, rootPath: string, folder: string, landing: ReadonlySet<string>): Promise<void> {
+  await withProjectWriteLock(rootArg, async () => {
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      await whenModelWritesSettled(rootPath);
+      const begun = modelWriteGeneration(rootPath);
+      await copyToLandOn(rootPath, folder, landing);
+      if (begun === modelWriteGeneration(rootPath) && modelWritesInFlight(rootPath) === 0) return;
+      await rm(folder, { recursive: true, force: true });
+    }
+    throw new CLIError("The model kept being written while the preview copied it", ErrorCategory.SYSTEM, ["Call changeset_commit_preview again once the landing under way has finished"]);
+  });
+}
+
 /** A changeset-only session can't write the model, the copy included: refused before anything is copied. */
-function assertCanRehearse(names: string[], args: PreviewSeveralArgs): void {
+async function assertCanRehearse(names: string[], args: PreviewSeveralArgs): Promise<void> {
   if (!isChangesetOnly()) return;
-  const alone = (changeset: string) =>
-    `changeset_commit_preview ${JSON.stringify({ changeset, ...(args.onConflict ? { onConflict: args.onConflict } : {}), ...(args.rootPath ? { rootPath: args.rootPath } : {}) })}`;
+  const project = await loadModel(args.rootPath);
+  const manager = new StagingAreaManager(project.rootPath, project);
+  const storage = new StagedChangesetStorage(project.rootPath);
+  const call = (tool: string, call: Record<string, unknown>) => `${tool} ${JSON.stringify({ ...call, ...(args.rootPath ? { rootPath: args.rootPath } : {}) })}`;
+  const alone = await Promise.all(
+    names.map(async (changeset) => {
+      const found = await manager.resolve(changeset).catch(() => undefined);
+      const waits = found ? await unlandedDependencies(storage, found) : undefined;
+      // One that builds on a plan that hasn't landed can't be previewed alone either.
+      return waits && waits.staged.length + waits.missing.length > 0
+        ? `"${found!.name}" builds on a changeset that hasn't landed, so it can't be previewed here: call ${call("review_open", { changeset })} to show it to the user`
+        : `Call ${call("changeset_commit_preview", { changeset, ...(args.onConflict ? { onConflict: args.onConflict } : {}) })}`;
+    })
+  );
   throw new CLIError(
     "This session is changeset-only, and previewing several changesets means landing them on a copy of the model, which such a session can't do. " +
       "Preview each alone: that answer doesn't count the ones before it.",
     ErrorCategory.USER,
-    names.map((name) => `Call ${alone(name)}`)
+    alone
   );
 }
 
 export async function previewSeveral(names: string[], args: PreviewSeveralArgs): Promise<CallToolResult> {
-  assertCanRehearse(names, args);
+  await assertCanRehearse(names, args);
   const project = await loadModel(args.rootPath);
   const manager = new StagingAreaManager(project.rootPath, project);
   await assertDependenciesInOrder(manager, names);
@@ -107,11 +139,11 @@ export async function previewSeveral(names: string[], args: PreviewSeveralArgs):
   const ids = await Promise.all(names.map((name) => manager.resolve(name).then((found) => found?.id).catch(() => undefined)));
   const copy = await mkdtemp(path.join(os.tmpdir(), "dr-preview-"));
   try {
-    // No write of this server's is under way while it is taken, so no file of it is half of one.
-    await withProjectWriteLock(args.rootPath, () => copyToLandOn(project.rootPath, copy, new Set(ids.filter((id): id is string => !!id))));
+    await takeCopy(args.rootPath, project.rootPath, copy, new Set(ids.filter((id): id is string => !!id)));
     const found: AfterCall = { leftBehind: [], testRanges: [] };
     const readCopy = () => Model.load(copy, { lazyLoad: false, codebaseRoot: project.codebaseRoot });
-    const { landed, stopped } = await inOrder(names, (name, before) => previewNext(name, args, { project, readCopy }, found, before));
+    const on = { project, readCopy, written: new Map<string, string>() };
+    const { landed, stopped } = await inOrder(names, (name, before) => previewNext(name, args, on, found, before));
     await sayAfterCall(await readCopy(), found, landed, "ready-to-commit", project);
     return jsonResult(await answer(names, args, project, landed, stopped, overlapsBefore));
   } finally {
@@ -138,7 +170,8 @@ async function landedBefore(
 async function previewNext(
   name: string,
   args: PreviewSeveralArgs,
-  on: { project: Model; readCopy: () => Promise<Model> },
+  // `written` is the landing record each rehearsed landing made, with the changeset's name: none is in the project.
+  on: { project: Model; readCopy: () => Promise<Model>; written: Map<string, string> },
   found: AfterCall,
   before: readonly LandedChangeset[]
 ): Promise<LandedChangeset> {
@@ -180,8 +213,14 @@ async function previewNext(
       since: staged.created,
       dryRun: true,
     });
-    if (kept.length > 0) warnings.push(keptLandingsWarning(changeset.name, kept));
+    // A record only the copy has is named by the pattern its landing will give it.
+    const named = kept.map((file) => {
+      const by = on.written.get(path.basename(file));
+      return by ? file.replace(path.basename(file), landingFileNamePattern(by)) : file;
+    });
+    if (named.length > 0) warnings.push(keptLandingsWarning(changeset.name, named));
   }
+  if (result.landingFile) on.written.set(path.basename(result.landingFile), changeset.name);
   const verified = await verifiedWith(target.rootPath, changeset.id!);
   return {
     id: changeset.id,
