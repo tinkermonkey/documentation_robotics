@@ -129,6 +129,13 @@ export function parseChangesetFile(file: string, text: string): unknown {
   try {
     return readEntries(text) ?? yaml.parse(text);
   } catch (error) {
+    // Left by a merge that stopped where two branches of the plan clash (changeset-file-merge.ts, #2851).
+    if (/^<{7} /m.test(text)) {
+      throw new Error(
+        `${path.basename(file)} has git's conflict markers in it (${file}): two branches of this plan clash, and a merge left both sides. ` +
+          `Its lines that start with # say what clashed and how to settle it.`
+      );
+    }
     const message = getErrorMessage(error);
     const merged = /unique/i.test(message)
       ? ` Duplicate keys are what a git merge leaves when two branches edit the same entry of a changeset; ` +

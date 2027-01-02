@@ -8,11 +8,13 @@
 
 import { VirtualProjectionEngine, type ProjectedModel } from "./virtual-projection.js";
 import { StagedChangesetStorage } from "./staged-changeset-storage.js";
-import { type Changeset, isLinkChange } from "./changeset.js";
+import { Changeset, isLinkChange, type StagedChange } from "./changeset.js";
+import { stable } from "./field-values.js";
 import { Validator } from "../validators/validator.js";
 import { ValidationResult, type ValidationIssue } from "../validators/types.js";
 import type { Model } from "./model.js";
 import type { Layer } from "./layer.js";
+import { lineMergeFaults, type Outcome } from "./line-merged-plans.js";
 import { elementsTwice, withoutEnd } from "./landing-result.js";
 import { Relationships, elementIdentifiers, type Relationship } from "./relationships.js";
 import { getErrorMessage } from "../utils/errors.js";
@@ -45,7 +47,7 @@ export class ChangesetValidator {
   private storage: StagedChangesetStorage;
   private validator: Validator;
 
-  constructor(rootPath: string) {
+  constructor(private readonly rootPath: string) {
     this.projectionEngine = new VirtualProjectionEngine(rootPath);
     this.storage = new StagedChangesetStorage(rootPath);
     this.validator = new Validator();
@@ -156,8 +158,34 @@ export class ChangesetValidator {
     for (const name of new Set(comesTo.filter((change) => !isLinkChange(change)).map((change) => change.layerName))) {
       for (const message of elementsTwice(await baseModel.getBaseLayer(name), projectedModel.layers.get(name), staged?.changes ?? comesTo)) result.addError({ layer: name, message });
     }
+    const outcomeOf = (changes: StagedChange[]) => this.outcomeOf(baseModel, staged!, changes);
+    for (const message of staged ? await lineMergeFaults(this.rootPath, { id: changesetId, changes: staged.changes, unstaged: staged.unstaged }, outcomeOf) : []) result.addError({ layer: "changeset", message });
     result.warnings.push(...projectedResult.warnings);
 
     return { result, preExistingErrors, ...(baseValidationFailure ? { baseValidationFailure } : {}) };
   }
+
+  /** What `changes` in place of the plan's own come to over the base: each element at its dotted id, and each link. */
+  private async outcomeOf(baseModel: Model, plan: Changeset, changes: StagedChange[]): Promise<Outcome> {
+    const asPlanned = Changeset.fromJSON({ ...plan.toJSON(), id: `${plan.id}-merged`, changes });
+    const model = await this.projectionEngine.projectModel(baseModel, asPlanned.id!, asPlanned);
+    const outcome: Outcome = new Map();
+    for (const layer of model.layers.values()) {
+      for (const { path, name, type, description, attributes } of layer.listElements()) outcome.set(path, { ids: [path], about: `"${name}" (${path})`, is: stable([type, name, description, attributes]) });
+    }
+    const links = new Map(baseModel.getBaseRelationships().map((rel) => [linkKey(rel), rel.properties]));
+    for (const change of await this.projectionEngine.effectiveChanges(baseModel, asPlanned)) {
+      const rel = (change.after ?? change.before) as unknown as Relationship;
+      if (change.type === "relationship-add") links.set(linkKey(rel), rel.properties);
+      else if (change.type === "relationship-delete") links.delete(linkKey(rel));
+    }
+    for (const [key, properties] of links) {
+      const [source, predicate, target] = key.split("\u0000");
+      // A deleted element takes its links along, whether the plan says so or not.
+      if (outcome.has(source) && outcome.has(target)) outcome.set(key, { ids: [source, target], link: { source, predicate, target }, about: `the link ${source} ${predicate} ${target}`, is: stable(properties ?? {}) });
+    }
+    return outcome;
+  }
 }
+
+const linkKey = ({ source, predicate, target }: Pick<Relationship, "source" | "predicate" | "target">) => [source, predicate, target].join("\u0000");

@@ -1,0 +1,23 @@
+id: changeset-1798896951654-s6u71hbnp
+name: merge-plan-files-by-element
+description: |-
+  When git merges two branches of one staged plan, the plan's files come out with each element's and link's changes on the right one, or the merge stops and names both elements and what to do (#2851).
+
+  **In scope:**
+  - `dr merge-changeset %O %A %B %P`, a merge driver for `changes.yaml` and `unstaged.yaml`: three ways, by the element and the link each row is about, not by line
+  - its registration in the clone (driver `dr-changeset` in `.git/config`, switched on in the clone's own `info/attributes`), at the same moment as the model files' driver; the committed rule stays `merge=union`, so a clone without the driver merges as before
+  - the landing refuses what a line merge (no driver, GitHub's merge button) put together from two branches that the driver would have stopped on
+
+  **Not in scope:** the model files' driver, which is a change of its own.
+
+  **Done when:**
+  - a stopped merge leaves a file dr won't read until it is settled, and a crash leaves a conflict, never a line merge
+  - branches that stage different elements still merge without a conflict
+  - the orders listed in #2851 land right, stop, or are refused
+created: 2027-01-02T13:35:51.766Z
+modified: 2027-01-02T13:38:50.994Z
+status: staged
+baseSnapshot: v2:sha256:b0c530e6ea3c860f96b4945a536a18d3fe7b14d2e7e7328cd49e83f8b24188b9
+origin:
+  kind: plan
+purpose: plan

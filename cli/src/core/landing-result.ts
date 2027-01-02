@@ -28,16 +28,17 @@ const unstage = (changes: object[]) => `changeset_unstage ${JSON.stringify({ cha
 /**
  * How to take back what the plan does at these ids, if it does anything: with every id its moves join with them, or an
  * element would be left halfway. Two branches can each have moved one, so every row counts and not only the first of an id.
+ * `links`: changes of links to take back with them.
  */
-function takeBack(ids: string[], changes: ReadonlyArray<Change>): string | undefined {
+export function takeBack(ids: string[], changes: ReadonlyArray<Change>, links: ReadonlyArray<object> = []): string | undefined {
   const own = movesNamed(changes.filter((change) => !isLinkChange(change)));
   const moves = movesOf(own);
   const staged = new Set(own.map((change) => change.elementId));
   const together = [...new Set(ids.flatMap((id) => movedTogether(moves, id)))].filter((id) => staged.has(id));
-  if (together.length === 0) return undefined;
+  if (together.length === 0 && links.length === 0) return undefined;
   // An older version's rows of the links a move takes along don't say so, and would stay behind.
   const along = changes.filter((change) => isLinkChange(change) && isUnrecorded(change)).map(namesOf).filter(({ source, target }) => [...ids, ...together].some((id) => id === source || id === target));
-  return unstage([...together.map((elementId) => ({ elementId })), ...new Map(along.map((link) => [stable(link), link])).values()]);
+  return unstage([...together.map((elementId) => ({ elementId })), ...new Map([...along, ...links].map((link) => [stable(link), link])).values()]);
 }
 
 /** An error of a relationship with no element at one end, with the links it is about and what to do. Any other error as it is. */

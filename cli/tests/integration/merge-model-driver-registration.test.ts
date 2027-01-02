@@ -85,7 +85,7 @@ afterEach(async () => {
 describe("ensureModelMergeDriver", () => {
   it("writes the attribute and registers the driver, and a second call writes nothing", async () => {
     const first = await ensureModelMergeDriver(root);
-    expect(first?.wrote.sort()).toEqual(["attribute", "driver"]);
+    expect(first?.wrote.sort()).toEqual(["attribute", "changeset driver", "driver"]);
     const attrs = await readFile(join(root, "documentation-robotics/.gitattributes"), "utf-8");
     expect(attrs).toContain("model/**/*.yaml merge=dr-model");
     expect(git(root, "config", "--local", "--get", "merge.dr-model.driver").out.trim()).toBe(MODEL_MERGE_DRIVER);
@@ -102,7 +102,7 @@ describe("ensureModelMergeDriver", () => {
     git(root, "config", "merge.dr-model.driver", "dr merge-model %O %A %B");
     expect((await modelMergeStatus(root)).driver).toBe("stale");
     const result = await ensureModelMergeDriver(root);
-    expect(result?.wrote.sort()).toEqual(["attribute", "driver"]);
+    expect(result?.wrote.sort()).toEqual(["attribute", "changeset driver", "driver"]);
     const attrs = await readFile(join(root, "documentation-robotics/.gitattributes"), "utf-8");
     expect(attrs).toContain("*.md -diff");
     expect(attrs).toContain("model/**/*.yaml merge=dr-model");
@@ -138,7 +138,7 @@ describe("a fresh clone", () => {
     expect(await modelMergeStatus(clone)).toEqual({ attribute: true, driver: "missing" });
 
     const result = await ensureModelMergeDriver(clone);
-    expect(result?.wrote).toEqual(["driver"]);
+    expect(result?.wrote).toEqual(["driver", "changeset driver"]);
     expect(await modelMergeStatus(clone)).toEqual({ attribute: true, driver: "registered" });
   });
 
@@ -153,6 +153,9 @@ describe("a fresh clone", () => {
     const flagged = await scanOutsideModel(clone, scan);
     expect(flagged.mergeDriver?.flagged).toBe(true);
     expect(outsideModelLines(flagged, []).join("\n")).toContain("no driver");
+    // What goes into the clone for changesets is listed too, with how to keep it out (#2851).
+    expect(flagged.mergeDriver?.changesets).toContain(".git/info/attributes");
+    expect(outsideModelLines(flagged, []).join("\n")).toContain("git config dr.changesetMerge false");
 
     await ensureModelMergeDriver(clone);
     expect((await scanOutsideModel(clone, scan)).mergeDriver).toBeUndefined();
@@ -184,6 +187,28 @@ describe("git merge through the registered driver", () => {
     expect(r.status).not.toBe(0);
     expect(r.out).not.toContain("command not found");
     expect(await readFile(join(root, LAYER), "utf-8")).toContain("<<<<<<< ours");
+  });
+
+  it("runs the built dr merge-changeset for a plan's files, and its stop is a conflict (#2851)", async () => {
+    await ensureModelMergeDriver(root);
+    const bin = join(scratch, "bin");
+    await mkdir(bin);
+    await writeFile(join(bin, "dr"), `#!/bin/sh\nexec node "${CLI}" "$@"\n`);
+    await chmod(join(bin, "dr"), 0o755);
+    const plan = "documentation-robotics/changesets/changeset-1-plan/changes.yaml";
+    const before = { id: "id-a", path: "product.feature.a", type: "feature", name: "a", description: "start" };
+    const row = (type: string, more: object) => `- ${JSON.stringify({ type, elementId: before.path, layerName: "product", timestamp: "2026-12-01T00:00:00.000Z", before, madeOn: { id: before.id }, sequenceNumber: 0, ...more })}\n#\n`;
+    await write(plan, "");
+    commit("base");
+    for (const [branch, text] of [["theirs", row("delete", {})], ["ours", row("update", { after: { ...before, description: "x" } })]]) {
+      git(root, "checkout", "-qb", branch, "main");
+      await write(plan, text);
+      commit(branch);
+    }
+    const r = spawnSync("git", ["merge", "--no-edit", "theirs"], { cwd: root, encoding: "utf-8", env: { ...process.env, PATH: `${bin}:${process.env.PATH}` } });
+    expect(r.status).not.toBe(0);
+    expect(r.stderr).toContain('"a" (product.feature.a): ours (HEAD) changes its description; theirs (theirs) deletes it');
+    expect(await readFile(join(root, plan), "utf-8")).toContain("<<<<<<< ours (HEAD)");
   });
 
   it("falls back to git's line merge when the dr on the PATH has no merge-model command", async () => {
