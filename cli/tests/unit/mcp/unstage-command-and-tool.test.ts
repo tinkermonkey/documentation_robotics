@@ -6,6 +6,7 @@
 import { afterEach, beforeEach, describe, expect, it, spyOn } from "bun:test";
 import { cp, readdir, readFile, rm } from "node:fs/promises";
 import { join } from "node:path";
+import { stripVTControlCharacters } from "node:util";
 import { parse } from "yaml";
 import { changesetDiscardCommand, changesetUnstageCommand } from "../../../src/commands/changeset.js";
 import { clearModelCache } from "../../../src/mcp/tools/shared.js";
@@ -38,7 +39,8 @@ const saying = async (run: () => Promise<unknown>) => {
   } finally {
     spies.forEach((spy) => spy.mockRestore());
   }
-  return said.join("\n");
+  // The command colors its lines where color is on (CI), and not where it isn't.
+  return stripVTControlCharacters(said.join("\n"));
 };
 
 /** Unstages with the tool, then from the plan as it was with the command: both results. */
