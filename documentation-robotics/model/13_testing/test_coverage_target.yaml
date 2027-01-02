@@ -171,6 +171,21 @@ testing.testcoveragetarget.farm-v2-migration:
     created_at: 2026-11-21T17:14:54.812Z
     updated_at: 2026-11-21T17:14:54.812Z
     version: 1
+testing.testcoveragetarget.links-that-stay-with-their-own-elements:
+  id: 586c2609-8bd1-434c-a6ba-d0087691dc75
+  path: testing.testcoveragetarget.links-that-stay-with-their-own-elements
+  spec_node_id: testing.testcoveragetarget
+  type: testcoveragetarget
+  layer_id: testing
+  name: Links that stay with their own elements
+  description: Covers that a plan's link changes, edits and deletes reach the elements they were made on as ids change hands in the plan or the base, or the call refuses and names both, in plans this version writes and in ones an older version has written to (#2866).
+  attributes:
+    targetType: application-component
+    priority: high
+  metadata:
+    created_at: 2027-01-01T02:23:49.735Z
+    updated_at: 2027-01-01T02:23:49.735Z
+    version: 1
 testing.testcoveragetarget.moved-and-deleted-code:
   id: 7e5f72c6-8c63-4c51-af31-6fd28c68f194
   path: testing.testcoveragetarget.moved-and-deleted-code

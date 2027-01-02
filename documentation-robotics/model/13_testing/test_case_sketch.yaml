@@ -340,23 +340,23 @@ testing.testcasesketch.a-base-change-that-overlaps-a-staged-change-warns-and-the
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
-testing.testcasesketch.a-base-change-that-overlaps-a-staged-change-warns-and-the-changeset-still-lands-the-removal-of-the-3c22106e:
-  id: b21c8823-6bce-4481-a402-6be2ef112a49
-  path: testing.testcasesketch.a-base-change-that-overlaps-a-staged-change-warns-and-the-changeset-still-lands-the-removal-of-the-3c22106e
+testing.testcasesketch.a-base-change-that-overlaps-a-staged-change-warns-and-the-changeset-still-lands-the-removal-of-the-44078987:
+  id: 8aae530e-831b-4f06-a3e9-7bfda8c3d317
+  path: testing.testcasesketch.a-base-change-that-overlaps-a-staged-change-warns-and-the-changeset-still-lands-the-removal-of-the-44078987
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: "a base change that overlaps a staged change warns, and the changeset still lands > the removal of the element it updates (removed-in-base): the update has nothing to apply to"
+  name: "a base change that overlaps a staged change warns, and the changeset still lands > the removal of the element it updates (removed-in-base): the landing is refused, and lands once the update is unstaged"
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
       - file: cli/tests/unit/core/changeset-drift-overlap.test.ts
-        symbol: "a base change that overlaps a staged change warns, and the changeset still lands > the removal of the element it updates (removed-in-base): the update has nothing to apply to"
+        symbol: "a base change that overlaps a staged change warns, and the changeset still lands > the removal of the element it updates (removed-in-base): the landing is refused, and lands once the update is unstaged"
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
-    updated_at: 2026-11-24T21:39:56.349Z
+    updated_at: 2027-01-01T02:20:23.403Z
     version: 1
 testing.testcasesketch.a-base-change-that-overlaps-a-staged-change-warns-and-the-changeset-still-lands-two-attributes-361fca0c:
   id: 1bd51852-18e7-4ab4-b037-c256320f022c
@@ -466,6 +466,24 @@ testing.testcasesketch.a-base-change-the-changeset-does-not-overlap-is-content-f
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-a-link-the-base-gave-the-cd6611ca:
+  id: d567569e-fce9-4ad1-a73c-bdf2dc82b80e
+  path: testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-a-link-the-base-gave-the-cd6611ca
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a base edit made after another element took a deleted element's id (#2775) > a link the base gave the replaced element goes with it, named, and never to the one that took its id
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-view-lands.test.ts
+        symbol: a base edit made after another element took a deleted element's id (#2775) > a link the base gave the replaced element goes with it, named, and never to the one that took its id
+  metadata:
+    created_at: 2026-12-30T03:32:51.268Z
+    updated_at: 2027-01-01T02:20:24.469Z
+    version: 1
 testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-an-elements-own-stored-id-055ab1c9:
   id: 774abad6-f13d-48dd-86ec-fca19fcccb4b
   path: testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-an-elements-own-stored-id-055ab1c9
@@ -484,23 +502,23 @@ testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-ele
     created_at: 2026-12-30T03:32:51.266Z
     updated_at: 2026-12-30T03:32:51.266Z
     version: 1
-testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-an-elements-own-stored-id-2c7a548b:
-  id: 2c44b56f-c7bc-450f-84f5-f34c6834f6e4
-  path: testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-an-elements-own-stored-id-2c7a548b
+testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-an-elements-own-stored-id-06de00a9:
+  id: 14892658-c3f3-41eb-9008-50751b9939a1
+  path: testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-an-elements-own-stored-id-06de00a9
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: a base edit made after another element took a deleted element's id (#2775) > an element's own stored id > stays with one of them when the plan leaves the element at its old id too, however often
+  name: a base edit made after another element took a deleted element's id (#2775) > an element's own stored id > stays with one of them in the view when the plan leaves the element at its old id too, which doesn't land
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
       - file: cli/tests/unit/mcp/changeset-view-lands.test.ts
-        symbol: a base edit made after another element took a deleted element's id (#2775) > an element's own stored id > stays with one of them when the plan leaves the element at its old id too, however often
+        symbol: a base edit made after another element took a deleted element's id (#2775) > an element's own stored id > stays with one of them in the view when the plan leaves the element at its old id too, which doesn't land
   metadata:
     created_at: 2026-12-30T03:32:51.266Z
-    updated_at: 2026-12-30T03:32:51.266Z
+    updated_at: 2027-01-01T02:20:23.636Z
     version: 1
 testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-an-elements-own-stored-id-39833de4:
   id: 4e79e3e0-f0ae-4e64-9f0b-4f97002018f6
@@ -574,24 +592,6 @@ testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-ele
     created_at: 2026-12-30T03:32:51.265Z
     updated_at: 2026-12-30T03:32:51.265Z
     version: 1
-testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-an-elements-own-stored-id-ef7d7cc3:
-  id: 4ddf7462-2fb6-4af2-b462-8fe36e87aebe
-  path: testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-an-elements-own-stored-id-ef7d7cc3
-  spec_node_id: testing.testcasesketch
-  type: testcasesketch
-  layer_id: testing
-  name: a base edit made after another element took a deleted element's id (#2775) > an element's own stored id > keeps the links that name it when a plan deletes it at the id it has left
-  attributes:
-    status: automated
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/tests/unit/mcp/changeset-view-lands.test.ts
-        symbol: a base edit made after another element took a deleted element's id (#2775) > an element's own stored id > keeps the links that name it when a plan deletes it at the id it has left
-  metadata:
-    created_at: 2026-12-30T03:32:51.266Z
-    updated_at: 2026-12-30T03:32:51.266Z
-    version: 1
 testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-an-elements-own-stored-id-is-789a8fb3:
   id: fdd5dc86-1fbf-42f4-ab3d-02433c5d7a4e
   path: testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-an-elements-own-stored-id-is-789a8fb3
@@ -609,6 +609,24 @@ testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-ele
   metadata:
     created_at: 2026-12-30T03:32:51.266Z
     updated_at: 2026-12-30T03:32:51.266Z
+    version: 1
+testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-an-elements-own-stored-id-is-a042c6a3:
+  id: 58ce99c0-ce78-4527-ae0b-42a6b0f3d7a4
+  path: testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-an-elements-own-stored-id-is-a042c6a3
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a base edit made after another element took a deleted element's id (#2775) > an element's own stored id > is not deleted, with the links that name it, by a plan that deletes it at the id it has left
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-view-lands.test.ts
+        symbol: a base edit made after another element took a deleted element's id (#2775) > an element's own stored id > is not deleted, with the links that name it, by a plan that deletes it at the id it has left
+  metadata:
+    created_at: 2026-12-30T03:32:51.266Z
+    updated_at: 2027-01-01T02:20:23.896Z
     version: 1
 testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-an-elements-own-stored-id-is-e552a35f:
   id: 922556ab-b231-4260-a437-b9585999679b
@@ -826,23 +844,23 @@ testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-ele
     created_at: 2026-12-30T03:32:51.267Z
     updated_at: 2026-12-30T03:32:51.267Z
     version: 1
-testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-is-read-as-before-in-a-e11e5f94:
-  id: 3a14aa8f-5a26-4b7a-83b9-51bf9fbbf7a0
-  path: testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-is-read-as-before-in-a-e11e5f94
+testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-is-refused-in-a-changeset-2d153b33:
+  id: 11641a21-adb8-44cc-8b4f-01e4b72bfebd
+  path: testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-is-refused-in-a-changeset-2d153b33
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: a base edit made after another element took a deleted element's id (#2775) > is read as before in a changeset staged before the rename recorded it
+  name: a base edit made after another element took a deleted element's id (#2775) > is refused in a changeset staged before the rename recorded it, where nothing else tells the two apart
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
       - file: cli/tests/unit/mcp/changeset-view-lands.test.ts
-        symbol: a base edit made after another element took a deleted element's id (#2775) > is read as before in a changeset staged before the rename recorded it
+        symbol: a base edit made after another element took a deleted element's id (#2775) > is refused in a changeset staged before the rename recorded it, where nothing else tells the two apart
   metadata:
     created_at: 2026-12-30T03:32:51.267Z
-    updated_at: 2026-12-30T03:32:51.267Z
+    updated_at: 2027-01-02T09:55:21.040Z
     version: 1
 testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-is-refused-too-when-it-0a28bfd2:
   id: aebbc729-b545-4761-b3a2-d15ebda51434
@@ -898,6 +916,24 @@ testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-ele
     created_at: 2026-12-30T03:32:51.267Z
     updated_at: 2026-12-30T03:32:51.267Z
     version: 1
+testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-is-refused-where-the-element-42bb3d5e:
+  id: 33f6abac-0ee7-4c07-8fe6-daa194dde9e5
+  path: testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-is-refused-where-the-element-42bb3d5e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a base edit made after another element took a deleted element's id (#2775) > is refused where the element that takes the id is left at its old one too
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-view-lands.test.ts
+        symbol: a base edit made after another element took a deleted element's id (#2775) > is refused where the element that takes the id is left at its old one too
+  metadata:
+    created_at: 2026-12-30T03:32:51.267Z
+    updated_at: 2027-01-01T02:20:24.162Z
+    version: 1
 testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-is-still-one-to-the-element-e5675b1f:
   id: 43b2f512-9e7d-4ec2-aa25-eacc5b8e4c6c
   path: testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-is-still-one-to-the-element-e5675b1f
@@ -912,24 +948,6 @@ testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-ele
     locations:
       - file: cli/tests/unit/mcp/changeset-view-lands.test.ts
         symbol: a base edit made after another element took a deleted element's id (#2775) > is still one to the element that took the id when the plan is landed again
-  metadata:
-    created_at: 2026-12-30T03:32:51.267Z
-    updated_at: 2026-12-30T03:32:51.267Z
-    version: 1
-testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-knows-the-element-that-took-a3d70e7a:
-  id: 2812d97f-86f2-4529-baf6-0285ea36faf9
-  path: testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-knows-the-element-that-took-a3d70e7a
-  spec_node_id: testing.testcasesketch
-  type: testcasesketch
-  layer_id: testing
-  name: a base edit made after another element took a deleted element's id (#2775) > knows the element that took the id where the model still holds it under its old one too
-  attributes:
-    status: automated
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/tests/unit/mcp/changeset-view-lands.test.ts
-        symbol: a base edit made after another element took a deleted element's id (#2775) > knows the element that took the id where the model still holds it under its old one too
   metadata:
     created_at: 2026-12-30T03:32:51.267Z
     updated_at: 2026-12-30T03:32:51.267Z
@@ -1056,24 +1074,6 @@ testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-ele
     locations:
       - file: cli/tests/unit/mcp/changeset-view-lands.test.ts
         symbol: a base edit made after another element took a deleted element's id (#2775) > leaves the relationships that name an element by its stored id on its path, when %s
-  metadata:
-    created_at: 2026-12-30T03:32:51.268Z
-    updated_at: 2026-12-30T03:32:51.268Z
-    version: 1
-testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-names-a-link-the-base-gave-61b90bb6:
-  id: 496b64e6-59da-449c-b4c1-50f6cb438d6c
-  path: testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-names-a-link-the-base-gave-61b90bb6
-  spec_node_id: testing.testcasesketch
-  type: testcasesketch
-  layer_id: testing
-  name: a base edit made after another element took a deleted element's id (#2775) > names a link the base gave the replaced element, which stays on the one that took its id
-  attributes:
-    status: automated
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/tests/unit/mcp/changeset-view-lands.test.ts
-        symbol: a base edit made after another element took a deleted element's id (#2775) > names a link the base gave the replaced element, which stays on the one that took its id
   metadata:
     created_at: 2026-12-30T03:32:51.268Z
     updated_at: 2026-12-30T03:32:51.268Z
@@ -1636,24 +1636,6 @@ testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-ele
     created_at: 2026-12-30T03:32:51.271Z
     updated_at: 2026-12-30T03:32:51.271Z
     version: 1
-testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-where-a-move-and-the-bases-559aa370:
-  id: c848233c-036e-48d1-a214-2fbb3d08cffc
-  path: testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-where-a-move-and-the-bases-559aa370
-  spec_node_id: testing.testcasesketch
-  type: testcasesketch
-  layer_id: testing
-  name: a base edit made after another element took a deleted element's id (#2775) > where a move and the base's own changes meet > refuses an edit to a replaced element once the plan landed the other there and left it at its old id too
-  attributes:
-    status: automated
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/tests/unit/mcp/changeset-view-lands.test.ts
-        symbol: a base edit made after another element took a deleted element's id (#2775) > where a move and the base's own changes meet > refuses an edit to a replaced element once the plan landed the other there and left it at its old id too
-  metadata:
-    created_at: 2026-12-30T03:32:51.271Z
-    updated_at: 2026-12-30T03:32:51.271Z
-    version: 1
 testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-where-a-move-and-the-bases-5626c4b0:
   id: 756d2925-29ac-4475-9004-30afd5a26d82
   path: testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-where-a-move-and-the-bases-5626c4b0
@@ -1725,6 +1707,24 @@ testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-ele
   metadata:
     created_at: 2026-12-30T03:32:51.271Z
     updated_at: 2026-12-30T03:32:51.271Z
+    version: 1
+testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-where-a-move-and-the-bases-9b55d199:
+  id: 9b4c91de-595c-47e9-8ab3-216ee1cfc34f
+  path: testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-where-a-move-and-the-bases-9b55d199
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a base edit made after another element took a deleted element's id (#2775) > where a move and the base's own changes meet > refuses an edit to a replaced element once the plan landed the other there
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-view-lands.test.ts
+        symbol: a base edit made after another element took a deleted element's id (#2775) > where a move and the base's own changes meet > refuses an edit to a replaced element once the plan landed the other there
+  metadata:
+    created_at: 2026-12-30T03:32:51.271Z
+    updated_at: 2027-01-01T02:20:24.753Z
     version: 1
 testing.testcasesketch.a-base-edit-made-after-another-element-took-a-deleted-elements-id-2775-where-a-move-and-the-bases-cb74617a:
   id: 69f63ec2-c7af-4bb4-bf31-e73e44e3d40c
@@ -1906,6 +1906,25 @@ testing.testcasesketch.a-bulk-decide-is-held-only-for-cards-no-answer-of-the-run
   metadata:
     created_at: 2026-12-26T16:24:28.484Z
     updated_at: 2026-12-26T16:24:28.484Z
+    version: 1
+testing.testcasesketch.a-call-at-an-id-takes-nothing-of-another-element-that-had-it:
+  id: 1f9227e5-c83f-4424-9573-8571ab25d3c6
+  path: testing.testcasesketch.a-call-at-an-id-takes-nothing-of-another-element-that-had-it
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a call at an id takes nothing of another element that had it
+  description: An id has had two elements, in the plan or in the base. An edit, a delete or an unstage there takes only the changes of the element meant, says which half of a rename stays, or is refused and names both elements.
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/one-id-two-elements.test.ts
+        symbol: a write that would drop the delete of an element the base has moved is refused, naming both
+  metadata:
+    created_at: 2027-01-01T01:31:08.428Z
+    updated_at: 2027-01-01T01:31:08.428Z
     version: 1
 testing.testcasesketch.a-call-from-another-file-onto-a-function-declared-inside-a-function-2478-is-a-name-only-match-not-a8e68869:
   id: 0f346818-fa70-42b6-90ae-3ae378cffe67
@@ -7962,6 +7981,25 @@ testing.testcasesketch.a-partly-checked-layer-2633-stays-partial-saying-what-an-
     created_at: 2026-12-28T15:26:45.428Z
     updated_at: 2026-12-28T15:26:45.428Z
     version: 1
+testing.testcasesketch.a-plan-an-older-dr-has-written-to-since-is-read-as-it-was-made:
+  id: ebef391b-cfab-4b7a-b961-935b4d01dc10
+  path: testing.testcasesketch.a-plan-an-older-dr-has-written-to-since-is-read-as-it-was-made
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a plan an older dr has written to since is read as it was made
+  description: "The records gone from some or all rows of a plan with deletes and renames, as 0.25.0 leaves them (the tests simulate that version): unstaged, renamed again and landed, a link lands where it was made, or the call is refused with both elements named."
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/rows-with-no-record.test.ts
+        symbol: an element an older version gives the id of one with the same link > keeps its own, in the view and landed
+  metadata:
+    created_at: 2026-12-30T19:32:52.706Z
+    updated_at: 2026-12-30T19:32:52.706Z
+    version: 1
 testing.testcasesketch.a-plan-applied-before-its-build-1307-does-not-match-a-planned-add-with-itself-in-the-base-it-is-5f690dbb:
   id: 8d3be6cb-fd18-4d71-8616-0e37414ed6cf
   path: testing.testcasesketch.a-plan-applied-before-its-build-1307-does-not-match-a-planned-add-with-itself-in-the-base-it-is-5f690dbb
@@ -8249,6 +8287,78 @@ testing.testcasesketch.a-plan-that-changes-only-descriptions-1383-is-recognised-
   metadata:
     created_at: 2026-12-01T20:59:48.513Z
     updated_at: 2026-12-01T20:59:48.513Z
+    version: 1
+testing.testcasesketch.a-plan-with-more-unstaged-and-rewritten-changes-than-it-keeps-keeps-no-more-than-it-reads-of-them-2521beed:
+  id: d71ab5d0-c381-4719-b59b-70b70696153b
+  path: testing.testcasesketch.a-plan-with-more-unstaged-and-rewritten-changes-than-it-keeps-keeps-no-more-than-it-reads-of-them-2521beed
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a plan with more unstaged and rewritten changes than it keeps > keeps no more than it reads of them, and lets those go once nothing staged names the element
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/long-plans.test.ts
+        symbol: a plan with more unstaged and rewritten changes than it keeps > keeps no more than it reads of them, and lets those go once nothing staged names the element
+  metadata:
+    created_at: 2027-01-02T11:39:49.473Z
+    updated_at: 2027-01-02T11:39:49.473Z
+    version: 1
+testing.testcasesketch.a-plan-with-more-unstaged-and-rewritten-changes-than-it-keeps-still-knows-an-element-it-made-and-557ab93f:
+  id: c6464874-bdea-4520-b4f1-072c24eb50f6
+  path: testing.testcasesketch.a-plan-with-more-unstaged-and-rewritten-changes-than-it-keeps-still-knows-an-element-it-made-and-557ab93f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a plan with more unstaged and rewritten changes than it keeps > still knows an element it made, and lands it with its link
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/long-plans.test.ts
+        symbol: a plan with more unstaged and rewritten changes than it keeps > still knows an element it made, and lands it with its link
+  metadata:
+    created_at: 2027-01-02T11:39:49.473Z
+    updated_at: 2027-01-02T11:39:49.473Z
+    version: 1
+testing.testcasesketch.a-plan-with-more-unstaged-and-rewritten-changes-than-it-keeps-still-knows-an-element-it-took-from-96b02889:
+  id: 929d953e-829b-49cb-8e7e-e1975fd33ed7
+  path: testing.testcasesketch.a-plan-with-more-unstaged-and-rewritten-changes-than-it-keeps-still-knows-an-element-it-took-from-96b02889
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a plan with more unstaged and rewritten changes than it keeps > still knows an element it took from the base, and is refused where the base has deleted that
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/long-plans.test.ts
+        symbol: a plan with more unstaged and rewritten changes than it keeps > still knows an element it took from the base, and is refused where the base has deleted that
+  metadata:
+    created_at: 2027-01-02T11:39:49.474Z
+    updated_at: 2027-01-02T11:39:49.474Z
+    version: 1
+testing.testcasesketch.a-plan-with-more-unstaged-and-rewritten-changes-than-it-keeps-still-knows-it-after-a-change-of-its-5cedc298:
+  id: 2efab4c2-17a2-4743-92e6-0af052b28e58
+  path: testing.testcasesketch.a-plan-with-more-unstaged-and-rewritten-changes-than-it-keeps-still-knows-it-after-a-change-of-its-5cedc298
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a plan with more unstaged and rewritten changes than it keeps > still knows it after a change of its name alone, which takes nothing
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/long-plans.test.ts
+        symbol: a plan with more unstaged and rewritten changes than it keeps > still knows it after a change of its name alone, which takes nothing
+  metadata:
+    created_at: 2027-01-02T11:39:49.474Z
+    updated_at: 2027-01-02T11:39:49.474Z
     version: 1
 testing.testcasesketch.a-planned-add-whose-card-a-recorded-rejection-stopped-2684-counts-a-rule-on-a-members-full-name-0b02a0f1:
   id: 2eb55258-fa8b-42f8-8030-4662ebce9c95
@@ -11135,6 +11245,78 @@ testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-sa
   metadata:
     created_at: 2026-12-29T05:32:52.047Z
     updated_at: 2026-12-29T05:32:52.047Z
+    version: 1
+testing.testcasesketch.a-reviewed-commit-that-fails-leaves-the-plan-and-the-model-as-they-were-whichever-file-cant-be-68691f1a:
+  id: 0c8fb2ad-e329-40e2-817e-926abe8e3e45
+  path: testing.testcasesketch.a-reviewed-commit-that-fails-leaves-the-plan-and-the-model-as-they-were-whichever-file-cant-be-68691f1a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a reviewed commit that fails > leaves the plan and the model as they were, whichever file can't be written
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/server/reviewed-commit-undo.test.ts
+        symbol: a reviewed commit that fails > leaves the plan and the model as they were, whichever file can't be written
+  metadata:
+    created_at: 2027-01-02T11:39:49.474Z
+    updated_at: 2027-01-02T11:39:49.474Z
+    version: 1
+testing.testcasesketch.a-reviewed-commit-that-fails-leaves-them-as-they-were-in-a-plan-with-more-unstaged-changes-than-it-aadebec7:
+  id: a3dc6fbd-d8b6-45a4-bb54-1bb61fa0e8fb
+  path: testing.testcasesketch.a-reviewed-commit-that-fails-leaves-them-as-they-were-in-a-plan-with-more-unstaged-changes-than-it-aadebec7
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a reviewed commit that fails > leaves them as they were in a plan with more unstaged changes than it keeps
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/server/reviewed-commit-undo.test.ts
+        symbol: a reviewed commit that fails > leaves them as they were in a plan with more unstaged changes than it keeps
+  metadata:
+    created_at: 2027-01-02T11:39:49.474Z
+    updated_at: 2027-01-02T11:39:49.474Z
+    version: 1
+testing.testcasesketch.a-reviewed-commit-that-fails-leaves-them-as-they-were-where-s-fails:
+  id: f5dd07ea-eaa6-4daa-a278-60e610267c2d
+  path: testing.testcasesketch.a-reviewed-commit-that-fails-leaves-them-as-they-were-where-s-fails
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a reviewed commit that fails > leaves them as they were where %s fails
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/server/reviewed-commit-undo.test.ts
+        symbol: a reviewed commit that fails > leaves them as they were where %s fails
+  metadata:
+    created_at: 2027-01-02T11:39:49.474Z
+    updated_at: 2027-01-02T11:39:49.474Z
+    version: 1
+testing.testcasesketch.a-reviewed-commit-that-fails-says-so-where-the-dropped-changes-cant-be-put-back:
+  id: c9084abd-dabe-415d-9b4c-4eac168dfbd3
+  path: testing.testcasesketch.a-reviewed-commit-that-fails-says-so-where-the-dropped-changes-cant-be-put-back
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a reviewed commit that fails > says so where the dropped changes can't be put back
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/server/reviewed-commit-undo.test.ts
+        symbol: a reviewed commit that fails > says so where the dropped changes can't be put back
+  metadata:
+    created_at: 2027-01-02T11:39:49.475Z
+    updated_at: 2027-01-02T11:39:49.475Z
     version: 1
 testing.testcasesketch.a-root-path-that-is-not-a-folder-2312-is-in-no-registered-checkout-even-under-ones-folder:
   id: bfe14a47-aec5-45e0-ae7d-d92d87d88e04
@@ -14382,23 +14564,23 @@ testing.testcasesketch.a-write-that-names-its-changeset-is-allowed-in-changeset-
     created_at: 2026-12-28T22:47:30.504Z
     updated_at: 2026-12-28T22:47:30.504Z
     version: 1
-testing.testcasesketch.a-write-that-names-its-changeset-leaves-the-active-changeset-as-it-was-when-the-call-fails-partway:
-  id: a342972d-8484-4efd-994d-b6e177eee2dd
-  path: testing.testcasesketch.a-write-that-names-its-changeset-leaves-the-active-changeset-as-it-was-when-the-call-fails-partway
+testing.testcasesketch.a-write-that-names-its-changeset-leaves-both-changesets-as-they-were-when-the-calls-write-fails:
+  id: b6c67462-7cde-4404-8929-8d6dea7a63b2
+  path: testing.testcasesketch.a-write-that-names-its-changeset-leaves-both-changesets-as-they-were-when-the-calls-write-fails
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: a write that names its changeset > leaves the active changeset as it was when the call fails partway
+  name: a write that names its changeset > leaves both changesets as they were when the call's write fails
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
       - file: cli/tests/unit/mcp/named-changeset-writes.test.ts
-        symbol: a write that names its changeset > leaves the active changeset as it was when the call fails partway
+        symbol: a write that names its changeset > leaves both changesets as they were when the call's write fails
   metadata:
     created_at: 2026-12-28T22:47:30.504Z
-    updated_at: 2026-12-28T22:47:30.504Z
+    updated_at: 2027-01-01T02:20:25.024Z
     version: 1
 testing.testcasesketch.a-write-that-names-its-changeset-names-the-changeset-also-when-nothing-was-staged-and-says-how-to-cb7658ef:
   id: 07fa1157-1625-4d77-bf85-473608190ed8
@@ -16112,24 +16294,6 @@ testing.testcasesketch.an-element-that-takes-a-deleted-elements-id-2771-moved-on
     created_at: 2026-12-29T03:15:07.984Z
     updated_at: 2026-12-29T03:15:07.984Z
     version: 1
-testing.testcasesketch.an-element-that-takes-a-deleted-elements-id-2771-says-which-values-are-the-bases-when-an-older-fbd8edea:
-  id: 07d49273-4ffe-44ea-92fe-08f3ce8c98c3
-  path: testing.testcasesketch.an-element-that-takes-a-deleted-elements-id-2771-says-which-values-are-the-bases-when-an-older-fbd8edea
-  spec_node_id: testing.testcasesketch
-  type: testcasesketch
-  layer_id: testing
-  name: an element that takes a deleted element's id (#2771) > says which values are the base's when an older version staged the element and nothing tells the two apart
-  attributes:
-    status: automated
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/tests/unit/mcp/changeset-view-lands.test.ts
-        symbol: an element that takes a deleted element's id (#2771) > says which values are the base's when an older version staged the element and nothing tells the two apart
-  metadata:
-    created_at: 2026-12-30T03:32:51.272Z
-    updated_at: 2026-12-30T03:32:51.272Z
-    version: 1
 testing.testcasesketch.an-element-the-plan-adds-and-updates-2732-lands-an-update-of-an-element-the-plan-deletes-and-adds-1ef94254:
   id: f404338d-75b8-44fd-8ead-f216eeab496b
   path: testing.testcasesketch.an-element-the-plan-adds-and-updates-2732-lands-an-update-of-an-element-the-plan-deletes-and-adds-1ef94254
@@ -16165,6 +16329,24 @@ testing.testcasesketch.an-element-the-plan-adds-and-updates-2732-shows-the-bases
   metadata:
     created_at: 2026-12-29T01:23:16.991Z
     updated_at: 2026-12-29T01:23:16.991Z
+    version: 1
+testing.testcasesketch.an-element-the-plan-moves-where-the-base-may-have-given-its-own-the-same-name-is-refused-where-both-955c6fec:
+  id: aebbf299-af93-4f1d-a4df-98d8ee8111d3
+  path: testing.testcasesketch.an-element-the-plan-moves-where-the-base-may-have-given-its-own-the-same-name-is-refused-where-both-955c6fec
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an element the plan moves, where the base may have given its own the same name > is refused where both were made in one write and read the same, and what it says lands it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/every-change-says-its-element.test.ts
+        symbol: an element the plan moves, where the base may have given its own the same name > is refused where both were made in one write and read the same, and what it says lands it
+  metadata:
+    created_at: 2027-01-02T09:55:18.018Z
+    updated_at: 2027-01-02T09:55:18.018Z
     version: 1
 testing.testcasesketch.an-element-whose-file-the-saved-run-did-not-read-is-unjudged:
   id: fe966c67-2c0b-45fb-8a4d-70fb317bee95
@@ -19248,23 +19430,23 @@ testing.testcasesketch.base-drift-on-the-changeset-endpoints-an-edit-to-a-base-e
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
-testing.testcasesketch.base-drift-on-the-changeset-endpoints-an-update-of-an-element-the-base-removed-reads-drifted-with-9588ae99:
-  id: 49ecd7d7-e4f4-468f-ac38-6d5afc30bd81
-  path: testing.testcasesketch.base-drift-on-the-changeset-endpoints-an-update-of-an-element-the-base-removed-reads-drifted-with-9588ae99
+testing.testcasesketch.base-drift-on-the-changeset-endpoints-an-update-of-an-element-the-base-removed-reads-drifted-with-c95fa720:
+  id: 2b47bb12-3d81-453c-b493-e01c37f2af3a
+  path: testing.testcasesketch.base-drift-on-the-changeset-endpoints-an-update-of-an-element-the-base-removed-reads-drifted-with-c95fa720
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: base drift on the changeset endpoints > an update of an element the base removed reads drifted with removed-in-base, and commit lands and reports it
+  name: base drift on the changeset endpoints > an update of an element the base removed reads drifted with removed-in-base, and commit refuses it
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
       - file: cli/tests/unit/server/changeset-drift-rest.test.ts
-        symbol: base drift on the changeset endpoints > an update of an element the base removed reads drifted with removed-in-base, and commit lands and reports it
+        symbol: base drift on the changeset endpoints > an update of an element the base removed reads drifted with removed-in-base, and commit refuses it
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
-    updated_at: 2026-11-24T21:39:56.349Z
+    updated_at: 2027-01-01T02:20:25.309Z
     version: 1
 testing.testcasesketch.base-drift-on-the-changeset-endpoints-content-free-drift-another-changeset-landed-elsewhere-reads-9fe111c1:
   id: ac192001-0855-48a2-b20a-4640c2d73b3d
@@ -55858,23 +56040,23 @@ testing.testcasesketch.drift-under-the-threshold-passes-when-the-pr-is-allowed-a
     created_at: 2026-12-14T15:34:27.070Z
     updated_at: 2026-12-14T15:34:27.070Z
     version: 1
-testing.testcasesketch.drop-unstaged-changes-and-dedupe-tombstones-drops-a-change-its-tombstone-matches-by-sequence-52f7ea96:
-  id: 41ee65e3-cca2-4b9a-8b3b-8f282330b835
-  path: testing.testcasesketch.drop-unstaged-changes-and-dedupe-tombstones-drops-a-change-its-tombstone-matches-by-sequence-52f7ea96
+testing.testcasesketch.drop-unstaged-changes-and-dedupe-tombstones-drops-a-change-its-tombstone-matches-by-sequence-ddcf4a96:
+  id: e2987572-f462-4b02-8fec-b99fe73f5f9d
+  path: testing.testcasesketch.drop-unstaged-changes-and-dedupe-tombstones-drops-a-change-its-tombstone-matches-by-sequence-ddcf4a96
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: dropUnstagedChanges and dedupeTombstones > drops a change its tombstone matches by sequence, element and type
+  name: dropUnstagedChanges and dedupeTombstones > drops a change its tombstone matches by sequence, element, type and time
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
       - file: cli/tests/unit/core/changeset-unstage-merge.test.ts
-        symbol: dropUnstagedChanges and dedupeTombstones > drops a change its tombstone matches by sequence, element and type
+        symbol: dropUnstagedChanges and dedupeTombstones > drops a change its tombstone matches by sequence, element, type and time
   metadata:
     created_at: 2026-12-12T17:04:08.075Z
-    updated_at: 2026-12-12T17:04:08.075Z
+    updated_at: 2027-01-01T02:20:25.628Z
     version: 1
 testing.testcasesketch.drop-unstaged-changes-and-dedupe-tombstones-ignores-the-tombstone-of-a-change-that-was-rewritten-in-59fde6be:
   id: d257a63c-9b38-4724-9f7a-013f40c6f031
@@ -64365,6 +64547,44 @@ testing.testcasesketch.gap-lists-that-settle-conflicts-2863-gap-reopen-carries-t
     created_at: 2026-12-30T01:33:30.987Z
     updated_at: 2026-12-30T01:33:30.987Z
     version: 1
+testing.testcasesketch.generated-orders-end-as-their-calls-mean:
+  id: 115cf510-36a8-40d2-b677-f553fb244613
+  path: testing.testcasesketch.generated-orders-end-as-their-calls-mean
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: generated orders end as their calls mean
+  description: What a plan should come to is worked out from the calls and their answers by the documented rules, apart from the code, and compared with the plan's view and with what lands.
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/landing-keeps-base-values.test.ts
+        symbol: a landing keeps each element's values its own, in any order of moves and edits (#2775) > order %i
+  metadata:
+    created_at: 2027-01-01T01:31:08.428Z
+    updated_at: 2027-01-01T01:31:08.428Z
+    version: 1
+testing.testcasesketch.generated-orders-land-each-link-and-value-on-its-own-element-or-refuse-and-name-both:
+  id: 2f91a88c-96dd-4ff1-b627-f4491fe9c6c2
+  path: testing.testcasesketch.generated-orders-land-each-link-and-value-on-its-own-element-or-refuse-and-name-both
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: generated orders land each link and value on its own element, or refuse and name both
+  description: Generated orders of plan edits, unstages and base changes, landed whole, in part and with a dependent plan, compared with what the plan and the base make of each link by stored id.
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/landing-keeps-base-values.test.ts
+        symbol: a landing keeps each element's values its own, in any order of moves and edits (#2775) > order %i
+  metadata:
+    created_at: 2026-12-30T19:32:52.705Z
+    updated_at: 2026-12-30T19:32:52.705Z
+    version: 1
 testing.testcasesketch.get-api-tier1-a-cap-of-0-capped-from-the-start-percent-used-null-never-near-cap:
   id: 8af08a4e-f87e-4554-a09e-d9ff930835cf
   path: testing.testcasesketch.get-api-tier1-a-cap-of-0-capped-from-the-start-percent-used-null-never-near-cap
@@ -65228,6 +65448,24 @@ testing.testcasesketch.group-content-changes-says-code-names-a-changed-file-only
   metadata:
     created_at: 2026-12-30T10:58:51.196Z
     updated_at: 2026-12-30T10:58:51.196Z
+    version: 1
+testing.testcasesketch.half-of-a-rename-unstaged-by-the-old-id-where-it-goes-to-how-the-answer-says-what-stays-and-the-89f78bec:
+  id: c50e92b8-656c-4be5-add7-1ab4944e6927
+  path: testing.testcasesketch.half-of-a-rename-unstaged-by-the-old-id-where-it-goes-to-how-the-answer-says-what-stays-and-the-89f78bec
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "half of a rename unstaged by the old id > where it goes to ${how}: the answer says what stays, and the call it gives takes that back"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/one-id-two-elements.test.ts
+        symbol: "half of a rename unstaged by the old id > where it goes to ${how}: the answer says what stays, and the call it gives takes that back"
+  metadata:
+    created_at: 2027-01-02T09:55:18.018Z
+    updated_at: 2027-01-02T09:55:18.018Z
     version: 1
 testing.testcasesketch.hand-over-central-process-2369-drains-then-closes-and-gives-up-the-record-together:
   id: 22aba7f5-ae60-4304-91f9-ec14a85f5d82
@@ -68891,23 +69129,23 @@ testing.testcasesketch.landing-merges-refuses-an-older-versions-update-whose-two
     created_at: 2026-12-30T03:32:51.265Z
     updated_at: 2026-12-30T03:32:51.265Z
     version: 1
-testing.testcasesketch.landing-merges-reports-only-the-updates-that-met-an-edited-element-and-nothing-for-an-element-it-3a8f6da9:
-  id: f43e5d51-4b11-4cb3-8558-11499572cda3
-  path: testing.testcasesketch.landing-merges-reports-only-the-updates-that-met-an-edited-element-and-nothing-for-an-element-it-3a8f6da9
+testing.testcasesketch.landing-merges-reports-only-the-updates-that-met-an-edited-element-or-one-the-base-no-longer-has:
+  id: 66015e79-8300-404f-bad7-d3a1e37497ce
+  path: testing.testcasesketch.landing-merges-reports-only-the-updates-that-met-an-edited-element-or-one-the-base-no-longer-has
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: landingMerges > reports only the updates that met an edited element, and nothing for an element it has no record of
+  name: landingMerges > reports only the updates that met an edited element, or one the base no longer has
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
       - file: cli/tests/unit/core/landing-merge.test.ts
-        symbol: landingMerges > reports only the updates that met an edited element, and nothing for an element it has no record of
+        symbol: landingMerges > reports only the updates that met an edited element, or one the base no longer has
   metadata:
     created_at: 2026-12-14T22:42:37.993Z
-    updated_at: 2026-12-14T22:42:37.993Z
+    updated_at: 2027-01-01T02:20:25.946Z
     version: 1
 testing.testcasesketch.landing-names-the-test-cases-its-range-added-that-no-sketch-names-2419-in-the-verify-the-preview-7d8999d6:
   id: 31f3109f-d009-4c6f-993a-35632d791eff
@@ -92399,23 +92637,23 @@ testing.testcasesketch.renaming-an-element-the-base-edited-2732-onto-a-deleted-i
     created_at: 2026-12-29T02:19:54.155Z
     updated_at: 2026-12-29T02:19:54.155Z
     version: 1
-testing.testcasesketch.renumber-duplicate-sequences-gives-a-later-duplicate-the-next-unused-number-by-file-order:
-  id: 81882a7f-79f9-48c1-9848-baa9743aed2b
-  path: testing.testcasesketch.renumber-duplicate-sequences-gives-a-later-duplicate-the-next-unused-number-by-file-order
+testing.testcasesketch.renumber-duplicate-sequences-gives-a-later-duplicate-the-next-unused-number-by-file-order-and-what-84e6a896:
+  id: f716bbed-d619-4b7e-967a-687ffde805a8
+  path: testing.testcasesketch.renumber-duplicate-sequences-gives-a-later-duplicate-the-next-unused-number-by-file-order-and-what-84e6a896
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: renumberDuplicateSequences > gives a later duplicate the next unused number, by file order
+  name: renumberDuplicateSequences > gives a later duplicate the next unused number, by file order, and what followed it too
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
       - file: cli/tests/unit/core/changeset-git-merge.test.ts
-        symbol: renumberDuplicateSequences > gives a later duplicate the next unused number, by file order
+        symbol: renumberDuplicateSequences > gives a later duplicate the next unused number, by file order, and what followed it too
   metadata:
     created_at: 2026-12-12T17:04:08.075Z
-    updated_at: 2026-12-12T17:04:08.075Z
+    updated_at: 2027-01-01T02:20:26.281Z
     version: 1
 testing.testcasesketch.renumber-duplicate-sequences-is-the-same-whichever-checkout-does-it:
   id: 0f1add9c-9a7e-423d-a3bc-d0cd25ef6b9c
@@ -97059,6 +97297,24 @@ testing.testcasesketch.sibling-plan-matching-and-warning-1869-1908-says-how-old-
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
     version: 1
+testing.testcasesketch.skips-an-add-the-base-has-made-too-as-before-once-the-plan-is-re-baselined:
+  id: 09b43c8b-fde0-4104-85ef-9737c0ed71e1
+  path: testing.testcasesketch.skips-an-add-the-base-has-made-too-as-before-once-the-plan-is-re-baselined
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: skips an add the base has made too, as before, once the plan is re-baselined
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/long-plans.test.ts
+        symbol: skips an add the base has made too, as before, once the plan is re-baselined
+  metadata:
+    created_at: 2027-01-02T11:39:49.474Z
+    updated_at: 2027-01-02T11:39:49.474Z
+    version: 1
 testing.testcasesketch.snapshot-built-side-extraction-shaped-input-counts-nothing-planned-for-a-plan-with-no-changes:
   id: f9f35872-2c3e-4fe9-b239-c0dadf7b0062
   path: testing.testcasesketch.snapshot-built-side-extraction-shaped-input-counts-nothing-planned-for-a-plan-with-no-changes
@@ -98156,6 +98412,78 @@ testing.testcasesketch.staged-changeset-storage-id-sanitization-edge-cases-shoul
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.staged-changeset-storage-review-and-origin-undoes-a-write-keeping-what-was-staged-meanwhile:
+  id: 82583dbc-6508-4f67-96e6-facaaf89ae55
+  path: testing.testcasesketch.staged-changeset-storage-review-and-origin-undoes-a-write-keeping-what-was-staged-meanwhile
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: StagedChangesetStorage review and origin > undoes a write, keeping what was staged meanwhile
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changeset-review.test.ts
+        symbol: StagedChangesetStorage review and origin > undoes a write, keeping what was staged meanwhile
+  metadata:
+    created_at: 2027-01-02T11:39:49.475Z
+    updated_at: 2027-01-02T11:39:49.475Z
+    version: 1
+testing.testcasesketch.staged-changeset-storage-review-and-origin-undoes-an-edit-where-a-link-of-the-element-was-made-since:
+  id: b3bf05a4-9f5e-479e-a76f-c87708a5519c
+  path: testing.testcasesketch.staged-changeset-storage-review-and-origin-undoes-an-edit-where-a-link-of-the-element-was-made-since
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: StagedChangesetStorage review and origin > undoes an edit where a link of the element was made since
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changeset-review.test.ts
+        symbol: StagedChangesetStorage review and origin > undoes an edit where a link of the element was made since
+  metadata:
+    created_at: 2027-01-02T11:39:49.475Z
+    updated_at: 2027-01-02T11:39:49.475Z
+    version: 1
+testing.testcasesketch.staged-changeset-storage-review-and-origin-undoes-nothing-of-a-write-where-a-change-of-the-element-5a7d0ce1:
+  id: 67cd6b24-0a8f-47f8-a26f-89d6dd32a97d
+  path: testing.testcasesketch.staged-changeset-storage-review-and-origin-undoes-nothing-of-a-write-where-a-change-of-the-element-5a7d0ce1
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: StagedChangesetStorage review and origin > undoes nothing of a write where a change of the element it left has been unstaged since
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changeset-review.test.ts
+        symbol: StagedChangesetStorage review and origin > undoes nothing of a write where a change of the element it left has been unstaged since
+  metadata:
+    created_at: 2027-01-02T11:39:49.475Z
+    updated_at: 2027-01-02T11:39:49.475Z
+    version: 1
+testing.testcasesketch.staged-changeset-storage-review-and-origin-undoes-nothing-of-a-write-where-s-has-been-staged-since:
+  id: 911e1c29-7435-44a1-8773-814fa6aad62c
+  path: testing.testcasesketch.staged-changeset-storage-review-and-origin-undoes-nothing-of-a-write-where-s-has-been-staged-since
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: StagedChangesetStorage review and origin > undoes nothing of a write where %s has been staged since
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changeset-review.test.ts
+        symbol: StagedChangesetStorage review and origin > undoes nothing of a write where %s has been staged since
+  metadata:
+    created_at: 2027-01-02T11:39:49.475Z
+    updated_at: 2027-01-02T11:39:49.475Z
     version: 1
 testing.testcasesketch.staged-changeset-storage-should-add-change-to-changeset:
   id: 64b5f7e1-1bb6-4387-9364-0d484d1edadc
@@ -104673,6 +105001,24 @@ testing.testcasesketch.the-element-suggested-for-a-symbol-beside-others-in-its-f
     created_at: 2026-12-29T05:18:24.525Z
     updated_at: 2026-12-29T05:18:24.525Z
     version: 1
+testing.testcasesketch.the-elements-a-staged-link-was-made-on-are-those-at-its-ends-an-end-that-is-no-element-left-out-and-edf30dce:
+  id: 95370668-049e-45c3-ba50-6a13a6be6772
+  path: testing.testcasesketch.the-elements-a-staged-link-was-made-on-are-those-at-its-ends-an-end-that-is-no-element-left-out-and-edf30dce
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the elements a staged link was made on > are those at its ends, an end that is no element left out, and one said already kept
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/link-ends.test.ts
+        symbol: the elements a staged link was made on > are those at its ends, an end that is no element left out, and one said already kept
+  metadata:
+    created_at: 2027-01-01T02:25:56.453Z
+    updated_at: 2027-01-01T02:25:56.453Z
+    version: 1
 testing.testcasesketch.the-elements-own-symbol-is-asked-about-not-a-companions:
   id: 5faf18f4-2160-4286-83f4-f1a71644a6dc
   path: testing.testcasesketch.the-elements-own-symbol-is-asked-about-not-a-companions
@@ -105627,6 +105973,24 @@ testing.testcasesketch.the-model-as-a-git-ref-holds-it-2748-takes-only-the-model
   metadata:
     created_at: 2026-12-30T05:12:15.098Z
     updated_at: 2026-12-30T05:12:15.098Z
+    version: 1
+testing.testcasesketch.the-moves-of-the-branch-that-changeset-merge-brings-in-a-rename-is-staged-as-the-move-it-is-and-f7dceca5:
+  id: f28821fe-6993-4c62-bec9-a0ca8f42e28f
+  path: testing.testcasesketch.the-moves-of-the-branch-that-changeset-merge-brings-in-a-rename-is-staged-as-the-move-it-is-and-f7dceca5
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the moves of the branch that changeset_merge brings in > a rename is staged as the move it is, and lands with its links and its stored id
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/merge-of-moved-elements.test.ts
+        symbol: the moves of the branch that changeset_merge brings in > a rename is staged as the move it is, and lands with its links and its stored id
+  metadata:
+    created_at: 2027-01-02T09:55:18.018Z
+    updated_at: 2027-01-02T09:55:18.018Z
     version: 1
 testing.testcasesketch.the-no-model-refusal-1925-leads-with-the-root-path-fix-and-names-only-the-few-checkouts-nearest-the-ab3aa348:
   id: d493fb06-d1cf-42cb-92e3-9422422b3945
@@ -109033,6 +109397,25 @@ testing.testcasesketch.two-branches-extending-one-staged-changeset-1705-reads-an
   metadata:
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
+    version: 1
+testing.testcasesketch.two-sides-of-one-link-are-compared-with-what-each-found:
+  id: 19efb19a-60e0-4fba-bb52-131b7f15b98f
+  path: testing.testcasesketch.two-sides-of-one-link-are-compared-with-what-each-found
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: Two sides of one link are compared with what each found
+  description: "What one side first found of a link, what it leaves and what the other has now: a side that did nothing gives way, a link both made stays, and two different changes clash."
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/core/link-comparison.test.ts
+        symbol: compareLink > %s
+  metadata:
+    created_at: 2026-12-30T21:59:29.651Z
+    updated_at: 2026-12-30T21:59:29.651Z
     version: 1
 testing.testcasesketch.two-symbols-of-one-name-in-one-file-2156-keep-the-one-to-one-claim-the-second-is-an-ambiguous-card-5ec263a5:
   id: 12511ace-95a1-4802-bca5-2f63817c5d9e
@@ -119156,6 +119539,24 @@ testing.testcasesketch.what-a-verifys-counts-hold-says-how-many-of-the-unverifia
     created_at: 2026-12-29T13:37:43.521Z
     updated_at: 2026-12-29T13:37:43.521Z
     version: 1
+testing.testcasesketch.what-a-write-says-of-its-element-a-new-element-an-edit-and-a-delete-have-its-stored-id-alone-and-a-ae7ab63e:
+  id: 826a87f5-be30-448f-a93e-db7f1eefe887
+  path: testing.testcasesketch.what-a-write-says-of-its-element-a-new-element-an-edit-and-a-delete-have-its-stored-id-alone-and-a-ae7ab63e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: what a write says of its element > a new element, an edit and a delete have its stored id alone, and a rename the whole element with the path it had
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/every-change-says-its-element.test.ts
+        symbol: what a write says of its element > a new element, an edit and a delete have its stored id alone, and a rename the whole element with the path it had
+  metadata:
+    created_at: 2027-01-02T09:55:18.018Z
+    updated_at: 2027-01-02T09:55:18.018Z
+    version: 1
 testing.testcasesketch.what-adoption-writes-lands-on-a-base-that-moved-2440-leaves-a-reference-the-base-has-since-repaired:
   id: ae34ac65-109f-4f17-82cb-854cf9e15eae
   path: testing.testcasesketch.what-adoption-writes-lands-on-a-base-that-moved-2440-leaves-a-reference-the-base-has-since-repaired
@@ -121009,6 +121410,24 @@ testing.testcasesketch.workflow-prompts-strips-frontmatter-and-the-generated-fil
   metadata:
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
+    version: 1
+testing.testcasesketch.works-out-each-plan-of-a-chain-of-dependent-ones-once-for-a-read:
+  id: 0850d09d-d48f-494b-9cd7-bf6eee3af4ec
+  path: testing.testcasesketch.works-out-each-plan-of-a-chain-of-dependent-ones-once-for-a-read
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: works out each plan of a chain of dependent ones once for a read
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/long-plans.test.ts
+        symbol: works out each plan of a chain of dependent ones once for a read
+  metadata:
+    created_at: 2027-01-02T11:39:49.474Z
+    updated_at: 2027-01-02T11:39:49.474Z
     version: 1
 testing.testcasesketch.write-activity-on-the-changeset-read-shown-before-apply-1437-says-when-an-agents-mcp-session-staged-dcfc5d79:
   id: d9ca5af4-d907-468d-b658-cac78d69b0b1

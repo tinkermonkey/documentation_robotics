@@ -504,6 +504,21 @@ motivation.requirement.a-plan-landing-after-its-slices-keeps-what-they-landed:
     created_at: 2026-12-29T03:05:46.988Z
     updated_at: 2026-12-29T03:05:46.988Z
     version: 1
+motivation.requirement.a-plans-edits-and-links-reach-their-own-elements:
+  id: 0a4fd9af-685f-437a-9a90-c49840ccf9b4
+  path: motivation.requirement.a-plans-edits-and-links-reach-their-own-elements
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: a-plans-edits-and-links-reach-their-own-elements
+  description: A plan's edits, deletes and links reach the elements they were made on when the plan lands, wherever the base has moved them since, or the landing refuses and names both elements.
+  attributes:
+    requirementType: functional
+    priority: high
+  metadata:
+    created_at: 2026-12-30T19:22:32.200Z
+    updated_at: 2026-12-30T19:22:32.200Z
+    version: 1
 motivation.requirement.a-plans-own-faults-show-in-its-brief:
   id: 8aefe0fd-0958-4f24-84b5-2ac8720fc477
   path: motivation.requirement.a-plans-own-faults-show-in-its-brief

@@ -3622,7 +3622,7 @@ data-model.objectschema.change:
   type: objectschema
   layer_id: data-model
   name: Change
-  description: "Represents a single change in a changeset. madeOn, optional, is the element the change was made on, as the plan found it, where before does not say it: on the add or update a rename stages, the element whose content it carries. On an update where its stored id differs from before's, that element takes the id and replaces the one there (#2775). Read on any change; absent in changesets staged before it."
+  description: Represents a single change in a changeset. madeOn is what the change was made on, as the plan found it, and every change staged since 0.26.0 has it where the element is known (#2866). On an add, an edit or a delete, the element's stored id alone. On the add or update a rename stages, the whole element whose content it carries, with the id it was at (path); on an update whose stored id differs from before's, that element takes the id and replaces the one there (#2775). On a link change, the elements at its ends (link-ends). implied, optional, marks a link change that only follows from a delete or a rename. A change with no madeOn was staged or rewritten by an older version, which drops it, or written by this one where nothing shows which element it is.
   attributes:
     type: object
   source_reference:
@@ -3632,8 +3632,8 @@ data-model.objectschema.change:
         symbol: Change
   metadata:
     created_at: 2026-11-20T15:04:08.349Z
-    updated_at: 2026-12-30T04:03:40.308Z
-    version: 2
+    updated_at: 2027-01-02T13:01:05.049Z
+    version: 3
 data-model.objectschema.change-detection:
   id: 54e0e59b-4369-407a-ac27-ba3ee3b6ece7
   path: data-model.objectschema.change-detection
@@ -14041,6 +14041,25 @@ data-model.objectschema.layer-review:
     created_at: 2026-11-20T15:06:29.380Z
     updated_at: 2026-11-20T15:06:29.380Z
     version: 1
+data-model.objectschema.layer-source:
+  id: b392446d-2426-40e5-80e6-8ac6efa7cdad
+  path: data-model.objectschema.layer-source
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: LayerSource
+  description: A model's layers, as the base or the changesets a plan depends on leave them.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/link-ends.ts
+        symbol: LayerSource
+  metadata:
+    created_at: 2027-01-01T02:21:00.724Z
+    updated_at: 2027-01-01T02:21:00.724Z
+    version: 1
 data-model.objectschema.layer-spec:
   id: 57e13265-56d6-48e4-9dd8-2e9cbf981d5f
   path: data-model.objectschema.layer-spec
@@ -14473,6 +14492,82 @@ data-model.objectschema.link-check-input:
   metadata:
     created_at: 2026-12-29T01:36:52.003Z
     updated_at: 2026-12-29T01:36:52.003Z
+    version: 1
+data-model.objectschema.link-comparison-link-edit:
+  id: c28b2f31-8c9e-4b08-a940-8f390144d024
+  path: data-model.objectschema.link-comparison-link-edit
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: link-comparison LinkEdit
+  description: "What one side does to a link: the state it found and the state it leaves."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/link-comparison.ts
+        symbol: LinkEdit
+  metadata:
+    created_at: 2027-01-01T02:21:00.724Z
+    updated_at: 2027-01-01T02:21:00.724Z
+    version: 1
+data-model.objectschema.link-edit:
+  id: 9832feb6-9d59-4bf8-8b8b-8bbf72fb42fc
+  path: data-model.objectschema.link-edit
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: LinkEdit
+  description: "A link the plan itself makes, removes or changes: the staged rows, where the plan leaves its elements, and whether nothing shows which elements it is on."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/link-plan.ts
+        symbol: LinkEdit
+  metadata:
+    created_at: 2027-01-01T02:21:00.724Z
+    updated_at: 2027-01-01T02:21:00.724Z
+    version: 1
+data-model.objectschema.link-end:
+  id: 7f12bd0c-c70d-4935-b226-0119a268766a
+  path: data-model.objectschema.link-end
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: LinkEnd
+  description: "The element at one end of a staged link, as the plan had it: its stored id, its name, the dotted id it had where the plan moves it, and whether the plan adds it."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/link-ends.ts
+        symbol: LinkEnd
+  metadata:
+    created_at: 2027-01-01T02:21:00.724Z
+    updated_at: 2027-01-01T02:21:00.724Z
+    version: 1
+data-model.objectschema.link-ends:
+  id: d0d415ee-f3ec-4467-b633-c87a8798e702
+  path: data-model.objectschema.link-ends
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: link-ends
+  description: "The elements at the ends of a staged link change (madeOn on a relationship-add or relationship-delete): for each end that is an element, its stored id, its name, the id it was at where that is another than the link's own end, and added where the base had none such when the link was staged and the plan, or one it depends on, adds it."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/link-ends.ts
+        symbol: LinkEnds
+  metadata:
+    created_at: 2026-12-30T19:22:32.200Z
+    updated_at: 2026-12-30T19:22:32.200Z
     version: 1
 data-model.objectschema.link-evidence:
   id: 425c4252-f8a0-4a73-b0f7-2bd98778bf94
@@ -18461,6 +18556,25 @@ data-model.objectschema.planned-element-ref:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-11-24T21:42:21.516Z
     version: 1
+data-model.objectschema.planned-links:
+  id: 01e2f87b-b059-4440-9783-1ed80d9a7564
+  path: data-model.objectschema.planned-links
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: PlannedLinks
+  description: "What a plan comes to over the base it is read against: the changes as they take effect, and the links that can't land."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/link-plan.ts
+        symbol: PlannedLinks
+  metadata:
+    created_at: 2027-01-01T02:21:00.724Z
+    updated_at: 2027-01-01T02:21:00.724Z
+    version: 1
 data-model.objectschema.planned-move:
   id: 276e6a3a-0aa9-44c5-bf59-25871b7f64c4
   path: data-model.objectschema.planned-move
@@ -22057,6 +22171,25 @@ data-model.objectschema.route-reach:
     created_at: 2026-12-13T19:34:36.015Z
     updated_at: 2026-12-13T19:34:36.015Z
     version: 1
+data-model.objectschema.row:
+  id: 0768cbcb-2617-4d02-b618-8e1bd2c0b026
+  path: data-model.objectschema.row
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: Row
+  description: "A link as a staged change or the model names it: source, predicate, target, their layers and properties."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/link-ends.ts
+        symbol: Row
+  metadata:
+    created_at: 2027-01-01T02:21:00.724Z
+    updated_at: 2027-01-01T02:21:00.724Z
+    version: 1
 data-model.objectschema.rule-decided:
   id: 0ca2f6d8-23d4-4f4a-bdfa-8ece4c5d88ef
   path: data-model.objectschema.rule-decided
@@ -23368,6 +23501,25 @@ data-model.objectschema.simple-wsmessage:
     created_at: 2026-11-20T15:06:23.132Z
     updated_at: 2026-11-20T15:06:23.132Z
     version: 1
+data-model.objectschema.since-made:
+  id: 80b7b02f-c8e7-4557-9daa-6b9e51a170be
+  path: data-model.objectschema.since-made
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: SinceMade
+  description: What may have become of the element an id had since a plan was made, for a refusal to say.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/link-record-lost.ts
+        symbol: SinceMade
+  metadata:
+    created_at: 2027-01-01T02:21:00.724Z
+    updated_at: 2027-01-01T02:21:00.724Z
+    version: 1
 data-model.objectschema.single-add-outcome:
   id: cb3b2e38-4cc7-4f9b-b8ef-1a9c3095b268
   path: data-model.objectschema.single-add-outcome
@@ -24450,6 +24602,25 @@ data-model.objectschema.staged-fills:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-11-24T21:42:21.516Z
     version: 1
+data-model.objectschema.staged-plan:
+  id: 2b7fafa7-3117-48ea-b192-81b4efa1ff2c
+  path: data-model.objectschema.staged-plan
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: StagedPlan
+  description: A plan's staged changes and what was unstaged of it, with readers of its base index and of the changes of the changesets it depends on.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/link-plan.ts
+        symbol: StagedPlan
+  metadata:
+    created_at: 2027-01-01T02:21:00.724Z
+    updated_at: 2027-01-01T02:21:00.724Z
+    version: 1
 data-model.objectschema.staged-relationship-delete-result:
   id: cb50241b-6e7c-4713-bb8c-1296775db0a8
   path: data-model.objectschema.staged-relationship-delete-result
@@ -24523,6 +24694,25 @@ data-model.objectschema.staged-retired-attribute-change:
     created_at: 2026-11-20T15:07:38.103Z
     updated_at: 2026-11-20T15:07:38.103Z
     version: 1
+data-model.objectschema.staged-rewrite:
+  id: 0051df69-b144-4d24-be75-6012e0090120
+  path: data-model.objectschema.staged-rewrite
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: StagedRewrite
+  description: A staged change written anew in its place, keeping its sequence number.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/staged-changeset-storage.ts
+        symbol: StagedRewrite
+  metadata:
+    created_at: 2027-01-01T02:21:00.724Z
+    updated_at: 2027-01-01T02:21:00.724Z
+    version: 1
 data-model.objectschema.staged-summary:
   id: 127721c3-d913-4cfd-b6cc-f22c494b4abc
   path: data-model.objectschema.staged-summary
@@ -24561,6 +24751,25 @@ data-model.objectschema.staged-update-merge:
     created_at: 2026-12-22T21:07:45.183Z
     updated_at: 2026-12-29T04:48:48.789Z
     version: 3
+data-model.objectschema.staged-write:
+  id: 305b04b7-c9e8-4550-9738-c47a4d28c6a7
+  path: data-model.objectschema.staged-write
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: StagedWrite
+  description: "What one write of a changeset did, for an undo: its changes before and after the write, the tombstones it had before, and the last sequence number the write used."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/staged-changeset-storage.ts
+        symbol: StagedWrite
+  metadata:
+    created_at: 2027-01-02T11:39:49.475Z
+    updated_at: 2027-01-02T11:39:49.475Z
+    version: 1
 data-model.objectschema.staging-area-drift-report:
   id: de70d53f-e668-4d5e-838c-a114d2e7ba91
   path: data-model.objectschema.staging-area-drift-report
@@ -27492,6 +27701,25 @@ data-model.objectschema.unseen-classification:
   metadata:
     created_at: 2026-11-26T18:41:39.583Z
     updated_at: 2026-11-26T18:41:39.583Z
+    version: 1
+data-model.objectschema.unseen-link:
+  id: e77c77ab-5e51-4ce9-98c7-6fbfdb929d7c
+  path: data-model.objectschema.unseen-link
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: UnseenLink
+  description: "A link of the base that goes with an element the plan takes away: its ids there, and the change that takes each end."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/link-plan.ts
+        symbol: UnseenLink
+  metadata:
+    created_at: 2027-01-01T02:21:00.724Z
+    updated_at: 2027-01-01T02:21:00.724Z
     version: 1
 data-model.objectschema.unstage-batch-result:
   id: 1404f9f4-bb27-495c-acc5-54d254f83ce2

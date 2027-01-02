@@ -1549,6 +1549,23 @@ application.applicationfunction.apply-judgment:
     created_at: 2026-12-13T15:18:30.480Z
     updated_at: 2026-12-13T15:18:30.480Z
     version: 1
+application.applicationfunction.apply-link-changes:
+  id: e929e408-2d0c-4817-a1c2-1816f3d40376
+  path: application.applicationfunction.apply-link-changes
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: applyLinkChanges
+  description: "The links that staged changes leave of a set of links, as a landing applies them: a delete takes the links at its id, a removal its link, an add one that isn't there."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/link-ends.ts
+        symbol: applyLinkChanges
+  metadata:
+    created_at: 2027-01-01T02:21:00.724Z
+    updated_at: 2027-01-01T02:21:00.724Z
+    version: 1
 application.applicationfunction.apply-link-evidence:
   id: fc4f0c98-dddc-43d7-9432-fc1911ce6607
   path: application.applicationfunction.apply-link-evidence
@@ -1629,7 +1646,7 @@ application.applicationfunction.apply-relationship-plan:
   type: applicationfunction
   layer_id: application
   name: applyRelationshipPlan
-  description: Stages `elementChanges` and the plan's relationship adds in one write, then unstages the deletions the plan restores.
+  description: Stages `elementChanges` and the plan's relationship adds and restores in one write (a link the changeset had removed is staged again with the properties it had). With no active changeset the relationships are written to the model in one save.
   source_reference:
     provenance: extracted
     locations:
@@ -1637,8 +1654,8 @@ application.applicationfunction.apply-relationship-plan:
         symbol: applyRelationshipPlan
   metadata:
     created_at: 2026-11-20T15:07:06.100Z
-    updated_at: 2026-11-20T15:07:06.100Z
-    version: 1
+    updated_at: 2027-01-02T13:01:05.049Z
+    version: 2
 application.applicationfunction.apply-runner-fields:
   id: bcca6a0f-dcf1-4572-b89c-3056e7238ea2
   path: application.applicationfunction.apply-runner-fields
@@ -1896,6 +1913,23 @@ application.applicationfunction.as-check-again:
   metadata:
     created_at: 2026-12-29T10:38:56.543Z
     updated_at: 2026-12-29T10:38:56.543Z
+    version: 1
+application.applicationfunction.as-end:
+  id: 40a34bac-fb2a-494d-89b1-281413d3ba81
+  path: application.applicationfunction.as-end
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: asEnd
+  description: "The record of a link's end for the element held at an id: its stored id, its name, and the dotted id it had where the plan moves it."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/link-ends.ts
+        symbol: asEnd
+  metadata:
+    created_at: 2027-01-01T02:21:00.724Z
+    updated_at: 2027-01-01T02:21:00.724Z
     version: 1
 application.applicationfunction.as-it-lands:
   id: 2d0dc780-b506-4795-be6d-a396523a3324
@@ -2875,7 +2909,7 @@ application.applicationfunction.base-elements:
   type: applicationfunction
   layer_id: application
   name: baseElements
-  description: The base's element by layer and id (dotted or stored), for the layers where the changeset updates, deletes or moves an element, or undefined when it does none of these.
+  description: The base's element by layer and id, for the layers the changeset changes an element or a link in, or undefined when it does none.
   source_reference:
     provenance: extracted
     locations:
@@ -2883,8 +2917,8 @@ application.applicationfunction.base-elements:
         symbol: baseElements
   metadata:
     created_at: 2026-12-29T10:38:56.543Z
-    updated_at: 2026-12-30T04:03:40.501Z
-    version: 2
+    updated_at: 2027-01-02T13:01:05.244Z
+    version: 3
 application.applicationfunction.base-integration-manager-apply-upgrade:
   id: 1d22c8a3-015e-4be9-b797-0ce54d3387a2
   path: application.applicationfunction.base-integration-manager-apply-upgrade
@@ -5907,23 +5941,6 @@ application.applicationfunction.changes-spec-version:
     created_at: 2026-11-20T15:06:30.044Z
     updated_at: 2026-11-20T15:06:30.044Z
     version: 1
-application.applicationfunction.changes-with-dependencies:
-  id: 4d03fd9d-9c6f-4d25-9281-680ec416df13
-  path: application.applicationfunction.changes-with-dependencies
-  spec_node_id: application.applicationfunction
-  type: applicationfunction
-  layer_id: application
-  name: changesWithDependencies
-  description: A changeset's staged changes with those of the changesets it depends on applied first, each in its own order.
-  source_reference:
-    provenance: manual
-    locations:
-      - file: cli/src/core/changeset-dependencies.ts
-        symbol: changesWithDependencies
-  metadata:
-    created_at: 2026-11-28T13:34:58.497Z
-    updated_at: 2026-11-28T13:34:58.497Z
-    version: 1
 application.applicationfunction.changeset-arg:
   id: 9c602d1d-a457-4f5b-8f7e-350d238a2928
   path: application.applicationfunction.changeset-arg
@@ -6262,6 +6279,23 @@ application.applicationfunction.changeset-graph-has-live-relationship:
     created_at: 2026-11-20T15:07:07.582Z
     updated_at: 2026-11-20T15:07:07.582Z
     version: 1
+application.applicationfunction.changeset-graph-is-moved-to:
+  id: 487811c6-b9f3-479b-9ed4-f8ab65d1e28f
+  path: application.applicationfunction.changeset-graph-is-moved-to
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: ChangesetGraph isMovedTo
+  description: Whether the changeset moves an element to an id, so that what the base has there is another element's.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/changeset-graph.ts
+        symbol: ChangesetGraph.isMovedTo
+  metadata:
+    created_at: 2027-01-01T02:21:00.724Z
+    updated_at: 2027-01-01T02:21:00.724Z
+    version: 1
 application.applicationfunction.changeset-graph-neighbors:
   id: bc13218a-f901-4213-9b74-3ff68d27e5d9
   path: application.applicationfunction.changeset-graph-neighbors
@@ -6371,7 +6405,7 @@ application.applicationfunction.changeset-merge-handler:
   type: applicationfunction
   layer_id: application
   name: changesetMergeHandler
-  description: "The changeset_merge tool: reports what another branch's model changes take, and with stage stages what needs no decision as an ordinary changeset."
+  description: "The changeset_merge tool: reports what another branch's model changes take, and with stage stages what needs no decision as an ordinary changeset, an element the other branch renamed as that rename. An overlap may be moved-there-changed-here: the other branch moved an element this one changed or moved too (#2866)."
   source_reference:
     provenance: manual
     locations:
@@ -6379,8 +6413,8 @@ application.applicationfunction.changeset-merge-handler:
         symbol: changesetMergeHandler
   metadata:
     created_at: 2026-12-04T14:50:08.129Z
-    updated_at: 2026-12-04T14:50:08.129Z
-    version: 1
+    updated_at: 2027-01-02T13:01:05.237Z
+    version: 2
 application.applicationfunction.changeset-not-found:
   id: b44b5f2a-549d-49de-9e39-e4a3e8900c6e
   path: application.applicationfunction.changeset-not-found
@@ -9336,6 +9370,23 @@ application.applicationfunction.compare-cli-versions:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-11-24T21:42:21.516Z
     version: 1
+application.applicationfunction.compare-link:
+  id: 204de541-465f-4b1b-99a5-cd0bf393806c
+  path: application.applicationfunction.compare-link
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: compare-link
+  description: "What a link should be once two sides are in one model: a three-way comparison, properties included, of what one side first found, what it leaves, and what the other has now. A side that did nothing gives way to the other, a link both made stays as the other has it, and two different changes to one link are a clash. Knows neither plans nor landings, so a merge of two models can use it too."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/link-comparison.ts
+        symbol: compareLink
+  metadata:
+    created_at: 2026-12-30T19:22:32.200Z
+    updated_at: 2026-12-30T19:22:32.200Z
+    version: 1
 application.applicationfunction.compare-snapshots:
   id: 80d5dc45-aab9-4240-8923-f85f27e8483d
   path: application.applicationfunction.compare-snapshots
@@ -9613,7 +9664,7 @@ application.applicationfunction.compute-model-merge:
   type: applicationfunction
   layer_id: application
   name: computeModelMerge
-  description: "Computes what carrying one branch's model changes since the merge base onto another branch's model takes: staged changes for what needs no guess, overlaps and pairings (same type and source reference under another id) for the agent to decide, accepted gaps carried with elements."
+  description: "Computes what carrying one branch's model changes since the merge base onto another branch's model takes: staged changes for what needs no guess, overlaps and pairings (same type and source reference under another id) for the agent to decide, accepted gaps carried with elements. An element the other branch moved is staged as that move, with its stored id and its links, and each change says which element it is made on where the stored ids tell (#2866). One that this branch changed or moved too, or whose new id it changed the element at, stays where it is and is listed as an overlap, moved-there-changed-here, with the call that moves it if the move stands."
   source_reference:
     provenance: manual
     locations:
@@ -9621,8 +9672,8 @@ application.applicationfunction.compute-model-merge:
         symbol: computeModelMerge
   metadata:
     created_at: 2026-12-04T14:50:08.129Z
-    updated_at: 2026-12-04T14:50:08.129Z
-    version: 1
+    updated_at: 2027-01-02T13:01:05.237Z
+    version: 2
 application.applicationfunction.compute-unwired:
   id: 7522bd3c-d727-4b2b-ab98-2e93ec7b000c
   path: application.applicationfunction.compute-unwired
@@ -11801,7 +11852,7 @@ application.applicationfunction.dedupe-tombstones:
   type: applicationfunction
   layer_id: application
   name: dedupeTombstones
-  description: Keeps the first of identical tombstones (same sequence, revision, element and type), which two branches unstaging the same change both write (#1929).
+  description: Keeps the first of identical tombstones (same sequence, revision, time, element and type), which two branches unstaging the same change both write (#1929).
   source_reference:
     provenance: manual
     locations:
@@ -11809,8 +11860,8 @@ application.applicationfunction.dedupe-tombstones:
         symbol: dedupeTombstones
   metadata:
     created_at: 2026-12-12T13:27:16.636Z
-    updated_at: 2026-12-12T13:27:16.636Z
-    version: 1
+    updated_at: 2027-01-02T13:01:05.049Z
+    version: 2
 application.applicationfunction.default-against:
   id: 67a653dc-5ff9-404f-81a1-38032563c7a1
   path: application.applicationfunction.default-against
@@ -11903,7 +11954,7 @@ application.applicationfunction.delete-blockers:
   type: applicationfunction
   layer_id: application
   name: deleteBlockers
-  description: For each staged `delete`, the relationships in the projected model (base + changeset) that still name the deleted element and that the changeset does not delete.
+  description: For each staged change that takes an element away, a delete or an update that gives its id to another, the base's links that would go with it and that no staged change removes (unseenLinks), so a reviewer sees them. A link with both ends taken is not listed.
   source_reference:
     provenance: extracted
     locations:
@@ -11911,8 +11962,8 @@ application.applicationfunction.delete-blockers:
         symbol: deleteBlockers
   metadata:
     created_at: 2026-11-20T15:07:43.622Z
-    updated_at: 2026-11-20T15:07:43.622Z
-    version: 1
+    updated_at: 2027-01-02T13:01:05.049Z
+    version: 2
 application.applicationfunction.delete-element-batch:
   id: 9daaac2b-f48c-4cbc-8b37-64d5a7faadac
   path: application.applicationfunction.delete-element-batch
@@ -14084,7 +14135,7 @@ application.applicationfunction.drop-unstaged-changes:
   type: applicationfunction
   layer_id: application
   name: dropUnstagedChanges
-  description: Takes out of a loaded changes list the changes a non-rewritten tombstone matches by sequence number, element and type, so an entry git's union merge brought back stays unstaged (#1929).
+  description: Takes out of a loaded changes list the changes a non-rewritten tombstone matches by sequence number, element, type and time, so an entry git's union merge brought back stays unstaged (#1929).
   source_reference:
     provenance: manual
     locations:
@@ -14092,8 +14143,8 @@ application.applicationfunction.drop-unstaged-changes:
         symbol: dropUnstagedChanges
   metadata:
     created_at: 2026-12-12T13:27:16.636Z
-    updated_at: 2026-12-12T13:27:16.636Z
-    version: 1
+    updated_at: 2027-01-02T13:01:05.049Z
+    version: 2
 application.applicationfunction.dropped-by-migration:
   id: 4d6b02cb-4cde-47ce-9b04-09ad839372f5
   path: application.applicationfunction.dropped-by-migration
@@ -14110,6 +14161,23 @@ application.applicationfunction.dropped-by-migration:
   metadata:
     created_at: 2026-11-20T15:08:21.758Z
     updated_at: 2026-11-20T15:08:21.758Z
+    version: 1
+application.applicationfunction.dropped-delete:
+  id: f0d5ab00-1336-4906-8d85-e21979671723
+  path: application.applicationfunction.dropped-delete
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: dropped-delete
+  description: Says why a write can't be made that would drop the delete of an element whose id the plan gave to another, where the base has moved it since. The write is refused and both elements are named.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/landing-merge.ts
+        symbol: droppedDelete
+  metadata:
+    created_at: 2027-01-01T01:31:08.428Z
+    updated_at: 2027-01-01T01:31:08.428Z
     version: 1
 application.applicationfunction.dropped-relationships-of:
   id: 42c48b4c-98f9-4cbd-902e-453ea31980b4
@@ -14484,6 +14552,91 @@ application.applicationfunction.elements-by-file:
     created_at: 2026-12-30T06:09:56.063Z
     updated_at: 2026-12-30T06:09:56.063Z
     version: 1
+application.applicationfunction.elements-by-id-after:
+  id: 11706c98-b26a-4790-847b-e56cb95b674f
+  path: application.applicationfunction.elements-by-id-after
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: ElementsById after
+  description: Where a plan's element changes leave the elements, over a lookup of the base.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/link-ends.ts
+        symbol: ElementsById.after
+  metadata:
+    created_at: 2027-01-01T02:21:00.724Z
+    updated_at: 2027-01-01T02:21:00.724Z
+    version: 1
+application.applicationfunction.elements-by-id-at:
+  id: fb6cbb18-fd40-46a8-a4a1-a866111301a4
+  path: application.applicationfunction.elements-by-id-at
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: ElementsById at
+  description: The element at a link's end as the applied changes leave it.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/link-ends.ts
+        symbol: ElementsById.at
+  metadata:
+    created_at: 2027-01-01T02:21:00.724Z
+    updated_at: 2027-01-01T02:21:00.724Z
+    version: 1
+application.applicationfunction.elements-by-id-last-at:
+  id: fb5f3470-3ee9-4357-baec-b0a7b44b237e
+  path: application.applicationfunction.elements-by-id-last-at
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: ElementsById lastAt
+  description: The element at an id, or the one last taken from it where there is none now.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/link-ends.ts
+        symbol: ElementsById.lastAt
+  metadata:
+    created_at: 2027-01-01T02:21:00.724Z
+    updated_at: 2027-01-01T02:21:00.724Z
+    version: 1
+application.applicationfunction.elements-by-id-path-of:
+  id: b350922c-764f-41ee-8d74-72c7951b6cf1
+  path: application.applicationfunction.elements-by-id-path-of
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: ElementsById pathOf
+  description: The dotted id a link's end names, which it may do by stored id.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/link-ends.ts
+        symbol: ElementsById.pathOf
+  metadata:
+    created_at: 2027-01-01T02:21:00.724Z
+    updated_at: 2027-01-01T02:21:00.724Z
+    version: 1
+application.applicationfunction.elements-by-id-wherever:
+  id: 9a04dcd6-4b8f-47f9-996a-8d891e44de5e
+  path: application.applicationfunction.elements-by-id-wherever
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: ElementsById wherever
+  description: Where the element with a stored id is.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/link-ends.ts
+        symbol: ElementsById.wherever
+  metadata:
+    created_at: 2027-01-01T02:21:00.724Z
+    updated_at: 2027-01-01T02:21:00.724Z
+    version: 1
 application.applicationfunction.elements-naming:
   id: 81828466-2e6d-4d97-83ce-786208411506
   path: application.applicationfunction.elements-naming
@@ -14518,6 +14671,23 @@ application.applicationfunction.elements-not-in-model:
     created_at: 2026-12-28T17:32:40.598Z
     updated_at: 2026-12-31T01:05:54.756Z
     version: 2
+application.applicationfunction.elements-twice:
+  id: cfe58437-afdf-4350-9277-b351caf7a6e2
+  path: application.applicationfunction.elements-twice
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: elements-twice
+  description: Reads from the model a plan comes to which elements would be at two ids that the base doesn't already have twice, and gives the unstage call that takes it back. Needs no account of how the plan's changes came about, so it also sees what a git merge of two branches leaves. Part of a changeset's validation.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/landing-result.ts
+        symbol: elementsTwice
+  metadata:
+    created_at: 2027-01-01T01:31:08.428Z
+    updated_at: 2027-01-01T01:31:08.428Z
+    version: 1
 application.applicationfunction.elements-without-recorded-base:
   id: db3132fe-f28f-4c7c-b2b2-734a2ff25437
   path: application.applicationfunction.elements-without-recorded-base
@@ -14687,6 +14857,23 @@ application.applicationfunction.encode-session-env:
   metadata:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-11-24T21:42:21.516Z
+    version: 1
+application.applicationfunction.end-reader:
+  id: 11fe1976-f7fd-4943-b508-746d21720bae
+  path: application.applicationfunction.end-reader
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: endReader
+  description: Reads the ends of some links that are stored ids as the dotted ids the model has those elements at now.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/link-ends.ts
+        symbol: endReader
+  metadata:
+    created_at: 2027-01-01T02:21:00.724Z
+    updated_at: 2027-01-01T02:21:00.724Z
     version: 1
 application.applicationfunction.end-span:
   id: 4dfcbc16-2ff1-40ee-bd85-0ff47eda173b
@@ -17450,6 +17637,23 @@ application.applicationfunction.finish-model-merge-steps:
   metadata:
     created_at: 2026-12-16T14:22:22.303Z
     updated_at: 2026-12-16T14:22:22.303Z
+    version: 1
+application.applicationfunction.first-changes:
+  id: b5b3af5f-e595-4f33-bfc7-8842d382a7d1
+  path: application.applicationfunction.first-changes
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: firstChanges
+  description: "The first change of each element of a folded plan, by its id: what its before says is what the plan found. A delete goes before an edit of the same element that another branch made."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/landing-merge.ts
+        symbol: firstChanges
+  metadata:
+    created_at: 2027-01-01T02:21:00.723Z
+    updated_at: 2027-01-01T02:21:00.723Z
     version: 1
 application.applicationfunction.first-landed:
   id: 2b836a38-9572-4f8b-9d06-e974da6e8ce7
@@ -21234,6 +21438,23 @@ application.applicationfunction.is-abort:
     created_at: 2026-11-20T15:07:47.609Z
     updated_at: 2026-11-20T15:07:47.609Z
     version: 1
+application.applicationfunction.is-absent:
+  id: 51ff5322-204a-43d1-9db3-2ef0ef88f9ae
+  path: application.applicationfunction.is-absent
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: isAbsent
+  description: 'Whether a field has nothing in it (undefined, null, an empty string, array or object): how a serialized element writes "not set".'
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/field-values.ts
+        symbol: isAbsent
+  metadata:
+    created_at: 2027-01-01T02:21:00.723Z
+    updated_at: 2027-01-01T02:21:00.723Z
+    version: 1
 application.applicationfunction.is-agent-decision:
   id: 49f8de32-e685-4702-ac68-1b31756cff55
   path: application.applicationfunction.is-agent-decision
@@ -21878,6 +22099,23 @@ application.applicationfunction.is-lifecycle-move:
     created_at: 2026-11-20T15:07:43.622Z
     updated_at: 2026-11-20T15:07:43.622Z
     version: 1
+application.applicationfunction.is-link-change:
+  id: f1a02fca-4511-4c86-89ca-4e6077d70058
+  path: application.applicationfunction.is-link-change
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: isLinkChange
+  description: Whether a staged change adds or removes a link, rather than changing an element.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/changeset.ts
+        symbol: isLinkChange
+  metadata:
+    created_at: 2027-01-01T02:21:00.722Z
+    updated_at: 2027-01-01T02:21:00.722Z
+    version: 1
 application.applicationfunction.is-member:
   id: 3f6b0bdf-451d-4d4e-84ca-e2f2df9088ae
   path: application.applicationfunction.is-member
@@ -21894,6 +22132,23 @@ application.applicationfunction.is-member:
   metadata:
     created_at: 2026-12-30T14:17:31.654Z
     updated_at: 2026-12-30T14:17:31.654Z
+    version: 1
+application.applicationfunction.is-moved-already:
+  id: 78488bf7-2fe4-41fa-9f46-3a46f303cf73
+  path: application.applicationfunction.is-moved-already
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: isMovedAlready
+  description: Whether the base already has at a change's id what the change leaves there, under the same name and with the same content. Where another element takes the id, it is told from the one that was there by stored id, then by name and creation time. An unclear case reads as no here, and misplacedEdits refuses the landing.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/landing-merge.ts
+        symbol: isMovedAlready
+  metadata:
+    created_at: 2027-01-01T02:21:00.723Z
+    updated_at: 2027-01-01T02:21:00.723Z
     version: 1
 application.applicationfunction.is-older-viewer:
   id: d341876d-40b3-460e-85b4-64b261885895
@@ -21912,6 +22167,23 @@ application.applicationfunction.is-older-viewer:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-11-24T21:42:21.516Z
     version: 1
+application.applicationfunction.is-other-models:
+  id: 4ce8ae7b-fbc8-44ba-affc-d0bf2e65adb3
+  path: application.applicationfunction.is-other-models
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: isOtherModels
+  description: Whether a link's end is an element of another model (@model/id), which no plan or base of this one moves.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/link-ends.ts
+        symbol: isOtherModels
+  metadata:
+    created_at: 2027-01-01T02:21:00.724Z
+    updated_at: 2027-01-01T02:21:00.724Z
+    version: 1
 application.applicationfunction.is-permission-denial:
   id: 9ae43f84-f780-410d-aa59-bafd3480d759
   path: application.applicationfunction.is-permission-denial
@@ -21928,6 +22200,23 @@ application.applicationfunction.is-permission-denial:
   metadata:
     created_at: 2026-11-20T16:51:24.207Z
     updated_at: 2026-11-20T16:51:24.207Z
+    version: 1
+application.applicationfunction.is-plain-object:
+  id: aae314b3-8c42-4c9d-a50b-6e618bc0427d
+  path: application.applicationfunction.is-plain-object
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: isPlainObject
+  description: Whether a value is an object that is not an array or null.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/field-values.ts
+        symbol: isPlainObject
+  metadata:
+    created_at: 2027-01-01T02:21:00.723Z
+    updated_at: 2027-01-01T02:21:00.723Z
     version: 1
 application.applicationfunction.is-plan-purpose:
   id: c4b5aa37-084a-4917-b599-ddd3299c252d
@@ -22247,6 +22536,23 @@ application.applicationfunction.is-tracked-by-git:
   metadata:
     created_at: 2026-11-20T15:07:47.609Z
     updated_at: 2026-11-20T15:07:47.609Z
+    version: 1
+application.applicationfunction.is-unrecorded:
+  id: a06ad1a5-7c87-4c8a-8ec4-c878aaf9ac4d
+  path: application.applicationfunction.is-unrecorded
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: isUnrecorded
+  description: "Whether a staged link row carries neither the elements it was made on nor the mark that it follows from a delete or a rename: an older version staged it, or has written to the plan since."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/link-plan.ts
+        symbol: isUnrecorded
+  metadata:
+    created_at: 2027-01-01T02:21:00.724Z
+    updated_at: 2027-01-01T02:21:00.724Z
     version: 1
 application.applicationfunction.is-upstream-slug:
   id: 3eabc283-0e08-4ee2-8790-6a2f1e4efae2
@@ -23512,7 +23818,7 @@ application.applicationfunction.layer-settle-stored-ids:
   type: applicationfunction
   layer_id: application
   name: Layer.settleStoredIds
-  description: Gives each element a plan or a rename moved its own stored id at its new path, so a later landing can tell which element the base has. Where the layer still holds that one elsewhere, an element the plan adds there keeps the one it was staged with, and otherwise it gets one made from its own and the path (standInId), never that of the element it replaced. No two elements of the layer are left with one stored id. Returns the stored ids given up, so that relationships naming one follow to the path (#2775).
+  description: Gives each element a plan or a rename moved its own stored id at its new path, so a later landing can tell which element the base has. Where the layer still holds that one elsewhere, an element the plan adds there keeps the one it was staged with, and otherwise it gets one made from its own and the path (standInId), never that of the element it replaced. No two elements of the layer are left with one stored id. Returns the stored ids no element has any more, each with the path of the element that had it, so that relationships naming one follow to the path; one that names an id another element has now still names that element (#2775).
   source_reference:
     provenance: manual
     locations:
@@ -23520,8 +23826,8 @@ application.applicationfunction.layer-settle-stored-ids:
         symbol: Layer.settleStoredIds
   metadata:
     created_at: 2026-12-30T01:42:06.411Z
-    updated_at: 2026-12-30T01:42:06.411Z
-    version: 1
+    updated_at: 2027-01-02T13:01:05.049Z
+    version: 2
 application.applicationfunction.layer-status:
   id: 985e9b0c-2a8c-42f1-a474-87386a681948
   path: application.applicationfunction.layer-status
@@ -23997,6 +24303,40 @@ application.applicationfunction.link-data:
     created_at: 2026-12-13T14:02:34.388Z
     updated_at: 2026-12-13T14:02:34.388Z
     version: 1
+application.applicationfunction.link-edits:
+  id: 9939f4f8-8917-44f2-90f2-8674ec357300
+  path: application.applicationfunction.link-edits
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: linkEdits
+  description: "The links the plan itself makes, removes or changes: the staged rows of each and where the plan leaves its elements, without what a delete or a rename does to other links."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/link-plan.ts
+        symbol: linkEdits
+  metadata:
+    created_at: 2027-01-01T02:21:00.724Z
+    updated_at: 2027-01-01T02:21:00.724Z
+    version: 1
+application.applicationfunction.link-ends:
+  id: 66abdde7-0002-44c4-aa80-404369f9d434
+  path: application.applicationfunction.link-ends
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: linkEnds
+  description: The elements a staged link change was made on (its madeOn).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/link-ends.ts
+        symbol: linkEnds
+  metadata:
+    created_at: 2027-01-01T02:21:00.723Z
+    updated_at: 2027-01-01T02:21:00.723Z
+    version: 1
 application.applicationfunction.link-filter-given:
   id: 48116f0c-a9af-4ae5-9044-8f32f6f124c7
   path: application.applicationfunction.link-filter-given
@@ -24031,6 +24371,23 @@ application.applicationfunction.link-touches-range:
     created_at: 2026-12-04T20:37:01.034Z
     updated_at: 2026-12-29T05:27:25.094Z
     version: 2
+application.applicationfunction.linked-base:
+  id: 820cf130-2c41-41c4-bbc4-1ea6550e3189
+  path: application.applicationfunction.linked-base
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: linkedBase
+  description: "The base whose links a landing meets: with the changesets the plan depends on landed, where one is still staged."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/landing-merge.ts
+        symbol: linkedBase
+  metadata:
+    created_at: 2027-01-01T02:21:00.723Z
+    updated_at: 2027-01-01T02:21:00.723Z
+    version: 1
 application.applicationfunction.links-against-accepted-gaps:
   id: ac5155db-77c5-4458-8d54-93d53003d44f
   path: application.applicationfunction.links-against-accepted-gaps
@@ -24048,6 +24405,23 @@ application.applicationfunction.links-against-accepted-gaps:
     created_at: 2026-12-28T17:34:09.122Z
     updated_at: 2026-12-28T23:36:38.630Z
     version: 2
+application.applicationfunction.links-in-parts:
+  id: 7b3805af-0eab-40b8-b3a7-d44233ff9783
+  path: application.applicationfunction.links-in-parts
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: linksInParts
+  description: "What a part of a plan can't take apart: the staged link rows that land together or not at all, and the rows that remove a link along with one of its elements, each with the change that takes that away."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/link-plan.ts
+        symbol: linksInParts
+  metadata:
+    created_at: 2027-01-01T02:21:00.724Z
+    updated_at: 2027-01-01T02:21:00.724Z
+    version: 1
 application.applicationfunction.links-to-check:
   id: 74ea576d-62b1-48ce-8bcf-ff5a004a671b
   path: application.applicationfunction.links-to-check
@@ -24974,6 +25348,23 @@ application.applicationfunction.looks-like-viewer:
   metadata:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-11-24T21:42:21.516Z
+    version: 1
+application.applicationfunction.lookup-for:
+  id: 98025a46-52b5-419c-a6b6-e19903cce621
+  path: application.applicationfunction.lookup-for
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: lookupFor
+  description: A lookup of the base's elements at the ends of some links, reading only the layers they can be in.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/link-ends.ts
+        symbol: lookupFor
+  metadata:
+    created_at: 2027-01-01T02:21:00.724Z
+    updated_at: 2027-01-01T02:21:00.724Z
     version: 1
 application.applicationfunction.loosely-matched-pending:
   id: 53367226-4988-4b1a-8637-ce925f9ef3fc
@@ -26320,7 +26711,7 @@ application.applicationfunction.misplaced-edits:
   type: applicationfunction
   layer_id: application
   name: misplacedEdits
-  description: "The refusals of a landing that would put an edit on an element it was not made to, or lose one the base made to an element the plan moves: an edit or delete where the base has another element at the id (unless the base made it again there under the same name, or, for an edit, the base moved there an element the plan too takes from another id and it already has what the edit leaves), a move of an element the base edited or moved since, a move onto an id the base gave to another element, and an id given away whose element the base deleted or moved (#2775)."
+  description: "The refusals of a landing that would put an edit on an element it was not made to, or lose one the base made to an element the plan moves or replaces (#2775): an edit or delete of an element the base has moved to another id, an edit of one it no longer has, or an edit or delete where the base has another at the id (unless, for an edit, the base made it again there under the same name, or, for a change an older version left without its record, the base moved there an element the plan too takes from another id and it already has what the edit leaves); a move of an element the base edited, moved or deleted since; a move or an add onto an id where the base has put another element; an element the plan would leave at two ids; and a change to an element whose stored id two of the base's elements have (#2866)."
   source_reference:
     provenance: manual
     locations:
@@ -26328,8 +26719,8 @@ application.applicationfunction.misplaced-edits:
         symbol: misplacedEdits
   metadata:
     created_at: 2026-12-30T03:19:32.656Z
-    updated_at: 2026-12-30T03:19:32.656Z
-    version: 1
+    updated_at: 2027-01-02T13:01:05.049Z
+    version: 2
 application.applicationfunction.missing-build-outputs:
   id: b94efad6-6760-49f1-a717-53108f2d83d9
   path: application.applicationfunction.missing-build-outputs
@@ -27455,6 +27846,40 @@ application.applicationfunction.moved-from-evidence:
     created_at: 2026-12-15T14:15:18.307Z
     updated_at: 2026-12-30T04:24:03.617Z
     version: 3
+application.applicationfunction.moved-together:
+  id: c3e267ee-9a19-4aa3-9534-632c8365b30f
+  path: application.applicationfunction.moved-together
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: movedTogether
+  description: "The ids a plan's moves join with one id: unstaging only some of them would leave an element at two ids and another at none."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/landing-merge.ts
+        symbol: movedTogether
+  metadata:
+    created_at: 2027-01-01T02:21:00.723Z
+    updated_at: 2027-01-01T02:21:00.723Z
+    version: 1
+application.applicationfunction.moves-named:
+  id: 9f4c78e4-cdc8-4cf7-8193-c00d8861d607
+  path: application.applicationfunction.moves-named
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: movesNamed
+  description: The element changes of a plan, one for each element, each move saying which element it moves. A change an older version staged is matched to the one the plan takes from another id, by name and creation time.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/landing-merge.ts
+        symbol: movesNamed
+  metadata:
+    created_at: 2027-01-01T02:21:00.723Z
+    updated_at: 2027-01-01T02:21:00.723Z
+    version: 1
 application.applicationfunction.mutation-handler-add-step:
   id: 50ae63b5-b96a-460d-bdb4-51da69e62788
   path: application.applicationfunction.mutation-handler-add-step
@@ -27530,7 +27955,7 @@ application.applicationfunction.mutation-handler-execute-delete:
   type: applicationfunction
   layer_id: application
   name: MutationHandler executeDelete
-  description: Execute mutation for delete operation. Inside a changeset, an element the changeset itself adds is unstaged (its add and the relationship adds naming it), not deleted on top; any other element gets a staged delete and the removal of its relationships (#2046).
+  description: Execute mutation for delete operation. Inside a changeset, an element the changeset itself adds is unstaged from its last add on, with the relationship adds naming it, not deleted on top (#2046); any other element gets a staged delete and the removal of its relationships, and the changeset's edit of it at the id it had, where the base has moved it since, is unstaged in the same write.
   source_reference:
     provenance: extracted
     locations:
@@ -27538,8 +27963,8 @@ application.applicationfunction.mutation-handler-execute-delete:
         symbol: MutationHandler.executeDelete
   metadata:
     created_at: 2026-11-20T15:04:10.839Z
-    updated_at: 2026-11-20T15:04:10.839Z
-    version: 1
+    updated_at: 2027-01-02T13:01:05.036Z
+    version: 2
 application.applicationfunction.mutation-handler-execute-update:
   id: 34623c1f-ef01-4b09-9526-19b79380c86e
   path: application.applicationfunction.mutation-handler-execute-update
@@ -27658,6 +28083,23 @@ application.applicationfunction.mutation-handler-was-unstaged-add:
   metadata:
     created_at: 2026-12-14T23:25:26.927Z
     updated_at: 2026-12-14T23:25:26.927Z
+    version: 1
+application.applicationfunction.name-fits-id:
+  id: b3e6e17d-7e4d-4329-bb2d-3973f5b9ab9f
+  path: application.applicationfunction.name-fits-id
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: nameFitsId
+  description: "Whether an element at an id named one way can be the one a plan adds there under another name: two names that give one id are one element's."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/landing-merge.ts
+        symbol: nameFitsId
+  metadata:
+    created_at: 2027-01-01T02:21:00.723Z
+    updated_at: 2027-01-01T02:21:00.723Z
     version: 1
 application.applicationfunction.name-of:
   id: ab51d80a-b225-44e9-8bca-314bd4df5ce7
@@ -28135,6 +28577,23 @@ application.applicationfunction.nested-note:
     created_at: 2026-12-23T18:39:38.961Z
     updated_at: 2026-12-23T18:47:51.623Z
     version: 2
+application.applicationfunction.never-updated:
+  id: d1fc5337-f031-445b-8cb1-4e045e839334
+  path: application.applicationfunction.never-updated
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: neverUpdated
+  description: "Whether nothing was done to an element since it was made: a rename or an edit counts its version up and stamps updated_at."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/landing-merge.ts
+        symbol: neverUpdated
+  metadata:
+    created_at: 2027-01-01T02:21:00.723Z
+    updated_at: 2027-01-01T02:21:00.723Z
+    version: 1
 application.applicationfunction.new-run-id:
   id: 9b91c94a-a8a4-4b0c-900e-715f137af17e
   path: application.applicationfunction.new-run-id
@@ -31405,6 +31864,23 @@ application.applicationfunction.plan-layer-files:
     created_at: 2026-11-20T18:10:42.351Z
     updated_at: 2026-11-20T18:10:42.351Z
     version: 1
+application.applicationfunction.plan-links:
+  id: 65f85b9d-8246-4623-b700-e5228bafdac8
+  path: application.applicationfunction.plan-links
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: plan-links
+  description: "What a plan does to links over the base as its landing will meet it: the link changes that take effect, by the elements they are on, and what of them the base can't take. A link is known by the stored ids of its elements and its predicate, and follows them through the plan's deletes and renames. Rows an older version staged, which say nothing of their elements, are also read row by row, and the plan is refused where the two readings differ at an id that has had two elements (#2866). It stores nothing: settle-links writes the rows."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/link-plan.ts
+        symbol: planLinks
+  metadata:
+    created_at: 2026-12-30T19:22:32.200Z
+    updated_at: 2026-12-30T19:22:32.200Z
+    version: 1
 application.applicationfunction.plan-partial-landing:
   id: db51ee6f-2ef4-4535-97f8-2288e7a8f889
   path: application.applicationfunction.plan-partial-landing
@@ -31412,7 +31888,7 @@ application.applicationfunction.plan-partial-landing:
   type: applicationfunction
   layer_id: application
   name: planPartialLanding
-  description: "Chooses the part of a plan to land by ids, milestone or source reference, and finds the staged links that cross its boundary. A staged link named in leaveStaged stays in the plan (#2290), and an id that only a staged link names chooses that link, so one left behind can land later. It also lists the links the part takes to elements already in the base, for the agent to check. A part takes both halves of a move (plannedMoves) or neither: with one it is refused, naming the id to add, and crossing include brings the other (#2775)."
+  description: "Chooses the part of a plan to land by ids, milestone or source reference, and finds the staged links that cross its boundary. A staged link named in leaveStaged stays in the plan (#2290), and an id that only a staged link names chooses that link, so one left behind can land later. It also lists the links the part takes to elements already in the base, for the agent to check. A part takes both halves of a move (plannedMoves) or neither: with one it is refused, naming the id to add, and crossing include brings the other (#2775). A link the plan moves along with an element is taken whole, its removal at the old id and its add at the new one, or not at all, and leaveStaged naming one that moves with an element of the part is refused (linksInParts). A link made on an element the part does not give its id crosses the boundary like one to an element it adds (#2866)."
   source_reference:
     provenance: manual
     locations:
@@ -31420,8 +31896,8 @@ application.applicationfunction.plan-partial-landing:
         symbol: planPartialLanding
   metadata:
     created_at: 2026-11-28T13:32:18.000Z
-    updated_at: 2026-12-30T04:03:40.316Z
-    version: 3
+    updated_at: 2027-01-02T13:01:05.216Z
+    version: 4
 application.applicationfunction.plan-references-standing:
   id: 77bc3af9-3763-4321-b9ec-c622d974d684
   path: application.applicationfunction.plan-references-standing
@@ -31446,6 +31922,7 @@ application.applicationfunction.plan-relationship-add:
   type: applicationfunction
   layer_id: application
   name: planRelationshipAdd
+  description: "What adding a link does, given the links the plan leaves: nothing when the link is there (an add never changes a link's properties: remove it first); an add staged when it isn't there, when the plan removed it and it is asked for with other properties, or when an id of it now belongs to an element the plan moved there. A link the plan removed, asked for again as it was, is staged with the properties it had and answered as restored, and nothing is left of the removal."
   source_reference:
     provenance: extracted
     locations:
@@ -31453,8 +31930,8 @@ application.applicationfunction.plan-relationship-add:
         symbol: planRelationshipAdd
   metadata:
     created_at: 2026-11-20T15:04:10.840Z
-    updated_at: 2026-11-20T15:04:10.840Z
-    version: 1
+    updated_at: 2027-01-02T13:01:05.036Z
+    version: 2
 application.applicationfunction.plan-relationship-batch:
   id: d9c28c2b-7e4d-49e4-8edc-452efa35d12a
   path: application.applicationfunction.plan-relationship-batch
@@ -34022,7 +34499,7 @@ application.applicationfunction.read-landing-merges:
   type: applicationfunction
   layer_id: application
   name: readLandingMerges
-  description: Reads what landing the changeset's updates does to the elements the base edited (`landingMerges`), from the base model as it is now. Writes nothing.
+  description: "Reads what landing the changeset does, against the base model as it is now, and writes nothing: what its updates do to the elements the base edited (landingMerges), which links it can't land on their own elements (planLinks), and which adds would be skipped because the base has at the id an older element that came there since the plan was made. That last one is told by the plan's base index, which is committed with the plan, so another clone sees it too; where the index is missing, or is of a later time than the add, the add is skipped as before."
   source_reference:
     provenance: extracted
     locations:
@@ -34030,8 +34507,8 @@ application.applicationfunction.read-landing-merges:
         symbol: readLandingMerges
   metadata:
     created_at: 2026-12-22T21:07:45.183Z
-    updated_at: 2026-12-22T21:07:45.183Z
-    version: 1
+    updated_at: 2027-01-02T13:01:05.049Z
+    version: 2
 application.applicationfunction.read-landings:
   id: 6071bcd2-49ec-4739-ac3c-74bddcf4f431
   path: application.applicationfunction.read-landings
@@ -36645,7 +37122,7 @@ application.applicationfunction.rename-element-id:
   type: applicationfunction
   layer_id: application
   name: renameElementId
-  description: "Renames an element's id (model_update newId): the element is added under the new id with its attributes, description and source reference, each relationship moves to it, and the old id goes. Staged as a delete and an add plus a relationship delete and add each; an element the changeset itself adds is re-staged under the new id with the stored id it has. A moved link the changeset had added keeps who staged it (#2806). With no changeset active the model is written, and the element keeps its own stored id there. The base is read with the changesets this one depends on landed, so an element a dependency stages is moved the same way (#2732, #2750). Refused while the changeset and that base changed the same field. What it stages records the element it was made on as the plan found it (madeOn), carried through further renames. Renaming to an id the changeset deletes unstages that delete and the relationship deletes. When the content came from that element, the rename is undone: only what really differs stays staged, as an update from the element as it was deleted, so what the base changed since stays, and the outcome names it. When it came from another, the update replaces the element at the id, so the base's edits to that one never land on it (#2771, #2775). An element staged before madeOn is told apart by its creation time, and read as a rename undone when that is the same. Lists other elements whose attributes mention the old id."
+  description: "Renames an element's id (model_update newId): the element is added under the new id with its attributes, description and source reference, and the old id goes. In a changeset it stages the element's move (a delete and an add, or an update of the element there) and stages no link change of its own: its links follow it, worked out by plan-links (#2866), and the write that stages the move adds the removal and the add of each base link that moves, marked implied, for an older dr to land. An element the changeset itself adds is re-staged under the new id with the stored id it has. With no changeset active the model is written, links included, and the element keeps its own stored id there. The base is read with the changesets this one depends on landed, so an element a dependency stages is moved the same way (#2732, #2750). Refused while the changeset and that base changed the same field. What it stages records the element it was made on as the plan found it (madeOn), carried through further renames. Renaming to an id the changeset deletes unstages that delete. When the content came from that element, the rename is undone: only what really differs stays staged, as an update from the element as it was deleted, so what the base changed since stays, and the outcome names it. When it came from another, the update replaces the element at the id, so the base's edits to that one never land on it (#2771, #2775). An element staged before madeOn is told apart by its creation time, and read as a rename undone when that is the same. Lists other elements whose attributes mention the old id."
   source_reference:
     provenance: extracted
     locations:
@@ -36653,8 +37130,8 @@ application.applicationfunction.rename-element-id:
         symbol: renameElementId
   metadata:
     created_at: 2026-12-03T15:26:14.126Z
-    updated_at: 2026-12-30T04:03:40.505Z
-    version: 7
+    updated_at: 2027-01-02T13:01:05.036Z
+    version: 8
 application.applicationfunction.rename-record:
   id: 362ef851-52b6-42df-8518-1b9b72cf68b5
   path: application.applicationfunction.rename-record
@@ -36831,7 +37308,7 @@ application.applicationfunction.renumber-duplicate-sequences:
   type: applicationfunction
   layer_id: application
   name: renumberDuplicateSequences
-  description: Gives a later change repeating a sequence number the next unused one, deterministic by file order, so a merged changeset has one number per change (#1705)
+  description: Gives a later change repeating a sequence number the next unused one, and renumbers the changes that followed it on its side too, deterministic by file order, so a merged changeset has one number per change in the order it was made (#1705).
   source_reference:
     provenance: manual
     locations:
@@ -36839,8 +37316,8 @@ application.applicationfunction.renumber-duplicate-sequences:
         symbol: renumberDuplicateSequences
   metadata:
     created_at: 2026-12-05T10:32:49.094Z
-    updated_at: 2026-12-05T10:32:49.094Z
-    version: 1
+    updated_at: 2027-01-02T13:01:05.049Z
+    version: 2
 application.applicationfunction.reopen-batch:
   id: c2dbf2ea-28d2-4d07-a7b0-3498afd4cb0c
   path: application.applicationfunction.reopen-batch
@@ -36890,6 +37367,23 @@ application.applicationfunction.replaced-by-nothing:
   metadata:
     created_at: 2026-12-28T23:24:49.657Z
     updated_at: 2026-12-28T23:24:49.657Z
+    version: 1
+application.applicationfunction.replaces-unnamed:
+  id: 2ad5b04a-2edc-48d5-a22c-2f000b4b5d00
+  path: application.applicationfunction.replaces-unnamed
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: replacesUnnamed
+  description: "Whether an update that doesn't say so still gives its id to another element, as one an older version staged may: its two sides were created at different times."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/landing-merge.ts
+        symbol: replacesUnnamed
+  metadata:
+    created_at: 2027-01-01T02:21:00.723Z
+    updated_at: 2027-01-01T02:21:00.723Z
     version: 1
 application.applicationfunction.repo-root:
   id: ae13bb4c-15bc-491a-86a7-6eea1a7d2504
@@ -38649,6 +39143,40 @@ application.applicationfunction.routing-of:
     created_at: 2026-11-20T15:08:20.627Z
     updated_at: 2026-11-20T15:08:20.627Z
     version: 1
+application.applicationfunction.row-of:
+  id: 14f16e48-a912-4344-b281-32412e742128
+  path: application.applicationfunction.row-of
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: rowOf
+  description: The link a staged change adds or removes, as the change names it.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/link-ends.ts
+        symbol: rowOf
+  metadata:
+    created_at: 2027-01-01T02:21:00.723Z
+    updated_at: 2027-01-01T02:21:00.723Z
+    version: 1
+application.applicationfunction.rows-of-link:
+  id: 534d8ea4-de8a-4dfc-8eb8-85fdbe143280
+  path: application.applicationfunction.rows-of-link
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: rowsOfLink
+  description: The rows that are one link, however each spells its ends.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/link-ends.ts
+        symbol: rowsOfLink
+  metadata:
+    created_at: 2027-01-01T02:21:00.724Z
+    updated_at: 2027-01-01T02:21:00.724Z
+    version: 1
 application.applicationfunction.rule-decided:
   id: 8b3f3b55-9087-4dc1-8f2b-69c8933cf3ea
   path: application.applicationfunction.rule-decided
@@ -39369,6 +39897,23 @@ application.applicationfunction.same-builds:
     created_at: 2026-12-14T15:36:17.942Z
     updated_at: 2026-12-14T15:36:17.942Z
     version: 1
+application.applicationfunction.same-end:
+  id: 0ba7feab-d860-4037-92af-452e9cb849a0
+  path: application.applicationfunction.same-end
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: sameEnd
+  description: Whether two records of a link's end are of one element. An end with no record can't be told from another.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/link-ends.ts
+        symbol: sameEnd
+  metadata:
+    created_at: 2027-01-01T02:21:00.723Z
+    updated_at: 2027-01-01T02:21:00.723Z
+    version: 1
 application.applicationfunction.same-experiment:
   id: 86a73ff0-4284-44c6-a2c2-a06a58e71f6c
   path: application.applicationfunction.same-experiment
@@ -39402,6 +39947,23 @@ application.applicationfunction.same-fact:
   metadata:
     created_at: 2026-11-20T15:04:45.123Z
     updated_at: 2026-11-20T15:04:45.123Z
+    version: 1
+application.applicationfunction.same-field:
+  id: 62c9b057-fc88-4254-b32a-8bacdef79102
+  path: application.applicationfunction.same-field
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: sameField
+  description: "Whether two values of a field say the same: both absent, or the same whatever order their keys were written in."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/field-values.ts
+        symbol: sameField
+  metadata:
+    created_at: 2027-01-01T02:21:00.723Z
+    updated_at: 2027-01-01T02:21:00.723Z
     version: 1
 application.applicationfunction.same-file-by-file:
   id: 720ebef2-6b33-4ec0-93f2-94ce30a27f76
@@ -39474,6 +40036,23 @@ application.applicationfunction.same-limit:
   metadata:
     created_at: 2026-12-29T08:54:41.574Z
     updated_at: 2026-12-29T08:54:41.574Z
+    version: 1
+application.applicationfunction.same-link-state:
+  id: f34d15f6-4cd7-41d2-b8bb-7cfab589cd0e
+  path: application.applicationfunction.same-link-state
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: sameLinkState
+  description: "Whether two states of one link are the same: both absent, or both present with the same properties."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/link-comparison.ts
+        symbol: sameLinkState
+  metadata:
+    created_at: 2027-01-01T02:21:00.723Z
+    updated_at: 2027-01-01T02:21:00.723Z
     version: 1
 application.applicationfunction.same-model:
   id: e4f64ffc-3728-49f8-839f-008455c8a746
@@ -39559,6 +40138,23 @@ application.applicationfunction.same-route-symbol:
   metadata:
     created_at: 2026-12-31T01:54:49.811Z
     updated_at: 2026-12-31T01:54:49.811Z
+    version: 1
+application.applicationfunction.same-stored-id:
+  id: f7762ee1-5386-4c59-a481-c4cdaaba7b8a
+  path: application.applicationfunction.same-stored-id
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: sameStoredId
+  description: Whether the element at a path with a stored id is the one known by an id, which may be the stand-in id made for an element whose file leaves one out.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/utils/id-generator.ts
+        symbol: sameStoredId
+  metadata:
+    created_at: 2027-01-01T02:21:00.724Z
+    updated_at: 2027-01-01T02:21:00.724Z
     version: 1
 application.applicationfunction.same-word:
   id: 7bef861e-55f7-4176-92ec-c22b20efcf6c
@@ -40648,6 +41244,23 @@ application.applicationfunction.settle-index-counts:
     created_at: 2026-11-25T16:08:53.896Z
     updated_at: 2026-11-25T16:08:53.896Z
     version: 1
+application.applicationfunction.settle-links:
+  id: 023aaa01-a0d3-43c8-a4e1-b0aa627322c3
+  path: application.applicationfunction.settle-links
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: settleLinks
+  description: "The write that stages changes in a plan: the link rows to take out, rewrite and put in so that they follow from the element changes left. The rows of links the write does nothing to stay as they are, and a link read two ways, or one in doubt that the write would move, is refused before anything is staged."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/link-plan.ts
+        symbol: settleLinks
+  metadata:
+    created_at: 2027-01-01T02:21:00.724Z
+    updated_at: 2027-01-01T02:21:00.724Z
+    version: 1
 application.applicationfunction.settle-removed-links:
   id: a3f1b15e-7f4d-44dc-94bd-4c9c6dcc7574
   path: application.applicationfunction.settle-removed-links
@@ -41401,6 +42014,23 @@ application.applicationfunction.since-argument:
   metadata:
     created_at: 2026-12-23T16:58:58.902Z
     updated_at: 2026-12-23T16:58:58.902Z
+    version: 1
+application.applicationfunction.since-made:
+  id: d0bd841c-4b5c-49f3-8de7-8854a5fce160
+  path: application.applicationfunction.since-made
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: sinceMade
+  description: Reads what ids have had since a plan was made, from its base index, for a refusal to say which element an id had and which has it now.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/link-record-lost.ts
+        symbol: sinceMade
+  metadata:
+    created_at: 2027-01-01T02:21:00.724Z
+    updated_at: 2027-01-01T02:21:00.724Z
     version: 1
 application.applicationfunction.since-warning:
   id: f1679a32-d924-45a8-a406-a6c20b5d782f
@@ -42871,6 +43501,23 @@ application.applicationfunction.split-verify-layers:
     created_at: 2026-11-20T15:06:35.165Z
     updated_at: 2026-11-20T15:06:35.165Z
     version: 1
+application.applicationfunction.stable:
+  id: 9730634a-4220-41ea-be5c-62254f685b06
+  path: application.applicationfunction.stable
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: stable
+  description: A value as JSON with every object's keys sorted, so that two values that differ only in the order their keys were written read alike.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/field-values.ts
+        symbol: stable
+  metadata:
+    created_at: 2027-01-01T02:21:00.723Z
+    updated_at: 2027-01-01T02:21:00.723Z
+    version: 1
 application.applicationfunction.stage-batch:
   id: 769371f7-0396-47e7-a54b-77354b6fdddd
   path: application.applicationfunction.stage-batch
@@ -42973,39 +43620,22 @@ application.applicationfunction.staged-active-changeset:
     created_at: 2026-12-13T15:18:30.479Z
     updated_at: 2026-12-13T15:18:30.479Z
     version: 1
-application.applicationfunction.staged-add-keys-of:
-  id: 91ec2eac-ae64-497e-b503-0d2f039f95c7
-  path: application.applicationfunction.staged-add-keys-of
+application.applicationfunction.staged-after:
+  id: 5d6cc4bc-2afb-4e3b-9dfe-f567d16c18bf
+  path: application.applicationfunction.staged-after
   spec_node_id: application.applicationfunction
   type: applicationfunction
   layer_id: application
-  name: stagedAddKeysOf
-  description: The keys of the staged changes that put an element in this changeset (its add, and the relationship adds naming it), so deleting an element the changeset itself adds unstages them instead of staging a delete over them (#2046).
-  source_reference:
-    provenance: manual
-    locations:
-      - file: cli/src/core/relationship-staging.ts
-        symbol: stagedAddKeysOf
-  metadata:
-    created_at: 2026-12-14T23:06:29.569Z
-    updated_at: 2026-12-14T23:06:29.569Z
-    version: 1
-application.applicationfunction.staged-changeset-storage-add-change:
-  id: 5344d50d-c6e5-463c-9f1f-964bf878e0eb
-  path: application.applicationfunction.staged-changeset-storage-add-change
-  spec_node_id: application.applicationfunction
-  type: applicationfunction
-  layer_id: application
-  name: StagedChangesetStorage addChange
-  description: Add a change to the changeset's changes.yaml; an update of an element that already has one staged update rewrites that update (foldIntoStagedUpdate) instead of stacking.
+  name: stagedAfter
+  description: The changes that stay staged once a write has made its removals and rewrites.
   source_reference:
     provenance: extracted
     locations:
       - file: cli/src/core/staged-changeset-storage.ts
-        symbol: StagedChangesetStorage.addChange
+        symbol: stagedAfter
   metadata:
-    created_at: 2026-11-20T15:04:44.846Z
-    updated_at: 2026-11-20T15:04:44.846Z
+    created_at: 2027-01-01T02:21:00.724Z
+    updated_at: 2027-01-01T02:21:00.724Z
     version: 1
 application.applicationfunction.staged-changeset-storage-add-changes:
   id: 40e2dd6b-fa4b-49a3-8531-b2701e5e5f7a
@@ -43014,7 +43644,7 @@ application.applicationfunction.staged-changeset-storage-add-changes:
   type: applicationfunction
   layer_id: application
   name: StagedChangesetStorage addChanges
-  description: Add several changes, and rewrite some staged ones in place, in one write; an update of an element that already has one staged update (earlier, or earlier in the batch) folds into it (foldIntoStagedUpdate).
+  description: Add several changes, rewrite some staged ones in place and take some out (keeping each as a tombstone), in one write; an update of an element that already has one staged update (earlier, or earlier in the batch) folds into it (foldIntoStagedUpdate). Keeps the newest 200 tombstones, and of the older ones those that say which element a staged change is on (trimTombstones). Says what it changed, for undoWrite.
   source_reference:
     provenance: extracted
     locations:
@@ -43022,8 +43652,8 @@ application.applicationfunction.staged-changeset-storage-add-changes:
         symbol: StagedChangesetStorage.addChanges
   metadata:
     created_at: 2026-11-20T15:04:44.846Z
-    updated_at: 2026-11-20T15:04:44.846Z
-    version: 1
+    updated_at: 2027-01-02T13:01:05.049Z
+    version: 2
 application.applicationfunction.staged-changeset-storage-amend-changes-in-place:
   id: 53e1352f-78e0-4b4f-a524-f92ec0bf16be
   path: application.applicationfunction.staged-changeset-storage-amend-changes-in-place
@@ -43210,57 +43840,6 @@ application.applicationfunction.staged-changeset-storage-load:
     created_at: 2026-11-20T15:04:44.846Z
     updated_at: 2026-12-30T01:24:17.549Z
     version: 3
-application.applicationfunction.staged-changeset-storage-remove-change:
-  id: 28b00de0-0cd0-4152-8be4-41adb35c6397
-  path: application.applicationfunction.staged-changeset-storage-remove-change
-  spec_node_id: application.applicationfunction
-  type: applicationfunction
-  layer_id: application
-  name: StagedChangesetStorage removeChange
-  description: Remove a change by element ID
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/src/core/staged-changeset-storage.ts
-        symbol: StagedChangesetStorage.removeChange
-  metadata:
-    created_at: 2026-11-20T15:04:44.846Z
-    updated_at: 2026-11-20T15:04:44.846Z
-    version: 1
-application.applicationfunction.staged-changeset-storage-remove-changes:
-  id: d8dd1ece-2df7-446e-9b7a-ff34cda9b865
-  path: application.applicationfunction.staged-changeset-storage-remove-changes
-  spec_node_id: application.applicationfunction
-  type: applicationfunction
-  layer_id: application
-  name: StagedChangesetStorage removeChanges
-  description: Remove every change to any of `elementIds` in one write.
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/src/core/staged-changeset-storage.ts
-        symbol: StagedChangesetStorage.removeChanges
-  metadata:
-    created_at: 2026-11-20T15:04:44.846Z
-    updated_at: 2026-11-20T15:04:44.846Z
-    version: 1
-application.applicationfunction.staged-changeset-storage-remove-changes-by-sequence:
-  id: 7997eeae-1be5-4485-aa82-cbd1bb4b7d1e
-  path: application.applicationfunction.staged-changeset-storage-remove-changes-by-sequence
-  spec_node_id: application.applicationfunction
-  type: applicationfunction
-  layer_id: application
-  name: StagedChangesetStorage removeChangesBySequence
-  description: Remove the changes with these sequence numbers in one write (one revision), keeping each as a tombstone, as {@link removeChanges} does.
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/src/core/staged-changeset-storage.ts
-        symbol: StagedChangesetStorage.removeChangesBySequence
-  metadata:
-    created_at: 2026-11-20T15:04:44.846Z
-    updated_at: 2026-11-20T15:04:44.846Z
-    version: 1
 application.applicationfunction.staged-changeset-storage-remove-landed:
   id: 3d4581b6-09bb-4e84-88e4-fc3a6c3b0a71
   path: application.applicationfunction.staged-changeset-storage-remove-landed
@@ -43291,23 +43870,6 @@ application.applicationfunction.staged-changeset-storage-remove-side-files:
     locations:
       - file: cli/src/core/staged-changeset-storage.ts
         symbol: StagedChangesetStorage.removeSideFiles
-  metadata:
-    created_at: 2026-11-20T15:04:44.846Z
-    updated_at: 2026-11-20T15:04:44.846Z
-    version: 1
-application.applicationfunction.staged-changeset-storage-restore-unstaged:
-  id: e6b231a2-271c-4093-a700-dca8a5b00d93
-  path: application.applicationfunction.staged-changeset-storage-restore-unstaged
-  spec_node_id: application.applicationfunction
-  type: applicationfunction
-  layer_id: application
-  name: StagedChangesetStorage restoreUnstaged
-  description: Undo {@link removeChangesBySequence}, under the changeset's file lock
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/src/core/staged-changeset-storage.ts
-        symbol: StagedChangesetStorage.restoreUnstaged
   metadata:
     created_at: 2026-11-20T15:04:44.846Z
     updated_at: 2026-11-20T15:04:44.846Z
@@ -43346,22 +43908,22 @@ application.applicationfunction.staged-changeset-storage-statuses-of:
     created_at: 2026-12-30T07:18:36.477Z
     updated_at: 2026-12-30T07:18:36.477Z
     version: 1
-application.applicationfunction.staged-changeset-storage-update-change:
-  id: 96a401e6-4486-4e0e-afdd-752a254699b0
-  path: application.applicationfunction.staged-changeset-storage-update-change
+application.applicationfunction.staged-changeset-storage-undo-write:
+  id: 14ccd64a-7bc2-4321-9486-bf5a61175016
+  path: application.applicationfunction.staged-changeset-storage-undo-write
   spec_node_id: application.applicationfunction
   type: applicationfunction
   layer_id: application
-  name: StagedChangesetStorage updateChange
-  description: Update an existing change in-place within the changeset's changes.yaml
+  name: StagedChangesetStorage undoWrite
+  description: "Undo a write, under the changeset's file lock: each change it took out, rewrote or added is as it was before, the links that went with them too, and the tombstones are those of before it. What was staged or changed since stays; where that is for an element or a link the write changed, nothing is undone and it throws, as one of the two changes would be lost. A reviewed commit that fails undoes its unstage with it (#2866)."
   source_reference:
     provenance: extracted
     locations:
       - file: cli/src/core/staged-changeset-storage.ts
-        symbol: StagedChangesetStorage.updateChange
+        symbol: StagedChangesetStorage.undoWrite
   metadata:
     created_at: 2026-11-20T15:04:44.846Z
-    updated_at: 2026-11-20T15:04:44.846Z
+    updated_at: 2027-01-02T10:45:10.496Z
     version: 1
 application.applicationfunction.staged-changeset-storage-update-metadata:
   id: 2016d32d-0f09-4e5c-82c0-9869fc9a876f
@@ -43404,7 +43966,7 @@ application.applicationfunction.staged-changeset-storage-write-folder:
   type: applicationfunction
   layer_id: application
   name: StagedChangesetStorage writeFolder
-  description: "Write a changeset's files so a reader finds a new one whole or not at all: under a hidden name, then renamed into place; an existing folder is written file by file, each replaced atomically (#2791)."
+  description: Writes a changeset's files. A folder that is not there yet is written whole under a hidden name, then renamed into place. In one that is there, each file is replaced atomically, and where one can't be written, those before it are put back; the error names any that couldn't be (#2866).
   source_reference:
     provenance: extracted
     locations:
@@ -43412,8 +43974,8 @@ application.applicationfunction.staged-changeset-storage-write-folder:
         symbol: StagedChangesetStorage.writeFolder
   metadata:
     created_at: 2026-12-29T08:22:47.701Z
-    updated_at: 2026-12-29T08:22:47.701Z
-    version: 1
+    updated_at: 2027-01-02T13:01:05.237Z
+    version: 2
 application.applicationfunction.staged-dependents-of:
   id: 541dc3c3-6e63-49b2-8a87-b92cd312058e
   path: application.applicationfunction.staged-dependents-of
@@ -43448,6 +44010,23 @@ application.applicationfunction.staged-extracted-cards:
     created_at: 2026-12-03T15:26:14.126Z
     updated_at: 2026-12-28T21:28:19.010Z
     version: 2
+application.applicationfunction.staged-plan:
+  id: f5f81b0c-cf48-405e-a635-275c9df5a07f
+  path: application.applicationfunction.staged-plan
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: stagedPlan
+  description: A changeset's staged changes as link planning reads them, with readers of its base index and of the changes of the changesets it depends on.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/landing-merge.ts
+        symbol: stagedPlan
+  metadata:
+    created_at: 2027-01-01T02:21:00.723Z
+    updated_at: 2027-01-01T02:21:00.723Z
+    version: 1
 application.applicationfunction.staged-referenced-source-files:
   id: 78d097cb-a562-41d1-ac62-61fe9c594a8d
   path: application.applicationfunction.staged-referenced-source-files
@@ -43498,23 +44077,6 @@ application.applicationfunction.staged-relationship-changes-at-ends:
   metadata:
     created_at: 2026-11-20T15:04:10.840Z
     updated_at: 2026-11-20T15:04:10.840Z
-    version: 1
-application.applicationfunction.staged-relationship-keys:
-  id: 75007cc7-0017-4ca4-9c98-5507609e9cc7
-  path: application.applicationfunction.staged-relationship-keys
-  spec_node_id: application.applicationfunction
-  type: applicationfunction
-  layer_id: application
-  name: stagedRelationshipKeys
-  description: Keys of the staged relationship changes of `type` that name `rel` (any predicate when `rel.predicate` is omitted), however their ends are spelled.
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/src/core/relationship-staging.ts
-        symbol: stagedRelationshipKeys
-  metadata:
-    created_at: 2026-11-20T15:04:10.839Z
-    updated_at: 2026-11-20T15:04:10.839Z
     version: 1
 application.applicationfunction.staged-relationship-triple:
   id: 1bbea8e7-f628-46ae-b310-574c30acfbfd
@@ -43642,7 +44204,7 @@ application.applicationfunction.staging-area-manager-commit:
   type: applicationfunction
   layer_id: application
   name: StagingAreaManager commit
-  description: Commit a changeset to the base model with atomic guarantee, holding the changeset's lock from its read to its status save so no write staged meanwhile is lost. When it lands the active changeset it writes the landed note and clears the marker before the status save (a failed note write fails the landing). A rollback puts the model back as it was, removing files and folders the landing created and restoring relationships.yaml, and undoes the status, the note and the marker. An update it lands sets the base element's metadata.updated_at to the landing time and increments its metadata.version, taken from the base element, not from the plan's snapshot (#2136); that update branch is in the private commitUntracked this wraps.
+  description: "Commit a changeset to the base model with atomic guarantee, holding the changeset's lock from its read to its status save so no write staged meanwhile is lost. When it lands the active changeset it writes the landed note and clears the marker before the status save (a failed note write fails the landing). A change it can't make fails the landing and is named, with what to do: none is counted as failed and left out (#2866). What the base has already, or the plan itself deletes, is skipped. A rollback puts the model back as it was, removing files and folders the landing created and restoring relationships.yaml, and undoes the status, the note and the marker. An update it lands sets the base element's metadata.updated_at to the landing time and increments its metadata.version, taken from the base element, not from the plan's snapshot (#2136); that update branch is in the private commitUntracked this wraps."
   source_reference:
     provenance: extracted
     locations:
@@ -43650,8 +44212,8 @@ application.applicationfunction.staging-area-manager-commit:
         symbol: StagingAreaManager.commit
   metadata:
     created_at: 2026-11-20T15:05:20.101Z
-    updated_at: 2026-11-20T15:05:20.101Z
-    version: 1
+    updated_at: 2027-01-02T13:01:05.043Z
+    version: 2
 application.applicationfunction.staging-area-manager-create:
   id: 7a592f69-e178-4a20-8706-3a111ed44899
   path: application.applicationfunction.staging-area-manager-create
@@ -43873,6 +44435,23 @@ application.applicationfunction.staging-area-manager-landing-refusal:
     created_at: 2026-11-20T15:05:20.101Z
     updated_at: 2026-11-20T15:05:20.101Z
     version: 1
+application.applicationfunction.staging-area-manager-link-edits:
+  id: 816b7638-0d7f-42bb-b03b-0021ba0d7761
+  path: application.applicationfunction.staging-area-manager-link-edits
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: StagingAreaManager linkEdits
+  description: The links a changeset itself makes, removes or changes over the base its landing will meet, without what its deletes and renames do to others.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/staging-area.ts
+        symbol: StagingAreaManager.linkEdits
+  metadata:
+    created_at: 2027-01-01T02:21:00.724Z
+    updated_at: 2027-01-01T02:21:00.724Z
+    version: 1
 application.applicationfunction.staging-area-manager-list:
   id: 99de6bdb-d13c-442a-a147-a4f0ed01c9f7
   path: application.applicationfunction.staging-area-manager-list
@@ -44050,7 +44629,7 @@ application.applicationfunction.staging-area-manager-restage:
   type: applicationfunction
   layer_id: application
   name: StagingAreaManager restage
-  description: Rewrite a staged change in place, keeping its sequence number
+  description: Rewrite a staged change in place, keeping its sequence number, through stageMany.
   source_reference:
     provenance: extracted
     locations:
@@ -44058,8 +44637,8 @@ application.applicationfunction.staging-area-manager-restage:
         symbol: StagingAreaManager.restage
   metadata:
     created_at: 2026-11-20T15:05:20.101Z
-    updated_at: 2026-11-20T15:05:20.101Z
-    version: 1
+    updated_at: 2027-01-02T13:01:05.049Z
+    version: 2
 application.applicationfunction.staging-area-manager-revert:
   id: 3a21ef76-f3e9-49d4-b4ad-28f0936ee630
   path: application.applicationfunction.staging-area-manager-revert
@@ -44084,7 +44663,7 @@ application.applicationfunction.staging-area-manager-stage:
   type: applicationfunction
   layer_id: application
   name: StagingAreaManager stage
-  description: Stage a change in the changeset.
+  description: Stage one change in the changeset, through stageMany.
   source_reference:
     provenance: extracted
     locations:
@@ -44092,8 +44671,8 @@ application.applicationfunction.staging-area-manager-stage:
         symbol: StagingAreaManager.stage
   metadata:
     created_at: 2026-11-20T15:05:20.101Z
-    updated_at: 2026-11-20T15:05:20.101Z
-    version: 1
+    updated_at: 2027-01-02T13:01:05.049Z
+    version: 2
 application.applicationfunction.staging-area-manager-stage-many:
   id: debe117d-fc9b-45b1-ac23-27e1b919b173
   path: application.applicationfunction.staging-area-manager-stage-many
@@ -44101,7 +44680,7 @@ application.applicationfunction.staging-area-manager-stage-many:
   type: applicationfunction
   layer_id: application
   name: StagingAreaManager stageMany
-  description: Stage several changes in one write, in order (see {@link stage}), and rewrite staged ones in place (see {@link restage}) in the same write. Returns the fields whose value lands over a newer one of the base's (#2732).
+  description: "The one write to a staged changeset: stages changes, rewrites staged ones in place and unstages changes together. It records the elements at each new link's ends (stampLinkEnds), writes the link rows that follow from the element changes left (settleLinks), and refuses a write that would drop the delete of an element the base has moved (droppedDelete). Returns the fields whose value lands over a newer one of the base's (#2732)."
   source_reference:
     provenance: extracted
     locations:
@@ -44109,8 +44688,8 @@ application.applicationfunction.staging-area-manager-stage-many:
         symbol: StagingAreaManager.stageMany
   metadata:
     created_at: 2026-11-20T15:05:20.101Z
-    updated_at: 2026-12-29T02:37:59.434Z
-    version: 2
+    updated_at: 2027-01-02T13:01:05.049Z
+    version: 3
 application.applicationfunction.staging-area-manager-stale-active-marker:
   id: b349d495-41e9-4ab2-97d1-4b8685a49c63
   path: application.applicationfunction.staging-area-manager-stale-active-marker
@@ -44135,7 +44714,7 @@ application.applicationfunction.staging-area-manager-unstage:
   type: applicationfunction
   layer_id: application
   name: StagingAreaManager unstage
-  description: Unstage a specific element from the changeset.
+  description: Take the staged changes of one key out of the changeset, through unstageMany.
   source_reference:
     provenance: extracted
     locations:
@@ -44143,8 +44722,8 @@ application.applicationfunction.staging-area-manager-unstage:
         symbol: StagingAreaManager.unstage
   metadata:
     created_at: 2026-11-20T15:05:20.101Z
-    updated_at: 2026-11-20T15:05:20.101Z
-    version: 1
+    updated_at: 2027-01-02T13:01:05.049Z
+    version: 2
 application.applicationfunction.staging-area-manager-unstage-many:
   id: c4990c22-4500-4525-87ab-9fb4a038fc03
   path: application.applicationfunction.staging-area-manager-unstage-many
@@ -44152,7 +44731,7 @@ application.applicationfunction.staging-area-manager-unstage-many:
   type: applicationfunction
   layer_id: application
   name: StagingAreaManager unstageMany
-  description: Unstage several elements' changes in one write (one revision), e.g.
+  description: Unstage several elements' changes in one write (one revision), through stageMany, so the link rows follow what is left.
   source_reference:
     provenance: extracted
     locations:
@@ -44160,8 +44739,8 @@ application.applicationfunction.staging-area-manager-unstage-many:
         symbol: StagingAreaManager.unstageMany
   metadata:
     created_at: 2026-11-20T15:05:20.101Z
-    updated_at: 2026-11-20T15:05:20.101Z
-    version: 1
+    updated_at: 2027-01-02T13:01:05.049Z
+    version: 2
 application.applicationfunction.staging-area-manager-unstage-sequences:
   id: 6dadae7e-8a95-449c-9617-73835934bea5
   path: application.applicationfunction.staging-area-manager-unstage-sequences
@@ -44469,6 +45048,23 @@ application.applicationfunction.stamp-commits:
   metadata:
     created_at: 2026-12-22T21:07:45.183Z
     updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
+application.applicationfunction.stamp-link-ends:
+  id: d3da5f0b-7a97-48ac-8ef7-5798a63eee0b
+  path: application.applicationfunction.stamp-link-ends
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: stamp-link-ends
+  description: "Records on each link change being staged which elements are at its ends: for an add, those the changeset's view has once the call is staged; for a delete, those it had before."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/link-ends.ts
+        symbol: stampLinkEnds
+  metadata:
+    created_at: 2026-12-30T19:22:32.200Z
+    updated_at: 2026-12-30T19:22:32.200Z
     version: 1
 application.applicationfunction.stamp-updated-metadata:
   id: b61436e4-d695-4a94-8c91-46675b25db88
@@ -47125,6 +47721,23 @@ application.applicationfunction.unchanged-from:
     created_at: 2026-12-30T02:44:08.581Z
     updated_at: 2026-12-30T02:44:08.581Z
     version: 1
+application.applicationfunction.unclear-moves:
+  id: 39b3d211-aca7-4e5b-b66d-cd4f195a6acb
+  path: application.applicationfunction.unclear-moves
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: unclearMoves
+  description: The updates of a plan that may each be an edit that gives an element the name of one the plan takes away, or the move of that one to its id, where both were created in one write and no record says which. A landing that reaches one is refused, and so is a part of the plan that takes one.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/landing-merge.ts
+        symbol: unclearMoves
+  metadata:
+    created_at: 2027-01-02T09:55:18.018Z
+    updated_at: 2027-01-02T09:55:18.018Z
+    version: 1
 application.applicationfunction.uncommitted-file-hashes:
   id: 5b380291-95f1-47b1-bfbe-0152d8cb3fc3
   path: application.applicationfunction.uncommitted-file-hashes
@@ -47540,6 +48153,23 @@ application.applicationfunction.unreferenced-planned-adds:
   metadata:
     created_at: 2026-11-20T15:07:43.623Z
     updated_at: 2026-11-20T15:07:43.623Z
+    version: 1
+application.applicationfunction.unseen-links:
+  id: f3925b1e-b57e-473a-b3b4-06e42a6331f5
+  path: application.applicationfunction.unseen-links
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: unseenLinks
+  description: The base's links that go with an element the plan deletes, or with an id it gives to another element, with no change of them staged.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/link-plan.ts
+        symbol: unseenLinks
+  metadata:
+    created_at: 2027-01-01T02:21:00.724Z
+    updated_at: 2027-01-01T02:21:00.724Z
     version: 1
 application.applicationfunction.unsent-fields:
   id: fc03f166-351d-4b33-a94e-6c718c113c8b
@@ -48884,6 +49514,23 @@ application.applicationfunction.virtual-projection-engine-compute-diff:
     created_at: 2026-11-20T15:05:20.101Z
     updated_at: 2026-11-20T15:05:20.101Z
     version: 1
+application.applicationfunction.virtual-projection-engine-effective-changes:
+  id: 93861e01-2e64-4b8d-bca7-b1d438d6c5db
+  path: application.applicationfunction.virtual-projection-engine-effective-changes
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: VirtualProjectionEngine effectiveChanges
+  description: "What a changeset comes to over the base its landing will meet: its element changes and, for a staged one, each link change at the ids its elements have there. Through one reading of a chain of dependent changesets, each is worked out once."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/virtual-projection.ts
+        symbol: VirtualProjectionEngine.effectiveChanges
+  metadata:
+    created_at: 2027-01-01T02:21:00.724Z
+    updated_at: 2027-01-01T02:21:00.724Z
+    version: 1
 application.applicationfunction.virtual-projection-engine-invalidate-on-discard:
   id: ffc34bae-d400-4fc2-8aad-9054570b0cf1
   path: application.applicationfunction.virtual-projection-engine-invalidate-on-discard
@@ -48934,6 +49581,23 @@ application.applicationfunction.virtual-projection-engine-invalidate-on-unstage:
   metadata:
     created_at: 2026-11-20T15:05:20.101Z
     updated_at: 2026-11-20T15:05:20.101Z
+    version: 1
+application.applicationfunction.virtual-projection-engine-landing-base:
+  id: 1aa5ba74-6b48-47e2-a587-a8d52131175b
+  path: application.applicationfunction.virtual-projection-engine-landing-base
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: VirtualProjectionEngine landingBase
+  description: "The base a changeset's landing will meet, links included: the model with the changesets it depends on landed."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/virtual-projection.ts
+        symbol: VirtualProjectionEngine.landingBase
+  metadata:
+    created_at: 2027-01-01T02:21:00.724Z
+    updated_at: 2027-01-01T02:21:00.724Z
     version: 1
 application.applicationfunction.virtual-projection-engine-project-dependencies:
   id: 54652045-8103-45f3-bce1-09effc3f6505
@@ -49802,6 +50466,23 @@ application.applicationfunction.with-model-write-lock:
     created_at: 2026-11-20T15:08:21.758Z
     updated_at: 2026-11-20T15:08:21.758Z
     version: 1
+application.applicationfunction.with-moves-recorded:
+  id: d677959c-0b04-435f-b65a-85c962cda0ec
+  path: application.applicationfunction.with-moves-recorded
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: withMovesRecorded
+  description: The rows of a plan that an older version left without the element they were made on and that a write would have read otherwise, each with that element, for the write to rewrite. Where nothing shows the element before the write either, the row is left as it is.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/link-plan.ts
+        symbol: withMovesRecorded
+  metadata:
+    created_at: 2027-01-02T09:55:18.018Z
+    updated_at: 2027-01-02T09:55:18.018Z
+    version: 1
 application.applicationfunction.with-named-changeset:
   id: 7d623166-7d15-447a-a422-758bf18ea1c9
   path: application.applicationfunction.with-named-changeset
@@ -49870,6 +50551,23 @@ application.applicationfunction.with-project-write-lock:
     created_at: 2026-11-20T15:07:06.100Z
     updated_at: 2026-12-30T11:19:54.738Z
     version: 2
+application.applicationfunction.with-record:
+  id: 4fedeadc-7030-4fe4-b0d5-0377cf31f17b
+  path: application.applicationfunction.with-record
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: withRecord
+  description: "Writes down on which element a staged change is made (madeOn), as the change is staged: its stored id. The element an older version's row in the plan brought from another id gets its own, and where that row can't say which element it brought, no record is written. A change that has a record, and a link change, are left as they are."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/landing-merge.ts
+        symbol: withRecord
+  metadata:
+    created_at: 2027-01-02T09:55:18.018Z
+    updated_at: 2027-01-02T09:55:18.018Z
+    version: 1
 application.applicationfunction.with-record-named-for-its-range:
   id: 514a6e9a-9253-4525-a043-65a08678ed56
   path: application.applicationfunction.with-record-named-for-its-range
@@ -50125,6 +50823,23 @@ application.applicationfunction.without-comments:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-12-28T23:10:34.066Z
     version: 3
+application.applicationfunction.without-end:
+  id: a248a1be-6e88-478d-b174-d624ee89aaf3
+  path: application.applicationfunction.without-end
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: withoutEnd
+  description: The error of a relationship with no element at one end, told as the links it is about and the call that takes them back. Any other error is passed through.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/landing-result.ts
+        symbol: withoutEnd
+  metadata:
+    created_at: 2027-01-01T02:21:00.723Z
+    updated_at: 2027-01-01T02:21:00.723Z
+    version: 1
 application.applicationfunction.without-merge-rule-writes:
   id: 9c03238a-acf3-47de-9913-94497e9008ce
   path: application.applicationfunction.without-merge-rule-writes

@@ -22,7 +22,8 @@ description: |-
   - a few orders land wrong without a word, on the version before this change too (#2939), and so do some merges with `changeset_merge` (#2935)
   - a few cases are refused that the version before this change lands right; each refusal says what to do
 created: 2026-12-30T19:21:59.273Z
-status: staged
+modified: 2027-01-02T13:01:14.962Z
+status: committed
 baseSnapshot: v2:sha256:e850dfd254239517b926280664507fb623b6993cca0915064de10c77eee6c381
 origin:
   kind: plan
