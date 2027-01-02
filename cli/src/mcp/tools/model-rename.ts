@@ -209,7 +209,9 @@ export async function renameElementId(model: Model, layerName: string, element: 
       // On an id another element took, the element to delete is the one it replaced, as the plan found it:
       // the view never showed the base's edits to it (#2775).
       // Once the base has the one that took it, that is the element there (#2775).
-      const replacing = own.find((c) => takerOf(asItLands(c, baseRecord)) && isElementRecord(c.before));
+      // Deleted there by the plan already, it is as that delete found it: what the base gave it since is named on landing (#2939).
+      const isDeleted = (c: StagedChange) => c.type === "delete" && c.before?.id === baseRecord.id;
+      const replacing = own.find((c) => (isDeleted(c) || takerOf(asItLands(c, baseRecord))) && isElementRecord(c.before));
       changes.push({
         type: "delete",
         elementId: oldId,

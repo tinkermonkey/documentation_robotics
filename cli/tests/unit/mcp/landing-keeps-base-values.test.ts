@@ -183,8 +183,10 @@ describe("a landing keeps each element's values its own, in any order of moves a
           mine.set(link, { from, to, places: [...(mine.get(link)?.places ?? []), at], ...(to === null && step?.includes(": move ") ? { hidden: true } : {}) });
         }
       }
-      // What an unstage took back is no edit any more. Only then: one that staging lost must show.
-      if (/^(plan|next): (half-swap|unstage)/.test(order.findLast((line) => /^(plan|next): /.test(line)) ?? "")) {
+      // What an unstage took back is no edit any more. Only then: one that staging lost must show. The links that went with a
+      // delete come back with it, also where the plan had deleted another element at that id before (CHANGE_MODELING.md:
+      // "Unstaging an element takes back its own changes […]. Every other link comes back as it was").
+      if (/^(plan|next): (half-swap|(delete-)?unstage)/.test(order.findLast((line) => /^(plan|next): /.test(line)) ?? "")) {
         const notes = (await w.staged(changeset)).map((change) => change.after?.properties?.note);
         for (const [link, { to }] of mine) if ((to && !notes.includes(to)) || (to === null && noteOf(shown, link) !== null && noteOf(shown, link) === underOf(link))) mine.delete(link);
       }
@@ -313,8 +315,9 @@ describe("a landing keeps each element's values its own, in any order of moves a
       const [plans] = where(shown, "planned");
       const names = [plans?.name, ...rows.filter((row) => row.type === "add" && !row.madeOn && before[row.elementId]?.who === "built").map((row) => row.after?.name)];
       const both = where(after, "planned").length === 0 && Object.values(before).some((e) => e.who === "built" && names.includes(e.name));
-      // One deleted and made again elsewhere: a part of the delete alone leaves the new one staged in the plan.
-      const leftMade = new Set(madeAgainBy(await world!.staged("plan")));
+      // One deleted and made again elsewhere: a part of the delete alone leaves the new one staged in the plan. The delete
+      // has landed by then, and says with the plan as it was that the one left is another.
+      const leftMade = new Set(madeAgainBy([...rows.filter((row) => row.type === "delete"), ...(await world!.staged("plan"))]));
       for (const who of EVERYONE) {
         const had = where(shown, who).length > 0 && (!ids || where(before, who).length > 0) && !(both && who === "planned");
         if (had && where(after, who).length === 0 && !leftMade.has(who)) wrong.push(`${who} is gone, though the plan has it`);

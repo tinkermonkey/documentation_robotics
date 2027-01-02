@@ -35,7 +35,7 @@ import { type Change, isLinkChange, sequenceOf, type StagedChange, type Unstaged
 import type { BaseIndex } from "./changeset-base-index.js";
 import { CLIError, ErrorCategory } from "../utils/errors.js";
 import { sameStoredId } from "../utils/id-generator.js";
-import { isMovedAlready, type LandingMerge, madeAgain, movedFrom, movedTogether, movesNamed, nameFitsId, neverUpdated, plannedMoves, takerOf, unclearMoves } from "./landing-merge.js";
+import { isMovedAlready, isSince, type LandingMerge, madeAgain, movedFrom, movedTogether, movesNamed, nameFitsId, neverUpdated, plannedMoves, takerOf, unclearMoves } from "./landing-merge.js";
 import { compareLink, type LinkState, sameLinkState } from "./link-comparison.js";
 import { asEnd, ElementsById, ENDS, isOtherModels, type LinkedModel, type LinkEnd, type LinkEnds, linkEnds, lookupFor, type Row, rowOf, sameEnd } from "./link-ends.js";
 import { type SinceMade, sinceMade } from "./link-record-lost.js";
@@ -72,6 +72,8 @@ export interface PlannedLinks {
   effective: StagedChange[];
   /** The links the plan and the base each changed, or that would be another element's. */
   clashes: LandingMerge[];
+  /** The base's links the plan removes, between elements it keeps: where it leaves those, and the properties the base has. */
+  removed: Array<Link & { properties?: Record<string, unknown> }>;
 }
 
 const stateOf = (row: Row | undefined): LinkState => (row ? { ...(row.properties ? { properties: row.properties } : {}) } : null);
@@ -529,8 +531,8 @@ class Reading {
     if (held && held.id !== made.id && !this.aliases.has(made.id) && !this.after.wherever(made.id) && !this.base(made.id)) {
       // Gone, it is the one made under its id and name instead, by the base since or by the plan. One the base had all
       // along took both from it, unless the base never had the link's own and nothing was done to the one there since it
-      // was made: then another plan made it first.
-      const again = held.record ? (added.has(made.id) && neverUpdated(held.record)) || madeAgain(change, { name: made.name }, held.record) : !held.path;
+      // was made: then another plan made it first. So for one the plan made before the link: it was there beside it (#2939).
+      const again = held.record ? (added.has(made.id) && neverUpdated(held.record)) || madeAgain(change, { name: made.name }, held.record) : !held.path && isSince(change, held.made);
       if (sameEnd(made, held, at) || (again && nameFitsId(this.before.pathOf(at), made.name, held.name))) this.aliases.set(made.id, held.id);
     }
     return this.known(made.id);
@@ -663,7 +665,7 @@ class Reading {
 
   private refusalOf({ link: { source, predicate, target }, rows, byRow, byElement }: TwoWays, together?: string): LandingMerge {
     const alone = rows.length > 0
-      ? "changeset_unstage the link by source and target, then relationship_add or relationship_delete it as it is meant"
+      ? `${unstageCall({ source, predicate, target })}, then relationship_add or relationship_delete it as it is meant`
       : `changeset_unstage the changes of ${this.movedWith([source, target]).join(", ")} in one call, then stage them again`;
     const called = (id: string) => `"${this.after.at(id)?.name ?? id}" (${id})`;
     const shown = (state: LinkState) => (state ? `a link${state.properties ? ` with ${JSON.stringify(state.properties)}` : ""}` : "no link");
@@ -680,15 +682,21 @@ class Reading {
     };
   }
 
-  /** An element by its name and the id to unstage its link by, for a refusal: where the plan leaves both ends, else where the link was staged. */
+  /** An element by its name and {@link idOf}, for a refusal. */
   private called(id: string, side: Side, edit: Edit): string {
     const name = this.base(id)?.name ?? this.after.wherever(id)?.held.name ?? edit.rows.map((row) => linkEnds(row)[side]?.name).find(Boolean) ?? id;
-    return `"${name}" (${this.isPlaced(edit.link) ? this.place(id) : this.before.pathOf(rowOf(edit.rows.at(-1)!)![side])})`;
+    return `"${name}" (${this.idOf(side, edit)})`;
+  }
+
+  /** The id to unstage a link by: where the plan leaves both ends, else where the link was staged. */
+  private idOf(side: Side, edit: Edit): string {
+    return this.isPlaced(edit.link) ? this.place(edit.link[side])! : this.before.pathOf(rowOf(edit.rows.at(-1)!)![side]);
   }
 
   /** The refusal of a link, named by an end the plan or the base moved, else its source. */
   refusal(edit: Edit, row: Row | undefined, why: string): LandingMerge {
     const at = (side: Side) => this.before.pathOf(rowOf(edit.rows.at(-1)!)![side]);
+    const call = why.includes("changeset_unstage") ? "" : `. ${unstageCall({ source: this.idOf("source", edit), predicate: edit.link.predicate, target: this.idOf("target", edit) })} takes that back`;
     const side = ENDS.find((end) => this.place(edit.link[end]) !== (row ? this.before.pathOf(row[end]) : at(end))) ?? "source";
     const elementId = this.place(edit.link[side]) ?? at(side);
     const does = !edit.leaves ? "removes" : edit.found ? "changes" : "makes";
@@ -701,10 +709,13 @@ class Reading {
       base: [],
       conflicts: ["link"],
       conflicting: [{ field: "link", base: shown(stateOf(row)), plan: shown(edit.leaves) }],
-      unclear: `the plan ${does} the link ${edit.link.predicate} from ${this.called(edit.link.source, "source", edit)} to ${this.called(edit.link.target, "target", edit)}, and ${why}`,
+      unclear: `the plan ${does} the link ${edit.link.predicate} from ${this.called(edit.link.source, "source", edit)} to ${this.called(edit.link.target, "target", edit)}, and ${why}${call}`,
     };
   }
 }
+
+/** The call that takes a link's staged changes back, as a refusal prints it. */
+const unstageCall = (link: Link): string => `changeset_unstage ${JSON.stringify({ changes: [link] })}`;
 
 /** A row that removes or adds a link at these dotted ids. */
 function rowFor(type: "relationship-add" | "relationship-delete", link: Link, at: { source: string; target: string }, like: Row, state: LinkState, madeOn: LinkEnds | undefined): NewChange {
@@ -818,7 +829,7 @@ async function isAsOlder(model: LinkedModel, { changes, index }: StagedPlan): Pr
 
 /** What a plan does to links over `model`, the base as its landing will meet it. */
 export async function planLinks(model: LinkedModel, staged: StagedPlan): Promise<PlannedLinks> {
-  if (await isAsOlder(model, staged)) return { effective: inOrder(staged.changes), clashes: [] };
+  if (await isAsOlder(model, staged)) return { effective: inOrder(staged.changes), clashes: [], removed: [] };
   const { plan } = await readStaged(model, staged);
   const planned = asLanded(plan);
   if (planned.clashes.length > 0) return planned;
@@ -883,8 +894,10 @@ function readTwoWays(model: LinkedModel, plan: Reading, changes: ReadonlyArray<C
 function asLanded(plan: Reading): PlannedLinks {
   const [removals, adds]: [NewChange[], NewChange[]] = [[], []];
   const clashes: LandingMerge[] = [];
+  const removed: PlannedLinks["removed"] = [];
   for (const { link, edit, row, placed, stays, clash, state } of plan.links()) {
     const has = stateOf(row);
+    if (row && placed && !state) removed.push({ source: plan.place(link.source)!, predicate: link.predicate, target: plan.place(link.target)!, ...has });
     if (edit?.gone) {
       if (row) removals.push(rowFor("relationship-delete", link, row, row, has, plan.endsOf("relationship-delete", link, edit)));
       continue;
@@ -917,7 +930,7 @@ function asLanded(plan: Reading): PlannedLinks {
     }
   }
   const last = plan.own.at(-1)?.sequenceNumber ?? -1;
-  return { effective: [...plan.own, ...[...removals, ...adds].map((change, at) => ({ ...change, sequenceNumber: last + 1 + at }))], clashes };
+  return { effective: [...plan.own, ...[...removals, ...adds].map((change, at) => ({ ...change, sequenceNumber: last + 1 + at }))], clashes, removed };
 }
 
 /** A link of the base that goes with an element the plan takes away: its ids there, and what takes each end that goes. */
@@ -963,16 +976,23 @@ export async function linkEdits(model: LinkedModel, staged: StagedPlan): Promise
 /**
  * What a part of the plan can't take apart. `together`: the staged rows that land together or not at all, of each link the
  * plan moves along with an element, at its old ids and its new ones, and of each it gives other properties, removed and
- * made again. `came`: the rows that remove a link along with one of its elements, each with the change that takes that
- * away. `index` as in {@link StagedPlan}.
+ * made again. `came`: the rows that go with a change that takes an element away, each with that change: those that remove
+ * a link of it, and those of a link the plan makes on it all the same. `index` as in {@link StagedPlan}.
  */
 export async function linksInParts(model: LinkedModel, staged: StagedPlan): Promise<{ together: StagedChange[][]; came: Map<StagedChange, StagedChange> }> {
-  const { plan: { rowsOf, edits, came }, isStaged } = await readStaged(model, staged);
+  const { plan, isStaged } = await readStaged(model, staged);
+  const { rowsOf, edits } = plan;
+  // Without that change in the part, the landing would refuse nothing, and the link would be the base's element's (#2939).
+  const lost = [...edits.values()].flatMap(({ link, leaves, rows }) => {
+    const side = leaves ? ENDS.find((end) => !plan.place(link[end]) && plan.taken.has(link[end])) : undefined;
+    return side ? rows.map((row) => [row, plan.taken.get(link[side])!.at(-1)!] as const) : [];
+  });
+  const came = [...lost, ...plan.came];
   const together = [
     ...[...rowsOf].filter(([key, rows]) => (edits.get(key)?.found && edits.get(key)?.leaves) || rows.some((row) => row.elementId !== rows[0].elementId)).map(([, rows]) => rows),
     ...[...edits.values()].flatMap(({ rows, apart }) => (apart ? [[...apart, ...rows]] : [])),
   ];
-  return { together: together.map((rows) => rows.filter(isStaged)), came: new Map([...came].filter(([row]) => isStaged(row)).map(([row, { change }]) => [row, change])) };
+  return { together: together.map((rows) => rows.filter(isStaged)), came: new Map(came.filter(([row]) => isStaged(row)).map(([row, { change }]) => [row, change])) };
 }
 
 /**

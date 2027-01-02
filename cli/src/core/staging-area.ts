@@ -47,7 +47,7 @@ import { Layer } from "./layer.js";
 import type { CommitProgress } from "./commit-progress.js";
 import { canonicalStagedSnapshot } from "./staged-source-reference.js";
 import { stampUpdatedMetadata } from "./element.js";
-import { asItLands, baseElements, droppedDelete, landedId, landingConflicts, LandingConflictError, linkedBase, mergeStagedChange, readChangesKeepingBase, readLandingMerges, type LandingMerge, movedFrom, type OnConflict, stagedPlan, takerOf, withRecord } from "./landing-merge.js";
+import { asItLands, baseElements, strandedChange, landedId, landingConflicts, LandingConflictError, linkedBase, mergeStagedChange, readChangesKeepingBase, readLandingMerges, type LandingMerge, movedFrom, type OnConflict, stagedPlan, takerOf, withRecord } from "./landing-merge.js";
 import { foldStackedUpdates } from "./staged-snapshot-fold.js";
 import { elementIdentifiers, Relationships } from "./relationships.js";
 import {
@@ -727,10 +727,9 @@ export class StagingAreaManager {
     rewrites = [...rewrites.filter((rewrite) => !moves.some(({ elementId }) => isOf(rewrite, elementId as StagedChange))), ...moves];
     const left = stagedAfter(staged, rewrites, removals) as StagedChange[];
     // An unstage puts nothing in: it takes back what it names.
-    const puts = changes.some((change) => change.type === "add" || change.type === "update");
-    const elements = puts && removals.length > 0 ? await baseElements(base, staged) : undefined;
-    const dropped = elements && droppedDelete(staged, [...left, ...changes], elements);
-    if (dropped) throw new CLIError(`Nothing was staged: ${dropped}`, ErrorCategory.USER);
+    const elements = changes.some((change) => !isLinkChange(change)) ? await baseElements(base, staged) : undefined;
+    const stranded = elements && strandedChange(staged, [...left, ...changes], elements);
+    if (stranded) throw new CLIError(`Nothing was staged: ${stranded}`, ErrorCategory.USER);
     const settled = await settleLinks(base, { ...stagedPlan(this.rootPath, changeset), changes: staged }, left, await stampLinkEnds(changes, staged, left, base, model), deleted);
     return { changes: settled.changes, rewrites: [...rewrites, ...settled.rewrites], removals: [...removals, ...settled.removals] };
   }
@@ -1771,7 +1770,8 @@ export class StagingAreaManager {
                     accepted_gaps: undefined,
                     attributes: {},
                     ...record,
-                    metadata: stampUpdatedMetadata(baseMetadata),
+                    // One that takes the id keeps its own, as it does at a free id (#2939).
+                    metadata: stampUpdatedMetadata((taker?.metadata as typeof baseMetadata) ?? baseMetadata),
                   });
                   // Persist the mutation back to the underlying graph node.
                   // getElement() returns a new wrapper each time, so Object.assign

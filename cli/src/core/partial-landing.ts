@@ -327,7 +327,8 @@ export async function planPartialLanding(model: Model, changeset: Changeset, sel
   const { together, came } = await linksInParts(await linkedBase(model, changeset), stagedPlan(model.rootPath, { ...changeset, changes }));
   // The removal that came with a change the part leaves out stays with it, also where another element takes the id.
   const byNumber = new Map(links.map((link) => [link.change.sequenceNumber, link]));
-  for (const [row, change] of came) if (!chosen.has(graph.resolve(change.elementId))) taken.delete(byNumber.get(row.sequenceNumber)!);
+  const gone = new Set<string>();
+  for (const [row, change] of came) if (!chosen.has(graph.resolve(change.elementId)) && taken.delete(byNumber.get(row.sequenceNumber)!)) gone.add(change.elementId);
   // A link the plan moves along with an element lands whole or not at all (#2866): without its removal the landing
   // couldn't tell that the base has changed it since, and without its add it would be lost.
   for (const rows of together) {
@@ -372,7 +373,7 @@ export async function planPartialLanding(model: Model, changeset: Changeset, sel
           ? ["leaveStaged keeps every staged change it names", "Take a link out of leaveStaged, or choose more of the plan"]
           : [
               "the staged links of the ids given go with an element the plan deletes and the part doesn't take",
-              "Add the deleted element to ids",
+              `Add the deleted element to ids${gone.size > 0 ? `: ${[...gone].sort().join(", ")}` : ""}`,
             ];
     throw new CLIError(`The part chosen (${how.join(", ")}) takes nothing: ${why}`, ErrorCategory.USER, remedies);
   }
