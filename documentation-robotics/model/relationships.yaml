@@ -134968,6 +134968,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.test-blocks-mjs-counts-a-file-run-twice-by-npm-tests-blocks-too
+  target: application.applicationfunction.run-test-blocks
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.test-blocks-mjs-fails-the-block-with-a-failing-test-and-passes-the-others
   target: application.applicationfunction.run-test-blocks
   predicate: tests
@@ -134980,7 +134986,7 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.test-blocks-mjs-lists-the-block-names-as-json-for-the-ci-matrix
+- source: testing.testcasesketch.test-blocks-mjs-lists-the-ci-jobs-as-json-for-the-matrix
   target: application.applicationfunction.run-test-blocks
   predicate: tests
   layer: testing
@@ -134998,7 +135004,25 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.test-blocks-mjs-refuses-a-shard-it-cant-read-rather-than-run-the-whole-block
+  target: application.applicationfunction.run-test-blocks
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.test-blocks-mjs-runs-every-file-of-a-sharded-block-in-exactly-one-shard
+  target: application.applicationfunction.run-test-blocks
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.test-blocks-mjs-stops-every-command-on-a-test-file-no-block-runs-and-names-it
+  target: application.applicationfunction.run-test-blocks
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.test-blocks-mjs-stops-on-a-test-file-that-two-blocks-run-and-names-it
   target: application.applicationfunction.run-test-blocks
   predicate: tests
   layer: testing
@@ -138082,7 +138106,13 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.the-unit-suites-blocks-run-every-test-file-under-tests-and-name-none-that-is-gone
+- source: testing.testcasesketch.the-unit-suites-blocks-give-ci-one-job-for-each-block-and-one-for-each-shard-of-a-block
+  target: application.applicationfunction.run-test-blocks
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-unit-suites-blocks-run-every-test-file-under-tests-once-and-name-none-that-is-gone
   target: application.applicationfunction.run-test-blocks
   predicate: tests
   layer: testing

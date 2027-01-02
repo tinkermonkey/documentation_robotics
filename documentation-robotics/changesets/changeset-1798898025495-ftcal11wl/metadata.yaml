@@ -1,0 +1,15 @@
+id: changeset-1798898025495-ftcal11wl
+name: ci-split-mcp-unit-tests
+description: |-
+  CI's mcp unit-test job became the slow one every pull request waits on. Run it as several jobs side by side, each running a shard of its files (cut by count), without anything to keep up by hand.
+
+  **In scope:** `application.applicationfunction.run-test-blocks` (a block can be cut into shards; a test file that two blocks run is refused) and the test case sketches of its tests.
+
+  **Done when:** every test file still runs exactly once, the gate needs every job, and the local commands still work.
+created: 2027-01-02T13:53:46.117Z
+modified: 2027-01-02T14:28:25.215Z
+status: committed
+baseSnapshot: v2:sha256:b0c530e6ea3c860f96b4945a536a18d3fe7b14d2e7e7328cd49e83f8b24188b9
+origin:
+  kind: plan
+purpose: plan
