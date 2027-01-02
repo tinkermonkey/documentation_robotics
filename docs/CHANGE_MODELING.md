@@ -350,7 +350,9 @@ supposed to confirm it, and git already shows everything that changed.
   full result in `landed`. One changeset gives that landing's result alone.
 - The order suggested for several changesets (`changeset_overlaps`, and the landing's `overlaps` when
   it differs from the order asked) puts dependencies first, an element's adder before what links to it
-  and a delete last. It reads the base too (#2338): an element the base already holds is no reason to
+  and a delete last, but before a changeset that adds that element again. A `dependsOn` settles an
+  overlap only where the later changeset was staged on what the earlier one stages (#2783): declared
+  afterwards, the overlap is reported as it would be without it. It reads the base too (#2338): an element the base already holds is no reason to
   land its adder first, since that add is skipped. Where either order lands and neither changeset depends
   on the other, it prefers, strongest first: the changeset that lands an element whole (deletes and adds
   it again); the only one with a source reference, where both add an element differently or where two

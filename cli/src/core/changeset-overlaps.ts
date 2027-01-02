@@ -17,7 +17,7 @@
  *
  * What is said is what the landings then do (#2855, #2783). So each side is read for what it makes of
  * the element at an id (`fateOf`), and a `dependsOn` settles an overlap only where the later changeset
- * was staged on what the earlier stages: declared afterwards, it shows the later changeset nothing.
+ * was staged on what the earlier stages (`sawElement`): declared afterwards, it shows the later changeset nothing.
  */
 
 import type { Changeset, StagedChange } from "./changeset.js";
@@ -28,7 +28,7 @@ import { elementFromRecord, relationshipKey, type GraphElement } from "./changes
 import { sameField } from "./field-values.js";
 import { fieldsOf as recordFields, madeAgain, mergeStagedUpdate, plannedMoves, recordedBefore, type BaseElement, takerOf } from "./landing-merge.js";
 import { linkEnds as linkedElements } from "./link-ends.js";
-import { stagedRelationshipTriple } from "./relationship-staging.js";
+import { stableJson, stagedRelationshipTriple } from "./relationship-staging.js";
 
 export type OverlapReason = ElementOverlapReason | RelationshipOverlapReason | "endpoint-changed-elsewhere" | "endpoint-added-elsewhere";
 
@@ -137,6 +137,8 @@ interface Footprint {
   linkRows: Set<string>;
   /** The change that adds each link. */
   linkAdds: Map<string, StagedChange>;
+  /** The links the changeset removes itself: one it also adds is rewritten, with the properties of that add. */
+  linkRemovals: Set<string>;
 }
 
 /** What landing a changeset makes of the element at an id. `again` and `given`: another element is there. */
@@ -161,6 +163,7 @@ function footprintOf(changeset: Changeset, resolve: (id: string) => string): Foo
   const relationships = new Map<string, "add" | "delete">();
   const linkRows = new Set<string>();
   const linkAdds = new Map<string, StagedChange>();
+  const linkRemovals = new Set<string>();
   const ordered = (changeset.changes as StagedChange[])
     .map((change, index) => ({ change, sequence: sequenceOf(change, index) }))
     .sort((a, b) => a.sequence - b.sequence);
@@ -173,6 +176,7 @@ function footprintOf(changeset: Changeset, resolve: (id: string) => string): Foo
       if (key && !change.implied) {
         if (change.type === "relationship-add") linkAdds.set(key, change);
         const adding = change.type === "relationship-add";
+        if (!adding) linkRemovals.add(key);
         // A link added and deleted again here is nothing to land.
         if (!adding && relationships.get(key) === "add") relationships.delete(key);
         else relationships.set(key, adding ? "add" : "delete");
@@ -222,7 +226,7 @@ function footprintOf(changeset: Changeset, resolve: (id: string) => string): Foo
     const arrived = elements.get(next);
     if (arrived?.replaced) arrived.from = from;
   }
-  return { changeset, elements, relationships, linkRows, linkAdds };
+  return { changeset, elements, relationships, linkRows, linkAdds, linkRemovals };
 }
 
 const CONTENT_FIELDS = ["type", "name", "description", "sourceReference"] as const;
@@ -386,6 +390,12 @@ interface RawOverlap {
   again?: AddedAgain;
   /** Set for a link added to an element that the other side's landing takes away. */
   link?: LinkFate;
+  /** Set where the side that edits an element added again also links it. */
+  linked?: boolean;
+  /** For a link both add with other properties: whether each rewrites one it found, so that landing it second is refused. */
+  differ?: { rewrites: boolean };
+  /** For a link to an element one deletes: the third changeset that adds it again between the two. */
+  readded?: string;
 }
 
 /** What one side's adding an element again does to the other side's edit of it. */
@@ -406,11 +416,34 @@ interface LinkFate {
   follows: boolean;
   /** The other side stages the link too. */
   restaged: boolean;
+  /** Both stage it and one set of properties is lost: whether each side rewrites a link it found. */
+  differ?: { holder: boolean; other: boolean };
   /** The other side has a row for the link, so it was staged knowing of it. */
   seen: boolean;
   /** The link as `relationship_add` takes it. */
-  triple: { source: string; predicate: string; target: string };
+  triple: LinkTriple;
+  /** The properties the holder gives it. */
+  properties?: Record<string, unknown>;
+  /**
+   * Where it can be staged again to keep it: in the other changeset; only in the holder, once the other has
+   * landed (its other end is the holder's own element); or nowhere, the other takes that end away too.
+   */
+  keep: "there" | "again" | "nowhere";
 }
+
+type LinkTriple = { source: string; predicate: string; target: string };
+
+const linkTriple = (key: string): LinkTriple => {
+  const [source, predicate, target] = key.split("::");
+  return { source, predicate, target };
+};
+
+/** The properties the changeset's add of a link gives it. */
+const linkProperties = (footprint: Footprint, key: string): Record<string, unknown> | undefined =>
+  (footprint.linkAdds.get(key)?.after as { properties?: Record<string, unknown> } | undefined)?.properties;
+
+const sameProperties = (a: Record<string, unknown> | undefined, b: Record<string, unknown> | undefined): boolean =>
+  stableJson(a ?? {}) === stableJson(b ?? {});
 
 /** What the base already has, as `captureBaseIndex` reads it. */
 export type BaseHolds = Pick<BaseIndex, "elements">;
@@ -421,6 +454,12 @@ function endpointsOf(key: string): [string, string] {
   const [source, , target] = key.split("::");
   return [source, target];
 }
+
+/** A link named as `tripleOf` names it, as a call takes it. */
+const linkTripleOf = (named: string): LinkTriple => {
+  const [, source, predicate, target] = /^(.*) --(.*)--> (.*)$/.exec(named)!;
+  return { source, predicate, target };
+};
 
 const tripleOf = (key: string): string => {
   const [source, predicate, target] = key.split("::");
@@ -472,16 +511,28 @@ function linkFate(
   kind: RawOverlap["kind"]
 ): LinkFate {
   const change = holder.linkAdds.get(key)!;
-  const [source, predicate, target] = key.split("::");
+  const triple = linkTriple(key);
+  const { source, target } = triple;
   const made = linkedElements(change)[source === end ? "source" : "target"];
   const now = touched.afterRecord;
   const found = made ?? { id: touched.beforeRecord?.id, name: touched.beforeRecord?.name };
+  const restaged = other.relationships.get(key) === "add";
+  const properties = linkProperties(holder, key);
+  const rewrites = holder.linkRemovals.has(key);
+  const differ = restaged && (rewrites || !!properties) && !sameProperties(properties, linkProperties(other, key));
+  const otherEnd = source === end ? target : source;
+  const [mine, theirs] = [holder.elements.get(otherEnd), other.elements.get(otherEnd)];
+  const gone = !!theirs && (leaves(fateOf(theirs)) || !!theirs.leftFor);
   return {
     holder: holderSide,
     follows: kind === "link-to-replaced" && !!now && (found.id === now.id || madeAgain(change, { name: found.name }, now)),
-    restaged: other.relationships.get(key) === "add",
+    restaged,
     seen: other.linkRows.has(key),
-    triple: { source, predicate, target },
+    ...(differ ? { differ: { holder: rewrites, other: other.linkRemovals.has(key) } } : {}),
+    triple,
+    properties,
+    // The link would be on another element, or the call would name one the other changeset doesn't have.
+    keep: gone ? "nowhere" : mine && !theirs && fateOf(mine) !== "edit" ? "again" : "there",
   };
 }
 
@@ -497,7 +548,10 @@ function comparePair(fa: Footprint, fb: Footprint, held: (id: string) => boolean
     const together = !!onA.taken && onA.taken.id === onB.taken?.id;
     const [ta, tb] = together ? [asEditOfTaker(id, onA), asEditOfTaker(id, onB)] : [onA, onB];
     const base = { of: "element" as const, id, a, b, opA: ta.op, opB: tb.op, sides: { a: ta, b: tb } };
-    const [was, is]: [Fate, Fate] = together ? ["edit", "edit"] : [fateOf(ta), fateOf(tb)];
+    // One that renames the element and adds another at its id takes it away from a delete or an edit of it.
+    const against = (touch: ElementTouch, other: ElementTouch): Fate =>
+      touch.leftFor && fateOf(touch) === "again" && (fateOf(other) === "delete" || fateOf(other) === "edit") ? "move" : fateOf(touch);
+    const [was, is]: [Fate, Fate] = together ? ["edit", "edit"] : [against(ta, tb), against(tb, ta)];
     const sameTaking = was === "given" && is === "given" && taker(ta)?.id === taker(tb)?.id && sameResult(ta, tb);
     if ((was === "delete" && is === "delete") || (was === "move" && is === "move" && ta.movedTo === tb.movedTo)) {
       out.push({ ...base, kind: "both-delete" });
@@ -546,6 +600,8 @@ function comparePair(fa: Footprint, fb: Footprint, held: (id: string) => boolean
         const [added, edit] = adds === "a" ? [ta, tb] : [tb, ta];
         raw.again = addedAgain(adds, added, edit, now(id));
         raw.renamed = renamedFrom(edit, added);
+        const editor = adds === "a" ? fb : fa;
+        raw.linked = [...editor.relationships].some(([key, op]) => op === "add" && endpointsOf(key).includes(id));
       }
       if (ta.op === "update" && tb.op === "update") orderUpdates(raw, names, ta, tb, now(id));
       // An update of an element the other adds can only land after that add.
@@ -559,7 +615,17 @@ function comparePair(fa: Footprint, fb: Footprint, held: (id: string) => boolean
     const opB = fb.relationships.get(key);
     if (!opB) continue;
     const kind = opA === opB ? (opA === "add" ? "link-same-add" : "link-same-delete") : "link-add-delete";
-    out.push({ of: "relationship", id: tripleOf(key), a, b, opA, opB, kind });
+    const differ = kind === "link-same-add" && !sameProperties(linkProperties(fa, key), linkProperties(fb, key));
+    out.push({
+      of: "relationship",
+      id: tripleOf(key),
+      a,
+      b,
+      opA,
+      opB,
+      kind,
+      ...(differ ? { differ: { rewrites: fa.linkRemovals.has(key) && fb.linkRemovals.has(key) } } : {}),
+    });
   }
 
   // Links that end on an element the other changeset changes.
@@ -568,12 +634,16 @@ function comparePair(fa: Footprint, fb: Footprint, held: (id: string) => boolean
       for (const end of new Set(endpointsOf(key))) {
         const touched = other.elements.get(end);
         if (!touched) continue;
-        // An element both stage is already an element overlap.
-        if (holder.elements.has(end)) continue;
         const fate = fateOf(touched);
+        const adds = op === "add";
+        // An element both stage is an element overlap. It says nothing of a link that an edit of it adds, where
+        // the other takes the element away.
+        const own = holder.elements.get(end);
+        if (own && !(adds && fateOf(own) === "edit" && !touched.leftFor && (remade(fate) || fate === "delete"))) continue;
+        // Removed and added by the other too: the two are said of the link itself.
+        if (!adds && other.relationships.get(key) === "add") continue;
         // Where the element the link is on goes to another id, the link goes with it.
         const goes = touched.movedTo ?? touched.leftFor;
-        const adds = op === "add";
         // Both removing the link and its end: whichever lands second has nothing to remove.
         if (touched.op === "delete" && !adds) continue;
         const raw: RawOverlap = {
@@ -610,9 +680,11 @@ function comparePair(fa: Footprint, fb: Footprint, held: (id: string) => boolean
         if (raw.kind === "link-to-added" && adds) raw.before = side(otherName);
         // The delete takes the element's links with it, without a word; landed after, the link follows to
         // the new element or is refused, which is said. One the other stages too lands first.
+        // One that rewrites a link the other also stages lands after it, so its properties stand.
         if (raw.kind === "link-to-replaced" || raw.kind === "link-to-taken") {
-          if (!raw.link!.restaged) raw.before = side(otherName);
-          else if (!raw.link!.follows) raw.before = side(holder.changeset.name);
+          const { restaged, follows, differ } = raw.link!;
+          if (!restaged || (follows && differ?.holder && !differ.other)) raw.before = side(otherName);
+          else if (!follows) raw.before = side(holder.changeset.name);
         }
         if (raw.kind === "link-to-deleted" && adds) raw.last = side(otherName);
         if (goes) raw.movedTo = goes;
@@ -622,7 +694,11 @@ function comparePair(fa: Footprint, fb: Footprint, held: (id: string) => boolean
   };
   linkEnds(fa, fb, true);
   linkEnds(fb, fa, false);
-  return out;
+  const taken = (kinds: Array<RawOverlap["kind"]>) => new Set(out.filter((raw) => kinds.includes(raw.kind) && raw.link).map((raw) => raw.id));
+  const dropped = taken(["link-to-replaced", "link-to-taken", "link-to-deleted"]);
+  const otherwise = new Set(out.filter((raw) => raw.link?.differ).map((raw) => raw.id));
+  // A link with one end taken doesn't "go with" its other end, and one that is kept with other properties isn't "skipped".
+  return out.filter((raw) => !(raw.kind === "link-to-moved" && dropped.has(raw.id)) && !(raw.kind === "link-same-add" && otherwise.has(raw.id)));
 }
 
 /**
@@ -705,7 +781,10 @@ function whyBefore(raw: RawOverlap, first: string, then: string): string {
   const what = raw.endpoint ?? raw.id;
   if (raw.kind === "delete-again") return `'${first}' deletes ${what}, which '${then}' adds again: its delete finds the element only before that`;
   if (raw.kind === "one-or-other") return `'${first}' renames ${what}, so the change of '${then}' is staged again on the new id`;
-  if (raw.link?.holder && raw.link.restaged) return `'${then}' takes the element that the link of '${first}' is on, and stages the link itself`;
+  if (raw.link?.differ && raw.link.holder === (then === raw.a ? "a" : "b")) {
+    return `'${then}' rewrites the link with its own properties, which landing '${first}' after it would drop`;
+  }
+  if (raw.link?.restaged) return `'${then}' takes the element that the link of '${first}' is on, and stages the link itself`;
   const does = raw.kind === "link-to-replaced" ? "deletes and adds again" : raw.kind === "link-to-taken" ? "gives to another element" : "adds";
   return `'${then}' stages a change to ${what} that '${first}' ${does}`;
 }
@@ -743,6 +822,12 @@ function orderChangesets(
     }
     if (raw.last) {
       const [then, first] = raw.last === "a" ? [raw.a, raw.b] : [raw.b, raw.a];
+      // A delete that another changeset's add follows is not last: the link is on what that one adds.
+      const again = raw.kind === "link-to-deleted" ? raws.find((r) => r.kind === "delete-again" && r.id === raw.endpoint && (r.before === "a" ? r.a : r.b) === then) : undefined;
+      if (again) {
+        raw.readded = again.before === "a" ? again.b : again.a;
+        continue;
+      }
       // Refused in both orders, so the dependency's order is as good, and it has to be kept.
       if (raw.kind === "one-or-other" && dependsOn(first, then)) continue;
       edges.push([first, then, `'${then}' deletes ${raw.endpoint ?? raw.id}, which '${first}' also changes or links to: the delete lands last`]);
@@ -802,7 +887,7 @@ function does(touch: ElementTouch, what: string): string {
     case "move":
       return `renames ${what} to ${touch.movedTo}`;
     case "again":
-      return `deletes ${what} and adds another at its id`;
+      return touch.leftFor ? `renames ${what} to ${touch.leftFor} and adds another at its id` : `deletes ${what} and adds another at its id`;
     case "given":
       return `gives the id of ${what} to ${takerName(touch)}`;
     case "add":
@@ -812,17 +897,25 @@ function does(touch: ElementTouch, what: string): string {
   }
 }
 
+/** What a call takes for a changeset: one that shares its name is listed as `name (id)`, which no call resolves. */
+const callName = (changeset: string): string => /\((changeset-[\w-]+)\)$/.exec(changeset)?.[1] ?? changeset;
+
 /** The call that takes a changeset's changes to the element off it, with those of the ids its rename joins with it. */
 function unstage(changeset: string, id: string, touch: ElementTouch): string {
   const joined = [id, taker(touch)?.path as string | undefined, touch.movedTo, touch.leftFor];
   const ids = [...new Set(joined.filter((x): x is string => !!x))];
-  const args = ids.length === 1 ? { changeset, elementId: id } : { changeset, changes: ids.map((elementId) => ({ elementId })) };
+  const name = callName(changeset);
+  const args = ids.length === 1 ? { changeset: name, elementId: id } : { changeset: name, changes: ids.map((elementId) => ({ elementId })) };
   return `changeset_unstage ${JSON.stringify(args)}`;
 }
 
 /** The calls that stage the link in a changeset. */
 const stageLink = (changeset: string, link: LinkFate): string =>
-  `changeset_activate ${JSON.stringify({ changeset })}, then relationship_add ${JSON.stringify(link.triple)}`;
+  `changeset_activate ${JSON.stringify({ changeset: callName(changeset) })}, then relationship_add ${JSON.stringify({ ...link.triple, properties: link.properties })}`;
+
+/** The call that takes a link off a changeset. */
+const unstageLink = (changeset: string, link: LinkFate): string =>
+  `changeset_unstage ${JSON.stringify({ changeset: callName(changeset), ...link.triple })}`;
 
 /** The overlap as the later changeset meets it once the earlier one has landed. */
 function describe(
@@ -883,7 +976,7 @@ function describe(
           reason: "already-in-base",
           severity: "conflict",
           consequence: `${skipped}${raw.sourced ? ` The version with a source reference is '${names.later}''s, so it is lost.` : ""}`,
-          resolve: raw.sourced ? `Land '${names.later}' first, or stage one add that carries what both need.` : "Stage one add that carries what both need, and unstage it from the other.",
+          resolve: raw.sourced && !fixed ? `Land '${names.later}' first, or stage one add that carries what both need.` : "Stage one add that carries what both need, and unstage it from the other.",
         };
       }
       if (raw.taker === later) {
@@ -901,7 +994,9 @@ function describe(
           reason: "changed-in-base",
           severity: "conflict",
           consequence: `${prefix}'${names.earlier}' gives this element's id to another element, and '${names.later}' edits the one it replaces: once the id is given away, '${names.later}' is refused.`,
-          resolve: `Land '${names.later}' first, or unstage its edit and stage it on the element it was meant for.`,
+          resolve: fixed
+            ? `Unstage the edit of '${names.later}', and stage it on the element it was meant for.`
+            : `Land '${names.later}' first, or unstage its edit and stage it on the element it was meant for.`,
         };
       }
       const again = raw.again;
@@ -933,7 +1028,7 @@ function describe(
             reason: "changed-in-base",
             severity: "conflict",
             consequence: `${prefix}'${names.earlier}' deletes ${what} and adds another at its id, and '${names.later}' changed ${again.refusedEdit.length ? `${again.refusedEdit.join(", ")} of ` : ""}the one it deletes: landing '${names.later}' is refused.`,
-            resolve: fixed || again.refusedAgain.length || raw.renamed
+            resolve: fixed || again.refusedAgain.length || raw.renamed || raw.linked
               ? `Once '${names.earlier}' has landed, ${unstage(names.later, raw.id, then!)}, and change the new element (model_update).`
               : `Land '${names.later}' first (the replacement then drops its change), or once '${names.earlier}' has landed, ${unstage(names.later, raw.id, then!)}, and change the new element (model_update).`,
           };
@@ -958,7 +1053,7 @@ function describe(
           reason: "changed-in-base",
           severity: "conflict",
           consequence: `${prefix}'${names.later}' deletes this element and adds it again, so it lands whole and replaces what '${names.earlier}' landed, silently.`,
-          resolve: `Land '${names.later}' first, or stage one change that carries both (see combined), and unstage the element from the other.`,
+          resolve: `${fixed ? "Stage" : `Land '${names.later}' first, or stage`} one change that carries both (see combined), and unstage the element from the other.`,
         };
       }
       if (!raw.merges?.[later]) {
@@ -983,8 +1078,8 @@ function describe(
         severity: "conflict",
         consequence: `${prefix}Both change ${fields.join(", ")} to different values: landing '${names.later}' is refused, unless it keeps the base's (onConflict: "keep-base"), which leaves '${names.earlier}''s and lands the rest of '${names.later}'.`,
         resolve:
-          (raw.clean && raw.clean !== earlier ? `Landing '${names.later}' first merges them. ` : "") +
-          (raw.sourced && raw.sourced !== earlier ? `'${names.later}' is the one with the source reference: land it first. ` : "") +
+          (!fixed && raw.clean && raw.clean !== earlier ? `Landing '${names.later}' first merges them. ` : "") +
+          (!fixed && raw.sourced && raw.sourced !== earlier ? `'${names.later}' is the one with the source reference: land it first. ` : "") +
           `If '${names.later}' is a plan and '${names.earlier}' was built from it, land it with onConflict: "keep-base". Otherwise stage one update with the values that should stand (see combined), and unstage the element from the other.`,
       };
     }
@@ -1045,6 +1140,15 @@ function describe(
     case "both-delete":
       return { reason: "already-removed", severity: "agrees", ...ofDrift("element", "already-removed", "delete") };
     case "link-same-add":
+      if (raw.differ) {
+        const call = JSON.stringify({ changeset: callName(names.later), ...linkTripleOf(raw.id) });
+        return {
+          reason: "already-in-base",
+          severity: "conflict",
+          consequence: `${prefix}Both stage this link, with different properties: ${raw.differ.rewrites ? `landing '${names.later}' is refused` : `the add of '${names.later}' is skipped, so its properties are lost`}.`,
+          resolve: `Unstage it from the changeset whose properties should not stand. For '${names.later}': changeset_unstage ${call}.`,
+        };
+      }
       return { reason: "already-in-base", severity: "agrees", ...ofDrift("relationship", "already-in-base", "add") };
     case "link-same-delete":
       return { reason: "already-removed", severity: "agrees", ...ofDrift("relationship", "already-removed", "delete") };
@@ -1109,6 +1213,15 @@ function describeLink(
         };
   }
   if (raw.kind === "link-to-deleted") {
+    if (raw.readded) {
+      const deleter = raw.opA.startsWith("delete") ? raw.a : raw.b;
+      return {
+        reason: "endpoint-changed-elsewhere",
+        severity: "info",
+        consequence: `${prefix}'${deleter}' deletes ${end}, which '${raw.readded}' adds again before the link lands: what becomes of the link is said in its overlap with '${raw.readded}'.`,
+        resolve: "Land them in the suggested order.",
+      };
+    }
     const deleterIsEarlier = (earlier === "a" ? raw.opA : raw.opB).startsWith("delete");
     return deleterIsEarlier
       ? {
@@ -1153,6 +1266,34 @@ function describeDroppedLink(
     raw.kind === "link-to-taken" ? `gives the id of ${what} to ${takerName(touched)}` : `deletes ${what} and adds it again`;
   const made = raw.kind === "link-to-taken" ? "the link stays with the element it was made on" : "the link was made on the element that was there";
   if (link.restaged) {
+    if (link.differ) {
+      const { holder, other: rewritten } = link.differ;
+      if (link.follows && holder && !rewritten) {
+        return linkerFirst
+          ? {
+              reason: "endpoint-changed-elsewhere",
+              severity: "conflict",
+              consequence: `${prefix}'${other}' ${becomes} and stages this link with other properties, which replace those of '${linker}'.`,
+              resolve: `Land '${other}' first.`,
+            }
+          : {
+              reason: "endpoint-changed-elsewhere",
+              severity: "ordered",
+              consequence: `${prefix}'${other}' ${becomes} and stages this link too; '${linker}' then rewrites it with its own properties, which the other order drops.`,
+              resolve: `Land '${other}' first.`,
+            };
+      }
+      return {
+        reason: "endpoint-changed-elsewhere",
+        severity: "conflict",
+        consequence: `${prefix}'${other}' ${becomes} and stages this link too, with other properties than '${linker}' gives it: ${
+          holder && rewritten ? "only one of the two can stand" : `those of '${linker}' are lost${link.follows ? "" : `, and landed second '${linker}' is refused`}`
+        }.`,
+        resolve:
+          `Stage the properties that should stand in '${other}': ${unstageLink(other, link)}, then ${stageLink(other, link)}. ` +
+          `Then ${unstageLink(linker, link)}.`,
+      };
+    }
     if (link.follows) {
       return {
         reason: "endpoint-changed-elsewhere",
@@ -1177,7 +1318,13 @@ function describeDroppedLink(
   }
   // Where nothing else keeps it, the other changeset can stage it on what it leaves at the id.
   const lead = raw.kind === "link-to-taken" ? "If the element that takes the id should have the link" : "To keep the link";
-  const keep = `${lead}: ${stageLink(other, link)}, and land '${linker}' first.`;
+  // One that depends on the linking plan sees what it adds, and can only land after it.
+  const keep =
+    link.keep === "there" || (link.keep === "again" && fixed)
+      ? `${lead}: ${stageLink(other, link)}, and land '${linker}' first.`
+      : link.keep === "again"
+        ? `${lead}: land '${other}' first, then ${unstageLink(linker, link)}, then ${stageLink(linker, link)}.`
+        : `'${other}' takes the element at the other end too: once it has landed, ${unstageLink(linker, link)}, and link what is there then, if that is still meant.`;
   if (linkerFirst) {
     return {
       reason: "linked-in-base",
@@ -1213,8 +1360,21 @@ function builtOn(raw: RawOverlap, earlier: "a" | "b", refused: boolean): boolean
   const [first, then] = [raw.sides[earlier]!, raw.sides[later]!];
   // One staged on a deletion or a rename finds nothing at the id: it can only have added.
   if (leaves(fateOf(first))) return fateOf(then) === "add";
-  if (remade(fateOf(first))) return then.beforeRecord?.id === first.afterRecord?.id;
-  return !refused;
+  return !refused && sawElement(first, then);
+}
+
+/** Whether `then` found the element as `first` leaves it: staged before `first`, or without it, it did not. */
+function sawElement(first: ElementTouch, then: ElementTouch): boolean {
+  const [left, found] = [first.afterRecord, then.beforeRecord];
+  // Without the records of an older changeset there is nothing to tell by.
+  if (!left || !found) return !remade(fateOf(first));
+  if (first.op === "add" || remade(fateOf(first))) {
+    if (found.id !== left.id) return false;
+    const [a, b] = [recordFields(left), recordFields(found)];
+    return [...a.keys()].every((field) => sameField(a.get(field), b.get(field)));
+  }
+  const [a, b] = [recordFields(left), recordFields(found)];
+  return changedFields(first as Recorded).every((field) => sameField(a.get(field), b.get(field)));
 }
 
 /**
