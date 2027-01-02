@@ -70,9 +70,10 @@ async function commitFailing(failing: number | (typeof SAVES)[number], kept?: nu
     saves?.mockRestore();
   });
   const after = await state();
+  const said = await response.text();
   await server.stop();
   await world.remove();
-  return { ok: response.ok, file: typeof failing === "number" ? written[failing - 1] : failing, before, after };
+  return { said, ok: response.ok, file: typeof failing === "number" ? written[failing - 1] : failing, before, after };
 }
 
 describe("a reviewed commit that fails", () => {
@@ -103,5 +104,14 @@ describe("a reviewed commit that fails", () => {
     expect(ok).toBe(false);
     expect(before.unstaged.length).toBeGreaterThan(1);
     expect(after).toEqual(before);
+  });
+
+  it.serial("says so where the dropped changes can't be put back", async () => {
+    const undo = spyOn(StagedChangesetStorage.prototype, "undoWrite").mockRejectedValue(new Error("EIO: changes.yaml"));
+    try {
+      expect((await commitFailing("saveManifest")).said).toContain("The changes you dropped are still out of the plan, and could not be put back (EIO: changes.yaml)");
+    } finally {
+      undo.mockRestore();
+    }
   });
 });

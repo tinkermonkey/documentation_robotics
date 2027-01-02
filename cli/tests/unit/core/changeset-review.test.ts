@@ -278,6 +278,23 @@ describe("StagedChangesetStorage review and origin", () => {
       expect(reviewCounts(rewritten, rewritten.review)).toEqual({ decided: 2, total: 3, asked: 0 });
     }));
 
+  it.each([
+    ["the element", { type: "update", elementId: "motivation.goal.a", before: { id: "a" }, after: { id: "a", description: "since" } }],
+    ["a link of it", { type: "relationship-add", elementId: "motivation.goal.a::supports::motivation.goal.b", after: { source: "motivation.goal.a", predicate: "supports", target: "motivation.goal.b" } }],
+  ] as const)("undoes nothing of a write where %s has been staged since", (_what, since) =>
+    withStorage(async (storage) => {
+      await storage.create("cs-9", "nine", undefined, "base");
+      await storage.addChanges("cs-9", [{ type: "delete", elementId: "motivation.goal.a", layerName: "motivation", before: { id: "a" } }]);
+      const write: Partial<StagedWrite> = {};
+      await storage.addChanges("cs-9", [], [], ["motivation.goal.a"], undefined, write);
+      await storage.addChanges("cs-9", [{ ...since, layerName: "motivation" }]);
+
+      await expect(storage.undoWrite("cs-9", write as StagedWrite)).rejects.toThrow(`${since.elementId} has been staged since`);
+      const loaded = (await storage.load("cs-9"))!;
+      expect(loaded.changes.map(({ type }) => type)).toEqual([since.type]);
+      expect(loaded.unstaged.map(({ change }) => change.type)).toEqual(["delete"]);
+    }));
+
   it("undoes a write, keeping what was staged meanwhile", () =>
     withStorage(async (storage) => {
       await storage.create("cs-8", "eight", undefined, "base");

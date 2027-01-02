@@ -55,6 +55,17 @@ describe("a plan with more unstaged and rewritten changes than it keeps", () => 
     expect(await land()).toContain("the base no longer has it: landing would bring it back");
   });
 
+  it("still knows it after a change of its name alone, which takes nothing", async () => {
+    await remove(OTHER);
+    await rename(THIRD, OTHER);
+    await w.ok("changeset_unstage", { changeset: "plan", elementId: THIRD });
+    await w.ok("model_update", { id: THIRD, name: "called otherwise" });
+    await w.ok("changeset_unstage", { changeset: "plan", elementId: THIRD });
+    for (let n = 0; n < 2 * KEPT; n++) await edit(THING, `edit ${n}`);
+    await inBase(() => remove(THIRD));
+    expect(await land()).toContain("the base no longer has it: landing would bring it back");
+  });
+
   it("still knows an element it made, and lands it with its link", async () => {
     await make("extra");
     await link("product.feature.extra", SELLER);

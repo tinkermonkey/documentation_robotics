@@ -31,6 +31,7 @@ import {
   compactChange,
   dedupeTombstones,
   dropUnstagedChanges,
+  isLinkChange,
   nextSequenceNumber,
   renumberDuplicateSequences,
   withSequenceNumbers,
@@ -48,6 +49,7 @@ import { releaseEmptyPlanIgnore } from "./changeset-base-index-ignore.js";
 import { ensureMergeRulesForWrite } from "./git-attributes.js";
 import { dropLandedChanges, hasRecordFile, landedChangeHash, landedRevision, readLandedRecords, writeLandedRecord, changeContent } from "./landed-part-records.js";
 import { stableJson } from "./relationship-staging.js";
+import { movedFrom, takerOf } from "./landing-merge.js";
 
 /**
  * Whether a directory under changesets/ is a changeset's folder: not a FileLock's `<id>.lock`, nor
@@ -196,22 +198,24 @@ function trimTombstones(changeset: Changeset): void {
 /**
  * The tombstones that say where an element the plan still names came from (#2866): that the plan made it (its add), or took
  * it from the base (its delete, or another taking its id). A landing and a rename read them however long ago that was. One
- * of each is enough, the newest, and any whose time a staged removal of a link has: it came with that change (link-plan.ts).
- * So they are at most two for each element a staged change names, and one for each staged removal, and go with those.
+ * of each is enough, the newest. So are those a staged removal of a link came with, by their time (`takenBy`): the elements
+ * that write took away. So they are at most two for each element a staged change names, and for each time a staged removal
+ * has, one for each of these elements that went then. They go once nothing staged names the element.
  */
 function stillRead(changeset: Changeset): Set<UnstagedChange> {
   const named = new Set(changeset.changes.flatMap(({ before, after, madeOn }) => [before?.id, after?.id, madeOn?.id]));
   const removalTimes = new Set(changeset.changes.flatMap((change) => (change.type === "relationship-delete" ? [change.timestamp] : [])));
   const newest = new Map<string, UnstagedChange>();
   for (const tombstone of changeset.unstaged) {
-    const { type, before, after, madeOn, timestamp } = tombstone.change;
-    const isAdd = type === "add" && !madeOn?.path;
-    // An older version drops which element an update gives the id to: the name says it is another's.
-    const isTaken = type === "delete" || (type === "update" && (madeOn?.path ? madeOn.id !== before?.id : before?.name !== after?.name));
-    const id = isAdd ? after?.id : isTaken ? before?.id : undefined;
+    const { change } = tombstone;
+    const isAdd = change.type === "add" && !movedFrom(change);
+    const isTaken = change.type === "delete" || (change.type === "update" && !!takerOf(change));
+    // An older version drops which element an update gives the id to: the name says it is another's. Only its time is read.
+    const isTime = isTaken || (change.type === "update" && !change.madeOn && change.before?.name !== change.after?.name);
+    const id = isAdd ? change.after?.id : change.before?.id;
     if (!id || !named.has(id)) continue;
-    newest.set(`${isAdd ? "made" : "taken"} ${id}`, tombstone);
-    if (isTaken && removalTimes.has(timestamp)) newest.set(`taken ${id} ${timestamp}`, tombstone);
+    if (isAdd || isTaken) newest.set(`${isAdd ? "made" : "taken"} ${id}`, tombstone);
+    if (isTime && removalTimes.has(change.timestamp)) newest.set(`${id} at ${change.timestamp}`, tombstone);
   }
   return new Set(newest.values());
 }
@@ -644,11 +648,20 @@ export class StagedChangesetStorage {
       try {
         return await write(changesetPath);
       } catch (error) {
+        const left: string[] = [];
         for (const [index, file] of files.entries()) {
           const was = were[index];
-          if ((await readIfThere(file)) !== was) await (was === undefined ? rm(file, { force: true }) : atomicWrite(file, was)).catch(() => undefined);
+          try {
+            if ((await readIfThere(file)) !== was) await (was === undefined ? rm(file, { force: true }) : atomicWrite(file, was));
+          } catch {
+            left.push(path.basename(file));
+          }
         }
-        throw error;
+        if (left.length === 0) throw error;
+        throw new Error(
+          `${getErrorMessage(error)}. Could not put back ${left.join(", ")} as before the write, so a staged change can be missing: compare ${changesetPath} with git before staging more`,
+          { cause: error }
+        );
       }
     }
     const pending = this.hiddenPath("new", changesetPath);
@@ -1272,9 +1285,11 @@ export class StagedChangesetStorage {
   /**
    * Undo a write, under the changeset's file lock: each change it took out, rewrote or added is as it was before, the links
    * that went with them too, and the tombstones it left are removed. Anything staged or changed since stays as it is; the
-   * revision is not lowered (the write's numbers stay used).
+   * revision is not lowered (the write's numbers stay used). Where something has since been staged for an element or a link
+   * the write changed, nothing is undone: the two would be changes of one thing, and one of them would be lost (#2866).
    *
    * @returns The sequence numbers put back
+   * @throws Where something was staged since for what the write changed
    */
   async undoWrite(id: string, { was, left, unstaged, to }: StagedWrite): Promise<number[]> {
     return new FileLock(this.getChangesetPath(id)).withLock(async () => {
@@ -1286,7 +1301,13 @@ export class StagedChangesetStorage {
       const [before, after] = [bySequence(was), bySequence(left)];
       const now = withSequenceNumbers(changeset.changes, nextSequenceNumber(changeset));
       const held = new Set(now.map((c) => c.sequenceNumber));
-      const isAsLeft = (c: StagedChange) => after.has(c.sequenceNumber) && stableJson(asStored(after.get(c.sequenceNumber)!)) === stableJson(asStored(c));
+      const isSame = (a: StagedChange | undefined, b: StagedChange | undefined) => !!a && !!b && stableJson(asStored(a)) === stableJson(asStored(b));
+      const isAsLeft = (c: StagedChange) => isSame(after.get(c.sequenceNumber), c);
+      const written = [...was.filter((c) => !isSame(c, after.get(c.sequenceNumber))), ...left.filter((c) => !isSame(before.get(c.sequenceNumber), c))];
+      const keys = new Set(written.map((c) => c.elementId));
+      const keysOf = (c: StagedChange) => [c.elementId, ...(isLinkChange(c) ? [c.before, c.after].flatMap((link) => [link?.source, link?.target]) : [c.madeOn?.path])];
+      const over = now.find((c) => !isAsLeft(c) && !isSame(before.get(c.sequenceNumber), c) && keysOf(c).some((key) => keys.has(key as string)));
+      if (over) throw new Error(`${over.elementId} has been staged since`);
       const back = was.filter((c) => !after.has(c.sequenceNumber) && !held.has(c.sequenceNumber));
       const kept = now.flatMap((c) => (isAsLeft(c) ? (before.get(c.sequenceNumber) ?? []) : c));
       changeset.changes = [...kept, ...back].sort((a, b) => a.sequenceNumber - b.sequenceNumber);

@@ -4051,25 +4051,27 @@ export class VisualizationServer {
       }
     } catch (error) {
       progress?.fail();
-      if (restoreOnFailure !== undefined) await this.restoreDroppedChanges(changeset.id, restoreOnFailure);
+      const notRestored = restoreOnFailure && (await this.restoreDroppedChanges(changeset.id, restoreOnFailure));
+      const withRest = (said: string) => (notRestored ? `${said} ${notRestored}` : said);
       if (error instanceof RecordLandingError) {
-        return c.json({ error: error.fullText }, 409);
+        return c.json({ error: withRest(error.fullText) }, 409);
       }
       // The plan and the base changed the same field of an element (#2072): nothing was written.
       if (error instanceof LandingConflictError) {
-        return c.json({ error: error.message }, 409);
+        return c.json({ error: withRest(error.message) }, 409);
       }
       // A discard while its landing, or a write that outlasted the wait, holds the changeset (#2791).
       if (error instanceof ChangesetRemovalRefusedError) {
         return c.json({ error: `${error.message} ${error.suggestions?.join(" ")}` }, 409);
       }
       if (error instanceof LockTimeoutError) {
-        return c.json({ error: error.message }, 409);
+        return c.json({ error: withRest(error.message) }, 409);
       }
       const message = getErrorMessage(error);
       if (message.startsWith("Validation failed")) {
-        return c.json({ error: message }, 422);
+        return c.json({ error: withRest(message) }, 422);
       }
+      if (notRestored) return c.json({ error: withRest(message) }, 500);
       throw error;
     }
 
@@ -4186,20 +4188,24 @@ export class VisualizationServer {
    * Puts back the changes a reviewed commit unstaged when the commit then failed (validation, a
    * write), under the changeset's file lock: undoes the whole write that took them out, the links it
    * changed with them too, so anything staged meanwhile (DrBot) is kept. Left alone if it is no longer staged.
+   *
+   * @returns What to tell the reviewer where they stay unstaged, else undefined.
    */
   private async restoreDroppedChanges(
     changesetId: string,
     write: StagedWrite
-  ): Promise<void> {
+  ): Promise<string | undefined> {
     try {
       const storage = this.context.changesetStorage;
-      if ((await storage.load(changesetId))?.status !== "staged") return;
+      if ((await storage.load(changesetId))?.status !== "staged") return undefined;
       await storage.undoWrite(changesetId, write);
+      return undefined;
     } catch (error) {
       console.error(
         `[Changesets] Could not restore the changes dropped from '${changesetId}' after a failed commit: ` +
           getErrorMessage(error)
       );
+      return `The changes you dropped are still out of the plan, and could not be put back (${getErrorMessage(error)}): stage them again if they are meant.`;
     }
   }
 
